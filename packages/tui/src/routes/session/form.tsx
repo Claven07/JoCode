@@ -770,7 +770,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
     <box
       backgroundColor={theme.background.raised.base}
       border={["left"]}
-      borderColor={theme.background.action.primary.focused}
+      borderColor={theme.hue.accent[400]}
       customBorderChars={SplitBorder.customBorderChars}
     >
       <box gap={1} paddingLeft={1} paddingRight={3} paddingTop={1} paddingBottom={1}>

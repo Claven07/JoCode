@@ -134,14 +134,16 @@ export const Plugin = {
                     const before =
                       previous !== undefined
                         ? Bom.split(previous).text
-                        : (yield* FileMutation.readText(target.environment.files, target.absolute).pipe(
+                        : yield* FileAccess.verifyTarget(target).pipe(
+                            Effect.andThen(FileMutation.readText(target.environment.files, FileAccess.ioTarget(target))),
+                            Effect.map((content) => content.text),
                             Effect.mapError(
                               (error) =>
                                 new ToolFailure({
                                   message: `patch verification failed: Failed to delete ${target.resource}: ${errorMessage(error)}`,
                                 }),
                             ),
-                          )).text
+                          )
                     prepared.push({ ...hunk, target, before, after: "" })
                     updates.set(file, { target, content: null })
                     return
@@ -155,19 +157,20 @@ export const Plugin = {
                   const original =
                     previous ??
                     (yield* Effect.gen(function* () {
+                      yield* FileAccess.verifyTarget(target)
                       const content = yield* FileMutation.readEditableText(
                         target.environment.files,
-                        target.absolute,
-                      ).pipe(
-                        Effect.mapError(
-                          (error) =>
-                            new ToolFailure({
-                              message: `patch verification failed: Failed to read file to update ${target.absolute}: ${errorMessage(error)}`,
-                            }),
-                        ),
+                        FileAccess.ioTarget(target),
                       )
                       return Bom.join(content.text, content.bom)
-                    }))
+                    }).pipe(
+                      Effect.mapError(
+                        (error) =>
+                          new ToolFailure({
+                            message: `patch verification failed: Failed to read file to update ${target.absolute}: ${errorMessage(error)}`,
+                          }),
+                      ),
+                    ))
                   const before = Bom.split(original).text
                   const update = yield* Effect.try({
                     try: () => Patch.derive(hunk.path, hunk.chunks, original),
@@ -210,6 +213,9 @@ export const Plugin = {
                 ...Permission.invocation(context),
               })
 
+              // Re-verify canonical boundaries after approval so TOCTOU symlink swaps cannot bypass authorization.
+              yield* Effect.forEach(targets, FileAccess.verifyTarget, { discard: true })
+
               yield* Effect.forEach(
                 prepared,
                 (change) =>
@@ -232,14 +238,20 @@ export const Plugin = {
                         Effect.as(true),
                         Effect.orElseSucceed(() => false),
                       ))
-                    if (change.type === "delete")
+                    if (change.type === "delete") {
+                      // Unlink a symlink entry itself rather than deleting its external target file.
+                      const isLink = yield* change.target.environment.files.stat(change.target.absolute).pipe(
+                        Effect.map((info) => info.type === "symlink"),
+                        Effect.orElseSucceed(() => false),
+                      )
                       yield* change.target.environment.files
-                        .remove(change.target.absolute)
+                        .remove(isLink ? change.target.absolute : FileAccess.ioTarget(change.target))
                         .pipe(Effect.mapError((error) => fail(`Failed to delete ${change.target.resource}`, error)))
+                    }
                     if (change.type !== "delete") {
                       const written = recased ? change.target : target
                       yield* written.environment.files
-                        .write(written.absolute, new TextEncoder().encode(change.content))
+                        .write(FileAccess.ioTarget(written), new TextEncoder().encode(change.content))
                         .pipe(Effect.mapError((error) => fail(`Failed to write ${target.resource}`, error)))
                     }
                     if (moveTarget && recased)
@@ -263,13 +275,14 @@ export const Plugin = {
                 [...updates.values()].flatMap((update) => (update.content === null ? [] : [update.target])),
                 (target) =>
                   Effect.gen(function* () {
-                    const current = yield* FileMutation.readText(target.environment.files, target.absolute).pipe(
+                    const ioPath = FileAccess.ioTarget(target)
+                    const current = yield* FileMutation.readText(target.environment.files, ioPath).pipe(
                       Effect.mapError((error) => fail(`Failed to read ${target.absolute}`, error)),
                     )
                     formatted.set(
                       FileAccess.key(target),
                       (yield* formatter.file(target))
-                        ? yield* FileMutation.syncTextBom(target.environment.files, target.absolute, current.bom).pipe(
+                        ? yield* FileMutation.syncTextBom(target.environment.files, ioPath, current.bom).pipe(
                             Effect.mapError((error) => fail(`Failed to sync ${target.absolute}`, error)),
                           )
                         : current.text,

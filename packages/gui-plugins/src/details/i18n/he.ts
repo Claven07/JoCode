@@ -35,13 +35,13 @@ export default {
   "move.recovery.remove": "מחק את עץ העבודה",
   "mcp.manage": "ניהול שרתי MCP",
   timedOut: "השרת לא הגיב בזמן",
-  "setup.mcp": "הוסף שרת עם OpenCode",
+  "setup.mcp": "הוסף שרת עם JoCode",
   "setup.mcp.prompt":
     "עזור לי להוסיף שרת MCP לתצורה הגלובלית של OpenCode שלי. שאל אותי לאיזה שירות אני רוצה להתחבר, ואז הגדר אותו ובדוק שהוא מתחבר.",
-  "setup.plugins": "הוסף תוסף עם OpenCode",
+  "setup.plugins": "הוסף תוסף עם JoCode",
   "setup.plugins.prompt":
     "עזור לי להוסיף תוסף לתצורה הגלובלית של OpenCode שלי. שאל אותי מה אני רוצה שהוא יעשה, הצע תוסף ואז הוסף אותו.",
-  "setup.skills": "מיומנות חדשה עם OpenCode",
+  "setup.skills": "מיומנות חדשה עם JoCode",
   "setup.skills.prompt":
     "עזור לי לכתוב מיומנות OpenCode חדשה בתצורה הגלובלית שלי. שאל אותי מה היא צריכה ללמד אותך, ואז כתוב את קובץ ה-SKILL.md שלה.",
   changesFailed: "לא ניתן לטעון את השינויים",
@@ -55,7 +55,7 @@ export default {
   "mcp.error.actionLabel": "פרטים עבור {{name}}",
   "mcp.signIn.open": "התחבר ל-{{name}}",
   "mcp.signIn.description":
-    "הדפדפן ייפתח כדי שתוכל להתחבר ל-{{name}}. אם הוא לא יכול לגשת למחשב שמריץ את OpenCode, הדבק למטה את הכתובת שאליה הוא הופנה.",
+    "הדפדפן ייפתח כדי שתוכל להתחבר ל-{{name}}. אם הוא לא יכול לגשת למחשב שמריץ את JoCode, הדבק למטה את הכתובת שאליה הוא הופנה.",
   "mcp.signIn.waiting": "ממתין לאישור…",
   "mcp.signIn.failed": "ההרשאה נכשלה: {{error}}",
   "mcp.signIn.expired": "תוקף ההרשאה פג",

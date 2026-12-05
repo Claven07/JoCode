@@ -386,8 +386,10 @@ export const Plugin = {
         (request) => permission.assert({ ...request, ...Permission.invocation(context) }),
         { discard: true },
       )
+      yield* FileAccess.verifyTarget(target)
+      invocation.cwd = FileAccess.ioTarget(target)
       // Approval can outlive the directory, so validate immediately before spawning.
-      const workdir = yield* Environment.typeFollowing(target.environment.files, target.absolute).pipe(
+      const workdir = yield* Environment.typeFollowing(target.environment.files, invocation.cwd).pipe(
         Effect.catchTag("Environment.NotFound", () =>
           Effect.fail(
             new Error(

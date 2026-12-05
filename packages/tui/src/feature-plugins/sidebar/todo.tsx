@@ -34,6 +34,12 @@ export function SidebarTodo(props: { context: Plugin.Context; sessionID: string 
           </Show>
           <text fg={theme.text.base}>
             <b>Todo</b>
+            <Show when={(list().length <= 2 || view.open) && list().length > 0}>
+              <span style={{ fg: theme.text.muted }}>
+                {" "}
+                ({list().length - remaining()}/{list().length})
+              </span>
+            </Show>
             <Show when={list().length > 2 && !view.open}>
               <span style={{ fg: theme.text.muted }}> ({remaining()} remaining)</span>
             </Show>

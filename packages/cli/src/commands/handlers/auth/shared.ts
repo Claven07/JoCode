@@ -4,7 +4,11 @@ import { Service } from "@opencode/client/effect/service"
 import { ServerConnection } from "../../../services/server-connection"
 import { waitForPlugins } from "../../../services/plugin-startup"
 
-export const location = { directory: process.cwd() }
+export const location = {
+  get directory() {
+    return process.cwd()
+  },
+}
 
 export const createClient = Effect.fn("cli.auth.client")(function* (input: ServerConnection.Args = {}) {
   const server = yield* ServerConnection.resolve(input)

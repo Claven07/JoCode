@@ -7,6 +7,7 @@ import { LocationNotFoundError, InvalidRequestError } from "@opencode/protocol/e
 import { Effect, Layer, Schema } from "effect"
 import { HttpServerRequest } from "effect/http"
 import { HttpApiMiddleware } from "effect/http-api"
+import path from "node:path"
 import { missingSession } from "./handlers/session-error"
 
 export type LocationServices = Layer.Success<ReturnType<(typeof LocationServiceMap.Service)["get"]>>
@@ -72,6 +73,11 @@ function decode(input: string) {
   }
 }
 
+function isValidLocationDirectory(directory: string) {
+  if (!directory || directory.includes("\u0000")) return false
+  return directory.startsWith("/") || path.isAbsolute(directory)
+}
+
 export const layer = Layer.effect(
   LocationMiddleware,
   Effect.gen(function* () {
@@ -79,7 +85,14 @@ export const layer = Layer.effect(
     return LocationMiddleware.of((effect) =>
       Effect.gen(function* () {
         const request = yield* HttpServerRequest.HttpServerRequest
-        return yield* effect.pipe(Effect.provide(locations.get(requestRef(request))), locationErrors)
+        const ref = requestRef(request)
+        if (!isValidLocationDirectory(ref.directory)) {
+          return yield* new LocationNotFoundError({
+            location: { directory: ref.directory },
+            message: `Location not found: ${ref.directory}`,
+          })
+        }
+        return yield* effect.pipe(Effect.provide(locations.get(ref)), locationErrors)
       }),
     )
   }),

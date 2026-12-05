@@ -1023,6 +1023,8 @@ function projectSession(db: DatabaseService, event: SessionEvent.DurableEvent): 
     case SessionEvent.Moved.type:
       return Effect.gen(function* () {
         yield* run(db, event)
+        // Clear any prior session cd so tools in the moved session cannot keep resolving against the old project.
+        yield* SessionCwdStore.write(db, event.data.sessionID, undefined)
         yield* setSession(db, event.data.sessionID, {
           directory: event.data.location.directory,
           path: event.data.subpath,

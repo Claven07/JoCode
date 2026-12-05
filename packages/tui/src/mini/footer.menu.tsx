@@ -242,8 +242,8 @@ export function RunFooterMenu(props: {
           return (
             <box height={1} flexShrink={0} paddingRight={0} flexDirection="row" backgroundColor={background()}>
               {border() ? (
-                <text fg={props.theme().actionFocusedText} bg={background()} wrapMode="none">
-                  {active() ? (props.mono ? ">" : "▌") : " "}
+                <text fg={props.theme().running} bg={background()} wrapMode="none">
+                  {active() ? (props.mono ? ">" : "┃") : " "}
                 </text>
               ) : undefined}
               <box

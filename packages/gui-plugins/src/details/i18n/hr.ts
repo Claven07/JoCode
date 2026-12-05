@@ -35,13 +35,13 @@ export default {
   "move.recovery.remove": "Izbriši radno stablo",
   "mcp.manage": "Upravljaj MCP poslužiteljima",
   timedOut: "Poslužitelj predugo nije odgovarao",
-  "setup.mcp": "Dodaj poslužitelj uz OpenCode",
+  "setup.mcp": "Dodaj poslužitelj uz JoCode",
   "setup.mcp.prompt":
     "Pomozi mi dodati MCP poslužitelj u moju globalnu OpenCode konfiguraciju. Pitaj me koju uslugu želim povezati, zatim je postavi i provjeri povezuje li se.",
-  "setup.plugins": "Dodaj dodatak uz OpenCode",
+  "setup.plugins": "Dodaj dodatak uz JoCode",
   "setup.plugins.prompt":
     "Pomozi mi dodati dodatak u moju globalnu OpenCode konfiguraciju. Pitaj me što želim da radi, predloži dodatak, a zatim ga dodaj.",
-  "setup.skills": "Nova vještina uz OpenCode",
+  "setup.skills": "Nova vještina uz JoCode",
   "setup.skills.prompt":
     "Pomozi mi napisati novu OpenCode vještinu u mojoj globalnoj konfiguraciji. Pitaj me što bi te trebala naučiti, a zatim napiši njezin SKILL.md.",
   changesFailed: "Učitavanje promjena nije uspjelo",
@@ -55,7 +55,7 @@ export default {
   "mcp.error.actionLabel": "Pojedinosti za {{name}}",
   "mcp.signIn.open": "Prijava u {{name}}",
   "mcp.signIn.description":
-    "Otvorit će se preglednik kako biste se mogli prijaviti u {{name}}. Ako ne može pristupiti računalu na kojem radi OpenCode, ispod zalijepite URL na koji je preusmjeren.",
+    "Otvorit će se preglednik kako biste se mogli prijaviti u {{name}}. Ako ne može pristupiti računalu na kojem radi JoCode, ispod zalijepite URL na koji je preusmjeren.",
   "mcp.signIn.waiting": "Čeka se autorizacija…",
   "mcp.signIn.failed": "Autorizacija nije uspjela: {{error}}",
   "mcp.signIn.expired": "Autorizacija je istekla",

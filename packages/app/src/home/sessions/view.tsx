@@ -83,6 +83,11 @@ function isBackgroundOpen(event: MouseEvent) {
 }
 
 export type HomeSessionsViewProps = {
+  hero?: JSX.Element
+  serverLabel?: string
+  serverUrl?: string
+  onOpenSettings?: () => void
+  onAuthenticateServer?: () => void
   language: ReturnType<typeof useLanguage>
   groups: HomeSessionGroup[]
   listView: HomeSessionsListView
@@ -239,43 +244,49 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
       class="min-h-0 min-w-0 flex-1 flex flex-col"
       aria-label={props.language.t("sidebar.project.recentSessions")}
     >
-      <div
-        class="sticky top-0 z-30 shrink-0 bg-v2-background-bg-base pb-1 pt-6 md:pb-3 md:pt-12"
-        onWheel={props.onWheel}
-      >
-        <HomeSessionSearch
-          {...props}
-          showLocations={showLocations()}
-          hoveredSession={hover.sessionID}
-          onHoverSession={(sessionID) => setHover("sessionID", sessionID)}
-        />
-        <Show when={props.groups.length > 0 && props.canCreateSession}>
-          <div class="pointer-events-none absolute right-0 top-[68px] z-20 flex md:top-[108px]">
+      <Show when={props.hero}>{props.hero}</Show>
+      <Show when={props.listView.status !== "error" && props.listView.status !== "unavailable"}>
+        <div class="flex items-center justify-between gap-2 px-1.5 pt-4 pb-1 md:px-3">
+          <h2 class="text-[12px] leading-4 tracking-[0.02em] uppercase text-v2-text-text-faint [font-weight:530]">
+            {props.language.t("sidebar.project.recentSessions")}
+          </h2>
+          <Show when={props.groups.length > 0 && props.canCreateSession}>
             <Button
               data-action="home-new-session"
               variant="ghost-muted"
-              size="normal"
+              size="small"
               icon="edit"
-              class="pointer-events-auto h-7 px-2 [font-weight:530]"
+              class="h-6 px-2 [font-weight:530]"
               onClick={props.onCreateSession}
             >
               {props.language.t("command.session.new")}
             </Button>
-          </div>
-        </Show>
-      </div>
-      <div class="pointer-events-none sticky top-[68px] z-40 h-0 -mr-3 md:top-[108px]">
+          </Show>
+        </div>
+        <div class="sticky top-0 z-30 shrink-0 bg-v2-background-bg-base pt-2 pb-2.5" onWheel={props.onWheel}>
+          <HomeSessionSearch
+            {...props}
+            showLocations={showLocations()}
+            hoveredSession={hover.sessionID}
+            onHoverSession={(sessionID) => setHover("sessionID", sessionID)}
+          />
+        </div>
+      </Show>
+      <div class="pointer-events-none sticky top-[54px] z-40 h-0 -mr-3">
         <div
           ref={props.onSetThumbTrack}
           data-component="home-session-scroll-track"
-          class="relative ml-auto h-[calc(100cqh-68px)] w-3 md:h-[calc(100cqh-108px)]"
+          class="relative ml-auto h-[calc(100cqh-54px)] w-3"
         />
       </div>
       <div
         data-slot="home-sessions-list"
         data-focus-scope
         data-reveal={skeleton() || undefined}
-        class="relative -mr-3 min-h-[calc(100cqh-64px)] md:min-h-[calc(100cqh-96px)]"
+        class="relative -mr-3"
+        classList={{
+          "min-h-[calc(100cqh-54px)]": props.listView.status === "loading" || props.groups.length > 0,
+        }}
         aria-busy={props.listView.status === "loading"}
       >
         <Show when={skeleton()}>
@@ -288,24 +299,44 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
         <Switch>
           <Match when={props.listView.status === "error" && props.listView.failure} keyed>
             {(failure) => (
-              <HomeSessionsUnavailable
-                role="alert"
-                title={props.language.t("home.sessions.load.failed")}
-                description={failureDescription(failure, props.language)}
-                onRetry={props.onRetry}
-                language={props.language}
-              />
+              <div class="pr-3">
+                <HomeSessionsUnavailable
+                  role="alert"
+                  title={props.language.t("home.sessions.load.failed")}
+                  description={failureDescription(failure, props.language)}
+                  onRetry={props.onRetry}
+                  onOpenSettings={props.onOpenSettings}
+                  language={props.language}
+                />
+              </div>
             )}
           </Match>
           <Match when={props.listView.status === "unavailable" && props.listView.reason} keyed>
-            {(reason) => (
-              <HomeSessionsUnavailable
-                role="status"
-                title={props.language.t(UNAVAILABLE_TITLE[reason])}
-                onRetry={reason === "offline" ? props.onRetry : undefined}
-                language={props.language}
-              />
-            )}
+            {(reason) => {
+              const target = props.serverUrl ?? props.serverLabel
+              const description =
+                reason === "auth" && props.serverLabel
+                  ? props.language.t("session.error.signedOut.description", { server: props.serverLabel })
+                  : reason === "offline"
+                    ? target
+                      ? `Could not connect to ${target}. Start the server or update your connection in Settings.`
+                      : "Start the server or check your connection settings."
+                    : undefined
+
+              return (
+                <div class="pr-3">
+                  <HomeSessionsUnavailable
+                    role="status"
+                    title={props.language.t(UNAVAILABLE_TITLE[reason])}
+                    description={description}
+                    onRetry={reason === "offline" ? props.onRetry : undefined}
+                    onAuthenticate={reason === "auth" ? props.onAuthenticateServer : undefined}
+                    onOpenSettings={props.onOpenSettings}
+                    language={props.language}
+                  />
+                </div>
+              )
+            }}
           </Match>
           <Match
             when={
@@ -316,15 +347,17 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
               props.groups.length === 0
             }
           >
-            <div class={`px-2 pt-6 text-[13px] leading-[var(--line-height-compact)] ${HOME_SECTION_LABEL}`}>
+            <div class={`px-2 pt-6 pr-5 text-[13px] leading-[var(--line-height-compact)] ${HOME_SECTION_LABEL}`}>
               {props.searchNoResultsLabel}
             </div>
           </Match>
           <Match when={props.listView.status === "ready" && props.groups.length === 0}>
-            <HomeSessionsEmpty
-              onNewSession={props.canCreateSession ? props.onCreateSession : undefined}
-              language={props.language}
-            />
+            <div class="pr-3">
+              <HomeSessionsEmpty
+                onNewSession={props.canCreateSession ? props.onCreateSession : undefined}
+                language={props.language}
+              />
+            </div>
           </Match>
           <Match when={props.listView.status === "ready"}>
             <div ref={props.onSetContent} class="flex flex-col pt-1 pr-3 pb-16 md:pt-3">
@@ -381,6 +414,24 @@ function failureDescription(failure: HomeSessionsFailure, language: ReturnType<t
   return failure.type === "timeout" ? language.t("home.sessions.load.timeout") : failure.message
 }
 
+function formatSessionAge(timestamp: number | undefined, locale: string) {
+  if (!timestamp) return ""
+  const diffMs = Math.max(0, Date.now() - timestamp)
+  const mins = Math.floor(diffMs / 60_000)
+
+  if (mins < 1) return "now"
+
+  if (mins < 60) return `${mins}m`
+  const hours = Math.floor(mins / 60)
+
+  if (hours < 24) return `${hours}h`
+  const days = Math.floor(hours / 24)
+
+  if (days < 7) return `${days}d`
+
+  return new Date(timestamp).toLocaleDateString(locale, { month: "short", day: "numeric" })
+}
+
 // The project avatar leads the row and never changes; a working session shows its activity ring at the row's trailing
 // edge, as session tabs do. `order-last` moves the ring past the labels from here, so one status subscription serves
 // both, and `ms-auto` pins it to the end even where the labels are `display: contents`.
@@ -388,6 +439,7 @@ function HomeSessionIndicators(props: {
   server: HomeSessionsViewProps["server"]
   isOpenTab: HomeSessionsViewProps["isOpenTab"]
   record: HomeSessionRecord
+  trailing?: string
 }) {
   return (
     <HomeSessionStatusController
@@ -398,7 +450,18 @@ function HomeSessionIndicators(props: {
         <>
           {/* A busy session shows its activity ring instead of the unread dot. */}
           <HomeSessionLeading record={props.record} open={state.open()} unread={state.unread() && !state.loading()} />
-          <Show when={state.loading()}>
+          <Show
+            when={state.loading()}
+            fallback={
+              <Show when={props.trailing}>
+                {(label) => (
+                  <span class="order-last ms-auto shrink-0 pl-3 text-[12px] leading-4 text-v2-text-text-faint tabular-nums">
+                    {label()}
+                  </span>
+                )}
+              </Show>
+            }
+          >
             <ActivityRing class="order-last ms-auto" />
           </Show>
         </>
@@ -452,7 +515,7 @@ function HomeSessionSearch(
             data-component="home-session-search-panel"
             onMouseDown={(event) => event.preventDefault()}
             class={`
-              absolute flex flex-col overflow-hidden rounded-[12px]
+              absolute flex flex-col overflow-hidden rounded-[12px] border border-v2-border-border-base
               bg-v2-background-bg-base shadow-[var(--v2-elevation-floating)]
             `}
             style={{
@@ -655,7 +718,15 @@ function HomeSessionSearchResultRow(
         props.onSearchSelect(props.record, { background: true })
       }}
     >
-      <HomeSessionIndicators server={props.server} isOpenTab={props.isOpenTab} record={props.record} />
+      <HomeSessionIndicators
+        server={props.server}
+        isOpenTab={props.isOpenTab}
+        record={props.record}
+        trailing={formatSessionAge(
+          props.record.session.time.updated ?? props.record.session.time.created,
+          props.language.locale(),
+        )}
+      />
       <div data-slot="home-session-labels" class="flex min-w-0 flex-1 items-center gap-1.5">
         <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} search />
         <Show when={showProjectName()}>
@@ -692,8 +763,8 @@ function HomeSessionGroupHeader(props: {
     <div
       ref={element}
       class={`
-        pointer-events-none sticky top-[68px] flex h-7 min-w-0 items-center justify-between
-        bg-v2-background-bg-base ps-1.5 md:ps-3 md:top-[108px]
+        pointer-events-none sticky top-[54px] flex h-7 min-w-0 items-center justify-between
+        bg-v2-background-bg-base ps-1.5 md:ps-3
       `}
       classList={{ "home-session-group-header z-[5]": !!props.elevated, "z-10": !props.elevated }}
     >
@@ -807,12 +878,12 @@ function HomeSessionRow(
           aria-haspopup="menu"
           aria-expanded={!!menu()}
           class={`
-            flex h-10 min-w-0 w-full flex-1 shrink-0 cursor-default items-center rounded-[6px] border-0
-            bg-transparent py-3 ps-1.5 pe-3 md:ps-3 text-start text-v2-text-text-muted [font-weight:530]
+            flex h-10 min-w-0 w-full flex-1 shrink-0 cursor-default items-center gap-2 rounded-[6px] border-0
+            bg-transparent py-2 ps-1.5 pe-3 md:ps-3 text-start text-v2-text-text-muted [font-weight:530]
             transition-[background-color,color,box-shadow] duration-[120ms] ease-in-out
-            hover:bg-v2-overlay-simple-overlay-hover
+            hover:bg-v2-background-bg-layer-01
           `}
-          classList={{ "gap-1.5": props.desktop, "gap-2": !props.desktop, "md:pe-10": SHOW_HOME_SESSION_ARCHIVE }}
+          classList={{ "md:pe-10": SHOW_HOME_SESSION_ARCHIVE }}
           onMouseDown={(event) => {
             if (event.button === 1) event.preventDefault()
           }}
@@ -865,7 +936,15 @@ function HomeSessionRow(
             props.onOpenSession(props.record.session, { background: true })
           }}
         >
-          <HomeSessionIndicators server={props.server} isOpenTab={props.isOpenTab} record={props.record} />
+          <HomeSessionIndicators
+            server={props.server}
+            isOpenTab={props.isOpenTab}
+            record={props.record}
+            trailing={formatSessionAge(
+              props.record.session.time.updated ?? props.record.session.time.created,
+              props.language.locale(),
+            )}
+          />
           <div
             data-slot="home-session-labels"
             class="min-w-0 flex-1 items-center gap-1.5"
@@ -1046,26 +1125,17 @@ function HomeSessionProjectName(props: { name: string; search?: boolean }) {
 
 function HomeSessionsEmpty(props: { onNewSession?: () => void; language: ReturnType<typeof useLanguage> }) {
   return (
-    <div class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center">
-      <div
-        class={`
-          shrink-0 text-[13px] leading-text-compact tracking-[-0.04px]
-          text-v2-text-text-base [font-weight:530]
-        `}
-      >
-        {props.language.t("home.sessions.empty")}
+    <div class="mt-2 flex flex-col items-start gap-3 rounded-[10px] border border-v2-border-border-muted bg-v2-background-bg-layer-01/50 px-5 py-6">
+      <div class="flex items-center gap-2 text-[14px] leading-5 tracking-[-0.01em] text-v2-text-text-base [font-weight:530]">
+        <Icon name="edit" class="shrink-0 text-v2-icon-icon-muted" />
+        <span>{props.language.t("home.sessions.empty")}</span>
       </div>
-      <p
-        class={`
-          mb-1 text-center text-[13px] leading-5 tracking-[-0.04px]
-          text-v2-text-text-muted [font-weight:440]
-        `}
-      >
+      <p class="text-[13px] leading-5 text-v2-text-text-muted [font-weight:440]">
         {props.language.t("home.sessions.empty.description")}
       </p>
       <Show when={props.onNewSession}>
         {(onNewSession) => (
-          <Button data-action="home-new-session" variant="neutral" size="normal" icon="edit" onClick={onNewSession()}>
+          <Button data-action="home-new-session" variant="secondary" size="normal" icon="edit" onClick={onNewSession()}>
             {props.language.t("command.session.new")}
           </Button>
         )}
@@ -1080,28 +1150,49 @@ function HomeSessionsUnavailable(props: {
   title: string
   description?: string
   onRetry?: () => void
+  onAuthenticate?: () => void
+  onOpenSettings?: () => void
   language: ReturnType<typeof useLanguage>
 }) {
   return (
     <div
       data-component="home-sessions-unavailable"
       role={props.role}
-      class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center"
+      class="mt-2 flex flex-col items-start gap-4 rounded-[10px] border border-v2-border-border-base bg-v2-background-bg-layer-01 px-5 py-5"
     >
-      <div class="shrink-0 text-[13px] leading-text-compact tracking-[-0.04px] text-v2-text-text-base [font-weight:530]">
-        {props.title}
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2 text-[14px] leading-5 tracking-[-0.01em] text-v2-text-text-base [font-weight:530]">
+          <Icon name="warning" class="shrink-0 text-v2-state-fg-warning" />
+          <span>{props.title}</span>
+        </div>
+        <Show when={props.description}>
+          <p class="text-[13px] leading-5 text-v2-text-text-muted [font-weight:440]">{props.description}</p>
+        </Show>
       </div>
-      <Show when={props.description}>
-        <p class="mb-1 text-center text-[13px] leading-5 tracking-[-0.04px] text-v2-text-text-muted [font-weight:440]">
-          {props.description}
-        </p>
-      </Show>
-      <Show when={props.onRetry}>
-        {(onRetry) => (
-          <Button variant="neutral" size="normal" onClick={onRetry()}>
-            {props.language.t("common.retry")}
-          </Button>
-        )}
+      <Show when={props.onRetry || props.onAuthenticate || props.onOpenSettings}>
+        <div class="flex flex-wrap items-center gap-2">
+          <Show when={props.onAuthenticate}>
+            {(onAuthenticate) => (
+              <Button variant="primary" size="normal" onClick={onAuthenticate()}>
+                {props.language.t("server.action.authenticate")}
+              </Button>
+            )}
+          </Show>
+          <Show when={props.onRetry}>
+            {(onRetry) => (
+              <Button variant={props.onAuthenticate ? "secondary" : "primary"} size="normal" onClick={onRetry()}>
+                {props.language.t("common.retry")}
+              </Button>
+            )}
+          </Show>
+          <Show when={props.onOpenSettings}>
+            {(onOpenSettings) => (
+              <Button variant="secondary" size="normal" icon="settings-gear" onClick={onOpenSettings()}>
+                {props.language.t("sidebar.settings")}
+              </Button>
+            )}
+          </Show>
+        </div>
       </Show>
     </div>
   )
@@ -1115,19 +1206,22 @@ function HomeSessionSkeleton(props: { visible: boolean; showProjectName: boolean
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 top-0 pt-1 pr-3 md:pt-3"
     >
-      <div class="h-7" />
+      <div class="flex h-7 items-center ps-1.5 md:ps-3">
+        <span class="h-3 w-14 rounded-[4px] bg-v2-background-bg-layer-03" />
+      </div>
       <div class="flex min-w-0 flex-col gap-px pt-2 md:pt-4">
         <For each={HOME_SESSION_PLACEHOLDER_WIDTHS}>
           {(width) => (
             <div
-              class="flex h-10 min-w-0 items-center ps-1.5 pe-3 md:ps-3 md:pe-10"
-              classList={{ "gap-1.5": props.desktop, "gap-2": !props.desktop, "max-md:h-12": props.showProjectName }}
+              class="flex h-10 min-w-0 items-center gap-2 ps-1.5 pe-3 md:ps-3"
+              classList={{ "max-md:h-12": props.showProjectName }}
             >
-              <span class="size-4 shrink-0 rounded-[4px] bg-v2-background-bg-layer-02" />
-              <span class="h-2 rounded-full bg-v2-background-bg-layer-02" style={{ width: `${width}%` }} />
+              <span class="size-4 shrink-0 rounded-[4px] bg-v2-background-bg-layer-03" />
+              <span class="h-3 rounded-[4px] bg-v2-background-bg-layer-03/80" style={{ width: `${width}%` }} />
               <Show when={props.showProjectName}>
-                <span class="h-2 w-16 shrink-0 rounded-full bg-v2-background-bg-layer-01" />
+                <span class="h-2.5 w-16 shrink-0 rounded-[4px] bg-v2-background-bg-layer-02" />
               </Show>
+              <span class="ms-auto h-2.5 w-7 shrink-0 rounded-[4px] bg-v2-background-bg-layer-02" />
             </div>
           )}
         </For>

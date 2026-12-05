@@ -83,6 +83,9 @@ export function createNewSessionComposerAdapter(props: {
   submitted: () => void
   mcp: DraftMcpControls
   start: NewSessionStartStore
+  beforeStart?: () => void
+  preserveDraft?: boolean
+  onSelectProject?: (directory: string, serverKey: string, worktree?: string) => void
 }) {
   const prompt = useComposerState()
   const state = prompt.capture()
@@ -103,6 +106,7 @@ export function createNewSessionComposerAdapter(props: {
     working: () => false,
     submitted: props.submitted,
     start(selection, submission, message) {
+      props.beforeStart?.()
       const projectDirectory = props.root()
       const worktree = props.worktree()
       const directory = worktree === "main" ? projectDirectory : worktree
@@ -244,7 +248,7 @@ export function createNewSessionComposerAdapter(props: {
                     { dir: base64Encode(effect.directory), id: effect.sessionID },
                     { server: server.key, scope: serverSDK.scope },
                   ),
-                  { preserveDraft: true },
+                  { preserveDraft: props.preserveDraft ?? true },
                 )
               })
 
@@ -299,7 +303,11 @@ export function createNewSessionComposerAdapter(props: {
 
   return {
     adapter,
-    project: createComposerProjectControls({ draftId: props.draftID, worktree: props.worktree }),
+    project: createComposerProjectControls({
+      draftId: props.draftID,
+      worktree: props.worktree,
+      onSelect: props.onSelectProject,
+    }),
     model,
     ready: prompt.ready,
   }

@@ -1,7 +1,7 @@
 import { createStore } from "solid-js/store"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
 import { Portal, useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
-import type { TextareaRenderable } from "@opentui/core"
+import { TextAttributes, type TextareaRenderable } from "@opentui/core"
 import { useTheme, useThemes } from "../../context/theme"
 import type { PermissionReply, PermissionRequest } from "@opencode/client"
 import { SplitBorder } from "../../ui/border"
@@ -179,6 +179,9 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
               </Show>
             ) : (
               <box paddingLeft={1}>
+                <Show when={props.request.action === "shell" || props.request.action === "bash"}>
+                  <text fg={theme.text.muted}>Runs directly under your OS account without OS-level sandboxing</text>
+                </Show>
                 <For each={current.lines}>
                   {(line) => (
                     <text
@@ -201,7 +204,9 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
             <box flexDirection="column" gap={0}>
               <box flexDirection="row" gap={1} flexShrink={0}>
                 <text fg={theme.text.feedback.warning.base}>{"△"}</text>
-                <text fg={theme.text.base}>Permission required</text>
+                <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
+                  Permission required
+                </text>
               </box>
               <Show when={props.request.action !== "shell" && current.title}>
                 <box flexDirection="row" gap={1} paddingLeft={2} flexShrink={0}>
@@ -325,7 +330,7 @@ function RejectPrompt(props: {
           <text fg={theme.text.base}>Reject permission</text>
         </box>
         <box paddingLeft={1}>
-          <text fg={theme.text.muted}>Tell OpenCode what to do differently</text>
+          <text fg={theme.text.muted}>Tell JoCode what to do differently</text>
         </box>
       </box>
       <box
@@ -509,7 +514,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
       }))}
       backgroundColor={theme.background.raised.base}
       border={["left"]}
-      borderColor={theme.background.action.primary.focused}
+      borderColor={props.escapeKey === "reject" ? theme.text.feedback.warning.base : theme.hue.accent[400]}
       customBorderChars={SplitBorder.customBorderChars}
       {...(store.expanded
         ? { top: dimensions().height * -1 + 1, bottom: 1, left: 2, right: 2, position: "absolute" }
@@ -528,7 +533,9 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
           fallback={
             <box flexDirection="row" gap={1} paddingLeft={1} flexShrink={0}>
               <text fg={theme.text.feedback.warning.base}>{"△"}</text>
-              <text fg={theme.text.base}>{props.title}</text>
+              <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
+                {props.title}
+              </text>
             </box>
           }
         >
@@ -546,7 +553,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
         paddingLeft={2}
         paddingRight={3}
         paddingBottom={1}
-        backgroundColor={theme.decrease(theme.background.raised.base)}
+        backgroundColor={theme.background.raised.high}
         justifyContent={narrow() ? "flex-start" : "space-between"}
         alignItems={narrow() ? "flex-start" : "center"}
       >
@@ -588,6 +595,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
               >
                 <text
                   fg={option === store.selected ? theme.text.action.primary.focused : theme.text.action.primary.base}
+                  attributes={option === store.selected ? TextAttributes.BOLD : undefined}
                 >
                   {props.options[option]}
                 </text>

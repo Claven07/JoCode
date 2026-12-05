@@ -43,6 +43,7 @@ export function WindowsAppMenu(props: {
     desktopMenuWithPlugins(
       (menu.items ?? [])
         .filter((entry) => desktopMenuVisible(entry, "windows"))
+        .filter((entry) => entry.type === "separator" || entry.labelKey !== "desktop.menu.supportForum")
         .map((entry) => ({ key: desktopMenuKey(entry), entry })),
       menubar?.items().filter((item) => item.menu === menu.id) ?? [],
     )
@@ -85,7 +86,16 @@ export function WindowsAppMenu(props: {
       return
     }
 
-    if (entry.href) props.platform.openExternal(entry.href)
+    if (entry.href) {
+      const href =
+        entry.labelKey === "desktop.menu.documentation"
+          ? "https://github.com/Claven07/JoCode#readme"
+          : entry.labelKey === "desktop.menu.shareFeedback" || entry.labelKey === "desktop.menu.reportBug"
+            ? "https://github.com/Claven07/JoCode/issues/new"
+            : entry.href
+
+      props.platform.openExternal(href)
+    }
   }
 
   onMount(() => {
@@ -116,7 +126,7 @@ export function WindowsAppMenu(props: {
           variant="ghost-muted"
           size="large"
           icon={<Icon name="menu" />}
-          aria-label={language.t("desktop.menu.ariaLabel")}
+          aria-label={language.t("app.menu.ariaLabel")}
           onPointerDown={rememberFocus}
           onKeyDown={rememberFocus}
         />
@@ -124,7 +134,7 @@ export function WindowsAppMenu(props: {
       <Menu.Portal>
         <Menu.Content class="desktop-app-menu">
           <Menu.Group>
-            <Menu.GroupLabel class="desktop-app-menu-heading">OpenCode</Menu.GroupLabel>
+            <Menu.GroupLabel class="desktop-app-menu-heading">JoCode</Menu.GroupLabel>
             <For each={DESKTOP_MENU.filter((menu) => desktopMenuVisible(menu, "windows"))}>
               {(menu) => (
                 <DesktopMenuSubmenu label={language.t(menu.labelKey)}>
@@ -146,7 +156,13 @@ export function WindowsAppMenu(props: {
 
                       // Plain accessors rather than conditional JSX expressions, which compile to memos created
                       // where the menu reads the prop, possibly outside this owner.
-                      const label = () => (entry.labelKey ? language.t(entry.labelKey) : "")
+                      const label = () => {
+                        if (!entry.labelKey) return ""
+
+                        return entry.labelKey === "desktop.menu.documentation"
+                          ? language.t("app.menu.documentation")
+                          : language.t(entry.labelKey)
+                      }
 
                       const keybind = () =>
                         entry.command ? props.command.keybind(entry.command) : entry.accelerator?.windows

@@ -1,23 +1,55 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import type { Plugin } from "vite"
 import manifest from "./manifest.json" with { type: "json" }
+
+function mimeType(name: string) {
+  if (name.endsWith(".ico")) return "image/x-icon"
+
+  if (name.endsWith(".svg")) return "image/svg+xml"
+
+  return "image/png"
+}
+
+function resolvePublicAssetStubs() {
+  const publicDir = new URL("./public/", import.meta.url)
+
+  return readdirSync(publicDir, { withFileTypes: true }).flatMap((entry) => {
+    if (!entry.isFile() || !/\.(?:ico|png|svg)$/.test(entry.name)) return []
+    const stubUrl = new URL(entry.name, publicDir)
+
+    if (statSync(stubUrl).size > 256) return []
+    const target = readFileSync(stubUrl, "utf8").trim()
+
+    if (!target.startsWith("../../ui/src/assets/")) return []
+    const targetUrl = new URL(target, publicDir)
+
+    if (!existsSync(targetUrl)) return []
+
+    return [{ fileName: entry.name, source: readFileSync(targetUrl), type: mimeType(entry.name) }]
+  })
+}
 
 export function icons(channel: string): Plugin {
   const selected = channel === "beta" || channel === "prod" ? channel : "dev"
   const prefix = `icons/${selected}`
+  const iconRoot = selected === "prod" ? "../ui/src/assets/favicon/" : `./channel-icons/${selected}/`
 
   const iconFiles = [
-    ...Object.entries({
-      "favicon.ico": "icon.ico",
-      "apple-touch-icon.png": "ios/AppIcon-60x60@3x.png",
-      "web-app-manifest-192x192.png": "android/mipmap-xxxhdpi/ic_launcher.png",
-      "web-app-manifest-512x512.png": "icon.png",
-    }).map(([name, source]) => ({
+    ...[
+      "favicon.ico",
+      "favicon.svg",
+      "favicon-96x96.png",
+      "apple-touch-icon.png",
+      "web-app-manifest-192x192.png",
+      "web-app-manifest-512x512.png",
+    ].map((name) => ({
       fileName: `${prefix}/${name}`,
-      source: readFileSync(new URL(`../desktop/icons/${selected}/${source}`, import.meta.url)),
-      type: name.endsWith(".ico") ? "image/x-icon" : "image/png",
+      source: readFileSync(new URL(`${iconRoot}${name}`, import.meta.url)),
+      type: mimeType(name),
     })),
   ]
+
+  const publicStubs = resolvePublicAssetStubs()
 
   // Vite's resolved `base`, such as `/opencode/` for `vite build --base=/opencode/`.
   let base = "/"
@@ -34,7 +66,7 @@ export function icons(channel: string): Plugin {
     type: "application/manifest+json",
   })
 
-  const files = () => [...iconFiles, webManifest()]
+  const files = () => [...iconFiles, ...publicStubs, webManifest()]
 
   return {
     name: "opencode-app:icons",

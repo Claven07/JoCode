@@ -91,7 +91,7 @@ export function PromptMetadataRow(props: {
                   </text>
                   <text
                     flexShrink={0}
-                    fg={fade(theme.text.feedback.warning.base, props.variantAlpha)}
+                    fg={fade(theme.hue?.accent?.[400] ?? theme.text.base, props.variantAlpha)}
                     attributes={TextAttributes.BOLD}
                   >
                     {variant()}

@@ -16,6 +16,17 @@ export type AttachmentDestination = {
   upload: (file: File, report: (loaded: number) => void, signal: AbortSignal) => Promise<string>
 }
 
+export function sanitizeUploadFilename(name: string) {
+  const leaf =
+    name
+      .replaceAll("\u0000", "")
+      .split(/[\\/]+/)
+      .filter((segment) => segment.length > 0 && segment !== "." && segment !== "..")
+      .pop() ?? ""
+
+  return leaf || "upload"
+}
+
 export function useAttachmentDestination(controls: Accessor<ComposerControls>) {
   const server = useServer()
   const sdk = useServerSDK()
@@ -33,7 +44,7 @@ export function useAttachmentDestination(controls: Accessor<ComposerControls>) {
       const written = await api.experimental.file.write(
         {
           location: { directory: location().directory },
-          path: `${info.paths.tmp}/uploads/${uuid()}/${file.name}`,
+          path: `${info.paths.tmp}/uploads/${uuid()}/${sanitizeUploadFilename(file.name)}`,
           payload: file,
         },
         { signal },

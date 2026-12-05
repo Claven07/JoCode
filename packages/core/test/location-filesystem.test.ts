@@ -9,11 +9,12 @@ import { FileSystem } from "@opencode/core/filesystem"
 import { Location } from "@opencode/core/location"
 import { AbsolutePath, RelativePath } from "@opencode/core/schema"
 import { Workspace } from "@opencode/core/workspace"
+import { Global } from "@opencode/util/global"
 import { location } from "./fixture/location"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { it } from "./lib/effect"
 
-const provide = (directory: string, workspaceID?: Workspace.ID) =>
+const provide = (directory: string, workspaceID?: Workspace.ID, tmp?: string) =>
   Effect.provide(
     LayerNode.compile(FileSystem.node, {
       replacements: [
@@ -23,6 +24,7 @@ const provide = (directory: string, workspaceID?: Workspace.ID) =>
             Location.Service.of(location({ directory: AbsolutePath.make(directory), workspaceID })),
           ),
         ),
+        ...(tmp ? [Global.node.replace(Global.layerWith({ tmp }))] : []),
       ],
     }),
   )
@@ -394,5 +396,67 @@ describe("FileSystem", () => {
           expect(yield* Effect.flip(service.list({ path: "src/hello.txt" }))).toBeInstanceOf(FileSystem.NotFoundError)
         }).pipe(Effect.provide(layer))
       }),
+  )
+
+  it.live("rejects files, invalid location paths, external writes, and symlink escapes cleanly", () =>
+    withTmp((directory) =>
+      Effect.gen(function* () {
+        const current = path.join(directory, "current")
+        const otherProject = path.join(directory, "other-project")
+        const outside = path.join(directory, "outside")
+        const tmpRoot = path.join(directory, "tmp")
+        const regularFile = path.join(directory, "not-a-dir.txt")
+        yield* Effect.promise(async () => {
+          await fs.mkdir(current)
+          await fs.mkdir(otherProject)
+          await fs.mkdir(outside)
+          await fs.mkdir(tmpRoot)
+          await fs.writeFile(regularFile, "file-secret")
+          await fs.symlink(outside, path.join(current, "escape-dir"), process.platform === "win32" ? "junction" : "dir")
+          await fs.symlink(outside, path.join(tmpRoot, "tmp-escape"), process.platform === "win32" ? "junction" : "dir")
+        })
+
+        // Regular file or NUL byte as Location directory fails boot cleanly
+        for (const badDir of [regularFile, `${current}\u0000sub`]) {
+          const boot = yield* FileSystem.Service.pipe(provide(badDir), Effect.exit)
+          expect(Exit.isFailure(boot)).toBe(true)
+          if (Exit.isFailure(boot)) {
+            expect(Cause.findErrorOption(boot.cause)).toMatchObject({
+              _tag: "Some",
+              value: { _tag: "FileSystem.DirectoryNotFoundError" },
+            })
+          }
+        }
+
+        yield* Effect.gen(function* () {
+          const filesystem = yield* FileSystem.Service
+
+          // list rejects NUL bytes cleanly rather than throwing a defect
+          expect(yield* Effect.flip(filesystem.list({ path: "bad\u0000" }))).toBeInstanceOf(FileSystem.NotFoundError)
+
+          // write permits location and configured tmpRoot, while blocking other projects, external paths, and symlink escapes
+          const inside = yield* filesystem.write({ path: "nested/ok.txt", data: new TextEncoder().encode("ok") })
+          expect(inside.path).toBe(AbsolutePath.make(path.join(current, "nested", "ok.txt")))
+
+          const staged = yield* filesystem.write({
+            path: path.join(tmpRoot, "uploads", "att.txt"),
+            data: new TextEncoder().encode("staged"),
+          })
+          expect(staged.path).toBe(AbsolutePath.make(path.join(tmpRoot, "uploads", "att.txt")))
+
+          for (const badWrite of [
+            "../outside/pwn.txt",
+            path.join(otherProject, "pwn.txt"),
+            path.join(current, "escape-dir", "pwn.txt"),
+            path.join(tmpRoot, "tmp-escape", "pwn.txt"),
+            ".",
+            "bad\u0000.txt",
+          ]) {
+            const err = yield* Effect.flip(filesystem.write({ path: badWrite, data: new TextEncoder().encode("x") }))
+            expect(err).toBeInstanceOf(FileSystem.WriteForbiddenError)
+          }
+        }).pipe(provide(current, undefined, tmpRoot))
+      }),
+    ),
   )
 })

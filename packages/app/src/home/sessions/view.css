@@ -93,11 +93,7 @@
   outline-offset: -2px;
 }
 
-/* Keyboard focus scrolls a row clear of the sticky search and its 28px date header (from 68/108px), with 4px to spare. */
+/* Keyboard focus scrolls a row clear of the sticky search and its 28px date header (54px), with 8px to spare. */
 [data-component="home-session-row"] {
-  scroll-margin-top: 100px;
-
-  @media (width >= 48rem) {
-    scroll-margin-top: 140px;
-  }
+  scroll-margin-top: 90px;
 }

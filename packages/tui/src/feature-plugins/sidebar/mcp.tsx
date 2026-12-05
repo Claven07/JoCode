@@ -38,6 +38,12 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
           </Show>
           <text fg={theme.text.base}>
             <b>MCP</b>
+            <Show when={view.open && list().length > 0}>
+              <span style={{ fg: theme.text.muted }}>
+                {" "}
+                ({on()}/{list().length})
+              </span>
+            </Show>
             <Show when={!view.open}>
               <span style={{ fg: theme.text.muted }}>
                 {" "}

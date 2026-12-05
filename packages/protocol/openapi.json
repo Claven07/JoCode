@@ -9925,6 +9925,16 @@
               }
             }
           },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorEncoded"
+                }
+              }
+            }
+          },
           "404": {
             "description": "LocationNotFoundError",
             "content": {
@@ -9946,7 +9956,7 @@
             }
           }
         },
-        "description": "Write the raw request body to an absolute path or a path relative to the requested location, creating parent directories, and return the resolved absolute path. Unlike read, the target is not confined to the location. Experimental: may change without compatibility guarantees.",
+        "description": "Write the raw request body inside the requested location or temporary staging directory, creating parent directories, and return the resolved absolute path. Paths outside those boundaries (including via symlinks or junctions) are rejected. Experimental: may change without compatibility guarantees.",
         "summary": "Write file",
         "requestBody": {
           "content": {

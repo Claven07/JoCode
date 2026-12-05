@@ -36,6 +36,7 @@ import {
   createDraftComposerState,
   createMemoryComposerState,
   type ComposerState,
+  type Prompt,
   type PromptModel,
 } from "@/composer/state"
 import { appendPrompt, promptLength } from "@/composer/prompt-parts"
@@ -661,6 +662,35 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
           }),
         )
       },
+      /** Stages a draft tab into store memory at submit time so Launchpad promotes without leaving idle draft tabs. */
+      stageDraft(draft: Omit<DraftTab, "type"> & { prompt?: Prompt; model?: PromptModel }) {
+        const existing = store.find((item) => item.type === "draft" && item.draftID === draft.draftID)
+
+        if (existing && existing.type === "draft") return existing
+
+        const tab: DraftTab = {
+          type: "draft",
+          draftID: draft.draftID,
+          server: draft.server,
+          directory: draft.directory,
+          worktree: draft.worktree,
+          branch: draft.branch,
+        }
+        memory.ensure(tabKey(tab), "prompt", () => {
+          const state = createDraftComposerState(draft.draftID, { model: draft.model })
+
+          if (draft.prompt) state.set(draft.prompt, promptLength(draft.prompt))
+
+          return state
+        })
+        setStore(
+          produce((tabs) => {
+            tabs.push(tab)
+          }),
+        )
+
+        return tab
+      },
       pendingSession(server: ServerConnection.Key, sessionID: string): PendingSession | undefined {
         return pendingPromotion(promotion(), tabKey({ type: "session", server, sessionId: sessionID }))
       },
@@ -688,7 +718,8 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
             return
           }
 
-          const active = location.pathname === "/new-session" && location.query.draftId === draftID
+          const active =
+            location.pathname === "/" || (location.pathname === "/new-session" && location.query.draftId === draftID)
           setStore(
             produce((tabs) => {
               tabs[index] = next

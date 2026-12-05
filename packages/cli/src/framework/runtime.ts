@@ -1,11 +1,12 @@
-import { Effect, FileSystem, Scope } from "effect"
+import { Effect, FileSystem, Option, Scope } from "effect"
 import { Command } from "effect/cli"
-import { PrintLogs } from "../commands/commands"
+import { PrintLogs, WorkingDirectory } from "../commands/commands"
 import { Spec } from "./spec"
 import { Global } from "@opencode/util/global"
 import { Updater } from "../services/updater"
 import { Config } from "../config"
 import { Npm } from "@opencode/util/npm"
+import { enterDirectory } from "../util/directory"
 
 export type Input<Value> =
   Value extends Spec.Node<infer _Name, infer Command, infer _Commands>
@@ -82,7 +83,7 @@ export function handlers<const Root extends Spec.Any>(root: Root, handlers: Hand
 }
 
 export function run(commands: Spec.Any, handlers: ReadonlyArray<LazyHandler>, options: { readonly version: string }) {
-  return Command.run(provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs])), options) as Effect.Effect<
+  return Command.run(provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs, WorkingDirectory])), options) as Effect.Effect<
     void,
     unknown,
     Command.Environment
@@ -96,6 +97,8 @@ function provide(node: Spec.Any, handlers: ReadonlyArray<LazyHandler>): Provided
         Command.withHandler((input) =>
           Effect.gen(function* () {
             if (yield* PrintLogs) process.env.OPENCODE_PRINT_LOGS = "1"
+            const cwd = yield* WorkingDirectory
+            if (Option.isSome(cwd)) yield* enterDirectory(cwd.value, { commandPath: [node.name] })
             const module = yield* Effect.promise(handler.load)
             return yield* module.default(input)
           }),

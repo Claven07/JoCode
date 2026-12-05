@@ -1691,7 +1691,7 @@ export function Session(props: {
                   visible: showScrollbar(),
                   trackOptions: {
                     backgroundColor: theme.decrease(theme.background.raised.base),
-                    foregroundColor: theme.border.base,
+                    foregroundColor: theme.scrollbar.base,
                   },
                 }}
                 stickyScroll={!navigationMessage() && !navigationSlack()}
@@ -2219,7 +2219,12 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
       <AssistantRetry retry={props.message.retry} />
       <box paddingLeft={3} marginTop={props.message.retry || (props.message.error && !interrupted()) ? 1 : 0}>
         <text>
-          <span style={{ fg: props.message.error ? theme.text.muted : local.agent.color(props.message.agent) }}>
+          <span
+            style={{
+              fg: props.message.error ? theme.text.muted : local.agent.color(props.message.agent),
+              bold: !props.message.error,
+            }}
+          >
             {Locale.titlecase(props.message.agent)}
           </span>
           <Show when={ctx.terminal.width >= 28}>
@@ -2550,9 +2555,7 @@ function UserMessage(props: { message: SessionMessageUser }) {
         : [],
     ),
   )
-  const themes = useThemes()
   const theme = useTheme()
-  const mode = themes.mode
   const [hover, setHover] = createSignal(false)
   const color = createMemo(() => local.agent.color(data.session.get(ctx.sessionID)?.agent ?? "build"))
   const delivery = createMemo(() => ctx.pendingDelivery(props.message.id))
@@ -2621,14 +2624,14 @@ function UserMessage(props: { message: SessionMessageUser }) {
                   <text fg={theme.text.base}>
                     <span
                       style={{
-                        bg: theme.hue.accent[mode() === "light" ? 300 : 200],
-                        fg: theme.background.raised.base,
+                        bg: theme.hue.accent[700],
+                        fg: theme.hue.accent[400],
                         bold: true,
                       }}
                     >
                       {" skill "}
                     </span>
-                    <span style={{ bg: theme.decrease(theme.background.raised.base), fg: theme.text.muted }}>
+                    <span style={{ bg: theme.background.raised.high, fg: theme.text.base }}>
                       {` ${skill.name} `}
                     </span>
                   </text>
@@ -2645,14 +2648,14 @@ function UserMessage(props: { message: SessionMessageUser }) {
                     <text fg={theme.text.base}>
                       <span
                         style={{
-                          bg: theme.hue.accent[mode() === "light" ? 300 : 200],
-                          fg: theme.background.raised.base,
+                          bg: theme.hue.accent[700],
+                          fg: theme.hue.accent[400],
                           bold: true,
                         }}
                       >
                         {` ${label} `}
                       </span>
-                      <span style={{ bg: theme.decrease(theme.background.raised.base), fg: theme.text.muted }}>
+                      <span style={{ bg: theme.background.raised.high, fg: theme.text.base }}>
                         {" "}
                         {file.name ?? (file.source.type === "uri" ? file.source.uri : "attachment")}{" "}
                       </span>
@@ -2701,28 +2704,38 @@ function QueuedPromptDock(props: { prompts: { id: string; text: string }[]; onOp
   )
 }
 
-function freeLimitReset(delay: number | undefined, base: number) {
-  if (delay === undefined || !Number.isFinite(delay) || delay < 0 || delay > 7 * 86_400_000 || !Number.isFinite(base))
-    return
-  const at = base + delay
-  if (Number.isNaN(new Date(at).getTime())) return
+function formatResetTime(at: number) {
+  if (!Number.isFinite(at) || Number.isNaN(new Date(at).getTime())) return undefined
   const now = Date.now()
   return new Date(at).toDateString() === new Date(now).toDateString() && at - now < 86_400_000
     ? Locale.time(at)
     : Locale.datetime(at)
 }
 
+function freeLimitReset(delay: number | undefined, base: number) {
+  if (delay === undefined || !Number.isFinite(delay) || delay < 0 || delay > 7 * 86_400_000 || !Number.isFinite(base))
+    return
+  return formatResetTime(base + delay)
+}
+
 function FreeLimitNotice(props: { message: Pick<SessionMessageAssistant, "error" | "time"> }) {
   const theme = useTheme()
-  const reset = createMemo(() =>
-    freeLimitReset(props.message.error?.retryAfterMs, props.message.time.completed ?? props.message.time.created),
-  )
+  const reset = createMemo(() => {
+    const base = props.message.time.completed ?? props.message.time.created
+    const fromRetry = freeLimitReset(props.message.error?.retryAfterMs, base)
+    if (fromRetry) return fromRetry
+    const rawBody = props.message.error?.response?.body ?? ""
+    const at = Date.parse(/"resetsAt"\s*:\s*"([^"]+)"/.exec(rawBody)?.[1] ?? "")
+    return Number.isNaN(at) ? undefined : formatResetTime(at)
+  })
   return (
     <box paddingLeft={3} flexDirection="column">
-      <text fg={theme.text.muted}>You've used today's free messages.{reset() ? ` They reset at ${reset()}.` : ""}</text>
       <text fg={theme.text.muted}>
-        Upgrade to OpenCode Go → <span style={{ fg: theme.text.base }}>/connect</span> · Switch model →{" "}
-        <span style={{ fg: theme.text.base }}>/models</span>
+        Provider free quota exhausted.{reset() ? ` Expected reset at ${reset()}.` : ""}
+      </text>
+      <text fg={theme.text.muted}>
+        Switch model or provider → <span style={{ fg: theme.text.base }}>/models</span> · Connect a provider →{" "}
+        <span style={{ fg: theme.text.base }}>/connect</span>
       </text>
     </box>
   )
@@ -3064,9 +3077,12 @@ function InlineTool(props: {
 
 function StatusBadge(props: { children: string; raised?: boolean }) {
   const theme = useTheme()
-  const background = () => (props.raised ? theme.background.raised.base : theme.background.base)
   return (
-    <text flexShrink={0} bg={theme.decrease(background())} fg={theme.text.muted}>
+    <text
+      flexShrink={0}
+      bg={props.raised ? theme.background.raised.high : theme.background.raised.base}
+      fg={theme.text.muted}
+    >
       {" "}
       {props.children}{" "}
     </text>
@@ -3106,7 +3122,15 @@ function BlockTool(props: BlockToolProps) {
       gap={1}
       backgroundColor={hover() ? theme.decrease(background()) : background()}
       customBorderChars={SplitBorder.customBorderChars}
-      borderColor={theme.background.base}
+      borderColor={
+        permission()
+          ? theme.text.feedback.warning.base
+          : error()
+            ? (props.errorColor ?? theme.text.feedback.error.base)
+            : hover()
+              ? theme.hue.accent[400]
+              : theme.border.base
+      }
       onMouseOver={() => props.onClick && setHover(true)}
       onMouseOut={() => setHover(false)}
       onMouseUp={() => {

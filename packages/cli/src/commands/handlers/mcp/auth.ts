@@ -11,7 +11,11 @@ import { answerForm } from "../auth/form"
 import { oauthLogin } from "../auth/login"
 import { loadIntegrations, request } from "../auth/shared"
 
-const location = { directory: process.cwd() }
+const location = {
+  get directory() {
+    return process.cwd()
+  },
+}
 
 export default Runtime.handler(
   Commands.commands.mcp.commands.auth,
@@ -29,7 +33,7 @@ const authenticate = Effect.fn("cli.mcp.auth.run")(function* (name?: string) {
   if (!name && choices.length === 0) {
     log.warn("No OAuth-capable MCP servers configured")
     log.info(
-      `Remote MCP servers support OAuth by default. Add one with \`opencode mcp add\` or in opencode.json:\n${exampleConfig}`,
+      `Remote MCP servers support OAuth by default. Add one with \`jocode mcp add\` or in opencode.json:\n${exampleConfig}`,
     )
     outro("Done")
     return

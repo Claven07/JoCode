@@ -106,7 +106,7 @@ export function DialogHeader(
   const row = () => (
     <box flexDirection="row" justifyContent="space-between" gap={props.gap}>
       {props.titleView ?? (
-        <text attributes={newDesigns() ? undefined : TextAttributes.BOLD} fg={theme.text.base}>
+        <text attributes={TextAttributes.BOLD} fg={theme.text.base}>
           {props.title}
         </text>
       )}
@@ -217,17 +217,22 @@ export function DialogButtons(props: {
           <For each={hints()}>{(action) => <DialogFooterItem action={action} variant="secondary" />}</For>
         </box>
       </Show>
-      <box flexDirection="row">
+      <box flexDirection="row" gap={1}>
         <For each={props.buttons}>
           {(button, index) => (
             <box
               paddingLeft={1}
               paddingRight={1}
-              backgroundColor={props.active === index() ? theme.background.action.primary.focused : undefined}
+              backgroundColor={
+                props.active === index() ? theme.background.action.primary.focused : theme.background.raised.high
+              }
               onMouseOver={() => props.onActive?.(index())}
               onMouseUp={() => button.run()}
             >
-              <text fg={props.active === index() ? theme.text.action.primary.focused : theme.text.muted}>
+              <text
+                fg={props.active === index() ? theme.text.action.primary.focused : theme.text.muted}
+                attributes={props.active === index() ? TextAttributes.BOLD : undefined}
+              >
                 {button.label}
               </text>
             </box>
@@ -340,7 +345,10 @@ function DialogFooterItem(props: { action: DialogFooterAction; variant: "primary
     <>
       <span
         style={{
-          fg: props.action.disabled ? theme.text.action.primary.disabled : (props.action.color ?? theme.text.base),
+          fg: props.action.disabled
+            ? theme.text.action.primary.disabled
+            : (props.action.color ??
+                (props.variant === "primary" ? (theme.hue?.accent?.[400] ?? theme.text.base) : theme.text.base)),
         }}
       >
         {props.action.title}

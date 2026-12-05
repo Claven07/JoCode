@@ -1,12 +1,19 @@
+import { existsSync } from "node:fs"
 import path from "node:path"
 
 const entrypoint = process.argv[1] ? path.resolve(process.argv[1]) : undefined
+const cliRoot = path.resolve(import.meta.dirname, "../..")
+const solidPreload = path.join(cliRoot, "node_modules", "@opentui", "solid", "scripts", "preload.js")
 
 export function selfCommand() {
   const runtime = path.basename(process.execPath, path.extname(process.execPath)).toLowerCase()
   if (runtime !== "bun" && runtime !== "node" && runtime !== "nodejs") return [process.execPath]
   if (!entrypoint) throw new Error("Failed to resolve CLI entrypoint")
   if (runtime === "node" || runtime === "nodejs") return [process.execPath, ...nodeFlags(), entrypoint]
+  // Preserve the OpenTUI Solid preload when spawning source child processes outside `packages/cli`.
+  if (/\.(?:ts|tsx|mts)$/i.test(entrypoint) && existsSync(solidPreload)) {
+    return [process.execPath, `--preload=${solidPreload}`, entrypoint]
+  }
   return [process.execPath, entrypoint]
 }
 

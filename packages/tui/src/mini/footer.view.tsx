@@ -722,7 +722,7 @@ export function RunFooterView(props: RunFooterViewProps) {
                       ? undefined
                       : {
                           ...EMPTY_BORDER,
-                          vertical: props.mono ? "|" : "█",
+                          vertical: props.mono ? "|" : "┃",
                         }
                   }
                 >

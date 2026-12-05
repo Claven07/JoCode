@@ -1,14 +1,25 @@
 import type { SessionInfo } from "@opencode/client/promise"
-import { createEffect, createMemo, on, onCleanup, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, on, onCleanup, Show } from "solid-js"
 import { createStore } from "solid-js/store"
+import { createComposerEditor } from "@/composer/editor/interaction"
+import { Composer } from "@/composer/composer"
+import type { ComposerPersistedState } from "@/composer/types"
 import { DialogLabRuntime, LAB_PROJECTS, LAB_SERVER } from "@/lab/dialog-runtime"
+import { LocalProvider, useLocal } from "@/providers/models/selection"
+import { ModelsProvider } from "@/providers/models/models"
 import { normalizeProjectInfo } from "@/runtime/server/global-sync/utils"
 import { useServer } from "@/runtime/server/current"
 import { useLanguage } from "@/runtime/i18n/language"
 import { SettingsSurfaceProvider } from "@/settings/surface"
+import { useDirectoryPicker } from "@/workspaces/selection/picker"
+import { LocationProvider } from "@/workspaces/location"
+import { useNewSessionLocationDialog } from "@/new-session/location/dialog"
+import { createPromptProjectController, type PromptProject } from "@/new-session/project/selector"
+import { NewSessionLocation } from "@/new-session/view"
+import { createNewSessionWorkspaceController } from "@/new-session/workspace/controller"
 import type { HomeController } from "./model"
 import { createHomeProjectsController } from "./projects/controller"
-import { HomeView } from "./route"
+import { HomeView } from "./view"
 import { groupSessions, type HomeSessionsController } from "./sessions/controller"
 import type { HomeSessionsListView } from "./sessions/load-machine"
 import { buildHomeSessionRecords, homeSessionLocation } from "./sessions/records"
@@ -47,6 +58,159 @@ function recentSessions(): SessionInfo[] {
       time: { created: +day, updated: +day },
     }
   })
+}
+
+function HomeLabLaunchpadComposer(props: {
+  initialDirectory: string
+  visibleProjects: typeof projects
+  onAddProjects: (dirs: string[]) => void
+  onSelectProject: (dir: string) => void
+  onActivity: (msg: string) => void
+}) {
+  const [directory, setDirectory] = createSignal(props.initialDirectory)
+
+  createEffect(
+    on(
+      () => props.initialDirectory,
+      (next) => setDirectory(next),
+      { defer: true },
+    ),
+  )
+
+  return (
+    <Show when={directory()} keyed>
+      {(dir) => (
+        <ModelsProvider directory={dir}>
+          <LocationProvider directory={dir}>
+            <LocalProvider>
+              <HomeLabComposerInner
+                directory={dir}
+                visibleProjects={props.visibleProjects}
+                onSelect={(next) => {
+                  setDirectory(next)
+                  props.onSelectProject(next)
+                }}
+                onAddProjects={props.onAddProjects}
+                onActivity={props.onActivity}
+              />
+            </LocalProvider>
+          </LocationProvider>
+        </ModelsProvider>
+      )}
+    </Show>
+  )
+}
+
+function HomeLabComposerInner(props: {
+  directory: string
+  visibleProjects: typeof projects
+  onSelect: (directory: string) => void
+  onAddProjects: (dirs: string[]) => void
+  onActivity: (msg: string) => void
+}) {
+  const language = useLanguage()
+  const local = useLocal()
+  const pickDirectory = useDirectoryPicker()
+  const [state, setState] = createStore<{
+    worktree?: string
+    branch?: string
+    agent: string
+  }>({ agent: "build" })
+
+  const available = createMemo<PromptProject[]>(() =>
+    props.visibleProjects.map((project) => ({
+      ...project,
+      used: true,
+      worktrees: (project.sandboxes ?? []).map((dir) => ({ directory: dir, strategy: "git" })),
+    })),
+  )
+
+  const project = createPromptProjectController({
+    controls: () => ({
+      available: available(),
+      directory: props.directory,
+      select: (dir, _server, workspace = "main") => {
+        setState({ worktree: workspace, branch: undefined })
+        props.onSelect(dir)
+      },
+      add: (title) =>
+        pickDirectory({
+          server: LAB_SERVER,
+          location: { directory: props.directory },
+          title,
+          onSelect: (result) => {
+            const picked = Array.isArray(result) ? result[0] : result
+            if (!picked) return
+            props.onAddProjects([picked])
+            props.onSelect(picked)
+          },
+        }),
+    }),
+  })
+
+  const workspace = createNewSessionWorkspaceController({
+    selectedWorktree: () => state.worktree,
+    selectedBranch: () => state.branch,
+    setSelectedWorktree: (next) => setState({ worktree: next }),
+    setSelectedBranch: (branch) => setState("branch", branch),
+  })
+
+  const draft = createStore<ComposerPersistedState>({
+    prompt: [],
+    cursor: 0,
+    context: { items: [] },
+  })
+
+  const editor = createComposerEditor({
+    store: draft,
+    commands: () => [],
+    context: () => [],
+    searchContextFiles: () => [],
+    view: {
+      placeholder: () => language.t("ui.promptInput.placeholder.normal", { slash: "/", at: "@" }),
+      agent: {
+        options: () => local.agent.list().map((agent) => ({ id: agent.name, label: agent.name })),
+        current: () => state.agent,
+        onSelect: (agent) => setState("agent", agent),
+      },
+      variant: {
+        options: () => local.model.variant.list().map((id) => ({ id, label: id })),
+        current: () => local.model.variant.current() ?? "default",
+        onSelect: local.model.variant.set,
+      },
+      submit: {
+        stopping: () => false,
+        onStop() {},
+        onSubmit: () => {
+          props.onActivity(`Launched in ${project.selected()?.name ?? props.directory}: ${editor.value()}`)
+          draft[1]({ prompt: [], cursor: 0 })
+        },
+      },
+    },
+  })
+
+  const composer = { ...editor, model: { selection: local.model, paid: true, loading: false } }
+  const openLocation = useNewSessionLocationDialog({ project, workspace, onDone: editor.restoreFocus })
+
+  return (
+    <>
+      <div class="relative z-10">
+        <Composer model={composer} />
+      </div>
+      <Show when={project.selected()}>
+        {(selected) => (
+          <NewSessionLocation
+            project={selected()}
+            workspace={workspace}
+            onDone={editor.restoreFocus}
+            onboarding={false}
+            onProjects={() => openLocation()}
+            onWorktree={selected().id && selected().vcs === "git" ? () => openLocation({ project: selected() }) : undefined}
+          />
+        )}
+      </Show>
+    </>
+  )
 }
 
 function HomeLab(props: HomeArgs) {
@@ -222,6 +386,15 @@ function HomeLab(props: HomeArgs) {
         }}
         sessions={recent}
         search={search}
+        renderComposer={(_server, project, selectDirectory) => (
+          <HomeLabLaunchpadComposer
+            initialDirectory={project.worktree}
+            visibleProjects={visible()}
+            onAddProjects={(dirs) => home.project.add(LAB_SERVER, dirs)}
+            onSelectProject={selectDirectory}
+            onActivity={setActivity}
+          />
+        )}
       />
       <Show when={state.activity}>
         <output class="absolute inset-x-4 bottom-4 text-center text-12-regular text-text-weak">{state.activity}</output>

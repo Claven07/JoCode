@@ -38,9 +38,12 @@ export function createWebPlatform(version: string) {
 
       if (document.visibilityState === "visible" && document.hasFocus()) return
 
+      const channel = import.meta.env.VITE_OPENCODE_CHANNEL
+      const iconChannel = channel === "beta" || channel === "prod" ? channel : "dev"
+
       const notification = new Notification(title, {
         body: description ?? "",
-        icon: "https://opencode.ai/favicon-96x96-v3.png",
+        icon: `${basePath}icons/${iconChannel}/favicon-96x96.png`,
       })
 
       notification.onclick = () => {

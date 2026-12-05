@@ -8,6 +8,11 @@ export function HomeSessions(props: {
   sessions: HomeSessionsController
   search: HomeSessionSearchController
   scroll: HomeScrollController
+  hero?: JSX.Element
+  serverLabel?: string
+  serverUrl?: string
+  onOpenSettings?: () => void
+  onAuthenticateServer?: () => void
   searchScope?: JSX.Element
   searchInline?: boolean
 }) {
@@ -15,6 +20,11 @@ export function HomeSessions(props: {
     <Show when={props.sessions.session.server()}>
       {(server) => (
         <HomeSessionsView
+          hero={props.hero}
+          serverLabel={props.serverLabel}
+          serverUrl={props.serverUrl}
+          onOpenSettings={props.onOpenSettings}
+          onAuthenticateServer={props.onAuthenticateServer}
           language={props.sessions.copy.language}
           groups={props.search.result.groups()}
           listView={props.sessions.data.listView()}

@@ -59,6 +59,8 @@ export interface Files extends FilesImpl {
    * Remote environments enforce isolation at the sandbox or worker boundary instead.
    */
   readonly realpath?: (path: string) => Effect.Effect<string, NotFound | Failed>
+  /** Reads the raw link target of a symlink or directory junction without resolving missing targets. */
+  readonly readlink?: (path: string) => Effect.Effect<string, NotFound | WrongKind | Failed>
   /**
    * Streams bytes over one open handle when the backend supports it (currently `makeLocalDriver`).
    * Callers fall back to chunked `read` pagination when absent.

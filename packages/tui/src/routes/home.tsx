@@ -32,6 +32,8 @@ export function Home() {
   const data = useData()
   const location = useLocation()
   const dimensions = useTerminalDimensions()
+  const theme = useTheme()
+  const update = useUpdateNotification()
   const [logoWidth, setLogoWidth] = createSignal(0)
   // Global MCP elicitations can arrive without a session route, so keep them reachable from Home.
   const currentLocation = () => route.location ?? data.location.default()
@@ -99,11 +101,39 @@ export function Home() {
         >
           <Logo />
         </box>
-        <box height={1} flexShrink={0} />
+        <Show when={dimensions().height >= 18 && dimensions().width >= 56 && !update.notification()}>
+          <box flexShrink={0} paddingTop={1} flexDirection="row" justifyContent="center" gap={1}>
+            <text fg={theme.text.muted} wrapMode="none">
+              Precision AI coding agent
+            </text>
+            <text fg={theme.border.base} wrapMode="none">
+              ·
+            </text>
+            <text fg={theme.text.muted} wrapMode="none">
+              type <span style={{ fg: theme.text.base }}>/</span> for commands
+            </text>
+          </box>
+        </Show>
+        <Show when={!(dimensions().height >= 18 && dimensions().width >= 56 && !update.notification())}>
+          <box height={1} flexShrink={0} />
+        </Show>
         <UpdateNotification width={logoWidth()} />
         <box width="100%" maxWidth={75} zIndex={1000} paddingTop={1} flexShrink={0} position="relative">
           <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
         </box>
+        <Show when={dimensions().height >= 24 && dimensions().width >= 60 && forms().length === 0}>
+          <box width="100%" maxWidth={75} flexShrink={0} paddingTop={1} paddingLeft={1} flexDirection="row" gap={2}>
+            <text fg={theme.text.muted} wrapMode="none">
+              <span style={{ fg: theme.text.base }}>enter</span> send
+            </text>
+            <text fg={theme.text.muted} wrapMode="none">
+              <span style={{ fg: theme.text.base }}>@</span> files
+            </text>
+            <text fg={theme.text.muted} wrapMode="none">
+              <span style={{ fg: theme.text.base }}>!</span> shell mode
+            </text>
+          </box>
+        </Show>
         <box flexGrow={1} minHeight={0} />
       </box>
       <box width="100%" flexShrink={0}>

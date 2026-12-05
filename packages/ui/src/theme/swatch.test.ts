@@ -58,16 +58,16 @@ describe("BUNDLED_THEME_SWATCHES", () => {
       dark: {
         sidebar: "#161616",
         stage: "#242424",
-        surface: "#2e2e2e",
-        primary: "#e4e5e9",
-        accent: "#3b5cf6",
+        surface: "#2c2e34",
+        primary: "#f5f5f7",
+        accent: "#355cd6",
       },
       light: {
-        sidebar: "#f2f2f2",
+        sidebar: "#ededf0",
         stage: "#ffffff",
-        surface: "#eeeeee",
-        primary: "#034cff",
-        accent: "#171717",
+        surface: "#e4e4e8",
+        primary: "#355cd6",
+        accent: "#161616",
       },
     })
 

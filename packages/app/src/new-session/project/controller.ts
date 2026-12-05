@@ -10,7 +10,11 @@ import { workspaceSelectionDestination } from "@/workspaces/paths"
 import { useTabs } from "@/shell/tabs/tabs"
 import type { PromptProjectControls, PromptServer } from "./selector"
 
-export function createComposerProjectControls(props: { draftId: string; worktree: () => string }) {
+export function createComposerProjectControls(props: {
+  draftId: string
+  worktree: () => string
+  onSelect?: (directory: string, serverKey: string, worktree?: string) => void
+}) {
   const servers = useServers()
   const serverSDK = useServerSDK()
   const location = useWorkspaceLocation()
@@ -69,9 +73,17 @@ export function createComposerProjectControls(props: { draftId: string; worktree
 
     if (!connection) return
 
-    global.serverCtx(ServerConnection.key(connection))?.projects.touch(directory)
+    const key = ServerConnection.key(connection)
+    global.serverCtx(key)?.projects.touch(directory)
+
+    if (props.onSelect) {
+      props.onSelect(directory, key, workspace)
+
+      return
+    }
+
     tabs.updateDraft(props.draftId, {
-      server: ServerConnection.key(connection),
+      server: key,
       directory,
       worktree: workspace ?? workspaceSelectionDestination(props.worktree(), location().directory),
       branch: undefined,

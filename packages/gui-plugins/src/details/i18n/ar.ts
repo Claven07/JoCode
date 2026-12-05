@@ -35,13 +35,13 @@ export default {
   "move.recovery.remove": "حذف شجرة العمل",
   "mcp.manage": "إدارة خوادم MCP",
   timedOut: "استغرق الخادم وقتًا طويلًا للاستجابة",
-  "setup.mcp": "إضافة خادم باستخدام OpenCode",
+  "setup.mcp": "إضافة خادم باستخدام JoCode",
   "setup.mcp.prompt":
     "ساعدني في إضافة خادم MCP إلى تكوين OpenCode العام لدي. اسألني عن الخدمة التي أريد توصيلها، ثم أعدّها وتحقق من أنها تتصل.",
-  "setup.plugins": "إضافة ملحق باستخدام OpenCode",
+  "setup.plugins": "إضافة ملحق باستخدام JoCode",
   "setup.plugins.prompt":
     "ساعدني في إضافة ملحق إلى تكوين OpenCode العام لدي. اسألني عمّا أريده أن يفعل، واقترح ملحقًا، ثم أضفه.",
-  "setup.skills": "مهارة جديدة باستخدام OpenCode",
+  "setup.skills": "مهارة جديدة باستخدام JoCode",
   "setup.skills.prompt":
     "ساعدني في كتابة مهارة OpenCode جديدة في تكويني العام. اسألني عمّا يجب أن تعلّمك إياه، ثم اكتب ملف SKILL.md الخاص بها.",
   changesFailed: "تعذر تحميل التغييرات",
@@ -55,7 +55,7 @@ export default {
   "mcp.error.actionLabel": "تفاصيل {{name}}",
   "mcp.signIn.open": "تسجيل الدخول إلى {{name}}",
   "mcp.signIn.description":
-    "سيُفتح المتصفح لتسجيل الدخول إلى {{name}}. إذا تعذر عليه الوصول إلى الجهاز الذي يشغّل OpenCode، فالصق أدناه عنوان URL الذي أُعيد توجيهه إليه.",
+    "سيُفتح المتصفح لتسجيل الدخول إلى {{name}}. إذا تعذر عليه الوصول إلى الجهاز الذي يشغّل JoCode، فالصق أدناه عنوان URL الذي أُعيد توجيهه إليه.",
   "mcp.signIn.waiting": "في انتظار التفويض…",
   "mcp.signIn.failed": "فشل التفويض: {{error}}",
   "mcp.signIn.expired": "انتهت صلاحية التفويض",

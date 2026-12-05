@@ -75,7 +75,7 @@ export function ReasoningPart(props: {
         <box
           border={!inMinimal() || expanded() ? ["left"] : undefined}
           customBorderChars={SplitBorder.customBorderChars}
-          borderColor={theme.decrease(theme.background.base)}
+          borderColor={theme.border.base}
           paddingLeft={!inMinimal() || expanded() ? 1 : 0}
         >
           <box onMouseUp={toggle}>
@@ -93,7 +93,7 @@ export function ReasoningPart(props: {
             <box
               border={["left"]}
               customBorderChars={SplitBorder.customBorderChars}
-              borderColor={theme.decrease(theme.background.base)}
+              borderColor={theme.border.base}
               paddingLeft={inMinimal() ? 3 : 1}
             >
               <ReasoningBody content={content()} streaming={!isDone()} sourceStreaming={true} />
@@ -157,15 +157,7 @@ function ReasoningHeader(props: {
   duration?: string
 }) {
   const theme = useTheme()
-  const fg = () =>
-    props.open
-      ? RGBA.fromValues(
-          theme.text.feedback.warning.base.r,
-          theme.text.feedback.warning.base.g,
-          theme.text.feedback.warning.base.b,
-          0.6,
-        )
-      : theme.text.feedback.warning.base
+  const fg = () => (props.done ? theme.text.muted : theme.hue.accent[400])
 
   return (
     <Switch>

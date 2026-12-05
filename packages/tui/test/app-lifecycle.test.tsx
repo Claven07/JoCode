@@ -256,7 +256,7 @@ test("SIGHUP clears title and disposes scoped resources once", async () => {
   })
   const setTitle = setup.renderer.setTerminalTitle.bind(setup.renderer)
   setup.renderer.setTerminalTitle = (title) => {
-    if (title === "OpenCode") started()
+    if (title === "JoCode") started()
     setTitle(title)
   }
   const listeners = new Set(process.listeners("SIGHUP"))
@@ -304,8 +304,8 @@ test("session lifecycle updates the terminal title and prints the epilogue after
   })
   const setTitle = setup.renderer.setTerminalTitle.bind(setup.renderer)
   setup.renderer.setTerminalTitle = (title) => {
-    if (title === "OC | Demo session") initialTitle()
-    if (title === "OC | Renamed session") renamedTitle()
+    if (title === "JoCode | Demo session") initialTitle()
+    if (title === "JoCode | Renamed session") renamedTitle()
     setTitle(title)
   }
   const events = createEventStream()
@@ -369,7 +369,7 @@ test("session lifecycle updates the terminal title and prints the epilogue after
     await task
 
     expect(stdout).toContain("Renamed session")
-    expect(stdout).toContain("opencode -s dummy")
+    expect(stdout).toContain("jocode -s dummy")
     expect(promptRequests).toBe(0)
   } finally {
     process.stdout.write = originalWrite
@@ -387,7 +387,7 @@ test("session title generated while an untitled session is loading remains visib
   const generatedTitle = Promise.withResolvers<void>()
   setup.renderer.setTerminalTitle = (title) => {
     titles.push(title)
-    if (title === "OC | Generated title") generatedTitle.resolve()
+    if (title === "JoCode | Generated title") generatedTitle.resolve()
     setTitle(title)
   }
   const sessionRequested = Promise.withResolvers<void>()
@@ -455,9 +455,9 @@ test("session title generated while an untitled session is loading remains visib
     ])
     await Bun.sleep(20)
 
-    const generated = titles.lastIndexOf("OC | Generated title")
+    const generated = titles.lastIndexOf("JoCode | Generated title")
     expect(generated).toBeGreaterThan(-1)
-    expect(titles.slice(generated + 1)).not.toContain("OpenCode")
+    expect(titles.slice(generated + 1)).not.toContain("JoCode")
     setup.renderer.destroy()
     await task
   } finally {
@@ -2013,7 +2013,11 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   using openSpy = spyOn(Open, "openUrl").mockResolvedValue(undefined as never)
   await setup.waitForFrame((frame) => frame.includes("Free limit reached"))
   const upsell = setup.captureCharFrame()
-  expect(upsell).toContain("OpenCode Go gives you reliable access")
+  const compactUpsell = upsell.replace(/\s+/g, " ")
+  expect(compactUpsell).toContain("Provider free quota exhausted. Expected reset at")
+  expect(compactUpsell).toContain("Switch model (/models)")
+  expect(compactUpsell).toContain("/connect")
+  expect(compactUpsell).toContain("OpenCode Go")
   expect(upsell).toContain("▀▀▀▀ ▀▀▀▀")
   expect(upsell).toContain("opencode.ai/go")
   expect(upsell).toContain("don't show again")
@@ -2026,8 +2030,8 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   setup.mockInput.pressEnter()
   await setup.waitForFrame((frame) => !frame.includes("Free limit reached"))
   const frame = setup.captureCharFrame()
-  expect(frame).toContain("You've used today's free messages. They reset at")
-  expect(frame).toContain("Upgrade to OpenCode Go → /connect · Switch model → /models")
+  expect(frame).toContain("Provider free quota exhausted. Expected reset at")
+  expect(frame).toContain("Switch model or provider → /models · Connect a provider → /connect")
   expect(frame).not.toContain("Error:")
   expect(frame).not.toContain("Session failed")
   // The delivered prompt (not the queued one) shows once in the transcript and once more back in the composer.
@@ -2049,7 +2053,7 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
       error: { ...error, retryAfterMs: undefined },
     },
   })
-  await setup.waitForFrame((frame) => !frame.includes("They reset at"))
+  await setup.waitForFrame((frame) => !frame.includes("Expected reset at"))
   expect(setup.captureCharFrame().split("Refactor the parser").length).toBe(2)
 
   // Just before 24h (86_400_000 - 1 ms) with an empty composer: recalls the next turn's prompt without reopening Free limit reached.
@@ -2077,7 +2081,7 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   })
   await setup.waitForFrame(
     (frame) =>
-      frame.split("You've used today's free messages").length === 3 && frame.split("Queued follow-up").length === 3,
+      frame.split("Provider free quota exhausted").length === 3 && frame.split("Queued follow-up").length === 3,
   )
   expect(setup.captureCharFrame()).not.toContain("Free limit reached")
   expect(setup.captureCharFrame()).not.toContain("Connect OpenCode Go")
@@ -2541,7 +2545,7 @@ test("free usage limit Subscribe handles mid-auth/mid-sync Escape, sync failure,
     durable: { aggregateID: session.id, seq: 1, version: 1 },
     data: { sessionID: session.id, assistantMessageID: "msg_free_assistant_3", error },
   })
-  await restarted.waitForFrame((frame) => frame.includes("You've used today's free messages. They reset at"))
+  await restarted.waitForFrame((frame) => frame.includes("Provider free quota exhausted. Expected reset at"))
   await Bun.sleep(30)
   await restarted.renderOnce()
   expect(restarted.captureCharFrame()).not.toContain("Free limit reached")
@@ -2629,8 +2633,8 @@ test("free usage limit claims suppression atomically across two TUI instances an
   first.events.emit(event)
   second.events.emit(event)
   await Promise.all([
-    first.waitForFrame((frame) => frame.includes("You've used today's free messages. They reset at")),
-    second.waitForFrame((frame) => frame.includes("You've used today's free messages. They reset at")),
+    first.waitForFrame((frame) => frame.includes("Provider free quota exhausted. Expected reset at")),
+    second.waitForFrame((frame) => frame.includes("Provider free quota exhausted. Expected reset at")),
   ])
   await first.waitForFrame(
     () =>
@@ -2658,7 +2662,7 @@ test("free usage limit claims suppression atomically across two TUI instances an
   await typing.mockInput.typeText("Draft in progress")
   await typing.waitForFrame((frame) => frame.includes("Draft in progress"))
   typing.events.emit(event)
-  await typing.waitForFrame((frame) => frame.includes("You've used today's free messages. They reset at"))
+  await typing.waitForFrame((frame) => frame.includes("Provider free quota exhausted. Expected reset at"))
   const frame = typing.captureCharFrame()
   expect(frame).toContain("Draft in progress")
   expect(frame.split("Refactor the parser").length).toBe(2)

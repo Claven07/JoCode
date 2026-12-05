@@ -35,13 +35,13 @@ export default {
   "move.recovery.remove": "Xóa worktree",
   "mcp.manage": "Quản lý máy chủ MCP",
   timedOut: "Máy chủ phản hồi quá lâu",
-  "setup.mcp": "Thêm máy chủ với OpenCode",
+  "setup.mcp": "Thêm máy chủ với JoCode",
   "setup.mcp.prompt":
     "Giúp tôi thêm một máy chủ MCP vào cấu hình OpenCode toàn cục của tôi. Hãy hỏi tôi muốn kết nối dịch vụ nào, sau đó thiết lập và kiểm tra xem nó có kết nối được không.",
-  "setup.plugins": "Thêm plugin với OpenCode",
+  "setup.plugins": "Thêm plugin với JoCode",
   "setup.plugins.prompt":
     "Giúp tôi thêm một plugin vào cấu hình OpenCode toàn cục của tôi. Hãy hỏi tôi muốn plugin làm gì, đề xuất một plugin, sau đó thêm nó.",
-  "setup.skills": "Kỹ năng mới với OpenCode",
+  "setup.skills": "Kỹ năng mới với JoCode",
   "setup.skills.prompt":
     "Giúp tôi viết một kỹ năng OpenCode mới trong cấu hình toàn cục của tôi. Hãy hỏi tôi kỹ năng đó nên dạy bạn điều gì, sau đó viết tệp SKILL.md của nó.",
   changesFailed: "Không thể tải thay đổi",
@@ -55,7 +55,7 @@ export default {
   "mcp.error.actionLabel": "Chi tiết về {{name}}",
   "mcp.signIn.open": "Đăng nhập vào {{name}}",
   "mcp.signIn.description":
-    "Trình duyệt sẽ mở để bạn đăng nhập vào {{name}}. Nếu trình duyệt không thể kết nối tới máy đang chạy OpenCode, hãy dán URL mà nó được chuyển hướng đến vào bên dưới.",
+    "Trình duyệt sẽ mở để bạn đăng nhập vào {{name}}. Nếu trình duyệt không thể kết nối tới máy đang chạy JoCode, hãy dán URL mà nó được chuyển hướng đến vào bên dưới.",
   "mcp.signIn.waiting": "Đang chờ ủy quyền…",
   "mcp.signIn.failed": "Ủy quyền thất bại: {{error}}",
   "mcp.signIn.expired": "Ủy quyền đã hết hạn",

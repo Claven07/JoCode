@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
-import { defineConfig, searchForWorkspaceRoot } from "vite"
+import { defineConfig, searchForWorkspaceRoot, type Plugin, type ViteDevServer } from "vite"
 import solid from "vite-plugin-solid"
 import { labIndex } from "./src/index-plugin"
 
@@ -30,8 +30,48 @@ const componentTestModules = readdirSync(packages)
 
 const entry = (file: string) => path.relative(here, file).replaceAll("\\", "/")
 
+function labReady(): Plugin {
+  let warmed: Promise<void> | undefined
+  let ready = false
+
+  const warm = (server: ViteDevServer) => {
+    warmed ??= (async () => {
+      const env = server.environments.client
+      await env.depsOptimizer?.init()
+      await env.depsOptimizer?.scanProcessing
+      await server.transformIndexHtml("/", readFileSync(path.join(here, "index.html"), "utf8"))
+      await Promise.all([env.warmupRequest("/src/main.ts"), env.warmupRequest("/src/frame.tsx")])
+      await env.waitForRequestsIdle()
+      await env.depsOptimizer?.scanProcessing
+      ready = true
+    })().catch(() => {
+      ready = true
+    })
+    return warmed
+  }
+
+  return {
+    name: "opencode:lab-ready",
+    configureServer(server) {
+      server.httpServer?.once("listening", () => {
+        void warm(server)
+      })
+      server.middlewares.use("/__ready", (_request, response) => {
+        if (!ready) {
+          void warm(server)
+          response.statusCode = 503
+          response.end("warming")
+          return
+        }
+        response.statusCode = 200
+        response.end("ok")
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [solid(), tailwindcss(), labIndex(roots)],
+  plugins: [solid(), tailwindcss(), labIndex(roots), labReady()],
   publicDir: path.resolve(packages, "app/public"),
   optimizeDeps: {
     // Vite finds a dependency on its first import and reloads every open page, which would abort a component test

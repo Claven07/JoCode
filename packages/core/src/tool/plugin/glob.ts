@@ -77,12 +77,13 @@ export const Plugin = {
                 },
                 ...Permission.invocation(context),
               })
-              const type = yield* ToolSearch.pathType(target.environment.files, target.absolute, searchPath ?? ".")
+              yield* FileAccess.verifyTarget(target)
+              const root = FileAccess.ioTarget(target)
+              const type = yield* ToolSearch.pathType(target.environment.files, root, searchPath ?? ".")
               if (type !== "directory")
                 return yield* Effect.fail(
                   new ToolFailure({ message: `Search path is not a directory: ${searchPath ?? "."}` }),
                 )
-              const root = target.absolute
               const result = yield* ToolSearch.bounded(input.limit ?? FileSystem.DEFAULT_SEARCH_LIMIT, (limit) =>
                 ripgrep.glob({
                   environment: target.environment,

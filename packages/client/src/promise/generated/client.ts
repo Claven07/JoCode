@@ -1432,7 +1432,7 @@ export function make(options: ClientOptions) {
               query: { location: input["location"], path: input["path"] },
               body: input["payload"],
               successStatus: 200,
-              declaredStatuses: [400, 401, 404, 503],
+              declaredStatuses: [400, 401, 403, 404, 503],
               empty: false,
               binaryBody: true,
             },

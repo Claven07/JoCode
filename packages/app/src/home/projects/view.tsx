@@ -31,6 +31,7 @@ import {
 } from "@/runtime/server/health-machine"
 import { ProjectMenuItems } from "./menu"
 import { CollapsedSidebarToggleSpace } from "@/shell/sidebar-toggle"
+import { HomeLaunchpadBrand } from "../launchpad"
 import "./view.css"
 
 const HOME_PROJECT_NAV_LABEL = "min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
@@ -234,8 +235,8 @@ function HomeProjectsPanel(props: HomeProjectsViewProps) {
         props.dropdown
           ? "flex max-h-[min(60dvh,calc(var(--kb-popper-content-available-height)-12px))] min-h-0 min-w-0 flex-col overflow-hidden"
           : `
-        mt-2.5 flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden
-        lg:sticky lg:top-14 lg:mt-14 lg:h-[calc(100cqh-56px)] lg:self-start lg:pt-[52px]
+        mt-2.5 flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden
+        lg:sticky lg:top-0 lg:mt-0 lg:h-[100cqh] lg:self-start lg:border-r lg:border-v2-border-border-muted/70 lg:pt-6 lg:pr-4
       `
       }
       aria-label={props.language.t("home.projects")}
@@ -245,13 +246,18 @@ function HomeProjectsPanel(props: HomeProjectsViewProps) {
       }}
     >
       <Show when={!props.dropdown}>
-        <div class="flex h-7 min-w-0 shrink-0 items-center justify-between pl-1.5 pr-3">
+        <div class="hidden shrink-0 items-center justify-between pl-1.5 pr-2 pb-3 lg:flex">
+          <HomeLaunchpadBrand />
+        </div>
+        <div class="flex h-7 min-w-0 shrink-0 items-center justify-between pl-1.5 pr-2">
           {/* Below lg, Projects heads the page on the collapsed sidebar toggle's line. Starting the space at the row's
               edge (the shell's 8px inset plus the grid's 12px padding) keeps the row's 6px padding after the toggle,
               which lines the label up with the icons that follow it in the session and settings headers. */}
           <div class="flex min-w-0 items-center">
             <CollapsedSidebarToggleSpace start={20} class="lg:hidden" />
-            <div class="text-v2-text-text-muted [font-weight:530]">{props.language.t("home.projects")}</div>
+            <div class="text-[12px] leading-4 tracking-[0.02em] uppercase text-v2-text-text-faint [font-weight:530]">
+              {props.language.t("home.projects")}
+            </div>
           </div>
           <Show when={props.servers.length === 1}>
             <Tooltip placement="bottom" value={props.language.t("home.project.add")}>
@@ -376,7 +382,7 @@ function HomeProjectsPanel(props: HomeProjectsViewProps) {
         </div>
       </div>
       <HomeUtilityNav
-        class="mb-8 mt-4 hidden shrink-0 lg:flex"
+        class="mt-auto mb-5 pt-3 hidden shrink-0 border-t border-v2-border-border-muted/60 lg:flex"
         classList={{ "!hidden": !!props.dropdown }}
         onOpenSettings={props.onOpenSettings}
         onOpenHelp={props.onOpenHelp}
@@ -392,6 +398,7 @@ export type HomeAutomationsEntry = { open: () => void }
 export function HomeUtilityNav(props: {
   class?: string
   classList?: Record<string, boolean>
+  compact?: boolean
   onOpenSettings: () => void
   onOpenHelp: () => void
   automations?: HomeAutomationsEntry
@@ -399,7 +406,7 @@ export function HomeUtilityNav(props: {
 }) {
   return (
     <div
-      class={`${props.class ?? ""} min-w-0 flex-row justify-between gap-1 lg:flex-col lg:justify-start lg:pr-3 [&>button]:w-auto lg:[&>button]:w-full`}
+      class={`${props.class ?? ""} min-w-0 flex-row items-center gap-1 ${props.compact ? "justify-end [&>button]:w-auto [&>button]:px-2" : "justify-between lg:flex-col lg:items-stretch lg:justify-start lg:pr-2 [&>button]:w-auto lg:[&>button]:w-full"}`}
       classList={props.classList}
     >
       <Show when={props.automations}>
@@ -407,27 +414,36 @@ export function HomeUtilityNav(props: {
           type="button"
           data-action="home-automations"
           class="text-v2-text-text-faint [&>[data-slot=icon-svg]]:text-v2-icon-icon-muted"
+          aria-label={props.language.t("automations.title")}
           onClick={() => props.automations?.open()}
         >
           <Icon name="clock" />
-          <span class={HOME_PROJECT_NAV_LABEL}>{props.language.t("automations.title")}</span>
+          <span class={`${HOME_PROJECT_NAV_LABEL} ${props.compact ? "hidden sm:inline" : ""}`}>
+            {props.language.t("automations.title")}
+          </span>
         </HomeProjectNavButton>
       </Show>
       <HomeProjectNavButton
         type="button"
         class="text-v2-text-text-faint [&>[data-slot=icon-svg]]:text-v2-icon-icon-muted"
+        aria-label={props.language.t("sidebar.settings")}
         onClick={props.onOpenSettings}
       >
         <Icon name="settings-gear" />
-        <span class={HOME_PROJECT_NAV_LABEL}>{props.language.t("sidebar.settings")}</span>
+        <span class={`${HOME_PROJECT_NAV_LABEL} ${props.compact ? "hidden sm:inline" : ""}`}>
+          {props.language.t("sidebar.settings")}
+        </span>
       </HomeProjectNavButton>
       <HomeProjectNavButton
         type="button"
         class="text-v2-text-text-faint [&>[data-slot=icon-svg]]:text-v2-icon-icon-muted"
+        aria-label={props.language.t("sidebar.help")}
         onClick={props.onOpenHelp}
       >
         <Icon name="help" />
-        <span class={HOME_PROJECT_NAV_LABEL}>{props.language.t("sidebar.help")}</span>
+        <span class={`${HOME_PROJECT_NAV_LABEL} ${props.compact ? "hidden sm:inline" : ""}`}>
+          {props.language.t("sidebar.help")}
+        </span>
       </HomeProjectNavButton>
     </div>
   )

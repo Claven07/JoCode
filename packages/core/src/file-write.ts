@@ -80,18 +80,21 @@ const layer = Layer.effect(
     })
 
     const commit = Effect.fn("FileWrite.commit")(function* (target: FileAccess.Target, content: string) {
-      const written = yield* fileMutation.writeTextPreservingBom({ target, content })
-      if (!(yield* formatter.file(target))) return written
+      yield* FileAccess.verifyTarget(target)
+      const ioTarget: FileAccess.Target = { ...target, absolute: FileAccess.ioTarget(target) }
+      const written = yield* fileMutation.writeTextPreservingBom({ target: ioTarget, content })
+      if (!(yield* formatter.file(ioTarget))) return written
       return {
         ...written,
-        formatted: yield* FileMutation.syncTextBom(target.environment.files, target.absolute, written.bom),
+        formatted: yield* FileMutation.syncTextBom(target.environment.files, ioTarget.absolute, written.bom),
       } satisfies Written
     })
 
     const write = Effect.fn("FileWrite.write")(function* (input: WriteInput, context: FileAccess.Invocation) {
       const resolved = yield* target(input.path, context)
       return yield* Effect.gen(function* () {
-        const current = yield* FileMutation.readOptionalText(resolved.environment.files, resolved.absolute)
+        yield* FileAccess.verifyTarget(resolved)
+        const current = yield* FileMutation.readOptionalText(resolved.environment.files, FileAccess.ioTarget(resolved))
         yield* authorize(
           resolved,
           context,

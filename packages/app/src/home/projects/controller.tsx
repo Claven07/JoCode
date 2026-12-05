@@ -53,7 +53,7 @@ export function createHomeProjectsController(home: HomeController, options?: { a
 
   const utility: HomeProjectsUtility = {
     settings: openSettings,
-    help: () => platform.openExternal("https://opencode.ai/desktop-feedback"),
+    help: () => platform.openExternal("https://github.com/Claven07/JoCode/issues"),
   }
 
   if (options?.automations) utility.automations = options.automations
@@ -88,6 +88,7 @@ export function createHomeProjectsController(home: HomeController, options?: { a
     },
     project: {
       list: home.project.list,
+      newSession: home.project.newSession,
       select: (conn: ServerConnection.Any, directory: string) => {
         if (actions.authenticate(conn, (next) => home.project.select(next, directory))) return
         home.project.select(conn, directory)

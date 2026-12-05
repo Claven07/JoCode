@@ -83,6 +83,18 @@ export const localFiles: Files = {
   mkdir: (value) => attempt(value, () => fs.mkdir(value, { recursive: true }).then(() => undefined)),
   append: (value, bytes) => attempt(value, () => fs.appendFile(value, bytes)),
   realpath: (value) => attempt(value, () => fs.realpath(value), true),
+  readlink: (value) =>
+    attempt(value, () => fs.readlink(value), true).pipe(
+      Effect.catchIf(
+        (error): error is Failed =>
+          error instanceof Failed &&
+          error.cause !== null &&
+          typeof error.cause === "object" &&
+          "code" in error.cause &&
+          (error.cause.code === "EINVAL" || error.cause.code === "UNKNOWN"),
+        (error) => Effect.fail(new WrongKind({ path: error.path, actual: "other" })),
+      ),
+    ),
   stream: (value, options) =>
     options?.bytesToRead !== undefined && options.bytesToRead <= 0
       ? Stream.empty

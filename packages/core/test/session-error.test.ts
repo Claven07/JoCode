@@ -85,7 +85,7 @@ describe("toSessionError", () => {
     expect(toSessionError(free)).toEqual({
       type: "provider.free-limit",
       message:
-        "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "Provider free quota exhausted. Wait for reset, switch models (/models), or connect another provider (/connect).",
       status: 429,
       response: { body: JSON.stringify(freeBody) },
       retryAfterMs: 3_600_000,

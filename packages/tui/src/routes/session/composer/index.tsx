@@ -71,7 +71,7 @@ export function Composer(props: ComposerProps) {
         <box
           {...SplitBorder}
           border={["left"]}
-          borderColor={theme.border.base}
+          borderColor={theme.hue.accent[400]}
           backgroundColor={theme.background.raised.base}
           paddingLeft={1}
           paddingRight={2}
@@ -88,18 +88,24 @@ export function Composer(props: ComposerProps) {
                   </text>
                 }
               >
-                <box flexDirection="row" gap={2}>
+                <box flexDirection="row" gap={1}>
                   <For each={tabList()}>
                     {(t) => {
                       const isActive = createMemo(() => tabs.active() === t.id)
                       return (
-                        <text
-                          fg={isActive() ? theme.text.base : theme.text.muted}
-                          attributes={isActive() ? TextAttributes.BOLD : undefined}
+                        <box
+                          paddingLeft={1}
+                          paddingRight={1}
+                          backgroundColor={isActive() ? theme.background.raised.high : undefined}
                           onMouseUp={() => tabs.setActive(t.id)}
                         >
-                          {t.label}
-                        </text>
+                          <text
+                            fg={isActive() ? theme.hue.accent[400] : theme.text.muted}
+                            attributes={isActive() ? TextAttributes.BOLD : undefined}
+                          >
+                            {t.label}
+                          </text>
+                        </box>
                       )
                     }}
                   </For>

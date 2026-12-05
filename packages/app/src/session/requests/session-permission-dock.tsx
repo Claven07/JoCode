@@ -76,6 +76,13 @@ export function SessionPermissionDock(props: {
         </Show>
       </div>
 
+      <Show when={props.request.action === "shell" || props.request.action === "bash"}>
+        <div data-slot="permission-row">
+          <span data-slot="permission-spacer" aria-hidden="true" />
+          <div data-slot="permission-hint">{language.t("settings.permissions.tool.shell.sandboxNotice")}</div>
+        </div>
+      </Show>
+
       <Show when={props.request.message}>
         {(message) => (
           <div data-slot="permission-row">

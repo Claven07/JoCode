@@ -114,20 +114,23 @@ async function check(channel: string, read: (path: string) => Promise<Uint8Array
   expect(html).toContain(`href="${base}site.webmanifest"`)
   expect(html).not.toContain("%OPENCODE_")
 
-  await Promise.all(
-    Object.entries({
-      "favicon.ico": "icon.ico",
-      "apple-touch-icon.png": "ios/AppIcon-60x60@3x.png",
-      "web-app-manifest-192x192.png": "android/mipmap-xxxhdpi/ic_launcher.png",
-      "web-app-manifest-512x512.png": "icon.png",
-    }).map(async ([name, source]) => {
-      const bytes = await read(`/icons/${channel}/${name}`)
-      expect(bytes).toEqual(await Bun.file(new URL(`../desktop/icons/${channel}/${source}`, import.meta.url)).bytes())
+  const root = channel === "prod" ? "../ui/src/assets/favicon/" : `./channel-icons/${channel}/`
 
-      if (!name.endsWith(".png")) return
-      const size = name === "apple-touch-icon.png" ? 180 : Number(name.match(/(192|512)/)?.[0])
-      expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(16)).toBe(size)
-      expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(20)).toBe(size)
-    }),
+  await Promise.all(
+    ["favicon.ico", "favicon.svg", "favicon-96x96.png", "apple-touch-icon.png", "web-app-manifest-192x192.png", "web-app-manifest-512x512.png"].map(
+      async (name) => {
+        const bytes = await read(`/icons/${channel}/${name}`)
+        expect(bytes).toEqual(await Bun.file(new URL(`${root}${name}`, import.meta.url)).bytes())
+
+        if (!name.endsWith(".png")) return
+        const size = name === "favicon-96x96.png" ? 96 : name === "apple-touch-icon.png" ? 180 : Number(name.match(/(192|512)/)?.[0])
+        expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(16)).toBe(size)
+        expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(20)).toBe(size)
+      },
+    ),
   )
+
+  const share = await read("/social-share.png")
+  expect(new DataView(share.buffer, share.byteOffset).getUint32(16)).toBe(1200)
+  expect(new DataView(share.buffer, share.byteOffset).getUint32(20)).toBe(630)
 }

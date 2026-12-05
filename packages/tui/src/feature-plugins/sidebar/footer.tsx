@@ -5,6 +5,7 @@ import { FilePath } from "../../ui/file-path"
 import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { usePromptMove } from "../../component/prompt/move"
 import { hasConnectedProvider } from "../../util/connected-provider"
+import { EmptyBorder } from "../../ui/border"
 
 export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: string }) {
   const dimensions = useTerminalDimensions()
@@ -27,6 +28,9 @@ export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: s
       <box
         id="sidebar.footer.getting-started"
         backgroundColor={props.context.theme.background.raised.high}
+        border={["left"]}
+        borderColor={props.context.theme.hue?.accent?.[400] ?? props.context.theme.text.base}
+        customBorderChars={{ ...EmptyBorder, vertical: "┃" }}
         paddingTop={1}
         paddingBottom={1}
         paddingLeft={2}
@@ -34,7 +38,7 @@ export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: s
         flexDirection="row"
         gap={1}
       >
-        <text flexShrink={0} fg={props.context.theme.text.base}>
+        <text flexShrink={0} fg={props.context.theme.hue?.accent?.[400] ?? props.context.theme.text.base}>
           ⬖
         </text>
         <box flexGrow={1} gap={1}>
@@ -54,7 +58,7 @@ export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: s
               ✕
             </text>
           </box>
-          <text fg={props.context.theme.text.muted}>OpenCode includes free models so you can start immediately.</text>
+          <text fg={props.context.theme.text.muted}>JoCode includes free models so you can start immediately.</text>
           <text fg={props.context.theme.text.muted}>
             Connect from 75+ providers to use other models, including Claude, GPT, Gemini etc
           </text>

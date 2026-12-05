@@ -68,3 +68,54 @@ test("sidebar shows available context usage", async () => {
     app.renderer.destroy()
   }
 })
+
+test("sidebar draws a visual fill meter when model context limit is known", async () => {
+  const color = RGBA.fromInts(200, 200, 200)
+  const limited = {
+    theme: {
+      text: { base: color, muted: color },
+      border: { base: color },
+      hue: { accent: { 400: color } },
+    },
+    data: {
+      session: {
+        get: () => ({ location: { directory: "/workspace" } }),
+        cost: () => 0.12,
+        message: {
+          list: () => [
+            {
+              id: "message",
+              type: "assistant",
+              model: { providerID: "provider", id: "model" },
+              tokens: {
+                input: 5000,
+                output: 0,
+                reasoning: 0,
+                cache: { read: 0, write: 0 },
+              },
+            },
+          ],
+        },
+      },
+      location: {
+        model: { list: () => [{ providerID: "provider", id: "model", limit: { context: 10000 } }] },
+      },
+    },
+  } as unknown as Context
+
+  const app = await testRender(() => <SidebarContext context={limited} sessionID="session" />, {
+    width: 42,
+    height: 10,
+  })
+
+  try {
+    await app.renderOnce()
+    const frame = app.captureCharFrame()
+    expect(frame).toContain("5,000 tokens")
+    expect(frame).toContain("50% used")
+    expect(frame).toContain("$0.12 spent")
+    expect(frame).toContain("━━━━━━━━━─────────")
+  } finally {
+    app.renderer.destroy()
+  }
+})

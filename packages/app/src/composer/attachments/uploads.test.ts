@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, jest, test } from "bun:test"
+import { sanitizeUploadFilename } from "./destination"
 import { uploads } from "./uploads"
 import {
   INITIAL_UPLOAD_MACHINE_STATE,
@@ -123,5 +124,16 @@ describe("uploads", () => {
 
     await expect(pending).rejects.toBe(UPLOAD_TIMED_OUT)
     expect(uploads.forScope(scopeB)).toEqual([])
+  })
+
+  test("sanitizeUploadFilename strips path traversal and control bytes from upload filenames", () => {
+    expect(sanitizeUploadFilename("screenshot.png")).toBe("screenshot.png")
+    expect(sanitizeUploadFilename("../../etc/passwd")).toBe("passwd")
+    expect(sanitizeUploadFilename("nested\\dir\\payload.txt")).toBe("payload.txt")
+    expect(sanitizeUploadFilename("a/../../evil.sh")).toBe("evil.sh")
+    expect(sanitizeUploadFilename("..")).toBe("upload")
+    expect(sanitizeUploadFilename(".")).toBe("upload")
+    expect(sanitizeUploadFilename("")).toBe("upload")
+    expect(sanitizeUploadFilename("report\u0000.pdf")).toBe("report.pdf")
   })
 })

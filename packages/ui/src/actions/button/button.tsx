@@ -8,6 +8,8 @@ export interface ButtonProps
     Pick<ComponentProps<"button">, "class" | "classList" | "children" | "type"> {
   size?: "small" | "normal" | "large"
   variant?:
+    | "primary"
+    | "secondary"
     | "neutral"
     | "danger"
     | "warning"

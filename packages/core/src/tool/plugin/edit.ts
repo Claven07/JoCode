@@ -11,6 +11,7 @@ import { ToolFailure } from "@opencode/ai/effect"
 import { Effect, Schema } from "effect"
 import { Flag } from "../../flag.js"
 import { toolFailure } from "../runtime.js"
+import { FileAccess } from "../../file-access.js"
 import { FileMutation } from "../../file-mutation.js"
 import { FileWrite } from "../../file-write.js"
 import { Permission } from "../../permission.js"
@@ -293,8 +294,10 @@ export const Plugin = {
               }
 
               const target = yield* fileWrite.target(input.path, context)
+              yield* FileAccess.verifyTarget(target)
+              const targetPath = FileAccess.ioTarget(target)
 
-              const original = yield* FileMutation.readEditableText(target.environment.files, target.absolute).pipe(
+              const original = yield* FileMutation.readEditableText(target.environment.files, targetPath).pipe(
                 Effect.catchTag("Environment.NotFound", () =>
                   Effect.fail(new ToolFailure({ message: `File not found: ${input.path}` })),
                 ),
@@ -355,7 +358,7 @@ export const Plugin = {
               }
               const result = yield* fileWrite.commit(target, replaced)
               const formatted =
-                result.formatted ?? (yield* FileMutation.readText(target.environment.files, target.absolute)).text
+                result.formatted ?? (yield* FileMutation.readText(target.environment.files, targetPath)).text
               return {
                 output: `Edited ${result.resource} (${replacements} replacement${replacements === 1 ? "" : "s"})`,
                 metadata: { files: [fileDiff(result.resource, source, formatted)] },

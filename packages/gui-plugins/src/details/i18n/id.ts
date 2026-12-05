@@ -35,13 +35,13 @@ export default {
   "move.recovery.remove": "Hapus worktree",
   "mcp.manage": "Kelola server MCP",
   timedOut: "Server terlalu lama merespons",
-  "setup.mcp": "Tambah server dengan OpenCode",
+  "setup.mcp": "Tambah server dengan JoCode",
   "setup.mcp.prompt":
     "Bantu saya menambahkan server MCP ke konfigurasi OpenCode global saya. Tanyakan layanan mana yang ingin saya hubungkan, lalu siapkan dan periksa apakah koneksinya berhasil.",
-  "setup.plugins": "Tambah plugin dengan OpenCode",
+  "setup.plugins": "Tambah plugin dengan JoCode",
   "setup.plugins.prompt":
     "Bantu saya menambahkan plugin ke konfigurasi OpenCode global saya. Tanyakan apa yang ingin saya lakukan dengannya, sarankan plugin, lalu tambahkan.",
-  "setup.skills": "Keahlian baru dengan OpenCode",
+  "setup.skills": "Keahlian baru dengan JoCode",
   "setup.skills.prompt":
     "Bantu saya menulis keahlian OpenCode baru di konfigurasi global saya. Tanyakan apa yang harus diajarkannya kepada Anda, lalu tulis SKILL.md-nya.",
   changesFailed: "Tidak dapat memuat perubahan",
@@ -55,7 +55,7 @@ export default {
   "mcp.error.actionLabel": "Detail untuk {{name}}",
   "mcp.signIn.open": "Masuk ke {{name}}",
   "mcp.signIn.description":
-    "Peramban Anda akan terbuka agar Anda dapat masuk ke {{name}}. Jika peramban tidak dapat menjangkau mesin yang menjalankan OpenCode, tempel URL tujuan pengalihannya di bawah.",
+    "Peramban Anda akan terbuka agar Anda dapat masuk ke {{name}}. Jika peramban tidak dapat menjangkau mesin yang menjalankan JoCode, tempel URL tujuan pengalihannya di bawah.",
   "mcp.signIn.waiting": "Menunggu otorisasi…",
   "mcp.signIn.failed": "Otorisasi gagal: {{error}}",
   "mcp.signIn.expired": "Otorisasi kedaluwarsa",

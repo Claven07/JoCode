@@ -3,7 +3,7 @@ export * as FileAccess from "./file-access.js"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { FSUtil } from "@opencode/util/fs-util"
 import { Global } from "@opencode/util/global"
-import { Array, Context, Effect, Layer, Schema } from "effect"
+import { Array, Context, Effect, Layer, Option, Result, Schema } from "effect"
 import path from "path"
 import { Environments } from "./environments.js"
 import { Environment } from "./environment/index.js"
@@ -38,6 +38,8 @@ export interface ExternalDirectoryAuthorization {
 
 export interface Target {
   readonly absolute: AbsolutePath
+  /** Canonical path resolved through host symlinks/junctions when the environment supports canonicalization. */
+  readonly canonical?: AbsolutePath
   /** Location-relative for internal paths, absolute for external paths. */
   readonly resource: string
   readonly externalDirectory?: ExternalDirectoryAuthorization
@@ -46,6 +48,135 @@ export interface Target {
   /** The machine the file is on, when it is not on this server. */
   readonly machine?: Environment.ID
 }
+
+/** Strips Windows device/NT link prefixes (`\\?\`, `\??\`) returned by some `readlink` implementations. */
+const stripWindowsLinkPrefix = (value: string, rules: path.PlatformPath) => {
+  if (rules !== path.win32) return value
+  if (value.startsWith("\\\\?\\UNC\\") || value.startsWith("\\??\\UNC\\")) return `\\\\${value.slice(8)}`
+  if (/^(?:\\\\\?\\|\\\?\?\\)[A-Za-z]:[\\/]/.test(value)) return value.slice(4)
+  return value
+}
+
+/**
+ * Resolves `targetPath` to its canonical target path through existing symlinks, Windows directory junctions,
+ * nested link chains, and broken/prospective tails. Returns `targetPath` when the backend does not expose `realpath`.
+ */
+export const canonicalize = Effect.fnUntraced(function* (
+  files: Environment.Files,
+  targetPath: AbsolutePath,
+  rules: path.PlatformPath,
+): Effect.fn.Return<AbsolutePath, Environment.Failed> {
+  const realpath = files.realpath
+  if (!realpath) return targetPath
+
+  const normalize = (value: string) => AbsolutePath.make(rules.resolve(value))
+  let current = targetPath
+  const tail: string[] = []
+  let hops = 0
+  const maxHops = 40
+
+  while (true) {
+    if (tail.length === 0) {
+      const resolved = yield* Effect.result(realpath(current))
+      if (Result.isSuccess(resolved)) return normalize(resolved.success)
+      if (resolved.failure._tag !== "Environment.NotFound") return yield* resolved.failure
+    }
+
+    const info = yield* Effect.result(files.stat(current))
+    if (Result.isSuccess(info)) {
+      if (info.success.type === "symlink") {
+        if (!files.readlink) {
+          return yield* new Environment.Failed({
+            path: targetPath,
+            cause: new Error(`Unable to resolve symlink target: ${current}`),
+          })
+        }
+        hops += 1
+        if (hops > maxHops) {
+          return yield* new Environment.Failed({
+            path: targetPath,
+            cause: new Error(`Too many levels of symbolic links: ${targetPath}`),
+          })
+        }
+        const rawTarget = yield* files.readlink(current).pipe(
+          Effect.mapError((error) =>
+            error instanceof Environment.Failed
+              ? error
+              : new Environment.Failed({ path: targetPath, cause: error }),
+          ),
+        )
+        const linkTarget = stripWindowsLinkPrefix(rawTarget, rules)
+        const resolvedBase = rules.resolve(rules.dirname(current), linkTarget)
+        const rebuilt = tail.length > 0 ? rules.join(resolvedBase, ...tail.toReversed()) : resolvedBase
+        tail.length = 0
+        current = AbsolutePath.make(rebuilt)
+        continue
+      }
+
+      const resolved = yield* realpath(current).pipe(
+        Effect.mapError((error) =>
+          error instanceof Environment.Failed
+            ? error
+            : new Environment.Failed({ path: targetPath, cause: error }),
+        ),
+      )
+      return normalize(tail.length > 0 ? rules.join(resolved, ...tail.toReversed()) : resolved)
+    }
+
+    if (info.failure._tag !== "Environment.NotFound") return yield* info.failure
+
+    const parent = rules.dirname(current)
+    if (parent === current) {
+      return normalize(tail.length > 0 ? rules.join(current, ...tail.toReversed()) : current)
+    }
+    tail.push(rules.basename(current))
+    current = AbsolutePath.make(parent)
+  }
+})
+
+/** Returns the canonical target path for externalized targets so OS operations do not follow mutable links. */
+export const ioTarget = (target: Target): AbsolutePath =>
+  target.externalDirectory ? (target.canonical ?? target.absolute) : target.absolute
+
+/**
+ * Re-verifies canonical containment of `target` against its authorized boundary immediately before filesystem I/O
+ * to prevent time-of-check/time-of-use symlink swaps.
+ */
+export const verifyTarget = Effect.fn("FileAccess.verifyTarget")(function* (target: Target) {
+  if (!target.environment.available || !target.environment.files.realpath || target.machine !== undefined) return
+  const rules = target.environment.path
+  const current = yield* canonicalize(target.environment.files, target.absolute, rules)
+  if (target.externalDirectory !== undefined) {
+    const approved = yield* canonicalize(target.environment.files, target.externalDirectory.directory, rules)
+    if (!FSUtil.contains(approved, current, rules)) {
+      return yield* new Environment.Failed({
+        path: target.absolute,
+        cause: new Error(
+          `Target path escaped approved external boundary (${target.externalDirectory.directory}): ${current}`,
+        ),
+      })
+    }
+    return
+  }
+  const location = Option.getOrUndefined(yield* Effect.serviceOption(Location.Service))
+  if (!location) return
+  const workingDirectory = Option.getOrUndefined(yield* Effect.serviceOption(Environment.CurrentWorkingDirectory))
+  const active =
+    workingDirectory && workingDirectory.environment.id === target.environment.id
+      ? workingDirectory.absolute
+      : location.directory
+  const activeRoot = yield* canonicalize(target.environment.files, active, rules)
+  if (FSUtil.contains(activeRoot, current, rules)) return
+  const worktree = rules.resolve(location.project.directory)
+  if (worktree !== rules.parse(worktree).root) {
+    const worktreeRoot = yield* canonicalize(target.environment.files, AbsolutePath.make(worktree), rules)
+    if (FSUtil.contains(worktreeRoot, current, rules)) return
+  }
+  return yield* new Environment.Failed({
+    path: target.absolute,
+    cause: new Error(`Target path escaped project boundary via symlink or junction: ${current}`),
+  })
+})
 
 const hasSave = (
   item: ExternalDirectoryAuthorization,
@@ -191,8 +322,24 @@ const layer = Layer.effect(
       const id = parsed?.environment ?? from.environment.id
       const sameEnvironment = id === environment.id
       const written = parsed?.path ?? text
+      if (written.includes("\0")) {
+        return yield* new Environment.Failed({
+          path: text,
+          cause: new Error("Invalid path: contains NUL byte"),
+        })
+      }
       const origin = sameEnvironment && parsed ? location.directory : from.absolute
       if (sameEnvironment && environment.local) {
+        if (environment.path === path.win32) {
+          const normalized = FSUtil.windowsPath(written)
+          const isHome = normalized === "~" || normalized.startsWith("~/") || normalized.startsWith("~\\")
+          if (!isHome && environment.path.parse(normalized).root.length === 2) {
+            return yield* new Environment.Failed({
+              path: text,
+              cause: new EnvironmentPath.NotAbsolute({ machine: id, windows: true }),
+            })
+          }
+        }
         return {
           place: {
             absolute: AbsolutePath.make(resolvePath(origin, written)),
@@ -269,11 +416,33 @@ const layer = Layer.effect(
       const format = (value: string) => (rules === path.win32 ? slash(value) : value)
       const absolute = located.place.absolute
       const worktree = rules.resolve(location.project.directory)
-      // A path that is textually under a cwd on another machine is still this server's own.
-      const internal =
+      const worktreeNotRoot = worktree !== rules.parse(worktree).root
+      const lexicalInternal =
         (located.place.environment.id === workingDirectory.environment.id &&
           FSUtil.contains(workingDirectory.absolute, absolute, rules)) ||
-        (worktree !== rules.parse(worktree).root && FSUtil.contains(worktree, absolute, rules))
+        (worktreeNotRoot && FSUtil.contains(worktree, absolute, rules))
+      // Never wake a cold/lazy sandbox Location just to stat or canonicalize the approval boundary before permission.
+      const ready =
+        environment.available &&
+        (environment.local || (yield* environments.availability(environment.id))._tag === "Ready")
+      const canCanonicalize = ready && environment.files.realpath !== undefined
+      const canonical = canCanonicalize ? yield* canonicalize(environment.files, absolute, rules) : undefined
+      let canonicalInternal = true
+      if (canCanonicalize && canonical !== undefined && lexicalInternal) {
+        const inWorkingDir =
+          located.place.environment.id === workingDirectory.environment.id &&
+          FSUtil.contains(
+            yield* canonicalize(workingDirectory.environment.files, workingDirectory.absolute, rules),
+            canonical,
+            rules,
+          )
+        const inWorktree =
+          !inWorkingDir &&
+          worktreeNotRoot &&
+          FSUtil.contains(yield* canonicalize(environment.files, AbsolutePath.make(worktree), rules), canonical, rules)
+        canonicalInternal = inWorkingDir || inWorktree
+      }
+      const internal = lexicalInternal && canonicalInternal
       if (internal) {
         // The resource stays relative to the directory the path was written in; a cwd on another machine cannot name one.
         const base =
@@ -283,21 +452,20 @@ const layer = Layer.effect(
         const relative = format(rules.relative(base, absolute) || ".")
         return {
           absolute,
+          ...(canonical !== undefined ? { canonical } : {}),
           // Keep local folders named like environment paths distinct from cross-environment resources; reserved prefixes
           // (`local:`, `wrk_...:`) stay escaped even with `machines` off so saved rules never collide if it turns on.
           resource: EnvironmentPath.local(relative, { reservedOnly: !enabled }),
           environment,
         } satisfies Target
       }
-      // Never wake a cold/lazy sandbox Location just to stat the approval boundary before permission is granted.
-      const ready =
-        environment.available &&
-        (environment.local || (yield* environments.availability(environment.id))._tag === "Ready")
+      const boundaryPath = canonical ?? absolute
       return {
         absolute,
-        resource: format(absolute),
+        ...(canonical !== undefined ? { canonical } : {}),
+        resource: format(boundaryPath),
         externalDirectory: yield* externalBoundary({
-          absolute,
+          absolute: boundaryPath,
           targetEnvironment: environment,
           kind: input.kind,
           ready,
@@ -438,12 +606,13 @@ const layer = Layer.effect(
         options === undefined || options.siblingOf.environment.id === environment.id
           ? undefined
           : parent(options.siblingOf)
-      const target = yield* resolve({ path: file, base, kind: options ? "file" : undefined })
+      const target: Target = yield* resolve({ path: file, base, kind: options ? "file" : undefined })
       const sibling =
         options !== undefined &&
         target.environment.id === options.siblingOf.environment.id &&
-        target.environment.path.dirname(target.absolute) ===
-          options.siblingOf.environment.path.dirname(options.siblingOf.absolute)
+        target.environment.path.dirname(ioTarget(target)) ===
+          options.siblingOf.environment.path.dirname(ioTarget(options.siblingOf)) &&
+        target.externalDirectory?.directory === options.siblingOf.externalDirectory?.directory
 
       // Filename recovery shares the directory approval, but checks the recovered file's own read rules.
       if (!sibling) yield* authorizeExternal([target], context)

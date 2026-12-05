@@ -124,10 +124,14 @@ export const Plugin = {
               }
 
               const read = (target: FileAccess.Target) =>
-                ReadToolFileSystem.read(target.environment.files, target.absolute, target.resource, {
-                  offset: input.offset,
-                  limit: input.limit,
-                })
+                FileAccess.verifyTarget(target).pipe(
+                  Effect.andThen(
+                    ReadToolFileSystem.read(target.environment.files, FileAccess.ioTarget(target), target.resource, {
+                      offset: input.offset,
+                      limit: input.limit,
+                    }),
+                  ),
+                )
 
               const requested = yield* access.authorizeRead(input.path, context)
               const result = yield* read(requested).pipe(

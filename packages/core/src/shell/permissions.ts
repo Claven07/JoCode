@@ -45,7 +45,18 @@ export const requests = Effect.fnUntraced(function* <E>(
   }
   const parsed = scanned.success
   // Directory arguments are relative to the command's working directory on the same machine.
-  const directories = yield* Effect.forEach(parsed.directories, (directory) =>
+  // Also resolve segments preceding any `..` so physical `cd ext/..` cannot traverse through a symlink silently.
+  const directoryInputs = parsed.directories.flatMap((directory) => {
+    const parts = directory.split(/[\\/]+/)
+    const prefixes: string[] = []
+    for (let i = 1; i < parts.length; i++) {
+      if (parts[i] === ".." && parts[i - 1] && parts[i - 1] !== "." && parts[i - 1] !== "..") {
+        prefixes.push(parts.slice(0, i).join(input.target.environment.path.sep))
+      }
+    }
+    return [directory, ...prefixes]
+  })
+  const directories = yield* Effect.forEach(directoryInputs, (directory) =>
     access.resolve({ path: directory, base: input.target, kind: "directory" }),
   )
   const external = FileAccess.externalDirectoryRequest([input.target, ...directories])

@@ -96,7 +96,9 @@ function View(props: { context: Plugin.Context }) {
         <box flexGrow={1} />
         <Show when={visibility().version}>
           <box flexShrink={0}>
-            <text fg={props.context.theme.text.muted}>{props.context.app.version}</text>
+            <text fg={props.context.theme.text.muted}>
+              <span style={{ fg: props.context.theme.text.base }}>JoCode</span> {props.context.app.version}
+            </text>
           </box>
         </Show>
       </box>

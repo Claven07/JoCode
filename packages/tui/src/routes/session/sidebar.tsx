@@ -9,6 +9,7 @@ import "../../component/title-shimmer"
 
 import { getScrollAcceleration } from "../../util/scroll"
 import { SESSION_SIDEBAR_WIDTH } from "../../ui/layout"
+import { EmptyBorder } from "../../ui/border"
 
 export function Sidebar(props: { sessionID: string }) {
   const data = useData()
@@ -29,7 +30,15 @@ export function Sidebar(props: { sessionID: string }) {
         paddingRight={2}
         position="relative"
       >
-        <box flexShrink={0} paddingRight={2} paddingBottom={1}>
+        <box
+          flexShrink={0}
+          paddingRight={2}
+          paddingBottom={1}
+          marginBottom={1}
+          border={["bottom"]}
+          borderColor={theme.border.base}
+          customBorderChars={{ ...EmptyBorder, horizontal: "─" }}
+        >
           <title_shimmer
             fg={theme.text.base}
             rename={{
@@ -71,7 +80,14 @@ export function Sidebar(props: { sessionID: string }) {
           </box>
         </scrollbox>
 
-        <box flexShrink={0} gap={1} paddingTop={1}>
+        <box
+          flexShrink={0}
+          gap={1}
+          paddingTop={1}
+          border={["top"]}
+          borderColor={theme.border.base}
+          customBorderChars={{ ...EmptyBorder, horizontal: "─" }}
+        >
           <Slot path="sidebar.footer" input={{ sessionID: props.sessionID }} />
         </box>
       </box>

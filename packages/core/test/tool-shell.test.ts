@@ -690,7 +690,7 @@ describe("ShellTool scanner permissions", () => {
       }),
     ))
 
-  test("a numeric symlink operand still reaches outside without an external-directory prompt", () =>
+  test("a numeric symlink operand reaching outside triggers external_directory and respects deny", () =>
     withScanner((registry, fixture) =>
       Effect.gen(function* () {
         yield* Effect.promise(() => fs.symlink(fixture.outside, path.join(fixture.active, "123")))
@@ -704,14 +704,38 @@ describe("ShellTool scanner permissions", () => {
           }),
         )
         const marker = path.join(fixture.active, "marker")
-        const result = yield* runPermissionCommand(
+        const denied = yield* runPermissionCommand(
           registry,
           `cd 123 && pwd -P && printf reached > '${marker}'`,
           marker,
           [],
         )
-        expect(result.requests).toEqual([])
-        expect(result.exit).toMatchObject({
+        expect(denied.requests).toEqual([])
+        expect(denied.exit).toMatchObject({
+          _tag: "Success",
+          value: {
+            status: "error",
+            error: { message: expect.stringContaining("Permission denied: external_directory") },
+          },
+        })
+        expect(yield* Effect.promise(() => Bun.file(marker).exists())).toBe(false)
+
+        yield* agents.transform((editor) =>
+          editor.update(toolIdentity.agent, (agent) => {
+            agent.permissions = [
+              { action: "shell", resource: "*", effect: "allow" },
+              { action: "external_directory", resource: path.join(fixture.outside, "*"), effect: "allow" },
+            ]
+          }),
+        )
+        const allowed = yield* runPermissionCommand(
+          registry,
+          `cd 123 && pwd -P && printf reached > '${marker}'`,
+          marker,
+          [],
+        )
+        expect(allowed.requests).toEqual([])
+        expect(allowed.exit).toMatchObject({
           _tag: "Success",
           value: {
             status: "completed",

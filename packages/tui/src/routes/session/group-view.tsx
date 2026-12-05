@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js"
-import { RGBA, type Renderable } from "@opentui/core"
+import { type Renderable } from "@opentui/core"
 import { useRenderer, type JSX } from "@opentui/solid"
 import type { SessionMessageAssistantTool, SessionMessageInfo } from "@opencode/client"
 import { useTheme } from "../../context/theme"
@@ -164,15 +164,10 @@ function GroupContent(props: GroupProps) {
               icon={expanded() ? "-" : "+"}
               color={
                 !props.completed
-                  ? theme.text.base
+                  ? theme.hue.accent[400]
                   : hover() || expanded()
-                    ? theme.text.feedback.warning.base
-                    : RGBA.fromValues(
-                        theme.text.feedback.warning.base.r,
-                        theme.text.feedback.warning.base.g,
-                        theme.text.feedback.warning.base.b,
-                        0.6,
-                      )
+                    ? theme.text.base
+                    : theme.text.muted
               }
               complete={props.completed}
               pending={latest() ? `Thinking: ${latest()}` : "Thinking"}

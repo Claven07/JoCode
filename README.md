@@ -1,114 +1,73 @@
 <p align="center">
-  <a href="https://opencode.ai">
+  <a href="https://github.com/Claven07/JoCode">
     <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
+      <source srcset=".github/assets/jocode-logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/jocode-logo-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/jocode-logo-light.svg" alt="JoCode logo">
     </picture>
   </a>
 </p>
-<p align="center">The open source AI coding agent.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
-
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.zht.md">繁體中文</a> |
-  <a href="README.ko.md">한국어</a> |
-  <a href="README.de.md">Deutsch</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.fr.md">Français</a> |
-  <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
-  <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
-  <a href="README.uk.md">Українська</a> |
-  <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
-
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">An independent open-source AI coding agent workspace.</p>
 
 ---
 
-### Installation
+## Overview
+
+**JoCode** is an independent coding-agent web workspace derived from the open-source OpenCode codebase. It provides a browser-based session workspace for interactive coding agents, diff inspection, file navigation, terminal sessions, and multi-provider model integrations.
+
+> [!NOTE]
+> **Independent Project Notice:** JoCode is an independent derivative project and is **not** built, maintained, endorsed, or affiliated with OpenCode or Anomaly Innovations, Inc. All third-party AI providers (such as OpenCode Zen, OpenCode Go, Anthropic, OpenAI, etc.) remain separate external services.
+
+## Development
+
+### Web Application
+
+Run the JoCode web application locally from the repository root:
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
+bun install
+bun --cwd packages/app dev
 ```
 
-> [!TIP]
-> Remove versions older than 0.1.x before installing.
-
-### Desktop App (BETA)
-
-OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
-
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+Build the web application:
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+bun --cwd packages/app build
 ```
 
-#### Installation Directory
+Run checks:
 
-The install script installs OpenCode to `$HOME/.opencode/bin`.
+```bash
+bun run check
+```
 
-### Agents
+## Agents & Architecture
 
-OpenCode includes two built-in agents you can switch between with the `Tab` key.
+JoCode includes built-in agent workflows you can switch between during a session:
 
-- **build** - Default, full-access agent for development work
-- **plan** - Read-only agent for analysis and code exploration
-  - Denies file edits by default
-  - Asks permission before running bash commands
-  - Ideal for exploring unfamiliar codebases or planning changes
+- **build** — Default full-access development agent for reading, editing, and running commands
+- **plan** — Read-only analysis and exploration agent for reviewing codebases and planning changes
+- **general** — General subagent for multi-step search and parallel tasks (`@general`)
 
-Also included is a **general** subagent for complex searches and multistep tasks.
-This is used internally and can be invoked using `@general` in messages.
+## Permissions, Isolation & Security
 
-Learn more about [agents](https://opencode.ai/docs/agents).
+JoCode separates **tool-level path authorization**, **shell command approval**, and **OS-level sandboxing**:
 
-### Documentation
+- **Tool-level path authorization**: File and search tools (`read`, `write`, `edit`, `patch`, `glob`, `grep`) enforce project-root boundaries both lexically and canonically across symlinks and Windows directory junctions, requiring `external_directory` approval before accessing external targets.
+- **Shell command approval**: Shell invocations (`shell` / `bash`) are statically scanned for command names, pipelines, substitutions, redirects, `workdir`, and directory navigation (`cd`, `Set-Location`, `ext/..`) before prompting or evaluating rules.
+- **No local OS sandbox**: Approved local shell commands run directly under your OS user account without kernel/container sandboxing (`chroot`, Landlock, Seatbelt, or AppContainer). Auto-approve flags (`--auto`) and **Auto-accept permissions** permit matching commands to run directly on your host machine.
 
-For more info on how to configure OpenCode, [**head over to our docs**](https://opencode.ai/docs).
+For HTTP filesystem endpoint boundaries (`/api/fs/*`) and full details, see [docs/security/PERMISSIONS_AND_ISOLATION.md](./docs/security/PERMISSIONS_AND_ISOLATION.md).
 
-### Contributing
+## Issues & Contributing
 
-If you're interested in contributing to OpenCode, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
+Bug reports, feedback, and pull requests for JoCode belong in this repository:
 
-### Building on OpenCode
+- Issues & feedback: [github.com/Claven07/JoCode/issues](https://github.com/Claven07/JoCode/issues)
+- Contributing guide: [CONTRIBUTING.md](./CONTRIBUTING.md)
 
-If you are working on a project that's related to OpenCode and is using "opencode" as part of its name, for example "opencode-dashboard" or "opencode-mobile", please add a note to your README to clarify that it is not built by the OpenCode team and is not affiliated with us in any way.
+## Upstream Attribution & License
 
----
+JoCode is built on [OpenCode](https://github.com/anomalyco/opencode), released under the [MIT License](./LICENSE) (`Copyright (c) 2025 opencode`).
 
-**Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+All existing MIT license notices, third-party open-source attribution notices, and the SIL Open Font License ([OpenMono-OFL.txt](./packages/app/public/assets/OpenMono-OFL.txt)) are preserved across the codebase.

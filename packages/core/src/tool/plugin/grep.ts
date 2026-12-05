@@ -115,7 +115,8 @@ export const Plugin = {
                 },
                 ...Permission.invocation(context),
               })
-              const root = target.absolute
+              yield* FileAccess.verifyTarget(target)
+              const root = FileAccess.ioTarget(target)
               const type = yield* ToolSearch.pathType(target.environment.files, root, input.path ?? ".")
               const cwd = type === "directory" ? root : path.dirname(root)
               const result = yield* ToolSearch.bounded(input.limit ?? FileSystem.DEFAULT_SEARCH_LIMIT, (limit) =>
