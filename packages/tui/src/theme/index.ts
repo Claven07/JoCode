@@ -22,32 +22,39 @@ type BothModes = ThemeDocument & {
   readonly light: ModeDefinition
   readonly dark: ModeDefinition
 }
-let opencodeTheme: BothModes | undefined
-let opencodeClassicTheme: BothModes | undefined
+let jocodeTheme: BothModes | undefined
+let jocodeClassicTheme: BothModes | undefined
 
-/** The default "opencode" theme. */
-export function getOpenCodeTheme() {
-  opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
-  return opencodeTheme
+/** The default JoCode theme. */
+export function getJoCodeTheme() {
+  jocodeTheme ??= parseThemeDocument(opencode, "jocode") as BothModes
+  return jocodeTheme
 }
 
-/** The previous "opencode" theme, offered as "opencode-classic". */
-export function getOpenCodeClassicTheme() {
-  opencodeClassicTheme ??= parseThemeDocument(opencodeClassic, "opencode-classic") as BothModes
-  return opencodeClassicTheme
+/** The previous default palette, offered as "jocode-classic". */
+export function getJoCodeClassicTheme() {
+  jocodeClassicTheme ??= parseThemeDocument(opencodeClassic, "jocode-classic") as BothModes
+  return jocodeClassicTheme
 }
+
+// Compatibility exports for integrations that imported the former upstream names.
+export const getOpenCodeTheme = getJoCodeTheme
+export const getOpenCodeClassicTheme = getJoCodeClassicTheme
 
 function listThemes(): Record<string, ThemeDocumentSource> {
   // Priority: defaults < custom files < generated system.
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
-    opencode: getOpenCodeTheme(),
-    "opencode-classic": getOpenCodeClassicTheme(),
+    jocode: getJoCodeTheme(),
+    "jocode-classic": getJoCodeClassicTheme(),
+    // Keep old IDs loadable for existing user configs; the TUI picker hides these duplicate aliases.
+    opencode: getJoCodeTheme(),
+    "opencode-classic": getJoCodeClassicTheme(),
     ...customThemes,
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.opencode,
+    system: systemTheme ?? themes.system ?? themes.jocode,
   }
 }
 
