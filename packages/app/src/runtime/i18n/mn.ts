@@ -609,13 +609,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI суулгах...",
   "desktop.cli.installed.title": "CLI суулгагдлаа",
   "desktop.cli.installed.message":
-    "CLI-г {{path}} замд суулгалаа\n\n'opencode2' командыг ашиглахын тулд терминалаа дахин эхлүүлнэ үү.",
+    "CLI-г {{path}} замд суулгалаа\n\n'jocode' командыг ашиглахын тулд терминалаа дахин эхлүүлнэ үү.",
   "desktop.cli.failed.title": "Суулгалт амжилтгүй боллоо",
   "desktop.cli.failed.message": "CLI-г суулгаж чадсангүй: {{error}}",
   "command.project.copyID": "Төслийн ID-г хуулах",
   "command.session.copyID": "Сессийн ID-г хуулах",
   "server.row.incompatible":
-    "Энэ сервер уг апптай нийцэхгүй OpenCode {{version}} хувилбарыг ажиллуулж байна. Үргэлжлүүлэхийн тулд OpenCode V2 болгон шинэчилнэ үү.",
+    "Энэ сервер уг апптай нийцэхгүй JoCode {{version}} хувилбарыг ажиллуулж байна. Үргэлжлүүлэхийн тулд JoCode V2 болгон шинэчилнэ үү.",
   "toast.session.copyID.failed.title": "Сессийн ID-г хуулж чадсангүй",
   "toast.session.copyID.failed.description": "Сессийн ID-г хуулах үед алдаа гарлаа",
   "toast.project.copyID.failed.title": "Төслийн ID-г хуулж чадсангүй",
@@ -1069,22 +1069,22 @@ export const dict = {
   "server.connect.link": "Хослуулах холбоос",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair-ээс эсвэл серверийн компьютер дээрх Тохиргоо → Хослуулах хэсгээс бүтэн хослуулах холбоосыг буулгана уу.",
+    "jocode pair-ээс эсвэл серверийн компьютер дээрх Тохиргоо → Хослуулах хэсгээс бүтэн хослуулах холбоосыг буулгана уу.",
   "server.connect.password.prompt": "Хослуулах холбоос алга уу?",
   "server.connect.password.use": "Нууц үг ашиглах",
   "server.connect.password.hint":
-    "Үүнийг харахын тулд серверийн компьютер дээр opencode service get password ажиллуулна уу.",
+    "Үүнийг харахын тулд серверийн компьютер дээр jocode service get password ажиллуулна уу.",
   "server.connect.link.prompt": "Хослуулах холбоос байгаа юу?",
   "server.connect.link.use": "Хослуулах холбоос ашиглах",
   "server.connect.pair.link":
     "Хослуулах холбоос болон QR код авахын тулд энэ командыг серверийн компьютер дээр ажиллуулна уу.",
   "server.connect.scan.failed": "Энэ хөтөч QR кодыг уншиж чадсангүй. Холболтын мэдээллээ гараар оруулна уу.",
   "server.connect.link.expired":
-    "Энэ хослуулах холбоосын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан. Шинийг авахын тулд opencode pair ажиллуулна уу.",
+    "Энэ хослуулах холбоосын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан. Шинийг авахын тулд jocode pair ажиллуулна уу.",
   "server.connect.link.unreachable":
     "{{url}}-д хүрч чадсангүй. Энэ төхөөрөмж серверт хүрч чадаж байгааг шалгаад дахин оролдоно уу.",
   "server.connect.link.legacy":
-    "Энэ хослуулах код OpenCode-ийн хуучин хувилбарынх байна. Сервер дээрх OpenCode-ийг шинэчлээд opencode pair-ийг дахин ажиллуулна уу.",
+    "Энэ хослуулах код JoCode-ийн хуучин хувилбарынх байна. Сервер дээрх JoCode-ийг шинэчлээд jocode pair-ийг дахин ажиллуулна уу.",
   "server.connect.camera.native": "Энэ хуудас HTTP-ээр камер ашиглах боломжгүй. Дээрх хослуулах холбоосыг буулгана уу.",
   "dialog.server.signedOut":
     "Энэ серверт хийсэн таны нэвтрэлт хүчингүй болсон. Шинэ хослуулах холбоос буулгах эсвэл серверийн нууц үгийг оруулна уу.",

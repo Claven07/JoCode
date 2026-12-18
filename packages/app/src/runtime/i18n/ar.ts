@@ -631,7 +631,7 @@ export const dict = {
   "command.project.copyID": "نسخ معرّف المشروع",
   "command.session.copyID": "نسخ معرّف الجلسة",
   "server.row.incompatible":
-    "يعمل هذا الخادم بإصدار OpenCode \u2068{{version}}\u2069، وهو غير متوافق مع هذا التطبيق. رقِّه إلى OpenCode V2 للمتابعة.",
+    "يعمل هذا الخادم بإصدار JoCode \u2068{{version}}\u2069، وهو غير متوافق مع هذا التطبيق. رقِّه إلى JoCode V2 للمتابعة.",
   "toast.session.copyID.failed.title": "فشل نسخ معرّف الجلسة",
   "toast.session.copyID.failed.description": "حدث خطأ أثناء نسخ معرّف الجلسة",
   "toast.project.copyID.failed.title": "فشل نسخ معرّف المشروع",
@@ -650,7 +650,7 @@ export const dict = {
   "desktop.menu.installCli": "تثبيت CLI...",
   "desktop.cli.installed.title": "تم تثبيت CLI",
   "desktop.cli.installed.message":
-    "تم تثبيت CLI في \u2068{{path}}\u2069\n\nأعد تشغيل المحطة الطرفية لاستخدام الأمر 'opencode2'.",
+    "تم تثبيت CLI في \u2068{{path}}\u2069\n\nأعد تشغيل المحطة الطرفية لاستخدام الأمر 'jocode'.",
   "desktop.cli.failed.title": "فشل التثبيت",
   "desktop.cli.failed.message": "فشل تثبيت CLI: \u2068{{error}}\u2069",
   "dialog.server.menu.hide": "إخفاء من قائمة المشاريع",
@@ -1108,7 +1108,7 @@ export const dict = {
   "server.connect.link": "رابط الإقران",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "الصق رابط الإقران كاملًا من opencode pair، أو من الإعدادات ← الإقران على كمبيوتر الخادم.",
+    "الصق رابط الإقران كاملًا من jocode pair، أو من الإعدادات ← الإقران على كمبيوتر الخادم.",
   "server.connect.password.prompt": "لا يوجد رابط إقران؟",
   "server.connect.password.use": "استخدام كلمة المرور",
   "server.connect.password.hint": "لعرضها، شغّل jocode service get password على كمبيوتر الخادم.",
@@ -1117,11 +1117,11 @@ export const dict = {
   "server.connect.pair.link": "شغّل هذا الأمر على كمبيوتر الخادم للحصول على رابط إقران ورمز QR.",
   "server.connect.scan.failed": "تعذر على هذا المتصفح قراءة رمز QR. أدخل تفاصيل الاتصال يدويًا.",
   "server.connect.link.expired":
-    "انتهت صلاحية رابط الإقران هذا أو سبق استخدامه. شغّل opencode pair للحصول على رابط جديد.",
+    "انتهت صلاحية رابط الإقران هذا أو سبق استخدامه. شغّل jocode pair للحصول على رابط جديد.",
   "server.connect.link.unreachable":
     "تعذر الوصول إلى {{url}}. تأكد من أن هذا الجهاز يمكنه الوصول إلى الخادم، ثم حاول مرة أخرى.",
   "server.connect.link.legacy":
-    "رمز الإقران هذا من إصدار أقدم من OpenCode. حدّث OpenCode على الخادم، ثم شغّل opencode pair مرة أخرى.",
+    "رمز الإقران هذا من إصدار أقدم من JoCode. حدّث JoCode على الخادم، ثم شغّل jocode pair مرة أخرى.",
   "server.connect.camera.native": "لا يمكن لهذه الصفحة استخدام الكاميرا عبر HTTP. الصق رابط الإقران أعلاه.",
   "dialog.server.signedOut":
     "لم يعد تسجيل دخولك إلى هذا الخادم صالحًا. الصق رابط إقران جديدًا، أو أدخل كلمة مرور الخادم.",

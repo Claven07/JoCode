@@ -615,13 +615,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI انسٹال کریں...",
   "desktop.cli.installed.title": "CLI انسٹال ہو گیا",
   "desktop.cli.installed.message":
-    "CLI کو \u2068{{path}}\u2069 پر انسٹال کر دیا گیا\n\n'opencode2' کمانڈ استعمال کرنے کے لیے اپنا ٹرمینل دوبارہ شروع کریں۔",
+    "CLI کو \u2068{{path}}\u2069 پر انسٹال کر دیا گیا\n\n'jocode' کمانڈ استعمال کرنے کے لیے اپنا ٹرمینل دوبارہ شروع کریں۔",
   "desktop.cli.failed.title": "تنصیب ناکام ہو گئی",
   "desktop.cli.failed.message": "CLI انسٹال نہیں ہو سکا: \u2068{{error}}\u2069",
   "command.project.copyID": "پروجیکٹ ID کاپی کریں",
   "command.session.copyID": "سیشن ID کاپی کریں",
   "server.row.incompatible":
-    "یہ سرور OpenCode \u2068{{version}}\u2069 چلا رہا ہے، جو اس ایپ کے ساتھ مطابقت نہیں رکھتا۔ جاری رکھنے کے لیے اسے OpenCode V2 پر اپ گریڈ کریں۔",
+    "یہ سرور JoCode \u2068{{version}}\u2069 چلا رہا ہے، جو اس ایپ کے ساتھ مطابقت نہیں رکھتا۔ جاری رکھنے کے لیے اسے JoCode V2 پر اپ گریڈ کریں۔",
   "toast.session.copyID.failed.title": "سیشن ID کاپی کرنے میں ناکام",
   "toast.session.copyID.failed.description": "سیشن ID کاپی کرتے وقت ایک خرابی پیش آ گئی",
   "toast.project.copyID.failed.title": "پروجیکٹ ID کاپی کرنے میں ناکام",
@@ -739,7 +739,7 @@ export const dict = {
   "server.connect.scan": "QR کوڈ اسکین کریں۔",
   "server.connect.scan.description": "اپنے کیمرے کو اوپن کوڈ پیئر کے ذریعے دکھائے گئے QR کوڈ کی طرف پوائنٹ کریں۔",
   "server.connect.scan.invalid":
-    "یہ OpenCode جوڑا بنانے والا کوڈ نہیں ہے۔ اوپن کوڈ جوڑی کے ذریعہ دکھائے گئے کوڈ کو اسکین کریں۔",
+    "یہ JoCode جوڑا بنانے والا کوڈ نہیں ہے۔ اوپن کوڈ جوڑی کے ذریعہ دکھائے گئے کوڈ کو اسکین کریں۔",
   "server.connect.camera": "کیمرہ جوڑنا",
   "server.connect.camera.starting": "کیمرہ کھل رہا ہے…",
   "server.connect.mixedContent":
@@ -1076,7 +1076,7 @@ export const dict = {
   "server.connect.link": "جوڑنے کا لنک",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair سے، یا سرور والے کمپیوٹر پر ترتیبات ← Pairing سے، جوڑنے کا مکمل لنک چسپاں کریں۔",
+    "jocode pair سے، یا سرور والے کمپیوٹر پر ترتیبات ← Pairing سے، جوڑنے کا مکمل لنک چسپاں کریں۔",
   "server.connect.password.prompt": "جوڑنے کا لنک نہیں ہے؟",
   "server.connect.password.use": "پاس ورڈ استعمال کریں",
   "server.connect.password.hint": "اسے دیکھنے کے لیے سرور والے کمپیوٹر پر jocode service get password چلائیں۔",
@@ -1085,11 +1085,11 @@ export const dict = {
   "server.connect.pair.link": "جوڑنے کا لنک اور QR کوڈ حاصل کرنے کے لیے سرور والے کمپیوٹر پر یہ کمانڈ چلائیں۔",
   "server.connect.scan.failed": "یہ براؤزر QR کوڈ نہیں پڑھ سکا۔ اپنے کنکشن کی تفصیلات دستی طور پر درج کریں۔",
   "server.connect.link.expired":
-    "جوڑنے کے اس لنک کی میعاد ختم ہو گئی ہے یا یہ پہلے ہی استعمال ہو چکا ہے۔ نیا لنک حاصل کرنے کے لیے opencode pair چلائیں۔",
+    "جوڑنے کے اس لنک کی میعاد ختم ہو گئی ہے یا یہ پہلے ہی استعمال ہو چکا ہے۔ نیا لنک حاصل کرنے کے لیے jocode pair چلائیں۔",
   "server.connect.link.unreachable":
     "⁨{{url}}⁩ تک رسائی نہیں ہو سکی۔ چیک کریں کہ یہ ڈیوائس سرور تک پہنچ سکتی ہے، پھر دوبارہ کوشش کریں۔",
   "server.connect.link.legacy":
-    "جوڑنے کا یہ کوڈ OpenCode کے پرانے ورژن کا ہے۔ سرور پر OpenCode اپ ڈیٹ کریں، پھر دوبارہ opencode pair چلائیں۔",
+    "جوڑنے کا یہ کوڈ JoCode کے پرانے ورژن کا ہے۔ سرور پر JoCode اپ ڈیٹ کریں، پھر دوبارہ jocode pair چلائیں۔",
   "server.connect.camera.native": "یہ صفحہ HTTP پر کیمرہ استعمال نہیں کر سکتا۔ اوپر جوڑنے کا لنک چسپاں کریں۔",
   "dialog.server.signedOut":
     "اس سرور کے لیے آپ کا سائن ان اب درست نہیں رہا۔ جوڑنے کا نیا لنک چسپاں کریں، یا سرور کا پاس ورڈ درج کریں۔",

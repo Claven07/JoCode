@@ -620,13 +620,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI އިންސްޓޯލް ކުރާށެވެ...",
   "desktop.cli.installed.title": "CLI އިންސްޓޯލް ކުރެވިއްޖެ",
   "desktop.cli.installed.message":
-    "CLI އިންސްޓޯލް ކުރެވިފައިވަނީ \u2068{{path}}\u2069 އަށެވެ\n\n'opencode2' ކޮމާންޑް ބޭނުންކުރުމަށް ޓާމިނަލް އަލުން ފަށާށެވެ.",
+    "CLI އިންސްޓޯލް ކުރެވިފައިވަނީ \u2068{{path}}\u2069 އަށެވެ\n\n'jocode' ކޮމާންޑް ބޭނުންކުރުމަށް ޓާމިނަލް އަލުން ފަށާށެވެ.",
   "desktop.cli.failed.title": "އިންސްޓޯލް ކުރުން ނާކާމިޔާބުވެއްޖެ",
   "desktop.cli.failed.message": "CLI އިންސްޓޯލް ނުކުރެވުނެވެ: \u2068{{error}}\u2069",
   "command.project.copyID": "ޕްރޮޖެކްޓް ID ކޮޕީކުރުން",
   "command.session.copyID": "ސެޝަން ID ކޮޕީކުރުން",
   "server.row.incompatible":
-    "މި ސަރވަރގައި ހިނގަނީ OpenCode \u2068{{version}}\u2069 އެވެ، އެއީ މި އެޕް އާއި އެއްގޮތް ނޫނެވެ. ކުރިއަށް ގެންދިއުމަށް OpenCode V2 އަށް އަޕްގްރޭޑް ކުރާށެވެ.",
+    "މި ސަރވަރގައި ހިނގަނީ JoCode \u2068{{version}}\u2069 އެވެ، އެއީ މި އެޕް އާއި އެއްގޮތް ނޫނެވެ. ކުރިއަށް ގެންދިއުމަށް JoCode V2 އަށް އަޕްގްރޭޑް ކުރާށެވެ.",
   "toast.session.copyID.failed.title": "ސެޝަން ID ކޮޕީ ނުކުރެވުނެވެ",
   "toast.session.copyID.failed.description": "ސެޝަން ID ކޮޕީކުރަމުން ދިޔައިރު ގޯހެއް ދިމާވިއެވެ",
   "toast.project.copyID.failed.title": "ޕްރޮޖެކްޓް ID ކޮޕީ ނުކުރެވުނެވެ",
@@ -1096,7 +1096,7 @@ export const dict = {
   "server.connect.link": "ޕެއަރިންގ ލިންކް",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair އިން، ނުވަތަ ސަރވަރގެ ކޮމްޕިއުޓަރުގައި ސެޓިންގްސް ← Pairing އިން ލިބޭ މުޅި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
+    "jocode pair އިން، ނުވަތަ ސަރވަރގެ ކޮމްޕިއުޓަރުގައި ސެޓިންގްސް ← Pairing އިން ލިބޭ މުޅި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
   "server.connect.password.prompt": "ޕެއަރިންގ ލިންކެއް ނެތްތަ؟",
   "server.connect.password.use": "ޕާސްވޯޑް ބޭނުންކުރާ",
   "server.connect.password.hint": "އެ ފެނުމަށް، ސަރވަރގެ ކޮމްޕިއުޓަރުގައި jocode service get password ހިންގާށެވެ.",
@@ -1107,11 +1107,11 @@ export const dict = {
   "server.connect.scan.failed":
     "މި ބްރައުޒަރަށް QR ކޯޑް ކިޔޭ ގޮތެއް ނުވިއެވެ. ކަނެކްޝަންގެ ތަފްޞީލު އަމިއްލައަށް ލިޔެލާށެވެ.",
   "server.connect.link.expired":
-    "މި ޕެއަރިންގ ލިންކްގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ މިހާރުވެސް ބޭނުންކޮށްފައިވެއެވެ. އާ ލިންކެއް ހޯދުމަށް opencode pair ހިންގާށެވެ.",
+    "މި ޕެއަރިންގ ލިންކްގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ މިހާރުވެސް ބޭނުންކޮށްފައިވެއެވެ. އާ ލިންކެއް ހޯދުމަށް jocode pair ހިންގާށެވެ.",
   "server.connect.link.unreachable":
     "⁨{{url}}⁩ އާ ނުގުޅުނެވެ. މި ޑިވައިސްއަށް ސަރވަރާ ގުޅޭކަން ޗެކްކޮށް، އަލުން ޖައްސަވާ.",
   "server.connect.link.legacy":
-    "މި ޕެއަރިންގ ކޯޑަކީ OpenCode ގެ ކުރީގެ ވަރޝަނެއްގެ ކޯޑެކެވެ. ސަރވަރގައި OpenCode އަޕްޑޭޓްކޮށް، ދެން opencode pair އަލުން ހިންގާށެވެ.",
+    "މި ޕެއަރިންގ ކޯޑަކީ JoCode ގެ ކުރީގެ ވަރޝަނެއްގެ ކޯޑެކެވެ. ސަރވަރގައި JoCode އަޕްޑޭޓްކޮށް، ދެން jocode pair އަލުން ހިންގާށެވެ.",
   "server.connect.camera.native":
     "މި ޕޭޖަށް HTTP މެދުވެރިކޮށް ކެމެރާ ބޭނުން ނުކުރެވޭނެއެވެ. މަތީގައި ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާށެވެ.",
   "dialog.server.signedOut":

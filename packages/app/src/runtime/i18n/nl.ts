@@ -812,13 +812,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI installeren...",
   "desktop.cli.installed.title": "CLI geïnstalleerd",
   "desktop.cli.installed.message":
-    "CLI is geïnstalleerd in {{path}}.\n\nStart de terminal opnieuw om de opdracht 'opencode2' te gebruiken.",
+    "CLI is geïnstalleerd in {{path}}.\n\nStart de terminal opnieuw om de opdracht 'jocode' te gebruiken.",
   "desktop.cli.failed.title": "Installatie mislukt",
   "desktop.cli.failed.message": "Kan CLI niet installeren: {{error}}",
   "command.project.copyID": "Project-ID kopiëren",
   "command.session.copyID": "Sessie-ID kopiëren",
   "server.row.incompatible":
-    "Op deze server wordt OpenCode {{version}} uitgevoerd, dat niet compatibel is met deze app. Werk de server bij naar OpenCode V2 om door te gaan.",
+    "Op deze server wordt JoCode {{version}} uitgevoerd, dat niet compatibel is met deze app. Werk de server bij naar JoCode V2 om door te gaan.",
   "toast.session.copyID.failed.title": "Kan sessie-ID niet kopiëren",
   "toast.session.copyID.failed.description": "Er is een fout opgetreden bij het kopiëren van de sessie-ID",
   "toast.project.copyID.failed.title": "Kan project-ID niet kopiëren",
@@ -1075,7 +1075,7 @@ export const dict = {
   "server.connect.link": "Koppelingslink",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Plak de volledige koppelingslink van opencode pair, of uit Instellingen → Koppelen op de computer van de server.",
+    "Plak de volledige koppelingslink van jocode pair, of uit Instellingen → Koppelen op de computer van de server.",
   "server.connect.password.prompt": "Geen koppelingslink?",
   "server.connect.password.use": "Wachtwoord gebruiken",
   "server.connect.password.hint": "Voer jocode service get password uit op de computer van de server om het te zien.",
@@ -1085,11 +1085,11 @@ export const dict = {
     "Voer deze opdracht uit op de computer van de server om een koppelingslink en QR-code te krijgen.",
   "server.connect.scan.failed": "Deze browser kan de QR-code niet lezen. Voer je verbindingsgegevens handmatig in.",
   "server.connect.link.expired":
-    "Deze koppelingslink is verlopen of al gebruikt. Voer opencode pair uit om een nieuwe te krijgen.",
+    "Deze koppelingslink is verlopen of al gebruikt. Voer jocode pair uit om een nieuwe te krijgen.",
   "server.connect.link.unreachable":
     "Kan {{url}} niet bereiken. Controleer of dit apparaat de server kan bereiken en probeer het opnieuw.",
   "server.connect.link.legacy":
-    "Deze koppelingscode komt van een oudere versie van OpenCode. Werk OpenCode op de server bij en voer opencode pair opnieuw uit.",
+    "Deze koppelingscode komt van een oudere versie van JoCode. Werk JoCode op de server bij en voer jocode pair opnieuw uit.",
   "server.connect.camera.native":
     "Deze pagina kan de camera niet gebruiken via HTTP. Plak de koppelingslink hierboven.",
   "dialog.server.signedOut":

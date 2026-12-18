@@ -802,13 +802,13 @@ export const dict = {
   "desktop.menu.installCli": "Installera CLI...",
   "desktop.cli.installed.title": "CLI installerat",
   "desktop.cli.installed.message":
-    "CLI har installerats i {{path}}.\n\nStarta om terminalen för att använda kommandot 'opencode2'.",
+    "CLI har installerats i {{path}}.\n\nStarta om terminalen för att använda kommandot 'jocode'.",
   "desktop.cli.failed.title": "Installationen misslyckades",
   "desktop.cli.failed.message": "Det gick inte att installera CLI: {{error}}",
   "command.project.copyID": "Kopiera projekt-ID",
   "command.session.copyID": "Kopiera sessions-ID",
   "server.row.incompatible":
-    "Den här servern kör OpenCode {{version}}, som inte är kompatibelt med den här appen. Uppgradera den till OpenCode V2 för att fortsätta.",
+    "Den här servern kör JoCode {{version}}, som inte är kompatibelt med den här appen. Uppgradera den till JoCode V2 för att fortsätta.",
   "toast.session.copyID.failed.title": "Det gick inte att kopiera sessions-ID:t",
   "toast.session.copyID.failed.description": "Ett fel uppstod när sessions-ID:t kopierades",
   "toast.project.copyID.failed.title": "Det gick inte att kopiera projekt-ID:t",
@@ -1064,7 +1064,7 @@ export const dict = {
   "server.connect.link": "Parningslänk",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Klistra in hela parningslänken från opencode pair, eller från Inställningar → Parning på serverns dator.",
+    "Klistra in hela parningslänken från jocode pair, eller från Inställningar → Parning på serverns dator.",
   "server.connect.password.prompt": "Ingen parningslänk?",
   "server.connect.password.use": "Använd lösenord",
   "server.connect.password.hint": "Kör jocode service get password på serverns dator för att se det.",
@@ -1074,11 +1074,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Den här webbläsaren kunde inte läsa QR-koden. Ange dina anslutningsuppgifter manuellt.",
   "server.connect.link.expired":
-    "Den här parningslänken har gått ut eller har redan använts. Kör opencode pair för att få en ny.",
+    "Den här parningslänken har gått ut eller har redan använts. Kör jocode pair för att få en ny.",
   "server.connect.link.unreachable":
     "Det gick inte att nå {{url}}. Kontrollera att den här enheten når servern och försök sedan igen.",
   "server.connect.link.legacy":
-    "Den här parningskoden kommer från en äldre version av OpenCode. Uppdatera OpenCode på servern och kör sedan opencode pair igen.",
+    "Den här parningskoden kommer från en äldre version av JoCode. Uppdatera JoCode på servern och kör sedan jocode pair igen.",
   "server.connect.camera.native": "Den här sidan kan inte använda kameran över HTTP. Klistra in parningslänken ovan.",
   "dialog.server.signedOut":
     "Din inloggning för den här servern är inte längre giltig. Klistra in en ny parningslänk eller ange serverns lösenord.",

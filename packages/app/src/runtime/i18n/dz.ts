@@ -52,7 +52,7 @@ export const dict = {
   "app.menu.ariaLabel": "JoCode དཀར་ཆག།",
   "desktop.cli.installed.title": "CLI གཞི་བཙུགས་འབད་ཡོདཔ།",
   "desktop.cli.installed.message":
-    "CLI འདི་ {{path}} ལུ་གཞི་བཙུགས་འབད་ཡི།\n\n'opencode2' བརྡ་བཀོད་ལག་ལེན་འཐབ་ནིའི་དོན་ལུ་ ཊར་མི་ནཱལ་ལོག་འགོ་བཙུགས།",
+    "CLI འདི་ {{path}} ལུ་གཞི་བཙུགས་འབད་ཡི།\n\n'jocode' བརྡ་བཀོད་ལག་ལེན་འཐབ་ནིའི་དོན་ལུ་ ཊར་མི་ནཱལ་ལོག་འགོ་བཙུགས།",
   "desktop.cli.failed.title": "གཞི་བཙུགས་འཐུས་ཤོར་བྱུང་ཡོདཔ།",
   "desktop.cli.failed.message": "CLI གཞི་བཙུགས་འབད་མ་ཚུགས།: {{error}}",
   "desktop.recovery.action.relaunch": "བསྐྱར་འགོ་བཙུགས།",
@@ -564,7 +564,7 @@ export const dict = {
   "command.project.copyID": "ལས་གཞིའི་ཨའི་ཌི་འདྲ་བཤུས་འབད།",
   "command.session.copyID": "ལཱ་ཡུན་གྱི་ཨའི་ཌི་འདྲ་བཤུས་འབད།",
   "server.row.incompatible":
-    "སར་བར་འདི་གིས་ གློག་རིམ་འདི་དང་མཐུན་འགྱུར་མེད་པའི་ OpenCode {{version}} གཡོག་བཀོལ་དོ། འཕྲོ་མཐུད་ཀྱི་དོན་ལུ་ OpenCode V2 ལུ་ཡར་སེང་འབད།",
+    "སར་བར་འདི་གིས་ གློག་རིམ་འདི་དང་མཐུན་འགྱུར་མེད་པའི་ JoCode {{version}} གཡོག་བཀོལ་དོ། འཕྲོ་མཐུད་ཀྱི་དོན་ལུ་ JoCode V2 ལུ་ཡར་སེང་འབད།",
   "toast.session.copyID.failed.title": "ལཱ་ཡུན་གྱི་ཨའི་ཌི་འདྲ་བཤུས་འབད་མ་ཚུགས།",
   "toast.session.copyID.failed.description": "ལཱ་ཡུན་གྱི་ཨའི་ཌི་འདྲ་བཤུས་འབདཝ་ད་ འཛོལ་བ་ཅིག་བྱུང་ནུག།",
   "toast.project.copyID.failed.title": "ལས་གཞིའི་ཨའི་ཌི་འདྲ་བཤུས་འབད་མ་ཚུགས།",
@@ -730,7 +730,7 @@ export const dict = {
   "server.connect.scan": "QR གསང་གྲངས་པར་བཤུས་",
   "server.connect.scan.description": "ཁྱོད་རའི་པར་ཆས་འདི་ jocode pair གིས་སྟོན་མི་ QR གསང་ཡིག་ལུ་སྟོན་དགོ།",
   "server.connect.scan.invalid":
-    "འདི་ OpenCode ཆ་སྒྲིག་ཨང་རྟགས་ཅིག་མེན། opencode pair གིས་སྟོན་ཡོད་པའི་ཨང་རྟགས་འདི་པར་བཤུས་འབད།",
+    "འདི་ JoCode ཆ་སྒྲིག་ཨང་རྟགས་ཅིག་མེན། jocode pair གིས་སྟོན་ཡོད་པའི་ཨང་རྟགས་འདི་པར་བཤུས་འབད།",
   "server.connect.camera": "པར་ཆས་ཆ་སྒྲིག་འབད་དོ།",
   "server.connect.camera.starting": "པར་ཆས་ཁ་ཕྱེ་དོ...",
   "server.connect.mixedContent":
@@ -1082,7 +1082,7 @@ export const dict = {
   "server.connect.link": "ཆ་སྒྲིག་འབྲེལ་མཐུད།",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair ལས་ ཡང་ན་ སར་བར་གྱི་གློག་རིག་གུ་ Settings → Pairing ལས་ ཆ་སྒྲིག་འབྲེལ་མཐུད་ཆ་ཚང་འདི་སྦྱར།",
+    "jocode pair ལས་ ཡང་ན་ སར་བར་གྱི་གློག་རིག་གུ་ Settings → Pairing ལས་ ཆ་སྒྲིག་འབྲེལ་མཐུད་ཆ་ཚང་འདི་སྦྱར།",
   "server.connect.password.prompt": "ཆ་སྒྲིག་འབྲེལ་མཐུད་མེད་ག?",
   "server.connect.password.use": "ཆོག་ཡིག་ལག་ལེན་འཐབ།",
   "server.connect.password.hint": "དེ་བལྟ་ནིའི་དོན་ལུ་ སར་བར་གྱི་གློག་རིག་གུ་ jocode service get password གཡོག་བཀོལ།",
@@ -1093,11 +1093,11 @@ export const dict = {
   "server.connect.scan.failed":
     "བརའུ་ཟར་འདི་གིས་ QR ཨང་རྟགས་ལྷག་མ་ཚུགས། ཁྱོད་ཀྱི་མཐུད་ལམ་རྒྱས་བཤད་ཚུ་ ལག་ཐོག་ལས་བཙུགས།",
   "server.connect.link.expired":
-    "ཆ་སྒྲིག་འབྲེལ་མཐུད་འདི་ དུས་ཚོད་ཡོལ་ཡོདཔ་ ཡང་ན་ ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཡོདཔ། གསརཔ་ཐོབ་ནིའི་དོན་ལུ་ opencode pair གཡོག་བཀོལ།",
+    "ཆ་སྒྲིག་འབྲེལ་མཐུད་འདི་ དུས་ཚོད་ཡོལ་ཡོདཔ་ ཡང་ན་ ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཡོདཔ། གསརཔ་ཐོབ་ནིའི་དོན་ལུ་ jocode pair གཡོག་བཀོལ།",
   "server.connect.link.unreachable":
     "{{url}} ལུ་ལྷོད་མ་ཚུགས། ཐབས་འཕྲུལ་འདི་གིས་ སར་བར་ལུ་ལྷོད་ཚུགསཔ་ཨིན་ན་ ཞིབ་དཔྱད་འབད་ཞིནམ་ལས་ ལོག་འབད་རྩོལ་བསྐྱེད།",
   "server.connect.link.legacy":
-    "ཆ་སྒྲིག་ཨང་རྟགས་འདི་ OpenCode གི་ཐོན་རིམ་རྙིངམ་ལས་ཨིན། སར་བར་གུ་ OpenCode དུས་མཐུན་བཟོ་ཞིནམ་ལས་ opencode pair ལོག་གཡོག་བཀོལ།",
+    "ཆ་སྒྲིག་ཨང་རྟགས་འདི་ JoCode གི་ཐོན་རིམ་རྙིངམ་ལས་ཨིན། སར་བར་གུ་ JoCode དུས་མཐུན་བཟོ་ཞིནམ་ལས་ jocode pair ལོག་གཡོག་བཀོལ།",
   "server.connect.camera.native":
     "ཤོག་ལེབ་འདི་གིས་ HTTP གུ་ པར་ཆས་ལག་ལེན་འཐབ་མི་ཚུགས། གོང་གི་ཆ་སྒྲིག་འབྲེལ་མཐུད་འདི་སྦྱར།",
   "dialog.server.signedOut":

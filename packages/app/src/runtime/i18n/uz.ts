@@ -609,13 +609,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI o‘rnatish...",
   "desktop.cli.installed.title": "CLI o‘rnatildi",
   "desktop.cli.installed.message":
-    "CLI {{path}} manziliga o‘rnatildi\n\n'opencode2' buyrug‘idan foydalanish uchun terminalni qayta ishga tushiring.",
+    "CLI {{path}} manziliga o‘rnatildi\n\n'jocode' buyrug‘idan foydalanish uchun terminalni qayta ishga tushiring.",
   "desktop.cli.failed.title": "O‘rnatish amalga oshmadi",
   "desktop.cli.failed.message": "CLI o‘rnatib bo‘lmadi: {{error}}",
   "command.project.copyID": "Loyiha ID-sini nusxalash",
   "command.session.copyID": "Sessiya ID-sini nusxalash",
   "server.row.incompatible":
-    "Bu server ushbu ilovaga mos kelmaydigan OpenCode {{version}} versiyasini ishlatmoqda. Davom etish uchun uni OpenCode V2 versiyasiga yangilang.",
+    "Bu server ushbu ilovaga mos kelmaydigan JoCode {{version}} versiyasini ishlatmoqda. Davom etish uchun uni JoCode V2 versiyasiga yangilang.",
   "toast.session.copyID.failed.title": "Sessiya ID-sini nusxalab bo‘lmadi",
   "toast.session.copyID.failed.description": "Sessiya ID-sini nusxalashda xatolik yuz berdi",
   "toast.project.copyID.failed.title": "Loyiha ID-sini nusxalab bo‘lmadi",
@@ -1071,22 +1071,22 @@ export const dict = {
   "server.connect.link": "Ulash havolasi",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair yoki server kompyuteridagi Sozlamalar → Ulash bo‘limidan to‘liq ulash havolasini joylashtiring.",
+    "jocode pair yoki server kompyuteridagi Sozlamalar → Ulash bo‘limidan to‘liq ulash havolasini joylashtiring.",
   "server.connect.password.prompt": "Ulash havolasi yo‘qmi?",
   "server.connect.password.use": "Paroldan foydalanish",
   "server.connect.password.hint":
-    "Uni ko‘rish uchun server kompyuterida opencode service get password buyrug‘ini ishga tushiring.",
+    "Uni ko‘rish uchun server kompyuterida jocode service get password buyrug‘ini ishga tushiring.",
   "server.connect.link.prompt": "Ulash havolasi bormi?",
   "server.connect.link.use": "Ulash havolasidan foydalanish",
   "server.connect.pair.link":
     "Ulash havolasi va QR kodni olish uchun ushbu buyruqni server kompyuterida ishga tushiring.",
   "server.connect.scan.failed": "Bu brauzer QR kodni o‘qiy olmadi. Ulanish ma’lumotlarini qo‘lda kiriting.",
   "server.connect.link.expired":
-    "Bu ulash havolasining muddati tugagan yoki u allaqachon ishlatilgan. Yangisini olish uchun opencode pair buyrug‘ini ishga tushiring.",
+    "Bu ulash havolasining muddati tugagan yoki u allaqachon ishlatilgan. Yangisini olish uchun jocode pair buyrug‘ini ishga tushiring.",
   "server.connect.link.unreachable":
     "{{url}} ga ulanib bo‘lmadi. Ushbu qurilma serverga ulana olishini tekshiring, so‘ng qayta urinib ko‘ring.",
   "server.connect.link.legacy":
-    "Bu ulash kodi OpenCode’ning eski versiyasidan. Serverda OpenCode’ni yangilang, so‘ng opencode pair buyrug‘ini qayta ishga tushiring.",
+    "Bu ulash kodi JoCode’ning eski versiyasidan. Serverda JoCode’ni yangilang, so‘ng jocode pair buyrug‘ini qayta ishga tushiring.",
   "server.connect.camera.native":
     "Bu sahifa HTTP orqali kameradan foydalana olmaydi. Yuqoridagi ulash havolasini joylashtiring.",
   "dialog.server.signedOut":

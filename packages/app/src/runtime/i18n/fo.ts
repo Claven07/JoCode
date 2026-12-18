@@ -604,13 +604,13 @@ export const dict = {
   "desktop.menu.installCli": "Set CLI upp...",
   "desktop.cli.installed.title": "CLI er sett upp",
   "desktop.cli.installed.message":
-    "CLI varð sett upp í {{path}}\n\nEndurbyrja terminalin fyri at brúka 'opencode2'-stýriboðið.",
+    "CLI varð sett upp í {{path}}\n\nEndurbyrja terminalin fyri at brúka 'jocode'-stýriboðið.",
   "desktop.cli.failed.title": "Uppsetingin miseydnaðist",
   "desktop.cli.failed.message": "Tað eydnaðist ikki at seta CLI upp: {{error}}",
   "command.project.copyID": "Avrita verkætlanar-ID",
   "command.session.copyID": "Avrita setu-ID",
   "server.row.incompatible":
-    "Hesin ambætarin koyrir OpenCode {{version}}, sum ikki samsvarar við hetta forritið. Dagfør hann til OpenCode V2 fyri at halda fram.",
+    "Hesin ambætarin koyrir JoCode {{version}}, sum ikki samsvarar við hetta forritið. Dagfør hann til JoCode V2 fyri at halda fram.",
   "toast.session.copyID.failed.title": "Tað eydnaðist ikki at avrita setu-ID",
   "toast.session.copyID.failed.description": "Ein villa kom fyri, meðan setu-ID varð avritað",
   "toast.project.copyID.failed.title": "Tað eydnaðist ikki at avrita verkætlanar-ID",
@@ -1057,7 +1057,7 @@ export const dict = {
   "server.connect.link": "Paringarleinki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Set alt paringarleinkið inn frá opencode pair, ella frá Innstillingar → Paring á teldu ambætarans.",
+    "Set alt paringarleinkið inn frá jocode pair, ella frá Innstillingar → Paring á teldu ambætarans.",
   "server.connect.password.prompt": "Einki paringarleinki?",
   "server.connect.password.use": "Brúka loyniorð",
   "server.connect.password.hint": "Fyri at síggja tað, koyr jocode service get password á teldu ambætarans.",
@@ -1066,11 +1066,11 @@ export const dict = {
   "server.connect.pair.link": "Koyr hesa skipanina á teldu ambætarans fyri at fáa eitt paringarleinki og eina QR-kotu.",
   "server.connect.scan.failed": "Hesin kagin kundi ikki lesa QR-kotuna. Skriva sambandsupplýsingarnar manuelt.",
   "server.connect.link.expired":
-    "Hetta paringarleinkið er útgingið ella longu brúkt. Koyr opencode pair fyri at fáa eitt nýtt.",
+    "Hetta paringarleinkið er útgingið ella longu brúkt. Koyr jocode pair fyri at fáa eitt nýtt.",
   "server.connect.link.unreachable":
     "Kundi ikki røkka {{url}}. Kanna at henda eindin røkkur ambætaran, og royn síðani aftur.",
   "server.connect.link.legacy":
-    "Henda paringarkotan er frá eini eldri útgávu av OpenCode. Dagfør OpenCode á ambætaranum, og koyr síðani opencode pair aftur.",
+    "Henda paringarkotan er frá eini eldri útgávu av JoCode. Dagfør JoCode á ambætaranum, og koyr síðani jocode pair aftur.",
   "server.connect.camera.native": "Henda síðan kann ikki brúka myndatólið yvir HTTP. Set paringarleinkið inn omanfyri.",
   "dialog.server.signedOut":
     "Innritanin á hesum ambætaranum er ikki gyldug longur. Set eitt nýtt paringarleinki inn, ella skriva loyniorðið hjá ambætaranum.",

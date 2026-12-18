@@ -609,13 +609,13 @@ export const dict = {
   "desktop.menu.installCli": "Instalēt CLI...",
   "desktop.cli.installed.title": "CLI ir instalēta",
   "desktop.cli.installed.message":
-    "CLI ir instalēta vietā {{path}}\n\nRestartējiet termināli, lai izmantotu komandu 'opencode2'.",
+    "CLI ir instalēta vietā {{path}}\n\nRestartējiet termināli, lai izmantotu komandu 'jocode'.",
   "desktop.cli.failed.title": "Instalēšana neizdevās",
   "desktop.cli.failed.message": "Neizdevās instalēt CLI: {{error}}",
   "command.project.copyID": "Kopēt projekta ID",
   "command.session.copyID": "Kopēt sesijas ID",
   "server.row.incompatible":
-    "Šajā serverī darbojas OpenCode {{version}}, kas nav saderīga ar šo lietotni. Lai turpinātu, jauniniet serveri uz OpenCode V2.",
+    "Šajā serverī darbojas JoCode {{version}}, kas nav saderīga ar šo lietotni. Lai turpinātu, jauniniet serveri uz JoCode V2.",
   "toast.session.copyID.failed.title": "Neizdevās kopēt sesijas ID",
   "toast.session.copyID.failed.description": "Kopējot sesijas ID, radās kļūda",
   "toast.project.copyID.failed.title": "Neizdevās kopēt projekta ID",
@@ -1081,7 +1081,7 @@ export const dict = {
   "server.connect.link": "Saite savienošanai pārī",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Ielīmējiet pilnu saiti savienošanai pārī no opencode pair vai no Iestatījumi → Savienošana pārī servera datorā.",
+    "Ielīmējiet pilnu saiti savienošanai pārī no jocode pair vai no Iestatījumi → Savienošana pārī servera datorā.",
   "server.connect.password.prompt": "Nav saites savienošanai pārī?",
   "server.connect.password.use": "Izmantot paroli",
   "server.connect.password.hint": "Lai to redzētu, servera datorā izpildiet jocode service get password.",
@@ -1091,11 +1091,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Šī pārlūkprogramma nevarēja nolasīt QR kodu. Ievadiet savienojuma informāciju manuāli.",
   "server.connect.link.expired":
-    "Šīs saites savienošanai pārī termiņš ir beidzies vai tā jau ir izmantota. Izpildiet opencode pair, lai iegūtu jaunu.",
+    "Šīs saites savienošanai pārī termiņš ir beidzies vai tā jau ir izmantota. Izpildiet jocode pair, lai iegūtu jaunu.",
   "server.connect.link.unreachable":
     "Nevarēja sasniegt {{url}}. Pārbaudiet, vai šī ierīce var sasniegt serveri, un mēģiniet vēlreiz.",
   "server.connect.link.legacy":
-    "Šis kods savienošanai pārī ir no vecākas OpenCode versijas. Atjauniniet OpenCode serverī un vēlreiz izpildiet opencode pair.",
+    "Šis kods savienošanai pārī ir no vecākas JoCode versijas. Atjauniniet JoCode serverī un vēlreiz izpildiet jocode pair.",
   "server.connect.camera.native":
     "Šī lapa nevar izmantot kameru caur HTTP. Ielīmējiet saiti savienošanai pārī augstāk.",
   "dialog.server.signedOut":

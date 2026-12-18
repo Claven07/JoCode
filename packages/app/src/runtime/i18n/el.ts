@@ -613,13 +613,13 @@ export const dict = {
   "desktop.menu.installCli": "Εγκατάσταση CLI...",
   "desktop.cli.installed.title": "Το CLI εγκαταστάθηκε",
   "desktop.cli.installed.message":
-    "Το CLI εγκαταστάθηκε στη διαδρομή {{path}}\n\nΕπανεκκινήστε το τερματικό για να χρησιμοποιήσετε την εντολή 'opencode2'.",
+    "Το CLI εγκαταστάθηκε στη διαδρομή {{path}}\n\nΕπανεκκινήστε το τερματικό για να χρησιμοποιήσετε την εντολή 'jocode'.",
   "desktop.cli.failed.title": "Η εγκατάσταση απέτυχε",
   "desktop.cli.failed.message": "Αποτυχία εγκατάστασης του CLI: {{error}}",
   "command.project.copyID": "Αντιγραφή ID έργου",
   "command.session.copyID": "Αντιγραφή ID συνεδρίας",
   "server.row.incompatible":
-    "Αυτός ο διακομιστής εκτελεί το OpenCode {{version}}, το οποίο δεν είναι συμβατό με αυτήν την εφαρμογή. Αναβαθμίστε τον σε OpenCode V2 για να συνεχίσετε.",
+    "Αυτός ο διακομιστής εκτελεί το JoCode {{version}}, το οποίο δεν είναι συμβατό με αυτήν την εφαρμογή. Αναβαθμίστε τον σε JoCode V2 για να συνεχίσετε.",
   "toast.session.copyID.failed.title": "Αποτυχία αντιγραφής του ID συνεδρίας",
   "toast.session.copyID.failed.description": "Παρουσιάστηκε σφάλμα κατά την αντιγραφή του ID συνεδρίας",
   "toast.project.copyID.failed.title": "Αποτυχία αντιγραφής του ID έργου",
@@ -730,7 +730,7 @@ export const dict = {
   "server.connect.scan": "Σάρωση κωδικού QR",
   "server.connect.scan.description": "Στρέψτε την κάμερά σας στον κωδικό QR που εμφανίζεται από το jocode pair.",
   "server.connect.scan.invalid":
-    "Αυτός δεν είναι κωδικός σύζευξης OpenCode. Σαρώστε τον κωδικό που εμφανίζεται από το opencode pair.",
+    "Αυτός δεν είναι κωδικός σύζευξης JoCode. Σαρώστε τον κωδικό που εμφανίζεται από το jocode pair.",
   "server.connect.camera": "Κάμερα ζευγοποίησης",
   "server.connect.camera.starting": "Άνοιγμα κάμερας…",
   "server.connect.mixedContent":
@@ -1087,11 +1087,11 @@ export const dict = {
   "server.connect.link": "Σύνδεσμος ζευγοποίησης",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Επικολλήστε ολόκληρο τον σύνδεσμο ζευγοποίησης από το opencode pair ή από Ρυθμίσεις → Ζευγοποίηση στον υπολογιστή του διακομιστή.",
+    "Επικολλήστε ολόκληρο τον σύνδεσμο ζευγοποίησης από το jocode pair ή από Ρυθμίσεις → Ζευγοποίηση στον υπολογιστή του διακομιστή.",
   "server.connect.password.prompt": "Δεν έχετε σύνδεσμο ζευγοποίησης;",
   "server.connect.password.use": "Χρήση κωδικού πρόσβασης",
   "server.connect.password.hint":
-    "Για να τον δείτε, εκτελέστε opencode service get password στον υπολογιστή του διακομιστή.",
+    "Για να τον δείτε, εκτελέστε jocode service get password στον υπολογιστή του διακομιστή.",
   "server.connect.link.prompt": "Έχετε σύνδεσμο ζευγοποίησης;",
   "server.connect.link.use": "Χρήση συνδέσμου ζευγοποίησης",
   "server.connect.pair.link":
@@ -1099,11 +1099,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Αυτό το πρόγραμμα περιήγησης δεν μπόρεσε να διαβάσει τον κωδικό QR. Εισαγάγετε τα στοιχεία σύνδεσης χειροκίνητα.",
   "server.connect.link.expired":
-    "Αυτός ο σύνδεσμος ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Εκτελέστε opencode pair για να λάβετε νέο.",
+    "Αυτός ο σύνδεσμος ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Εκτελέστε jocode pair για να λάβετε νέο.",
   "server.connect.link.unreachable":
     "Δεν ήταν δυνατή η πρόσβαση στο {{url}}. Βεβαιωθείτε ότι αυτή η συσκευή μπορεί να φτάσει στον διακομιστή και δοκιμάστε ξανά.",
   "server.connect.link.legacy":
-    "Αυτός ο κωδικός ζευγοποίησης είναι από παλαιότερη έκδοση του OpenCode. Ενημερώστε το OpenCode στον διακομιστή και εκτελέστε ξανά opencode pair.",
+    "Αυτός ο κωδικός ζευγοποίησης είναι από παλαιότερη έκδοση του JoCode. Ενημερώστε το JoCode στον διακομιστή και εκτελέστε ξανά jocode pair.",
   "server.connect.camera.native":
     "Αυτή η σελίδα δεν μπορεί να χρησιμοποιήσει την κάμερα μέσω HTTP. Επικολλήστε τον σύνδεσμο ζευγοποίησης παραπάνω.",
   "dialog.server.signedOut":

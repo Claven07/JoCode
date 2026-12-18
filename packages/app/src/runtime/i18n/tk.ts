@@ -603,13 +603,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI gurmak...",
   "desktop.cli.installed.title": "CLI guruldy",
   "desktop.cli.installed.message":
-    "CLI {{path}} ýoluna guruldy\n\n'opencode2' buýrugyny ulanmak üçin terminaly täzeden açyň.",
+    "CLI {{path}} ýoluna guruldy\n\n'jocode' buýrugyny ulanmak üçin terminaly täzeden açyň.",
   "desktop.cli.failed.title": "Gurmak başa barmady",
   "desktop.cli.failed.message": "CLI gurup bolmady: {{error}}",
   "command.project.copyID": "Taslama ID-sini nusgala",
   "command.session.copyID": "Sessiýa ID-sini nusgala",
   "server.row.incompatible":
-    "Bu serwer şu programma bilen gabat gelmeýän OpenCode {{version}} wersiýasyny işledýär. Dowam etmek üçin ony OpenCode V2-ä täzeläň.",
+    "Bu serwer şu programma bilen gabat gelmeýän JoCode {{version}} wersiýasyny işledýär. Dowam etmek üçin ony JoCode V2-ä täzeläň.",
   "toast.session.copyID.failed.title": "Sessiýa ID-sini nusgalap bolmady",
   "toast.session.copyID.failed.description": "Sessiýa ID-si nusgalananda ýalňyşlyk ýüze çykdy",
   "toast.project.copyID.failed.title": "Taslama ID-sini nusgalap bolmady",
@@ -1054,7 +1054,7 @@ export const dict = {
   "server.connect.link": "Jübütleme baglanyşygy",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair-dan ýa-da serwer kompýuterindäki Sazlamalar → Jübütleme bölüminden doly jübütleme baglanyşygyny ýelmäň.",
+    "jocode pair-dan ýa-da serwer kompýuterindäki Sazlamalar → Jübütleme bölüminden doly jübütleme baglanyşygyny ýelmäň.",
   "server.connect.password.prompt": "Jübütleme baglanyşygy ýokmy?",
   "server.connect.password.use": "Paroly ulanyň",
   "server.connect.password.hint": "Ony görmek üçin serwer kompýuterinde jocode service get password işlediň.",
@@ -1064,11 +1064,11 @@ export const dict = {
     "Jübütleme baglanyşygyny we QR koduny almak üçin bu buýrugy serwer kompýuterinde işlediň.",
   "server.connect.scan.failed": "Bu brauzer QR koduny okap bilmedi. Birikme maglumatlaryňyzy el bilen giriziň.",
   "server.connect.link.expired":
-    "Bu jübütleme baglanyşygynyň möhleti geçdi ýa-da eýýäm ulanyldy. Täzesini almak üçin opencode pair işlediň.",
+    "Bu jübütleme baglanyşygynyň möhleti geçdi ýa-da eýýäm ulanyldy. Täzesini almak üçin jocode pair işlediň.",
   "server.connect.link.unreachable":
     "{{url}} salgysyna ýetip bolmady. Bu enjamyň serwere ýetip bilýändigini barlaň, soňra täzeden synanyşyň.",
   "server.connect.link.legacy":
-    "Bu jübütleme kody OpenCode-yň köne wersiýasyndan. Serwerde OpenCode-y täzeläň, soňra opencode pair-y gaýtadan işlediň.",
+    "Bu jübütleme kody JoCode-yň köne wersiýasyndan. Serwerde JoCode-y täzeläň, soňra jocode pair-y gaýtadan işlediň.",
   "server.connect.camera.native":
     "Bu sahypa HTTP arkaly kamerany ulanyp bilmeýär. Jübütleme baglanyşygyny ýokarda ýelmäň.",
   "dialog.server.signedOut":

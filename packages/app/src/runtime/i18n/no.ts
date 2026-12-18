@@ -867,13 +867,13 @@ export const dict = {
   "desktop.menu.installCli": "Installer CLI...",
   "desktop.cli.installed.title": "CLI installert",
   "desktop.cli.installed.message":
-    "CLI-en ble installert i {{path}}.\n\nStart terminalen på nytt for å bruke kommandoen 'opencode2'.",
+    "CLI-en ble installert i {{path}}.\n\nStart terminalen på nytt for å bruke kommandoen 'jocode'.",
   "desktop.cli.failed.title": "Installasjonen mislyktes",
   "desktop.cli.failed.message": "Kunne ikke installere CLI-en: {{error}}",
   "command.project.copyID": "Kopier prosjekt-ID",
   "command.session.copyID": "Kopier sesjons-ID",
   "server.row.incompatible":
-    "Denne serveren kjører OpenCode {{version}}, som ikke er kompatibel med denne appen. Oppgrader den til OpenCode V2 for å fortsette.",
+    "Denne serveren kjører JoCode {{version}}, som ikke er kompatibel med denne appen. Oppgrader den til JoCode V2 for å fortsette.",
   "toast.session.copyID.failed.title": "Kunne ikke kopiere sesjons-ID-en",
   "toast.session.copyID.failed.description": "Det oppstod en feil under kopiering av sesjons-ID-en",
   "toast.project.copyID.failed.title": "Kunne ikke kopiere prosjekt-ID-en",
@@ -1126,7 +1126,7 @@ export const dict = {
   "server.connect.link": "Paringslenke",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Lim inn hele paringslenken fra opencode pair, eller fra Innstillinger → Paring på serverens datamaskin.",
+    "Lim inn hele paringslenken fra jocode pair, eller fra Innstillinger → Paring på serverens datamaskin.",
   "server.connect.password.prompt": "Ingen paringslenke?",
   "server.connect.password.use": "Bruk passord",
   "server.connect.password.hint": "Kjør jocode service get password på serverens datamaskin for å se det.",
@@ -1135,10 +1135,10 @@ export const dict = {
   "server.connect.pair.link": "Kjør denne kommandoen på serverens datamaskin for å få en paringslenke og QR-kode.",
   "server.connect.scan.failed": "Denne nettleseren kunne ikke lese QR-koden. Skriv inn tilkoblingsdetaljene manuelt.",
   "server.connect.link.expired":
-    "Denne paringslenken er utløpt eller allerede brukt. Kjør opencode pair for å få en ny.",
+    "Denne paringslenken er utløpt eller allerede brukt. Kjør jocode pair for å få en ny.",
   "server.connect.link.unreachable": "Kunne ikke nå {{url}}. Sjekk at denne enheten kan nå serveren, og prøv igjen.",
   "server.connect.link.legacy":
-    "Denne paringskoden er fra en eldre versjon av OpenCode. Oppdater OpenCode på serveren, og kjør opencode pair på nytt.",
+    "Denne paringskoden er fra en eldre versjon av JoCode. Oppdater JoCode på serveren, og kjør jocode pair på nytt.",
   "server.connect.camera.native": "Denne siden kan ikke bruke kameraet over HTTP. Lim inn paringslenken ovenfor.",
   "dialog.server.signedOut":
     "Påloggingen din for denne serveren er ikke lenger gyldig. Lim inn en ny paringslenke, eller skriv inn serverpassordet.",

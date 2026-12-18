@@ -611,13 +611,13 @@ export const dict = {
   "desktop.menu.installCli": "Instal·la la CLI...",
   "desktop.cli.installed.title": "CLI instal·lada",
   "desktop.cli.installed.message":
-    "La CLI s'ha instal·lat a {{path}}\n\nReinicieu el terminal per utilitzar l'ordre 'opencode2'.",
+    "La CLI s'ha instal·lat a {{path}}\n\nReinicieu el terminal per utilitzar l'ordre 'jocode'.",
   "desktop.cli.failed.title": "La instal·lació ha fallat",
   "desktop.cli.failed.message": "No s'ha pogut instal·lar la CLI: {{error}}",
   "command.project.copyID": "Copia l'ID del projecte",
   "command.session.copyID": "Copia l'ID de la sessió",
   "server.row.incompatible":
-    "Aquest servidor executa OpenCode {{version}}, que no és compatible amb aquesta aplicació. Actualitzeu-lo a OpenCode V2 per continuar.",
+    "Aquest servidor executa JoCode {{version}}, que no és compatible amb aquesta aplicació. Actualitzeu-lo a JoCode V2 per continuar.",
   "toast.session.copyID.failed.title": "No s'ha pogut copiar l'ID de la sessió",
   "toast.session.copyID.failed.description": "S'ha produït un error en copiar l'ID de la sessió",
   "toast.project.copyID.failed.title": "No s'ha pogut copiar l'ID del projecte",
@@ -732,7 +732,7 @@ export const dict = {
   "server.connect.scan": "Escaneja el codi QR",
   "server.connect.scan.description": "Apunteu la càmera al codi QR que mostra jocode pair.",
   "server.connect.scan.invalid":
-    "Aquest no és un codi d'aparellament OpenCode. Escaneja el codi mostrat per opencode pair.",
+    "Aquest no és un codi d'aparellament JoCode. Escaneja el codi mostrat per jocode pair.",
   "server.connect.camera": "Càmera d'aparellament",
   "server.connect.camera.starting": "Obertura de la càmera...",
   "server.connect.mixedContent":
@@ -1090,7 +1090,7 @@ export const dict = {
   "server.connect.link": "Enllaç d'aparellament",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Enganxeu l'enllaç d'aparellament complet d'opencode pair o de Configuració → Aparellament a l'ordinador del servidor.",
+    "Enganxeu l'enllaç d'aparellament complet d'jocode pair o de Configuració → Aparellament a l'ordinador del servidor.",
   "server.connect.password.prompt": "No teniu cap enllaç d'aparellament?",
   "server.connect.password.use": "Utilitza una contrasenya",
   "server.connect.password.hint": "Per veure-la, executeu jocode service get password a l'ordinador del servidor.",
@@ -1101,11 +1101,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Aquest navegador no ha pogut llegir el codi QR. Introduïu els detalls de connexió manualment.",
   "server.connect.link.expired":
-    "Aquest enllaç d'aparellament ha caducat o ja s'ha utilitzat. Executeu opencode pair per obtenir-ne un de nou.",
+    "Aquest enllaç d'aparellament ha caducat o ja s'ha utilitzat. Executeu jocode pair per obtenir-ne un de nou.",
   "server.connect.link.unreachable":
     "No s'ha pogut accedir a {{url}}. Comproveu que aquest dispositiu pot accedir al servidor i torneu-ho a provar.",
   "server.connect.link.legacy":
-    "Aquest codi d'aparellament és d'una versió antiga d'OpenCode. Actualitzeu OpenCode al servidor i torneu a executar opencode pair.",
+    "Aquest codi d'aparellament és d'una versió antiga d'JoCode. Actualitzeu JoCode al servidor i torneu a executar jocode pair.",
   "server.connect.camera.native":
     "Aquesta pàgina no pot utilitzar la càmera per HTTP. Enganxeu l'enllaç d'aparellament a dalt.",
   "dialog.server.signedOut":

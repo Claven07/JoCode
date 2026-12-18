@@ -605,13 +605,13 @@ export const dict = {
   "desktop.menu.installCli": "Instalo CLI-në...",
   "desktop.cli.installed.title": "CLI-ja u instalua",
   "desktop.cli.installed.message":
-    "CLI-ja u instalua te {{path}}\n\nRinisni terminalin për të përdorur komandën 'opencode2'.",
+    "CLI-ja u instalua te {{path}}\n\nRinisni terminalin për të përdorur komandën 'jocode'.",
   "desktop.cli.failed.title": "Instalimi dështoi",
   "desktop.cli.failed.message": "Instalimi i CLI-së dështoi: {{error}}",
   "command.project.copyID": "Kopjo ID-në e projektit",
   "command.session.copyID": "Kopjo ID-në e sesionit",
   "server.row.incompatible":
-    "Ky server po ekzekuton OpenCode {{version}}, i cili nuk përputhet me këtë aplikacion. Për ta vazhduar, përmirësojeni në OpenCode V2.",
+    "Ky server po ekzekuton JoCode {{version}}, i cili nuk përputhet me këtë aplikacion. Për ta vazhduar, përmirësojeni në JoCode V2.",
   "toast.session.copyID.failed.title": "Kopjimi i ID-së së sesionit dështoi",
   "toast.session.copyID.failed.description": "Ndodhi një gabim gjatë kopjimit të ID-së së sesionit",
   "toast.project.copyID.failed.title": "Kopjimi i ID-së së projektit dështoi",
@@ -1065,7 +1065,7 @@ export const dict = {
   "server.connect.link": "Lidhja e çiftimit",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Ngjitni lidhjen e plotë të çiftimit nga opencode pair, ose nga Cilësimet → Çiftimi në kompjuterin e serverit.",
+    "Ngjitni lidhjen e plotë të çiftimit nga jocode pair, ose nga Cilësimet → Çiftimi në kompjuterin e serverit.",
   "server.connect.password.prompt": "Nuk keni lidhje çiftimi?",
   "server.connect.password.use": "Përdor fjalëkalimin",
   "server.connect.password.hint": "Për ta parë, ekzekutoni jocode service get password në kompjuterin e serverit.",
@@ -1075,11 +1075,11 @@ export const dict = {
     "Ekzekutoni këtë komandë në kompjuterin e serverit për të marrë një lidhje çiftimi dhe kod QR.",
   "server.connect.scan.failed": "Ky shfletues nuk mundi ta lexonte kodin QR. Futni manualisht detajet e lidhjes.",
   "server.connect.link.expired":
-    "Kjo lidhje çiftimi ka skaduar ose është përdorur tashmë. Ekzekutoni opencode pair për të marrë një të re.",
+    "Kjo lidhje çiftimi ka skaduar ose është përdorur tashmë. Ekzekutoni jocode pair për të marrë një të re.",
   "server.connect.link.unreachable":
     "{{url}} nuk u arrit. Kontrolloni që kjo pajisje mund të arrijë serverin, pastaj provoni sërish.",
   "server.connect.link.legacy":
-    "Ky kod çiftimi është nga një version më i vjetër i OpenCode. Përditësoni OpenCode në server, pastaj ekzekutoni sërish opencode pair.",
+    "Ky kod çiftimi është nga një version më i vjetër i JoCode. Përditësoni JoCode në server, pastaj ekzekutoni sërish jocode pair.",
   "server.connect.camera.native":
     "Kjo faqe nuk mund të përdorë kamerën përmes HTTP. Ngjitni lidhjen e çiftimit më lart.",
   "dialog.server.signedOut":

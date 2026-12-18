@@ -604,13 +604,13 @@ export const dict = {
   "desktop.menu.installCli": "ຕິດຕັ້ງ CLI...",
   "desktop.cli.installed.title": "ຕິດຕັ້ງ CLI ແລ້ວ",
   "desktop.cli.installed.message":
-    "ຕິດຕັ້ງ CLI ໄປທີ່ {{path}} ແລ້ວ\n\nເລີ່ມສະຖານີຂອງທ່ານໃໝ່ເພື່ອໃຊ້ຄຳສັ່ງ 'opencode2'.",
+    "ຕິດຕັ້ງ CLI ໄປທີ່ {{path}} ແລ້ວ\n\nເລີ່ມສະຖານີຂອງທ່ານໃໝ່ເພື່ອໃຊ້ຄຳສັ່ງ 'jocode'.",
   "desktop.cli.failed.title": "ການຕິດຕັ້ງລົ້ມເຫລວ",
   "desktop.cli.failed.message": "ຕິດຕັ້ງ CLI ບໍ່ສຳເລັດ: {{error}}",
   "command.project.copyID": "ສຳເນົາ ID ໂຄງການ",
   "command.session.copyID": "ສຳເນົາ ID ເຊດຊັນ",
   "server.row.incompatible":
-    "ເຊີບເວີນີ້ກຳລັງໃຊ້ OpenCode {{version}} ທີ່ບໍ່ເຂົ້າກັນກັບແອັບນີ້. ອັບເກຣດເປັນ OpenCode V2 ເພື່ອສືບຕໍ່.",
+    "ເຊີບເວີນີ້ກຳລັງໃຊ້ JoCode {{version}} ທີ່ບໍ່ເຂົ້າກັນກັບແອັບນີ້. ອັບເກຣດເປັນ JoCode V2 ເພື່ອສືບຕໍ່.",
   "toast.session.copyID.failed.title": "ສຳເນົາ ID ເຊດຊັນບໍ່ສຳເລັດ",
   "toast.session.copyID.failed.description": "ເກີດຂໍ້ຜິດພາດຂະນະສຳເນົາ ID ເຊດຊັນ",
   "toast.project.copyID.failed.title": "ສຳເນົາ ID ໂຄງການບໍ່ສຳເລັດ",
@@ -1047,7 +1047,7 @@ export const dict = {
   "server.connect.link": "ລິ້ງຈັບຄູ່",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "ວາງລິ້ງຈັບຄູ່ແບບເຕັມຈາກ opencode pair, ຫຼືຈາກ ການຕັ້ງຄ່າ → ການຈັບຄູ່ ໃນຄອມພິວເຕີຂອງເຊີບເວີ.",
+    "ວາງລິ້ງຈັບຄູ່ແບບເຕັມຈາກ jocode pair, ຫຼືຈາກ ການຕັ້ງຄ່າ → ການຈັບຄູ່ ໃນຄອມພິວເຕີຂອງເຊີບເວີ.",
   "server.connect.password.prompt": "ບໍ່ມີລິ້ງຈັບຄູ່ບໍ?",
   "server.connect.password.use": "ໃຊ້ລະຫັດຜ່ານ",
   "server.connect.password.hint": "ເພື່ອເບິ່ງລະຫັດຜ່ານ, ໃຫ້ແລ່ນ jocode service get password ໃນຄອມພິວເຕີຂອງເຊີບເວີ.",
@@ -1059,7 +1059,7 @@ export const dict = {
   "server.connect.link.unreachable":
     "ບໍ່ສາມາດເຂົ້າເຖິງ {{url}} ໄດ້. ກວດສອບວ່າອຸປະກອນນີ້ສາມາດເຂົ້າເຖິງເຊີບເວີໄດ້, ແລ້ວລອງອີກຄັ້ງ.",
   "server.connect.link.legacy":
-    "ລະຫັດຈັບຄູ່ນີ້ມາຈາກ OpenCode ລຸ້ນເກົ່າ. ອັບເດດ OpenCode ໃນເຊີບເວີ, ແລ້ວແລ່ນ opencode pair ອີກຄັ້ງ.",
+    "ລະຫັດຈັບຄູ່ນີ້ມາຈາກ JoCode ລຸ້ນເກົ່າ. ອັບເດດ JoCode ໃນເຊີບເວີ, ແລ້ວແລ່ນ jocode pair ອີກຄັ້ງ.",
   "server.connect.camera.native": "ໜ້ານີ້ບໍ່ສາມາດໃຊ້ກ້ອງຜ່ານ HTTP ໄດ້. ວາງລິ້ງຈັບຄູ່ຂ້າງເທິງ.",
   "dialog.server.signedOut":
     "ການເຂົ້າສູ່ລະບົບຂອງທ່ານສຳລັບເຊີບເວີນີ້ບໍ່ຖືກຕ້ອງອີກຕໍ່ໄປ. ວາງລິ້ງຈັບຄູ່ໃໝ່, ຫຼືໃສ່ລະຫັດຜ່ານເຊີບເວີ.",

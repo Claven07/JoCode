@@ -665,13 +665,13 @@ export const dict = {
   "desktop.menu.installCli": "ติดตั้ง CLI...",
   "desktop.cli.installed.title": "ติดตั้ง CLI แล้ว",
   "desktop.cli.installed.message":
-    "ติดตั้ง CLI ไปยัง {{path}} แล้ว\n\nโปรดเริ่มเทอร์มินัลใหม่เพื่อใช้คำสั่ง 'opencode2'",
+    "ติดตั้ง CLI ไปยัง {{path}} แล้ว\n\nโปรดเริ่มเทอร์มินัลใหม่เพื่อใช้คำสั่ง 'jocode'",
   "desktop.cli.failed.title": "การติดตั้งล้มเหลว",
   "desktop.cli.failed.message": "ติดตั้ง CLI ไม่สำเร็จ: {{error}}",
   "command.project.copyID": "คัดลอก ID โปรเจกต์",
   "command.session.copyID": "คัดลอก ID เซสชัน",
   "server.row.incompatible":
-    "เซิร์ฟเวอร์นี้กำลังใช้งาน OpenCode {{version}} ซึ่งไม่เข้ากันกับแอปนี้ โปรดอัปเกรดเป็น OpenCode V2 เพื่อดำเนินการต่อ",
+    "เซิร์ฟเวอร์นี้กำลังใช้งาน JoCode {{version}} ซึ่งไม่เข้ากันกับแอปนี้ โปรดอัปเกรดเป็น JoCode V2 เพื่อดำเนินการต่อ",
   "toast.session.copyID.failed.title": "คัดลอก ID เซสชันไม่สำเร็จ",
   "toast.session.copyID.failed.description": "เกิดข้อผิดพลาดขณะคัดลอก ID เซสชัน",
   "toast.project.copyID.failed.title": "คัดลอก ID โปรเจกต์ไม่สำเร็จ",
@@ -1101,7 +1101,7 @@ export const dict = {
   "server.connect.link": "ลิงก์จับคู่",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "วางลิงก์จับคู่แบบเต็มจาก opencode pair หรือจาก การตั้งค่า → การจับคู่ บนคอมพิวเตอร์ของเซิร์ฟเวอร์",
+    "วางลิงก์จับคู่แบบเต็มจาก jocode pair หรือจาก การตั้งค่า → การจับคู่ บนคอมพิวเตอร์ของเซิร์ฟเวอร์",
   "server.connect.password.prompt": "ไม่มีลิงก์จับคู่ใช่ไหม?",
   "server.connect.password.use": "ใช้รหัสผ่าน",
   "server.connect.password.hint": "หากต้องการดู ให้รัน jocode service get password บนคอมพิวเตอร์ของเซิร์ฟเวอร์",
@@ -1112,7 +1112,7 @@ export const dict = {
   "server.connect.link.expired": "ลิงก์จับคู่นี้หมดอายุหรือถูกใช้ไปแล้ว รัน jocode pair เพื่อรับลิงก์ใหม่",
   "server.connect.link.unreachable": "เข้าถึง {{url}} ไม่ได้ ตรวจสอบว่าอุปกรณ์นี้เข้าถึงเซิร์ฟเวอร์ได้ แล้วลองอีกครั้ง",
   "server.connect.link.legacy":
-    "รหัสจับคู่นี้มาจาก OpenCode เวอร์ชันเก่า อัปเดต OpenCode บนเซิร์ฟเวอร์ แล้วรัน opencode pair อีกครั้ง",
+    "รหัสจับคู่นี้มาจาก JoCode เวอร์ชันเก่า อัปเดต JoCode บนเซิร์ฟเวอร์ แล้วรัน jocode pair อีกครั้ง",
   "server.connect.camera.native": "หน้านี้ใช้กล้องผ่าน HTTP ไม่ได้ วางลิงก์จับคู่ด้านบน",
   "dialog.server.signedOut":
     "การลงชื่อเข้าใช้เซิร์ฟเวอร์นี้ไม่ถูกต้องอีกต่อไป วางลิงก์จับคู่ใหม่ หรือป้อนรหัสผ่านเซิร์ฟเวอร์",

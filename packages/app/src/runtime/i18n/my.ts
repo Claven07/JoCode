@@ -615,13 +615,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI ကို ထည့်သွင်းရန်...",
   "desktop.cli.installed.title": "CLI ထည့်သွင်းပြီးပါပြီ",
   "desktop.cli.installed.message":
-    "CLI ကို {{path}} တွင် ထည့်သွင်းပြီးပါပြီ\n\n'opencode2' အမိန့်ကို အသုံးပြုရန် Terminal ကို ပြန်လည်စတင်ပါ။",
+    "CLI ကို {{path}} တွင် ထည့်သွင်းပြီးပါပြီ\n\n'jocode' အမိန့်ကို အသုံးပြုရန် Terminal ကို ပြန်လည်စတင်ပါ။",
   "desktop.cli.failed.title": "ထည့်သွင်းမှု မအောင်မြင်ပါ",
   "desktop.cli.failed.message": "CLI ကို ထည့်သွင်း၍ မရပါ: {{error}}",
   "command.project.copyID": "ပရောဂျက် ID ကို ကူးယူပါ",
   "command.session.copyID": "ဆက်ရှင် ID ကို ကူးယူပါ",
   "server.row.incompatible":
-    "ဤဆာဗာတွင် လုပ်ဆောင်နေသော OpenCode {{version}} သည် ဤအက်ပ်နှင့် မကိုက်ညီပါ။ ဆက်လက်လုပ်ဆောင်ရန် OpenCode V2 သို့ အဆင့်မြှင့်ပါ။",
+    "ဤဆာဗာတွင် လုပ်ဆောင်နေသော JoCode {{version}} သည် ဤအက်ပ်နှင့် မကိုက်ညီပါ။ ဆက်လက်လုပ်ဆောင်ရန် JoCode V2 သို့ အဆင့်မြှင့်ပါ။",
   "toast.session.copyID.failed.title": "ဆက်ရှင် ID ကို ကူးယူ၍ မရပါ",
   "toast.session.copyID.failed.description": "ဆက်ရှင် ID ကို ကူးယူစဉ် အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်",
   "toast.project.copyID.failed.title": "ပရောဂျက် ID ကို ကူးယူ၍ မရပါ",
@@ -740,7 +740,7 @@ export const dict = {
   "server.connect.scan": "QR ကုဒ် စကင်",
   "server.connect.scan.description": "jocode pair မှ ပြသထားသော QR ကုဒ်ကို သင်၏ ကင်မရာဖြင့် ညွှန်ပါ။",
   "server.connect.scan.invalid":
-    "ဒါသည် OpenCode အစုံပေါင်းကုဒ်မဟုတ်ပါ။ OpenCode pairing မှ ဖော်ပြထားသောကုဒ်ကို စကင်လုပ်ပါ။",
+    "ဒါသည် JoCode အစုံပေါင်းကုဒ်မဟုတ်ပါ။ JoCode pairing မှ ဖော်ပြထားသောကုဒ်ကို စကင်လုပ်ပါ။",
   "server.connect.camera": "ကင်မရာကို အစုံပေါင်းခြင်း",
   "server.connect.camera.starting": "ကင်မရာဖွင့်နေသည်…",
   "server.connect.mixedContent": "HTTPS စာမျက်နှာမှ ဤ HTTP ဆာဗာထံ ချိတ်ဆက်၍ မရနိုင်ပါ။ HTTPS ဆာဗာလိပ်စာကို အသုံးပြုပါ။",
@@ -1070,7 +1070,7 @@ export const dict = {
   "server.connect.link": "Pairing လင့်ခ်",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair မှ သို့မဟုတ် ဆာဗာကွန်ပျူတာရှိ ဆက်တင်များ → Pairing မှ pairing လင့်ခ်အပြည့်အစုံကို ကူးထည့်ပါ။",
+    "jocode pair မှ သို့မဟုတ် ဆာဗာကွန်ပျူတာရှိ ဆက်တင်များ → Pairing မှ pairing လင့်ခ်အပြည့်အစုံကို ကူးထည့်ပါ။",
   "server.connect.password.prompt": "Pairing လင့်ခ် မရှိဘူးလား။",
   "server.connect.password.use": "စကားဝှက် အသုံးပြုရန်",
   "server.connect.password.hint": "၎င်းကို ကြည့်ရန် ဆာဗာကွန်ပျူတာတွင် jocode service get password ကို လုပ်ဆောင်ပါ။",
@@ -1079,11 +1079,11 @@ export const dict = {
   "server.connect.pair.link": "Pairing လင့်ခ်နှင့် QR ကုဒ် ရယူရန် ဆာဗာကွန်ပျူတာတွင် ဤအမိန့်ကို လုပ်ဆောင်ပါ။",
   "server.connect.scan.failed": "ဤဘရောက်ဇာသည် QR ကုဒ်ကို ဖတ်၍ မရပါ။ ချိတ်ဆက်မှုအချက်အလက်များကို လက်ဖြင့် ထည့်ပါ။",
   "server.connect.link.expired":
-    "ဤ pairing လင့်ခ် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးဖြစ်သည်။ အသစ်ရရန် opencode pair ကို လုပ်ဆောင်ပါ။",
+    "ဤ pairing လင့်ခ် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးဖြစ်သည်။ အသစ်ရရန် jocode pair ကို လုပ်ဆောင်ပါ။",
   "server.connect.link.unreachable":
     "{{url}} သို့ မရောက်နိုင်ပါ။ ဤစက်မှ ဆာဗာသို့ ရောက်နိုင်ကြောင်း စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
   "server.connect.link.legacy":
-    "ဤ pairing ကုဒ်သည် OpenCode ဗားရှင်းဟောင်းမှ ဖြစ်သည်။ ဆာဗာတွင် OpenCode ကို အပ်ဒိတ်လုပ်ပြီး opencode pair ကို ထပ်မံ လုပ်ဆောင်ပါ။",
+    "ဤ pairing ကုဒ်သည် JoCode ဗားရှင်းဟောင်းမှ ဖြစ်သည်။ ဆာဗာတွင် JoCode ကို အပ်ဒိတ်လုပ်ပြီး jocode pair ကို ထပ်မံ လုပ်ဆောင်ပါ။",
   "server.connect.camera.native":
     "ဤစာမျက်နှာသည် HTTP ပေါ်တွင် ကင်မရာကို အသုံးပြု၍ မရပါ။ အထက်တွင် pairing လင့်ခ်ကို ကူးထည့်ပါ။",
   "dialog.server.signedOut":

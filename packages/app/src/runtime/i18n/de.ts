@@ -30,7 +30,7 @@ export const dict = {
   "server.connect.scan": "Scannen Sie den QR-Code",
   "server.connect.scan.description": "Richten Sie Ihre Kamera auf den von jocode pair angezeigten Code QR.",
   "server.connect.scan.invalid":
-    "Dies ist kein OpenCode-Pairing-Code. Scannen Sie den von opencode pair angezeigten Code.",
+    "Dies ist kein JoCode-Pairing-Code. Scannen Sie den von jocode pair angezeigten Code.",
   "server.connect.camera": "Kamera koppeln",
   "server.connect.camera.starting": "Kamera wird geöffnet…",
   "server.connect.mixedContent":
@@ -827,13 +827,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI installieren...",
   "desktop.cli.installed.title": "CLI installiert",
   "desktop.cli.installed.message":
-    "CLI wurde unter {{path}} installiert.\n\nStarten Sie Ihr Terminal neu, um den Befehl 'opencode2' zu verwenden.",
+    "CLI wurde unter {{path}} installiert.\n\nStarten Sie Ihr Terminal neu, um den Befehl 'jocode' zu verwenden.",
   "desktop.cli.failed.title": "Installation fehlgeschlagen",
   "desktop.cli.failed.message": "CLI konnte nicht installiert werden: {{error}}",
   "command.project.copyID": "Projekt-ID kopieren",
   "command.session.copyID": "Sitzungs-ID kopieren",
   "server.row.incompatible":
-    "Auf diesem Server wird OpenCode {{version}} ausgeführt, das mit dieser App nicht kompatibel ist. Aktualisieren Sie ihn auf OpenCode V2, um fortzufahren.",
+    "Auf diesem Server wird JoCode {{version}} ausgeführt, das mit dieser App nicht kompatibel ist. Aktualisieren Sie ihn auf JoCode V2, um fortzufahren.",
   "toast.session.copyID.failed.title": "Sitzungs-ID konnte nicht kopiert werden",
   "toast.session.copyID.failed.description": "Beim Kopieren der Sitzungs-ID ist ein Fehler aufgetreten",
   "toast.project.copyID.failed.title": "Projekt-ID konnte nicht kopiert werden",
@@ -1091,11 +1091,11 @@ export const dict = {
   "server.connect.link": "Kopplungslink",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Fügen Sie den vollständigen Kopplungslink aus opencode pair oder aus Einstellungen → Kopplung auf dem Computer des Servers ein.",
+    "Fügen Sie den vollständigen Kopplungslink aus jocode pair oder aus Einstellungen → Kopplung auf dem Computer des Servers ein.",
   "server.connect.password.prompt": "Kein Kopplungslink?",
   "server.connect.password.use": "Passwort verwenden",
   "server.connect.password.hint":
-    "Führen Sie opencode service get password auf dem Computer des Servers aus, um es anzuzeigen.",
+    "Führen Sie jocode service get password auf dem Computer des Servers aus, um es anzuzeigen.",
   "server.connect.link.prompt": "Haben Sie einen Kopplungslink?",
   "server.connect.link.use": "Kopplungslink verwenden",
   "server.connect.pair.link":
@@ -1103,11 +1103,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Dieser Browser konnte den QR-Code nicht lesen. Geben Sie Ihre Verbindungsdaten manuell ein.",
   "server.connect.link.expired":
-    "Dieser Kopplungslink ist abgelaufen oder wurde bereits verwendet. Führen Sie opencode pair aus, um einen neuen zu erhalten.",
+    "Dieser Kopplungslink ist abgelaufen oder wurde bereits verwendet. Führen Sie jocode pair aus, um einen neuen zu erhalten.",
   "server.connect.link.unreachable":
     "{{url}} ist nicht erreichbar. Prüfen Sie, ob dieses Gerät den Server erreichen kann, und versuchen Sie es erneut.",
   "server.connect.link.legacy":
-    "Dieser Kopplungscode stammt aus einer älteren OpenCode-Version. Aktualisieren Sie OpenCode auf dem Server und führen Sie dann erneut opencode pair aus.",
+    "Dieser Kopplungscode stammt aus einer älteren JoCode-Version. Aktualisieren Sie JoCode auf dem Server und führen Sie dann erneut jocode pair aus.",
   "server.connect.camera.native":
     "Diese Seite kann die Kamera über HTTP nicht verwenden. Fügen Sie oben den Kopplungslink ein.",
   "dialog.server.signedOut":

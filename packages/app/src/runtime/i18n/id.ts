@@ -673,13 +673,13 @@ export const dict = {
   "desktop.menu.installCli": "Instal CLI...",
   "desktop.cli.installed.title": "CLI Terinstal",
   "desktop.cli.installed.message":
-    "CLI terinstal di {{path}}\n\nMulai ulang terminal untuk menggunakan perintah 'opencode2'.",
+    "CLI terinstal di {{path}}\n\nMulai ulang terminal untuk menggunakan perintah 'jocode'.",
   "desktop.cli.failed.title": "Instalasi Gagal",
   "desktop.cli.failed.message": "Gagal menginstal CLI: {{error}}",
   "command.project.copyID": "Salin ID Proyek",
   "command.session.copyID": "Salin ID Sesi",
   "server.row.incompatible":
-    "Server ini menjalankan OpenCode {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan ke OpenCode V2 untuk melanjutkan.",
+    "Server ini menjalankan JoCode {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan ke JoCode V2 untuk melanjutkan.",
   "toast.session.copyID.failed.title": "Gagal menyalin ID sesi",
   "toast.session.copyID.failed.description": "Terjadi kesalahan saat menyalin ID sesi",
   "toast.project.copyID.failed.title": "Gagal menyalin ID proyek",
@@ -1126,7 +1126,7 @@ export const dict = {
   "server.connect.link": "Tautan pemasangan",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Tempel tautan pemasangan lengkap dari opencode pair, atau dari Pengaturan → Pemasangan di komputer server.",
+    "Tempel tautan pemasangan lengkap dari jocode pair, atau dari Pengaturan → Pemasangan di komputer server.",
   "server.connect.password.prompt": "Tidak punya tautan pemasangan?",
   "server.connect.password.use": "Gunakan kata sandi",
   "server.connect.password.hint": "Untuk melihatnya, jalankan jocode service get password di komputer server.",
@@ -1136,11 +1136,11 @@ export const dict = {
     "Jalankan perintah ini di komputer server untuk mendapatkan tautan pemasangan dan kode QR.",
   "server.connect.scan.failed": "Peramban ini tidak dapat membaca kode QR. Masukkan detail koneksi Anda secara manual.",
   "server.connect.link.expired":
-    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan opencode pair untuk mendapatkan yang baru.",
+    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan jocode pair untuk mendapatkan yang baru.",
   "server.connect.link.unreachable":
     "Tidak dapat menjangkau {{url}}. Pastikan perangkat ini dapat menjangkau server, lalu coba lagi.",
   "server.connect.link.legacy":
-    "Kode pemasangan ini berasal dari versi OpenCode yang lebih lama. Perbarui OpenCode di server, lalu jalankan opencode pair lagi.",
+    "Kode pemasangan ini berasal dari versi JoCode yang lebih lama. Perbarui JoCode di server, lalu jalankan jocode pair lagi.",
   "server.connect.camera.native":
     "Halaman ini tidak dapat menggunakan kamera melalui HTTP. Tempel tautan pemasangan di atas.",
   "dialog.server.signedOut":

@@ -25,7 +25,7 @@ export const dict = {
   "server.connect.scan": "Digitalize o código QR",
   "server.connect.scan.description": "Aponte sua câmera para o código QR mostrado por jocode pair.",
   "server.connect.scan.invalid":
-    "Este não é um código de emparelhamento OpenCode. Digitalize o código mostrado por opencode pair.",
+    "Este não é um código de emparelhamento JoCode. Digitalize o código mostrado por jocode pair.",
   "server.connect.camera": "Câmera de emparelhamento",
   "server.connect.camera.starting": "Abrindo a câmera…",
   "server.connect.mixedContent":
@@ -837,7 +837,7 @@ export const dict = {
   "command.project.copyID": "Copiar ID do projeto",
   "command.session.copyID": "Copiar ID da sessão",
   "server.row.incompatible":
-    "Este servidor está executando o OpenCode {{version}}, que não é compatível com este aplicativo. Atualize-o para o OpenCode V2 para continuar.",
+    "Este servidor está executando o JoCode {{version}}, que não é compatível com este aplicativo. Atualize-o para o JoCode V2 para continuar.",
   "toast.session.copyID.failed.title": "Falha ao copiar o ID da sessão",
   "toast.session.copyID.failed.description": "Ocorreu um erro ao copiar o ID da sessão",
   "toast.project.copyID.failed.title": "Falha ao copiar o ID do projeto",
@@ -1097,7 +1097,7 @@ export const dict = {
   "server.connect.link": "Link de emparelhamento",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Cole o link de emparelhamento completo gerado por opencode pair ou em Configurações → Emparelhamento no computador do servidor.",
+    "Cole o link de emparelhamento completo gerado por jocode pair ou em Configurações → Emparelhamento no computador do servidor.",
   "server.connect.password.prompt": "Sem link de emparelhamento?",
   "server.connect.password.use": "Usar senha",
   "server.connect.password.hint": "Para vê-la, execute jocode service get password no computador do servidor.",
@@ -1108,11 +1108,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Este navegador não conseguiu ler o código QR. Insira os detalhes da conexão manualmente.",
   "server.connect.link.expired":
-    "Este link de emparelhamento expirou ou já foi usado. Execute opencode pair para obter um novo.",
+    "Este link de emparelhamento expirou ou já foi usado. Execute jocode pair para obter um novo.",
   "server.connect.link.unreachable":
     "Não foi possível acessar {{url}}. Verifique se este dispositivo consegue alcançar o servidor e tente novamente.",
   "server.connect.link.legacy":
-    "Este código de emparelhamento é de uma versão mais antiga do OpenCode. Atualize o OpenCode no servidor e execute opencode pair novamente.",
+    "Este código de emparelhamento é de uma versão mais antiga do JoCode. Atualize o JoCode no servidor e execute jocode pair novamente.",
   "server.connect.camera.native": "Esta página não pode usar a câmera via HTTP. Cole o link de emparelhamento acima.",
   "dialog.server.signedOut":
     "Seu login neste servidor não é mais válido. Cole um novo link de emparelhamento ou insira a senha do servidor.",

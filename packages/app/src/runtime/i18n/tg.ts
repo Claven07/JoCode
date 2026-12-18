@@ -607,13 +607,13 @@ export const dict = {
   "desktop.menu.installCli": "Насб кардани CLI...",
   "desktop.cli.installed.title": "CLI насб шуд",
   "desktop.cli.installed.message":
-    "CLI дар {{path}} насб шуд\n\nБарои истифодаи фармони 'opencode2' терминалро аз нав оғоз кунед.",
+    "CLI дар {{path}} насб шуд\n\nБарои истифодаи фармони 'jocode' терминалро аз нав оғоз кунед.",
   "desktop.cli.failed.title": "Насбкунӣ ноком шуд",
   "desktop.cli.failed.message": "Насб кардани CLI муяссар нашуд: {{error}}",
   "command.project.copyID": "Нусхабардории ID-и лоиҳа",
   "command.session.copyID": "Нусхабардории ID-и сессия",
   "server.row.incompatible":
-    "Ин сервер OpenCode {{version}}-ро иҷро мекунад, ки бо ин барнома мувофиқ нест. Барои идома онро ба OpenCode V2 навсозӣ кунед.",
+    "Ин сервер JoCode {{version}}-ро иҷро мекунад, ки бо ин барнома мувофиқ нест. Барои идома онро ба JoCode V2 навсозӣ кунед.",
   "toast.session.copyID.failed.title": "Нусхабардории ID-и сессия муяссар нашуд",
   "toast.session.copyID.failed.description": "Ҳангоми нусхабардории ID-и сессия хато рӯй дод",
   "toast.project.copyID.failed.title": "Нусхабардории ID-и лоиҳа муяссар нашуд",
@@ -731,7 +731,7 @@ export const dict = {
   "server.connect.scan": "Рамзи QR-ро скан кунед",
   "server.connect.scan.description": "Камераро ба рамзи QR, ки jocode pair нишон медиҳад, равона кунед.",
   "server.connect.scan.invalid":
-    "Ин рамзи ҷуфткунии OpenCode нест. Рамзеро, ки opencode pair нишон медиҳад, скан кунед.",
+    "Ин рамзи ҷуфткунии JoCode нест. Рамзеро, ки jocode pair нишон медиҳад, скан кунед.",
   "server.connect.camera": "Камераи ҷуфткунӣ",
   "server.connect.camera.starting": "Кушодани камера…",
   "server.connect.mixedContent":
@@ -1074,7 +1074,7 @@ export const dict = {
   "server.connect.link": "Пайванди ҷуфткунӣ",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Пайванди пурраи ҷуфткуниро аз opencode pair ё аз Танзимот → Ҷуфткунӣ дар компютери сервер гузоред.",
+    "Пайванди пурраи ҷуфткуниро аз jocode pair ё аз Танзимот → Ҷуфткунӣ дар компютери сервер гузоред.",
   "server.connect.password.prompt": "Пайванди ҷуфткунӣ надоред?",
   "server.connect.password.use": "Истифодаи парол",
   "server.connect.password.hint": "Барои дидани он дар компютери сервер jocode service get password-ро иҷро кунед.",
@@ -1084,11 +1084,11 @@ export const dict = {
     "Барои гирифтани пайванди ҷуфткунӣ ва рамзи QR ин фармонро дар компютери сервер иҷро кунед.",
   "server.connect.scan.failed": "Ин браузер рамзи QR-ро хонда натавонист. Тафсилоти пайвасти худро дастӣ ворид кунед.",
   "server.connect.link.expired":
-    "Мӯҳлати ин пайванди ҷуфткунӣ гузашт ё он аллакай истифода шудааст. Барои гирифтани пайванди нав opencode pair-ро иҷро кунед.",
+    "Мӯҳлати ин пайванди ҷуфткунӣ гузашт ё он аллакай истифода шудааст. Барои гирифтани пайванди нав jocode pair-ро иҷро кунед.",
   "server.connect.link.unreachable":
     "Ба {{url}} расида натавонист. Санҷед, ки ин дастгоҳ ба сервер дастрасӣ дорад, баъд аз нав кӯшиш кунед.",
   "server.connect.link.legacy":
-    "Ин рамзи ҷуфткунӣ аз версияи кӯҳнаи OpenCode аст. OpenCode-ро дар сервер навсозӣ кунед, баъд opencode pair-ро аз нав иҷро кунед.",
+    "Ин рамзи ҷуфткунӣ аз версияи кӯҳнаи JoCode аст. JoCode-ро дар сервер навсозӣ кунед, баъд jocode pair-ро аз нав иҷро кунед.",
   "server.connect.camera.native":
     "Ин саҳифа камераро тавассути HTTP истифода бурда наметавонад. Пайванди ҷуфткуниро дар боло гузоред.",
   "dialog.server.signedOut":

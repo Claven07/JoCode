@@ -609,7 +609,7 @@ export const dict = {
   "command.project.copyID": "העתק מזהה פרויקט",
   "command.session.copyID": "העתק מזהה הפעלה",
   "server.row.incompatible":
-    "שרת זה מריץ את OpenCode \u2068{{version}}\u2069, שאינו תואם ליישום זה. יש לשדרג אותו ל-OpenCode V2 כדי להמשיך.",
+    "שרת זה מריץ את JoCode \u2068{{version}}\u2069, שאינו תואם ליישום זה. יש לשדרג אותו ל-JoCode V2 כדי להמשיך.",
   "toast.session.copyID.failed.title": "העתקת מזהה ההפעלה נכשלה",
   "toast.session.copyID.failed.description": "אירעה שגיאה בעת העתקת מזהה ההפעלה",
   "toast.project.copyID.failed.title": "העתקת מזהה הפרויקט נכשלה",
@@ -625,7 +625,7 @@ export const dict = {
   "desktop.menu.installCli": "התקנת CLI...",
   "desktop.cli.installed.title": "CLI הותקן",
   "desktop.cli.installed.message":
-    "CLI הותקן ב-\u2068{{path}}\u2069\n\nיש להפעיל מחדש את המסוף כדי להשתמש בפקודה 'opencode2'.",
+    "CLI הותקן ב-\u2068{{path}}\u2069\n\nיש להפעיל מחדש את המסוף כדי להשתמש בפקודה 'jocode'.",
   "desktop.cli.failed.title": "ההתקנה נכשלה",
   "desktop.cli.failed.message": "התקנת CLI נכשלה: \u2068{{error}}\u2069",
   "dialog.server.menu.hide": "הסתר מרשימת הפרויקטים",
@@ -1056,7 +1056,7 @@ export const dict = {
   "server.connect.link.expired": "תוקף קישור הצימוד פג או שכבר נעשה בו שימוש. הרץ jocode pair כדי לקבל קישור חדש.",
   "server.connect.link.unreachable": "לא ניתן לגשת אל {{url}}. ודא שהמכשיר הזה יכול לגשת לשרת ונסה שוב.",
   "server.connect.link.legacy":
-    "קוד הצימוד הזה הוא מגרסה ישנה של OpenCode. עדכן את OpenCode בשרת ואז הרץ שוב opencode pair.",
+    "קוד הצימוד הזה הוא מגרסה ישנה של JoCode. עדכן את JoCode בשרת ואז הרץ שוב jocode pair.",
   "server.connect.camera.native": "דף זה לא יכול להשתמש במצלמה דרך HTTP. הדבק את קישור הצימוד למעלה.",
   "dialog.server.signedOut": "ההתחברות שלך לשרת זה אינה תקפה עוד. הדבק קישור צימוד חדש, או הזן את סיסמת השרת.",
   "toast.permissions.autoaccept.project.title": "הרשאות מתקבלות אוטומטית בפרויקט זה",

@@ -26,7 +26,7 @@ export const dict = {
   "server.connect.scan": "Escanea el código QR",
   "server.connect.scan.description": "Apunte su cámara al código QR mostrado por jocode pair.",
   "server.connect.scan.invalid":
-    "Este no es un código de emparejamiento OpenCode. Escanea el código mostrado por opencode pair.",
+    "Este no es un código de emparejamiento JoCode. Escanea el código mostrado por jocode pair.",
   "server.connect.camera": "Emparejamiento de cámara",
   "server.connect.camera.starting": "Abriendo cámara...",
   "server.connect.mixedContent":
@@ -885,13 +885,13 @@ export const dict = {
   "desktop.menu.installCli": "Instalar CLI...",
   "desktop.cli.installed.title": "CLI instalada",
   "desktop.cli.installed.message":
-    "La CLI se ha instalado en {{path}}.\n\nReinicia el terminal para usar el comando 'opencode2'.",
+    "La CLI se ha instalado en {{path}}.\n\nReinicia el terminal para usar el comando 'jocode'.",
   "desktop.cli.failed.title": "Error de instalación",
   "desktop.cli.failed.message": "No se pudo instalar la CLI: {{error}}",
   "command.project.copyID": "Copiar ID del proyecto",
   "command.session.copyID": "Copiar ID de la sesión",
   "server.row.incompatible":
-    "Este servidor ejecuta OpenCode {{version}}, que no es compatible con esta aplicación. Actualízalo a OpenCode V2 para continuar.",
+    "Este servidor ejecuta JoCode {{version}}, que no es compatible con esta aplicación. Actualízalo a JoCode V2 para continuar.",
   "toast.session.copyID.failed.title": "No se pudo copiar el ID de la sesión",
   "toast.session.copyID.failed.description": "Ocurrió un error al copiar el ID de la sesión",
   "toast.project.copyID.failed.title": "No se pudo copiar el ID del proyecto",
@@ -1150,7 +1150,7 @@ export const dict = {
   "server.connect.link": "Enlace de emparejamiento",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Pega el enlace de emparejamiento completo de opencode pair o de Ajustes → Emparejamiento en el equipo del servidor.",
+    "Pega el enlace de emparejamiento completo de jocode pair o de Ajustes → Emparejamiento en el equipo del servidor.",
   "server.connect.password.prompt": "¿No tienes enlace de emparejamiento?",
   "server.connect.password.use": "Usar contraseña",
   "server.connect.password.hint": "Para verla, ejecuta jocode service get password en el equipo del servidor.",
@@ -1161,11 +1161,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Este navegador no pudo leer el código QR. Introduce los datos de conexión manualmente.",
   "server.connect.link.expired":
-    "Este enlace de emparejamiento caducó o ya se usó. Ejecuta opencode pair para obtener uno nuevo.",
+    "Este enlace de emparejamiento caducó o ya se usó. Ejecuta jocode pair para obtener uno nuevo.",
   "server.connect.link.unreachable":
     "No se pudo acceder a {{url}}. Comprueba que este dispositivo puede acceder al servidor e inténtalo de nuevo.",
   "server.connect.link.legacy":
-    "Este código de emparejamiento es de una versión anterior de OpenCode. Actualiza OpenCode en el servidor y vuelve a ejecutar opencode pair.",
+    "Este código de emparejamiento es de una versión anterior de JoCode. Actualiza JoCode en el servidor y vuelve a ejecutar jocode pair.",
   "server.connect.camera.native":
     "Esta página no puede usar la cámara a través de HTTP. Pega el enlace de emparejamiento arriba.",
   "dialog.server.signedOut":

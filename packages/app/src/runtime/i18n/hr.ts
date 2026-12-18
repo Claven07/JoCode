@@ -48,7 +48,7 @@ export const dict = {
   "app.menu.ariaLabel": "Izbornik JoCode",
   "desktop.cli.installed.title": "CLI je instaliran",
   "desktop.cli.installed.message":
-    "CLI je instaliran u {{path}}\n\nPonovno pokrenite terminal kako biste mogli koristiti naredbu 'opencode2'.",
+    "CLI je instaliran u {{path}}\n\nPonovno pokrenite terminal kako biste mogli koristiti naredbu 'jocode'.",
   "desktop.cli.failed.title": "Instalacija nije uspjela",
   "desktop.cli.failed.message": "Instalacija CLI-ja nije uspjela: {{error}}",
   "desktop.recovery.action.relaunch": "Ponovno pokreni aplikaciju",
@@ -612,7 +612,7 @@ export const dict = {
   "command.project.copyID": "Kopiraj ID projekta",
   "command.session.copyID": "Kopiraj ID sesije",
   "server.row.incompatible":
-    "Ovaj poslužitelj koristi OpenCode {{version}}, koji nije kompatibilan s ovom aplikacijom. Nadogradite ga na OpenCode V2 kako biste nastavili.",
+    "Ovaj poslužitelj koristi JoCode {{version}}, koji nije kompatibilan s ovom aplikacijom. Nadogradite ga na JoCode V2 kako biste nastavili.",
   "toast.session.copyID.failed.title": "Kopiranje ID-a sesije nije uspjelo",
   "toast.session.copyID.failed.description": "Došlo je do pogreške pri kopiranju ID-a sesije",
   "toast.project.copyID.failed.title": "Kopiranje ID-a projekta nije uspjelo",
@@ -1068,22 +1068,22 @@ export const dict = {
   "server.connect.link": "Poveznica za uparivanje",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Zalijepite cijelu poveznicu za uparivanje iz opencode pair ili iz Postavke → Uparivanje na računalu poslužitelja.",
+    "Zalijepite cijelu poveznicu za uparivanje iz jocode pair ili iz Postavke → Uparivanje na računalu poslužitelja.",
   "server.connect.password.prompt": "Nemate poveznicu za uparivanje?",
   "server.connect.password.use": "Koristi lozinku",
   "server.connect.password.hint":
-    "Da biste je vidjeli, pokrenite opencode service get password na računalu poslužitelja.",
+    "Da biste je vidjeli, pokrenite jocode service get password na računalu poslužitelja.",
   "server.connect.link.prompt": "Imate poveznicu za uparivanje?",
   "server.connect.link.use": "Koristi poveznicu za uparivanje",
   "server.connect.pair.link":
     "Pokrenite ovu naredbu na računalu poslužitelja da biste dobili poveznicu za uparivanje i QR kod.",
   "server.connect.scan.failed": "Ovaj preglednik nije mogao pročitati QR kod. Ručno unesite podatke za povezivanje.",
   "server.connect.link.expired":
-    "Ova poveznica za uparivanje je istekla ili je već iskorištena. Pokrenite opencode pair da biste dobili novu.",
+    "Ova poveznica za uparivanje je istekla ili je već iskorištena. Pokrenite jocode pair da biste dobili novu.",
   "server.connect.link.unreachable":
     "Nije moguće pristupiti {{url}}. Provjerite može li ovaj uređaj pristupiti poslužitelju, a zatim pokušajte ponovno.",
   "server.connect.link.legacy":
-    "Ovaj kod za uparivanje potječe iz starije verzije OpenCodea. Ažurirajte OpenCode na poslužitelju, a zatim ponovno pokrenite opencode pair.",
+    "Ovaj kod za uparivanje potječe iz starije verzije JoCodea. Ažurirajte JoCode na poslužitelju, a zatim ponovno pokrenite jocode pair.",
   "server.connect.camera.native":
     "Ova stranica ne može koristiti kameru preko HTTP-a. Zalijepite poveznicu za uparivanje iznad.",
   "dialog.server.signedOut":

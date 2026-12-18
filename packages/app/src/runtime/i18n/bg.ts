@@ -610,13 +610,13 @@ export const dict = {
   "desktop.menu.installCli": "Инсталиране на CLI...",
   "desktop.cli.installed.title": "CLI е инсталиран",
   "desktop.cli.installed.message":
-    "CLI е инсталиран в {{path}}\n\nРестартирайте терминала, за да използвате командата 'opencode2'.",
+    "CLI е инсталиран в {{path}}\n\nРестартирайте терминала, за да използвате командата 'jocode'.",
   "desktop.cli.failed.title": "Неуспешна инсталация",
   "desktop.cli.failed.message": "CLI не можа да бъде инсталиран: {{error}}",
   "command.project.copyID": "Копиране на идентификатора на проекта",
   "command.session.copyID": "Копиране на идентификатора на сесията",
   "server.row.incompatible":
-    "Този сървър работи с OpenCode {{version}}, който не е съвместим с приложението. Надстройте го до OpenCode V2, за да продължите.",
+    "Този сървър работи с JoCode {{version}}, който не е съвместим с приложението. Надстройте го до JoCode V2, за да продължите.",
   "toast.session.copyID.failed.title": "Идентификаторът на сесията не можа да бъде копиран",
   "toast.session.copyID.failed.description": "Възникна грешка при копирането на идентификатора на сесията",
   "toast.project.copyID.failed.title": "Идентификаторът на проекта не можа да бъде копиран",
@@ -1071,7 +1071,7 @@ export const dict = {
   "server.connect.link": "Връзка за сдвояване",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Поставете пълната връзка за сдвояване от opencode pair или от Настройки → Сдвояване на компютъра със сървъра.",
+    "Поставете пълната връзка за сдвояване от jocode pair или от Настройки → Сдвояване на компютъра със сървъра.",
   "server.connect.password.prompt": "Нямате връзка за сдвояване?",
   "server.connect.password.use": "Използване на парола",
   "server.connect.password.hint": "За да я видите, изпълнете jocode service get password на компютъра със сървъра.",
@@ -1081,11 +1081,11 @@ export const dict = {
     "Изпълнете тази команда на компютъра със сървъра, за да получите връзка за сдвояване и QR код.",
   "server.connect.scan.failed": "Този браузър не можа да прочете QR кода. Въведете ръчно данните за връзка.",
   "server.connect.link.expired":
-    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете opencode pair, за да получите нова.",
+    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете jocode pair, за да получите нова.",
   "server.connect.link.unreachable":
     "Няма връзка с {{url}}. Проверете дали това устройство има достъп до сървъра и опитайте отново.",
   "server.connect.link.legacy":
-    "Този код за сдвояване е от по-стара версия на OpenCode. Актуализирайте OpenCode на сървъра и изпълнете opencode pair отново.",
+    "Този код за сдвояване е от по-стара версия на JoCode. Актуализирайте JoCode на сървъра и изпълнете jocode pair отново.",
   "server.connect.camera.native":
     "Тази страница не може да използва камерата през HTTP. Поставете връзката за сдвояване по-горе.",
   "dialog.server.signedOut":

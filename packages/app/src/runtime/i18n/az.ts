@@ -611,13 +611,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI quraşdır...",
   "desktop.cli.installed.title": "CLI quraşdırıldı",
   "desktop.cli.installed.message":
-    "CLI {{path}} ünvanına quraşdırıldı\n\n'opencode2' əmrindən istifadə etmək üçün terminalı yenidən başladın.",
+    "CLI {{path}} ünvanına quraşdırıldı\n\n'jocode' əmrindən istifadə etmək üçün terminalı yenidən başladın.",
   "desktop.cli.failed.title": "Quraşdırma uğursuz oldu",
   "desktop.cli.failed.message": "CLI quraşdırmaq mümkün olmadı: {{error}}",
   "command.project.copyID": "Layihə ID-sini kopyala",
   "command.session.copyID": "Sessiya ID-sini kopyala",
   "server.row.incompatible":
-    "Bu server bu tətbiqlə uyğun olmayan OpenCode {{version}} versiyasını işlədir. Davam etmək üçün onu OpenCode V2-yə yeniləyin.",
+    "Bu server bu tətbiqlə uyğun olmayan JoCode {{version}} versiyasını işlədir. Davam etmək üçün onu JoCode V2-yə yeniləyin.",
   "toast.session.copyID.failed.title": "Sessiya ID-sini kopyalamaq mümkün olmadı",
   "toast.session.copyID.failed.description": "Sessiya ID-si kopyalanarkən xəta baş verdi",
   "toast.project.copyID.failed.title": "Layihə ID-sini kopyalamaq mümkün olmadı",
@@ -1065,7 +1065,7 @@ export const dict = {
   "server.connect.link": "Cütləşdirmə linki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair əmrindən və ya serverin kompüterində Tənzimləmələr → Cütləşdirmə bölməsindən tam cütləşdirmə linkini yapışdırın.",
+    "jocode pair əmrindən və ya serverin kompüterində Tənzimləmələr → Cütləşdirmə bölməsindən tam cütləşdirmə linkini yapışdırın.",
   "server.connect.password.prompt": "Cütləşdirmə linki yoxdur?",
   "server.connect.password.use": "Şifrədən istifadə et",
   "server.connect.password.hint": "Onu görmək üçün serverin kompüterində jocode service get password əmrini işlədin.",
@@ -1074,11 +1074,11 @@ export const dict = {
   "server.connect.pair.link": "Cütləşdirmə linki və QR kod almaq üçün bu əmri serverin kompüterində işlədin.",
   "server.connect.scan.failed": "Bu brauzer QR kodu oxuya bilmədi. Bağlantı məlumatlarını əl ilə daxil edin.",
   "server.connect.link.expired":
-    "Bu cütləşdirmə linkinin vaxtı bitib və ya artıq istifadə olunub. Yenisini almaq üçün opencode pair işlədin.",
+    "Bu cütləşdirmə linkinin vaxtı bitib və ya artıq istifadə olunub. Yenisini almaq üçün jocode pair işlədin.",
   "server.connect.link.unreachable":
     "{{url}} ünvanına çatmaq mümkün olmadı. Bu cihazın serverə çata bildiyini yoxlayıb yenidən cəhd edin.",
   "server.connect.link.legacy":
-    "Bu cütləşdirmə kodu OpenCode-un köhnə versiyasındandır. Serverdə OpenCode-u yeniləyin, sonra opencode pair-i yenidən işlədin.",
+    "Bu cütləşdirmə kodu JoCode-un köhnə versiyasındandır. Serverdə JoCode-u yeniləyin, sonra jocode pair-i yenidən işlədin.",
   "server.connect.camera.native":
     "Bu səhifə HTTP üzərindən kameradan istifadə edə bilməz. Cütləşdirmə linkini yuxarıya yapışdırın.",
   "dialog.server.signedOut":

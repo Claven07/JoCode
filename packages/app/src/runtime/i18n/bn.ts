@@ -607,13 +607,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI ইনস্টল করুন...",
   "desktop.cli.installed.title": "CLI ইনস্টল হয়েছে",
   "desktop.cli.installed.message":
-    "CLI {{path}}-এ ইনস্টল হয়েছে\n\n'opencode2' কমান্ড ব্যবহার করতে টার্মিনাল পুনরায় চালু করুন।",
+    "CLI {{path}}-এ ইনস্টল হয়েছে\n\n'jocode' কমান্ড ব্যবহার করতে টার্মিনাল পুনরায় চালু করুন।",
   "desktop.cli.failed.title": "ইনস্টলেশন ব্যর্থ হয়েছে",
   "desktop.cli.failed.message": "CLI ইনস্টল করা যায়নি: {{error}}",
   "command.project.copyID": "প্রকল্পের ID কপি করুন",
   "command.session.copyID": "সেশনের ID কপি করুন",
   "server.row.incompatible":
-    "এই সার্ভারে OpenCode {{version}} চলছে, যা এই অ্যাপের সঙ্গে সামঞ্জস্যপূর্ণ নয়। চালিয়ে যেতে এটিকে OpenCode V2-এ আপগ্রেড করুন।",
+    "এই সার্ভারে JoCode {{version}} চলছে, যা এই অ্যাপের সঙ্গে সামঞ্জস্যপূর্ণ নয়। চালিয়ে যেতে এটিকে JoCode V2-এ আপগ্রেড করুন।",
   "toast.session.copyID.failed.title": "সেশন ID কপি করা যায়নি",
   "toast.session.copyID.failed.description": "সেশন ID কপি করার সময় একটি ত্রুটি ঘটেছে",
   "toast.project.copyID.failed.title": "প্রকল্প ID কপি করা যায়নি",
@@ -1065,7 +1065,7 @@ export const dict = {
   "server.connect.link": "পেয়ারিং লিঙ্ক",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair থেকে, বা সার্ভারের কম্পিউটারে সেটিংস → পেয়ারিং থেকে সম্পূর্ণ পেয়ারিং লিঙ্কটি পেস্ট করুন।",
+    "jocode pair থেকে, বা সার্ভারের কম্পিউটারে সেটিংস → পেয়ারিং থেকে সম্পূর্ণ পেয়ারিং লিঙ্কটি পেস্ট করুন।",
   "server.connect.password.prompt": "পেয়ারিং লিঙ্ক নেই?",
   "server.connect.password.use": "পাসওয়ার্ড ব্যবহার করুন",
   "server.connect.password.hint": "এটি দেখতে, সার্ভারের কম্পিউটারে jocode service get password চালান।",
@@ -1074,11 +1074,11 @@ export const dict = {
   "server.connect.pair.link": "পেয়ারিং লিঙ্ক ও QR কোড পেতে সার্ভারের কম্পিউটারে এই কমান্ডটি চালান।",
   "server.connect.scan.failed": "এই ব্রাউজার QR কোডটি পড়তে পারেনি। আপনার সংযোগের বিবরণ ম্যানুয়ালি লিখুন।",
   "server.connect.link.expired":
-    "এই পেয়ারিং লিঙ্কের মেয়াদ শেষ হয়েছে বা এটি ইতিমধ্যে ব্যবহার করা হয়েছে। নতুন একটি পেতে opencode pair চালান।",
+    "এই পেয়ারিং লিঙ্কের মেয়াদ শেষ হয়েছে বা এটি ইতিমধ্যে ব্যবহার করা হয়েছে। নতুন একটি পেতে jocode pair চালান।",
   "server.connect.link.unreachable":
     "{{url}}-এ পৌঁছানো যায়নি। এই ডিভাইস সার্ভারে পৌঁছাতে পারে কিনা পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।",
   "server.connect.link.legacy":
-    "এই পেয়ারিং কোডটি OpenCode-এর একটি পুরোনো সংস্করণের। সার্ভারে OpenCode আপডেট করুন, তারপর আবার opencode pair চালান।",
+    "এই পেয়ারিং কোডটি JoCode-এর একটি পুরোনো সংস্করণের। সার্ভারে JoCode আপডেট করুন, তারপর আবার jocode pair চালান।",
   "server.connect.camera.native": "এই পৃষ্ঠা HTTP-তে ক্যামেরা ব্যবহার করতে পারে না। উপরে পেয়ারিং লিঙ্কটি পেস্ট করুন।",
   "dialog.server.signedOut":
     "এই সার্ভারের জন্য আপনার সাইন-ইন আর বৈধ নয়। একটি নতুন পেয়ারিং লিঙ্ক পেস্ট করুন, অথবা সার্ভারের পাসওয়ার্ড লিখুন।",

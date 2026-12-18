@@ -48,7 +48,7 @@ export const dict = {
   "app.menu.ariaLabel": "JoCode menü",
   "desktop.cli.installed.title": "CLI telepítve",
   "desktop.cli.installed.message":
-    "A CLI telepítve ide: {{path}}\n\nIndítsa újra a terminált az 'opencode2' parancs használatához.",
+    "A CLI telepítve ide: {{path}}\n\nIndítsa újra a terminált az 'jocode' parancs használatához.",
   "desktop.cli.failed.title": "A telepítés nem sikerült",
   "desktop.cli.failed.message": "Nem sikerült telepíteni a CLI-t: {{error}}",
   "desktop.recovery.action.relaunch": "Újraindítás",
@@ -611,7 +611,7 @@ export const dict = {
   "command.project.copyID": "Projektazonosító másolása",
   "command.session.copyID": "Munkamenet-azonosító másolása",
   "server.row.incompatible":
-    "Ez a kiszolgáló az OpenCode {{version}} verzióját futtatja, amely nem kompatibilis ezzel az alkalmazással. A folytatáshoz frissítse OpenCode V2-re.",
+    "Ez a kiszolgáló az JoCode {{version}} verzióját futtatja, amely nem kompatibilis ezzel az alkalmazással. A folytatáshoz frissítse JoCode V2-re.",
   "toast.session.copyID.failed.title": "Nem sikerült másolni a munkamenet-azonosítót",
   "toast.session.copyID.failed.description": "Hiba történt a munkamenet-azonosító másolásakor",
   "toast.project.copyID.failed.title": "Nem sikerült másolni a projektazonosítót",
@@ -1062,21 +1062,21 @@ export const dict = {
   "server.connect.link": "Párosítási link",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Illessze be a teljes párosítási linket az opencode pair parancsból, vagy a szerver gépén a Beállítások → Párosítás menüből.",
+    "Illessze be a teljes párosítási linket az jocode pair parancsból, vagy a szerver gépén a Beállítások → Párosítás menüből.",
   "server.connect.password.prompt": "Nincs párosítási linkje?",
   "server.connect.password.use": "Jelszó használata",
   "server.connect.password.hint":
-    "A megtekintéséhez futtassa az opencode service get password parancsot a szerver gépén.",
+    "A megtekintéséhez futtassa az jocode service get password parancsot a szerver gépén.",
   "server.connect.link.prompt": "Van párosítási linkje?",
   "server.connect.link.use": "Párosítási link használata",
   "server.connect.pair.link": "Futtassa ezt a parancsot a szerver gépén a párosítási link és QR-kód lekéréséhez.",
   "server.connect.scan.failed": "Ez a böngésző nem tudta beolvasni a QR-kódot. Adja meg kézzel a kapcsolat adatait.",
   "server.connect.link.expired":
-    "Ez a párosítási link lejárt vagy már felhasználták. Új link kéréséhez futtassa az opencode pair parancsot.",
+    "Ez a párosítási link lejárt vagy már felhasználták. Új link kéréséhez futtassa az jocode pair parancsot.",
   "server.connect.link.unreachable":
     "Nem érhető el: {{url}}. Ellenőrizze, hogy ez az eszköz eléri-e a szervert, majd próbálja újra.",
   "server.connect.link.legacy":
-    "Ez a párosítási kód az OpenCode egy régebbi verziójából származik. Frissítse az OpenCode-ot a szerveren, majd futtassa újra az opencode pair parancsot.",
+    "Ez a párosítási kód az JoCode egy régebbi verziójából származik. Frissítse az JoCode-ot a szerveren, majd futtassa újra az jocode pair parancsot.",
   "server.connect.camera.native":
     "Ez az oldal HTTP-n keresztül nem használhatja a kamerát. Illessze be a párosítási linket fent.",
   "dialog.server.signedOut":

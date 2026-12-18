@@ -48,7 +48,7 @@ export const dict = {
   "app.menu.ariaLabel": "JoCode meniu",
   "desktop.cli.installed.title": "CLI įdiegtas",
   "desktop.cli.installed.message":
-    "CLI įdiegtas į {{path}}\n\nPaleiskite terminalą iš naujo, kad galėtumėte naudoti komandą 'opencode2'.",
+    "CLI įdiegtas į {{path}}\n\nPaleiskite terminalą iš naujo, kad galėtumėte naudoti komandą 'jocode'.",
   "desktop.cli.failed.title": "Įdiegti nepavyko",
   "desktop.cli.failed.message": "Nepavyko įdiegti CLI: {{error}}",
   "desktop.recovery.action.relaunch": "Paleisti iš naujo",
@@ -613,7 +613,7 @@ export const dict = {
   "command.project.copyID": "Kopijuoti projekto ID",
   "command.session.copyID": "Kopijuoti seanso ID",
   "server.row.incompatible":
-    "Šiame serveryje veikia OpenCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į OpenCode V2.",
+    "Šiame serveryje veikia JoCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į JoCode V2.",
   "toast.session.copyID.failed.title": "Nepavyko nukopijuoti seanso ID",
   "toast.session.copyID.failed.description": "Kopijuojant seanso ID įvyko klaida",
   "toast.project.copyID.failed.title": "Nepavyko nukopijuoti projekto ID",
@@ -1080,22 +1080,22 @@ export const dict = {
   "server.connect.link": "Susiejimo nuoroda",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Įklijuokite visą susiejimo nuorodą iš opencode pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
+    "Įklijuokite visą susiejimo nuorodą iš jocode pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
   "server.connect.password.prompt": "Neturite susiejimo nuorodos?",
   "server.connect.password.use": "Naudoti slaptažodį",
   "server.connect.password.hint":
-    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite opencode service get password.",
+    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite jocode service get password.",
   "server.connect.link.prompt": "Turite susiejimo nuorodą?",
   "server.connect.link.use": "Naudoti susiejimo nuorodą",
   "server.connect.pair.link":
     "Paleiskite šią komandą serverio kompiuteryje, kad gautumėte susiejimo nuorodą ir QR kodą.",
   "server.connect.scan.failed": "Ši naršyklė negalėjo nuskaityti QR kodo. Įveskite ryšio duomenis rankiniu būdu.",
   "server.connect.link.expired":
-    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite opencode pair, kad gautumėte naują.",
+    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite jocode pair, kad gautumėte naują.",
   "server.connect.link.unreachable":
     "Nepavyko pasiekti {{url}}. Patikrinkite, ar šis įrenginys gali pasiekti serverį, ir bandykite dar kartą.",
   "server.connect.link.legacy":
-    "Šis susiejimo kodas yra iš senesnės OpenCode versijos. Atnaujinkite OpenCode serveryje, tada vėl paleiskite opencode pair.",
+    "Šis susiejimo kodas yra iš senesnės JoCode versijos. Atnaujinkite JoCode serveryje, tada vėl paleiskite jocode pair.",
   "server.connect.camera.native":
     "Šis puslapis negali naudoti kameros per HTTP. Įklijuokite susiejimo nuorodą aukščiau.",
   "dialog.server.signedOut":

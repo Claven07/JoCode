@@ -686,13 +686,13 @@ export const dict = {
   "desktop.menu.installCli": "Інсталювати CLI...",
   "desktop.cli.installed.title": "CLI інстальовано",
   "desktop.cli.installed.message":
-    "CLI інстальовано в {{path}}\n\nПерезапустіть термінал, щоб використовувати команду «opencode2».",
+    "CLI інстальовано в {{path}}\n\nПерезапустіть термінал, щоб використовувати команду «jocode».",
   "desktop.cli.failed.title": "Не вдалося інсталювати",
   "desktop.cli.failed.message": "Не вдалося інсталювати CLI: {{error}}",
   "command.project.copyID": "Копіювати ідентифікатор проєкту",
   "command.session.copyID": "Копіювати ідентифікатор сесії",
   "server.row.incompatible":
-    "На цьому сервері працює OpenCode {{version}}, несумісний із застосунком. Щоб продовжити, оновіть його до OpenCode V2.",
+    "На цьому сервері працює JoCode {{version}}, несумісний із застосунком. Щоб продовжити, оновіть його до JoCode V2.",
   "toast.session.copyID.failed.title": "Не вдалося скопіювати ідентифікатор сесії",
   "toast.session.copyID.failed.description": "Під час копіювання ідентифікатора сесії сталася помилка",
   "toast.project.copyID.failed.title": "Не вдалося скопіювати ідентифікатор проєкту",
@@ -1146,7 +1146,7 @@ export const dict = {
   "server.connect.link": "Посилання для сполучення",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Вставте повне посилання для сполучення з opencode pair або з «Налаштування → Сполучення» на комп’ютері сервера.",
+    "Вставте повне посилання для сполучення з jocode pair або з «Налаштування → Сполучення» на комп’ютері сервера.",
   "server.connect.password.prompt": "Немає посилання для сполучення?",
   "server.connect.password.use": "Використати пароль",
   "server.connect.password.hint": "Щоб побачити його, виконайте jocode service get password на комп’ютері сервера.",
@@ -1156,11 +1156,11 @@ export const dict = {
     "Виконайте цю команду на комп’ютері сервера, щоб отримати посилання для сполучення та QR-код.",
   "server.connect.scan.failed": "Цей браузер не зміг прочитати QR-код. Введіть дані підключення вручну.",
   "server.connect.link.expired":
-    "Термін дії цього посилання для сполучення минув або його вже використано. Виконайте opencode pair, щоб отримати нове.",
+    "Термін дії цього посилання для сполучення минув або його вже використано. Виконайте jocode pair, щоб отримати нове.",
   "server.connect.link.unreachable":
     "Не вдалося зв’язатися з {{url}}. Переконайтеся, що цей пристрій має доступ до сервера, і спробуйте ще раз.",
   "server.connect.link.legacy":
-    "Цей код сполучення зі старішої версії OpenCode. Оновіть OpenCode на сервері, потім знову виконайте opencode pair.",
+    "Цей код сполучення зі старішої версії JoCode. Оновіть JoCode на сервері, потім знову виконайте jocode pair.",
   "server.connect.camera.native":
     "Ця сторінка не може використовувати камеру через HTTP. Вставте посилання для сполучення вище.",
   "dialog.server.signedOut":

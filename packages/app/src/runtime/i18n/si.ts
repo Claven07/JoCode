@@ -603,13 +603,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI ස්ථාපනය කරන්න...",
   "desktop.cli.installed.title": "CLI ස්ථාපනය කරන ලදී",
   "desktop.cli.installed.message":
-    "CLI {{path}} වෙත ස්ථාපනය කරන ලදී\n\n'opencode2' විධානය භාවිත කිරීමට ටර්මිනලය නැවත අරඹන්න.",
+    "CLI {{path}} වෙත ස්ථාපනය කරන ලදී\n\n'jocode' විධානය භාවිත කිරීමට ටර්මිනලය නැවත අරඹන්න.",
   "desktop.cli.failed.title": "ස්ථාපනය අසාර්ථක විය",
   "desktop.cli.failed.message": "CLI ස්ථාපනය කිරීමට අසමත් විය: {{error}}",
   "command.project.copyID": "ව්‍යාපෘති ID පිටපත් කරන්න",
   "command.session.copyID": "සැසි ID පිටපත් කරන්න",
   "server.row.incompatible":
-    "මෙම සේවාදායකයේ OpenCode {{version}} ධාවනය වන අතර එය මෙම යෙදුම සමඟ නොගැළපේ. ඉදිරියට යාමට එය OpenCode V2 වෙත උත්ශ්‍රේණි කරන්න.",
+    "මෙම සේවාදායකයේ JoCode {{version}} ධාවනය වන අතර එය මෙම යෙදුම සමඟ නොගැළපේ. ඉදිරියට යාමට එය JoCode V2 වෙත උත්ශ්‍රේණි කරන්න.",
   "toast.session.copyID.failed.title": "සැසි ID පිටපත් කිරීමට අසමත් විය",
   "toast.session.copyID.failed.description": "සැසි ID පිටපත් කිරීමේදී දෝෂයක් ඇති විය",
   "toast.project.copyID.failed.title": "ව්‍යාපෘති ID පිටපත් කිරීමට අසමත් විය",
@@ -728,7 +728,7 @@ export const dict = {
   "server.connect.scan": "QR කේතය පරිලෝකනය කරන්න",
   "server.connect.scan.description": "jocode pair මගින් පෙන්වන QR කේතය වෙත ඔබේ කැමරාව යොමු කරන්න.",
   "server.connect.scan.invalid":
-    "මෙය OpenCode යුගල කිරීමේ කේතයක් නොවේ. opencode pair මගින් පෙන්වන කේතය පරිලෝකනය කරන්න.",
+    "මෙය JoCode යුගල කිරීමේ කේතයක් නොවේ. jocode pair මගින් පෙන්වන කේතය පරිලෝකනය කරන්න.",
   "server.connect.camera": "කැමරාව යුගල කිරීම",
   "server.connect.camera.starting": "කැමරාව විවෘත කරමින්...",
   "server.connect.mixedContent":
@@ -1064,7 +1064,7 @@ export const dict = {
   "server.connect.link": "යුගල කිරීමේ සබැඳිය",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair වෙතින් හෝ සේවාදායකයේ පරිගණකයේ සැකසීම් → යුගල කිරීම වෙතින් සම්පූර්ණ යුගල කිරීමේ සබැඳිය අලවන්න.",
+    "jocode pair වෙතින් හෝ සේවාදායකයේ පරිගණකයේ සැකසීම් → යුගල කිරීම වෙතින් සම්පූර්ණ යුගල කිරීමේ සබැඳිය අලවන්න.",
   "server.connect.password.prompt": "යුගල කිරීමේ සබැඳියක් නැද්ද?",
   "server.connect.password.use": "මුරපදය භාවිතා කරන්න",
   "server.connect.password.hint": "එය බැලීමට, සේවාදායකයේ පරිගණකයේ jocode service get password ධාවනය කරන්න.",
@@ -1074,11 +1074,11 @@ export const dict = {
     "යුගල කිරීමේ සබැඳියක් සහ QR කේතයක් ලබා ගැනීමට සේවාදායකයේ පරිගණකයේ මෙම විධානය ධාවනය කරන්න.",
   "server.connect.scan.failed": "මෙම බ්‍රවුසරයට QR කේතය කියවිය නොහැකි විය. ඔබගේ සම්බන්ධතා විස්තර අතින් ඇතුළත් කරන්න.",
   "server.connect.link.expired":
-    "මෙම යුගල කිරීමේ සබැඳිය කල් ඉකුත් වී හෝ දැනටමත් භාවිතා කර ඇත. නව එකක් ලබා ගැනීමට opencode pair ධාවනය කරන්න.",
+    "මෙම යුගල කිරීමේ සබැඳිය කල් ඉකුත් වී හෝ දැනටමත් භාවිතා කර ඇත. නව එකක් ලබා ගැනීමට jocode pair ධාවනය කරන්න.",
   "server.connect.link.unreachable":
     "{{url}} වෙත ළඟා විය නොහැකි විය. මෙම උපාංගයට සේවාදායකය වෙත ළඟා විය හැකි බව පරීක්ෂා කර, නැවත උත්සාහ කරන්න.",
   "server.connect.link.legacy":
-    "මෙම යුගල කිරීමේ කේතය OpenCode හි පැරණි අනුවාදයකින්. සේවාදායකයේ OpenCode යාවත්කාලීන කර, opencode pair නැවත ධාවනය කරන්න.",
+    "මෙම යුගල කිරීමේ කේතය JoCode හි පැරණි අනුවාදයකින්. සේවාදායකයේ JoCode යාවත්කාලීන කර, jocode pair නැවත ධාවනය කරන්න.",
   "server.connect.camera.native": "මෙම පිටුවට HTTP හරහා කැමරාව භාවිතා කළ නොහැක. ඉහත යුගල කිරීමේ සබැඳිය අලවන්න.",
   "dialog.server.signedOut":
     "මෙම සේවාදායකය සඳහා ඔබගේ පිවිසුම තවදුරටත් වලංගු නොවේ. නව යුගල කිරීමේ සබැඳියක් අලවන්න, නැතහොත් සේවාදායක මුරපදය ඇතුළත් කරන්න.",

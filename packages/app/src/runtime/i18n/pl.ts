@@ -624,13 +624,13 @@ export const dict = {
   "desktop.menu.installCli": "Zainstaluj CLI...",
   "desktop.cli.installed.title": "CLI zostało zainstalowane",
   "desktop.cli.installed.message":
-    "CLI zainstalowano w {{path}}\n\nUruchom terminal ponownie, aby używać polecenia „opencode2”.",
+    "CLI zainstalowano w {{path}}\n\nUruchom terminal ponownie, aby używać polecenia „jocode”.",
   "desktop.cli.failed.title": "Instalacja nie powiodła się",
   "desktop.cli.failed.message": "Nie udało się zainstalować CLI: {{error}}",
   "command.project.copyID": "Kopiuj identyfikator projektu",
   "command.session.copyID": "Kopiuj identyfikator sesji",
   "server.row.incompatible":
-    "Ten serwer korzysta z OpenCode {{version}}, który jest niezgodny z tą aplikacją. Aby kontynuować, uaktualnij go do OpenCode V2.",
+    "Ten serwer korzysta z JoCode {{version}}, który jest niezgodny z tą aplikacją. Aby kontynuować, uaktualnij go do JoCode V2.",
   "toast.session.copyID.failed.title": "Nie udało się skopiować identyfikatora sesji",
   "toast.session.copyID.failed.description": "Podczas kopiowania identyfikatora sesji wystąpił błąd",
   "toast.project.copyID.failed.title": "Nie udało się skopiować identyfikatora projektu",
@@ -1103,7 +1103,7 @@ export const dict = {
   "server.connect.link": "Link parowania",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Wklej pełny link parowania z opencode pair lub z Ustawienia → Parowanie na komputerze serwera.",
+    "Wklej pełny link parowania z jocode pair lub z Ustawienia → Parowanie na komputerze serwera.",
   "server.connect.password.prompt": "Nie masz linku parowania?",
   "server.connect.password.use": "Użyj hasła",
   "server.connect.password.hint": "Aby je zobaczyć, uruchom jocode service get password na komputerze serwera.",
@@ -1112,11 +1112,11 @@ export const dict = {
   "server.connect.pair.link": "Uruchom to polecenie na komputerze serwera, aby uzyskać link parowania i kod QR.",
   "server.connect.scan.failed": "Ta przeglądarka nie mogła odczytać kodu QR. Wprowadź dane połączenia ręcznie.",
   "server.connect.link.expired":
-    "Ten link parowania wygasł lub został już użyty. Uruchom opencode pair, aby uzyskać nowy.",
+    "Ten link parowania wygasł lub został już użyty. Uruchom jocode pair, aby uzyskać nowy.",
   "server.connect.link.unreachable":
     "Nie można połączyć się z {{url}}. Sprawdź, czy to urządzenie ma dostęp do serwera, i spróbuj ponownie.",
   "server.connect.link.legacy":
-    "Ten kod parowania pochodzi ze starszej wersji OpenCode. Zaktualizuj OpenCode na serwerze, a następnie ponownie uruchom opencode pair.",
+    "Ten kod parowania pochodzi ze starszej wersji JoCode. Zaktualizuj JoCode na serwerze, a następnie ponownie uruchom jocode pair.",
   "server.connect.camera.native": "Ta strona nie może używać kamery przez HTTP. Wklej link parowania powyżej.",
   "dialog.server.signedOut":
     "Twoje logowanie do tego serwera jest już nieważne. Wklej nowy link parowania lub wprowadź hasło serwera.",

@@ -802,13 +802,13 @@ export const dict = {
   "desktop.menu.installCli": "Asenna CLI...",
   "desktop.cli.installed.title": "CLI asennettu",
   "desktop.cli.installed.message":
-    "CLI asennettiin kohteeseen {{path}}.\n\nKäynnistä terminaali uudelleen, jotta voit käyttää 'opencode2'-komentoa.",
+    "CLI asennettiin kohteeseen {{path}}.\n\nKäynnistä terminaali uudelleen, jotta voit käyttää 'jocode'-komentoa.",
   "desktop.cli.failed.title": "Asennus epäonnistui",
   "desktop.cli.failed.message": "CLI:n asennus epäonnistui: {{error}}",
   "command.project.copyID": "Kopioi projektin tunnus",
   "command.session.copyID": "Kopioi istunnon tunnus",
   "server.row.incompatible":
-    "Tässä palvelimessa on käytössä OpenCode {{version}}, joka ei ole yhteensopiva tämän sovelluksen kanssa. Jatka päivittämällä palvelin OpenCode V2:een.",
+    "Tässä palvelimessa on käytössä JoCode {{version}}, joka ei ole yhteensopiva tämän sovelluksen kanssa. Jatka päivittämällä palvelin JoCode V2:een.",
   "toast.session.copyID.failed.title": "Istunnon tunnuksen kopiointi epäonnistui",
   "toast.session.copyID.failed.description": "Istunnon tunnusta kopioitaessa tapahtui virhe",
   "toast.project.copyID.failed.title": "Projektin tunnuksen kopiointi epäonnistui",
@@ -1060,7 +1060,7 @@ export const dict = {
   "server.connect.link": "Pariliitoslinkki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Liitä koko pariliitoslinkki komennosta opencode pair tai palvelimen tietokoneen kohdasta Asetukset → Pariliitos.",
+    "Liitä koko pariliitoslinkki komennosta jocode pair tai palvelimen tietokoneen kohdasta Asetukset → Pariliitos.",
   "server.connect.password.prompt": "Eikö pariliitoslinkkiä ole?",
   "server.connect.password.use": "Käytä salasanaa",
   "server.connect.password.hint": "Näet sen suorittamalla palvelimen tietokoneella jocode service get password.",
@@ -1069,11 +1069,11 @@ export const dict = {
   "server.connect.pair.link": "Suorita tämä komento palvelimen tietokoneella saadaksesi pariliitoslinkin ja QR-koodin.",
   "server.connect.scan.failed": "Tämä selain ei pystynyt lukemaan QR-koodia. Syötä yhteystietosi manuaalisesti.",
   "server.connect.link.expired":
-    "Tämä pariliitoslinkki on vanhentunut tai jo käytetty. Hae uusi suorittamalla opencode pair.",
+    "Tämä pariliitoslinkki on vanhentunut tai jo käytetty. Hae uusi suorittamalla jocode pair.",
   "server.connect.link.unreachable":
     "Osoitteeseen {{url}} ei saatu yhteyttä. Varmista, että tämä laite tavoittaa palvelimen, ja yritä uudelleen.",
   "server.connect.link.legacy":
-    "Tämä pariliitoskoodi on OpenCoden vanhemmasta versiosta. Päivitä OpenCode palvelimella ja suorita sitten opencode pair uudelleen.",
+    "Tämä pariliitoskoodi on JoCoden vanhemmasta versiosta. Päivitä JoCode palvelimella ja suorita sitten jocode pair uudelleen.",
   "server.connect.camera.native":
     "Tämä sivu ei voi käyttää kameraa HTTP:n kautta. Liitä pariliitoslinkki yllä olevaan kenttään.",
   "dialog.server.signedOut":

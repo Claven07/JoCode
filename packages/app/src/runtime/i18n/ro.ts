@@ -609,13 +609,13 @@ export const dict = {
   "desktop.menu.installCli": "Instalează CLI...",
   "desktop.cli.installed.title": "CLI instalat",
   "desktop.cli.installed.message":
-    "CLI a fost instalat în {{path}}\n\nReporniți terminalul pentru a utiliza comanda 'opencode2'.",
+    "CLI a fost instalat în {{path}}\n\nReporniți terminalul pentru a utiliza comanda 'jocode'.",
   "desktop.cli.failed.title": "Instalarea a eșuat",
   "desktop.cli.failed.message": "CLI nu a putut fi instalat: {{error}}",
   "command.project.copyID": "Copiază ID-ul proiectului",
   "command.session.copyID": "Copiază ID-ul sesiunii",
   "server.row.incompatible":
-    "Acest server rulează OpenCode {{version}}, care nu este compatibil cu această aplicație. Actualizați-l la OpenCode V2 pentru a continua.",
+    "Acest server rulează JoCode {{version}}, care nu este compatibil cu această aplicație. Actualizați-l la JoCode V2 pentru a continua.",
   "toast.session.copyID.failed.title": "ID-ul sesiunii nu a putut fi copiat",
   "toast.session.copyID.failed.description": "A apărut o eroare la copierea ID-ului sesiunii",
   "toast.project.copyID.failed.title": "ID-ul proiectului nu a putut fi copiat",
@@ -1081,7 +1081,7 @@ export const dict = {
   "server.connect.link": "Link de asociere",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Lipește linkul de asociere complet din opencode pair sau din Setări → Asociere de pe computerul serverului.",
+    "Lipește linkul de asociere complet din jocode pair sau din Setări → Asociere de pe computerul serverului.",
   "server.connect.password.prompt": "Nu ai link de asociere?",
   "server.connect.password.use": "Folosește parola",
   "server.connect.password.hint": "Pentru a o vedea, rulează jocode service get password pe computerul serverului.",
@@ -1091,11 +1091,11 @@ export const dict = {
     "Rulează această comandă pe computerul serverului pentru a obține un link de asociere și un cod QR.",
   "server.connect.scan.failed": "Acest browser nu a putut citi codul QR. Introdu manual detaliile conexiunii.",
   "server.connect.link.expired":
-    "Acest link de asociere a expirat sau a fost deja folosit. Rulează opencode pair pentru a obține unul nou.",
+    "Acest link de asociere a expirat sau a fost deja folosit. Rulează jocode pair pentru a obține unul nou.",
   "server.connect.link.unreachable":
     "{{url}} nu a putut fi accesat. Verifică dacă acest dispozitiv poate accesa serverul, apoi încearcă din nou.",
   "server.connect.link.legacy":
-    "Acest cod de asociere provine dintr-o versiune mai veche de OpenCode. Actualizează OpenCode pe server, apoi rulează din nou opencode pair.",
+    "Acest cod de asociere provine dintr-o versiune mai veche de JoCode. Actualizează JoCode pe server, apoi rulează din nou jocode pair.",
   "server.connect.camera.native":
     "Această pagină nu poate folosi camera prin HTTP. Lipește linkul de asociere mai sus.",
   "dialog.server.signedOut":

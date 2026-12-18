@@ -618,13 +618,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI 설치...",
   "desktop.cli.installed.title": "CLI 설치됨",
   "desktop.cli.installed.message":
-    "CLI가 {{path}}에 설치되었습니다\n\n'opencode2' 명령을 사용하려면 터미널을 다시 시작하세요.",
+    "CLI가 {{path}}에 설치되었습니다\n\n'jocode' 명령을 사용하려면 터미널을 다시 시작하세요.",
   "desktop.cli.failed.title": "설치 실패",
   "desktop.cli.failed.message": "CLI 설치 실패: {{error}}",
   "command.project.copyID": "프로젝트 ID 복사",
   "command.session.copyID": "세션 ID 복사",
   "server.row.incompatible":
-    "이 서버에서 실행 중인 OpenCode {{version}}은(는) 이 앱과 호환되지 않습니다. 계속하려면 OpenCode V2로 업그레이드하세요.",
+    "이 서버에서 실행 중인 JoCode {{version}}은(는) 이 앱과 호환되지 않습니다. 계속하려면 JoCode V2로 업그레이드하세요.",
   "toast.session.copyID.failed.title": "세션 ID 복사 실패",
   "toast.session.copyID.failed.description": "세션 ID를 복사하는 중 오류가 발생했습니다",
   "toast.project.copyID.failed.title": "프로젝트 ID 복사 실패",
@@ -739,7 +739,7 @@ export const dict = {
   "server.connect.scan": "QR 코드 스캔",
   "server.connect.scan.description": "jocode pair에서 표시된 QR 코드를 카메라로 가리키세요.",
   "server.connect.scan.invalid":
-    "이것은 OpenCode 페어링 코드가 아닙니다. opencode 페어링에서 표시된 코드를 스캔하세요.",
+    "이것은 JoCode 페어링 코드가 아닙니다. opencode 페어링에서 표시된 코드를 스캔하세요.",
   "server.connect.camera": "카메라 페어링",
   "server.connect.camera.starting": "카메라 열기…",
   "server.connect.mixedContent":
@@ -1061,7 +1061,7 @@ export const dict = {
   "server.connect.link": "페어링 링크",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair 또는 서버 컴퓨터의 설정 → 페어링에서 받은 전체 페어링 링크를 붙여넣으세요.",
+    "jocode pair 또는 서버 컴퓨터의 설정 → 페어링에서 받은 전체 페어링 링크를 붙여넣으세요.",
   "server.connect.password.prompt": "페어링 링크가 없나요?",
   "server.connect.password.use": "비밀번호 사용",
   "server.connect.password.hint": "비밀번호를 확인하려면 서버 컴퓨터에서 jocode service get password를 실행하세요.",
@@ -1070,11 +1070,11 @@ export const dict = {
   "server.connect.pair.link": "서버 컴퓨터에서 이 명령을 실행하여 페어링 링크와 QR 코드를 받으세요.",
   "server.connect.scan.failed": "이 브라우저에서 QR 코드를 읽을 수 없습니다. 연결 세부 정보를 수동으로 입력하세요.",
   "server.connect.link.expired":
-    "이 페어링 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 받으려면 opencode pair를 실행하세요.",
+    "이 페어링 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 받으려면 jocode pair를 실행하세요.",
   "server.connect.link.unreachable":
     "{{url}}에 연결할 수 없습니다. 이 기기에서 서버에 접근할 수 있는지 확인한 후 다시 시도하세요.",
   "server.connect.link.legacy":
-    "이 페어링 코드는 이전 버전의 OpenCode에서 생성되었습니다. 서버의 OpenCode를 업데이트한 후 opencode pair를 다시 실행하세요.",
+    "이 페어링 코드는 이전 버전의 JoCode에서 생성되었습니다. 서버의 JoCode를 업데이트한 후 jocode pair를 다시 실행하세요.",
   "server.connect.camera.native": "이 페이지는 HTTP에서 카메라를 사용할 수 없습니다. 위에 페어링 링크를 붙여넣으세요.",
   "dialog.server.signedOut":
     "이 서버의 로그인이 더 이상 유효하지 않습니다. 새 페어링 링크를 붙여넣거나 서버 비밀번호를 입력하세요.",

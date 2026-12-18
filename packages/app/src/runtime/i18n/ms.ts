@@ -608,13 +608,13 @@ export const dict = {
   "desktop.menu.installCli": "Pasang CLI...",
   "desktop.cli.installed.title": "CLI Dipasang",
   "desktop.cli.installed.message":
-    "CLI dipasang ke {{path}}\n\nMulakan semula terminal anda untuk menggunakan perintah 'opencode2'.",
+    "CLI dipasang ke {{path}}\n\nMulakan semula terminal anda untuk menggunakan perintah 'jocode'.",
   "desktop.cli.failed.title": "Pemasangan Gagal",
   "desktop.cli.failed.message": "Gagal memasang CLI: {{error}}",
   "command.project.copyID": "Salin ID Projek",
   "command.session.copyID": "Salin ID Sesi",
   "server.row.incompatible":
-    "Pelayan ini menjalankan OpenCode {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan kepada OpenCode V2 untuk meneruskan.",
+    "Pelayan ini menjalankan JoCode {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan kepada JoCode V2 untuk meneruskan.",
   "toast.session.copyID.failed.title": "Gagal menyalin ID sesi",
   "toast.session.copyID.failed.description": "Ralat berlaku semasa menyalin ID sesi",
   "toast.project.copyID.failed.title": "Gagal menyalin ID projek",
@@ -1061,7 +1061,7 @@ export const dict = {
   "server.connect.link": "Pautan pasangan",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Tampal pautan pasangan penuh daripada opencode pair, atau daripada Tetapan → Pasangan pada komputer pelayan.",
+    "Tampal pautan pasangan penuh daripada jocode pair, atau daripada Tetapan → Pasangan pada komputer pelayan.",
   "server.connect.password.prompt": "Tiada pautan pasangan?",
   "server.connect.password.use": "Gunakan kata laluan",
   "server.connect.password.hint": "Untuk melihatnya, jalankan jocode service get password pada komputer pelayan.",
@@ -1071,11 +1071,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Pelayar ini tidak dapat membaca kod QR. Masukkan butiran sambungan anda secara manual.",
   "server.connect.link.expired":
-    "Pautan pasangan ini telah tamat tempoh atau sudah digunakan. Jalankan opencode pair untuk mendapatkan yang baharu.",
+    "Pautan pasangan ini telah tamat tempoh atau sudah digunakan. Jalankan jocode pair untuk mendapatkan yang baharu.",
   "server.connect.link.unreachable":
     "Tidak dapat mencapai {{url}}. Pastikan peranti ini boleh mencapai pelayan, kemudian cuba lagi.",
   "server.connect.link.legacy":
-    "Kod pasangan ini daripada versi OpenCode yang lebih lama. Kemas kini OpenCode pada pelayan, kemudian jalankan opencode pair semula.",
+    "Kod pasangan ini daripada versi JoCode yang lebih lama. Kemas kini JoCode pada pelayan, kemudian jalankan jocode pair semula.",
   "server.connect.camera.native":
     "Halaman ini tidak boleh menggunakan kamera melalui HTTP. Tampal pautan pasangan di atas.",
   "dialog.server.signedOut":

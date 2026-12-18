@@ -611,13 +611,13 @@ export const dict = {
   "desktop.menu.installCli": "Nainstalovat CLI...",
   "desktop.cli.installed.title": "CLI nainstalováno",
   "desktop.cli.installed.message":
-    "CLI bylo nainstalováno do {{path}}\n\nChcete-li používat příkaz 'opencode2', restartujte terminál.",
+    "CLI bylo nainstalováno do {{path}}\n\nChcete-li používat příkaz 'jocode', restartujte terminál.",
   "desktop.cli.failed.title": "Instalace se nezdařila",
   "desktop.cli.failed.message": "CLI se nepodařilo nainstalovat: {{error}}",
   "command.project.copyID": "Kopírovat ID projektu",
   "command.session.copyID": "Kopírovat ID relace",
   "server.row.incompatible":
-    "Tento server používá OpenCode {{version}}, který není kompatibilní s touto aplikací. Chcete-li pokračovat, upgradujte jej na OpenCode V2.",
+    "Tento server používá JoCode {{version}}, který není kompatibilní s touto aplikací. Chcete-li pokračovat, upgradujte jej na JoCode V2.",
   "toast.session.copyID.failed.title": "ID relace se nepodařilo zkopírovat",
   "toast.session.copyID.failed.description": "Při kopírování ID relace došlo k chybě",
   "toast.project.copyID.failed.title": "ID projektu se nepodařilo zkopírovat",
@@ -1085,7 +1085,7 @@ export const dict = {
   "server.connect.link": "Párovací odkaz",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Vložte celý párovací odkaz z příkazu opencode pair nebo z Nastavení → Párování na počítači se serverem.",
+    "Vložte celý párovací odkaz z příkazu jocode pair nebo z Nastavení → Párování na počítači se serverem.",
   "server.connect.password.prompt": "Nemáte párovací odkaz?",
   "server.connect.password.use": "Použít heslo",
   "server.connect.password.hint": "Heslo zobrazíte spuštěním jocode service get password na počítači se serverem.",
@@ -1094,11 +1094,11 @@ export const dict = {
   "server.connect.pair.link": "Spusťte tento příkaz na počítači se serverem a získejte párovací odkaz a QR kód.",
   "server.connect.scan.failed": "Tento prohlížeč nedokázal přečíst QR kód. Zadejte údaje pro připojení ručně.",
   "server.connect.link.expired":
-    "Platnost tohoto párovacího odkazu vypršela nebo už byl použit. Nový získáte příkazem opencode pair.",
+    "Platnost tohoto párovacího odkazu vypršela nebo už byl použit. Nový získáte příkazem jocode pair.",
   "server.connect.link.unreachable":
     "{{url}} není dostupné. Ověřte, že se toto zařízení může spojit se serverem, a zkuste to znovu.",
   "server.connect.link.legacy":
-    "Tento párovací kód pochází ze starší verze OpenCode. Aktualizujte OpenCode na serveru a znovu spusťte opencode pair.",
+    "Tento párovací kód pochází ze starší verze JoCode. Aktualizujte JoCode na serveru a znovu spusťte jocode pair.",
   "server.connect.camera.native": "Tato stránka nemůže přes HTTP použít kameru. Vložte párovací odkaz výše.",
   "dialog.server.signedOut":
     "Vaše přihlášení k tomuto serveru již není platné. Vložte nový párovací odkaz nebo zadejte heslo serveru.",

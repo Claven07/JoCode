@@ -598,7 +598,7 @@ export const dict = {
   "command.project.copyID": "የፕሮጀክት IDን ቅዳ",
   "command.session.copyID": "የክፍለ ጊዜ IDን ቅዳ",
   "server.row.incompatible":
-    "ይህ አገልጋይ OpenCode {{version}}ን እያስኬደ ነው፣ ይህም ከዚህ መተግበሪያ ጋር ተኳሃኝ አይደለም። ለመቀጠል ወደ OpenCode V2 ያሻሽሉት።",
+    "ይህ አገልጋይ JoCode {{version}}ን እያስኬደ ነው፣ ይህም ከዚህ መተግበሪያ ጋር ተኳሃኝ አይደለም። ለመቀጠል ወደ JoCode V2 ያሻሽሉት።",
   "toast.session.copyID.failed.title": "የክፍለ ጊዜ IDን መቅዳት አልተሳካም",
   "toast.session.copyID.failed.description": "የክፍለ ጊዜ IDን ሲቀዳ ስህተት ተፈጥሯል",
   "toast.project.copyID.failed.title": "የፕሮጀክት IDን መቅዳት አልተሳካም",
@@ -1027,7 +1027,7 @@ export const dict = {
   "server.connect.link.expired": "ይህ የማጣመሪያ አገናኝ ጊዜው አልፎበታል ወይም ቀድሞ ጥቅም ላይ ውሏል። አዲስ ለማግኘት jocode pair ያሂዱ።",
   "server.connect.link.unreachable": "{{url}}ን መድረስ አልተቻለም። ይህ መሣሪያ አገልጋዩን መድረስ መቻሉን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።",
   "server.connect.link.legacy":
-    "ይህ የማጣመሪያ ኮድ ከቆየ የOpenCode ስሪት ነው። በአገልጋዩ ላይ OpenCodeን ያዘምኑ፣ ከዚያ opencode pair እንደገና ያሂዱ።",
+    "ይህ የማጣመሪያ ኮድ ከቆየ የJoCode ስሪት ነው። በአገልጋዩ ላይ JoCodeን ያዘምኑ፣ ከዚያ jocode pair እንደገና ያሂዱ።",
   "server.connect.camera.native": "ይህ ገጽ በHTTP ላይ ካሜራውን መጠቀም አይችልም። ከላይ የማጣመሪያ አገናኙን ይለጥፉ።",
   "dialog.server.signedOut": "ለዚህ አገልጋይ ያለዎት መግቢያ ከአሁን በኋላ የሚሰራ አይደለም። አዲስ የማጣመሪያ አገናኝ ይለጥፉ ወይም የአገልጋዩን የይለፍ ቃል ያስገቡ።",
   "toast.permissions.autoaccept.project.title": "ለዚህ ፕሮጀክት ፍቃዶችን በራስ-ሰር በመቀበል ላይ",

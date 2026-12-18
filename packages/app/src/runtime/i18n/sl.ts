@@ -630,13 +630,13 @@ export const dict = {
   "desktop.menu.installCli": "Namesti CLI...",
   "desktop.cli.installed.title": "CLI je nameščen",
   "desktop.cli.installed.message":
-    "CLI je nameščen v {{path}}\n\nZa uporabo ukaza 'opencode2' znova zaženite terminal.",
+    "CLI je nameščen v {{path}}\n\nZa uporabo ukaza 'jocode' znova zaženite terminal.",
   "desktop.cli.failed.title": "Namestitev ni uspela",
   "desktop.cli.failed.message": "CLI-ja ni bilo mogoče namestiti: {{error}}",
   "command.project.copyID": "Kopiraj ID projekta",
   "command.session.copyID": "Kopiraj ID seje",
   "server.row.incompatible":
-    "Ta strežnik uporablja OpenCode {{version}}, ki ni združljiv s to aplikacijo. Za nadaljevanje ga nadgradite na OpenCode V2.",
+    "Ta strežnik uporablja JoCode {{version}}, ki ni združljiv s to aplikacijo. Za nadaljevanje ga nadgradite na JoCode V2.",
   "toast.session.copyID.failed.title": "ID-ja seje ni bilo mogoče kopirati",
   "toast.session.copyID.failed.description": "Pri kopiranju ID-ja seje je prišlo do napake",
   "toast.project.copyID.failed.title": "ID-ja projekta ni bilo mogoče kopirati",
@@ -1090,7 +1090,7 @@ export const dict = {
   "server.connect.link": "Povezava za seznanjanje",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Prilepite celotno povezavo za seznanjanje iz opencode pair ali iz Nastavitve → Seznanjanje na računalniku strežnika.",
+    "Prilepite celotno povezavo za seznanjanje iz jocode pair ali iz Nastavitve → Seznanjanje na računalniku strežnika.",
   "server.connect.password.prompt": "Nimate povezave za seznanjanje?",
   "server.connect.password.use": "Uporabi geslo",
   "server.connect.password.hint": "Za prikaz gesla na računalniku strežnika zaženite jocode service get password.",
@@ -1100,11 +1100,11 @@ export const dict = {
     "Zaženite ta ukaz na računalniku strežnika, da dobite povezavo za seznanjanje in kodo QR.",
   "server.connect.scan.failed": "Ta brskalnik ne more prebrati kode QR. Podatke o povezavi vnesite ročno.",
   "server.connect.link.expired":
-    "Ta povezava za seznanjanje je potekla ali je bila že uporabljena. Za novo zaženite opencode pair.",
+    "Ta povezava za seznanjanje je potekla ali je bila že uporabljena. Za novo zaženite jocode pair.",
   "server.connect.link.unreachable":
     "{{url}} ni dosegljiv. Preverite, ali ta naprava lahko doseže strežnik, in poskusite znova.",
   "server.connect.link.legacy":
-    "Ta koda za seznanjanje je iz starejše različice OpenCode. Posodobite OpenCode na strežniku in znova zaženite opencode pair.",
+    "Ta koda za seznanjanje je iz starejše različice JoCode. Posodobite JoCode na strežniku in znova zaženite jocode pair.",
   "server.connect.camera.native":
     "Ta stran prek HTTP ne more uporabljati kamere. Zgoraj prilepite povezavo za seznanjanje.",
   "dialog.server.signedOut":

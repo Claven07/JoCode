@@ -600,13 +600,13 @@ export const dict = {
   "desktop.menu.installCli": "Paigalda CLI...",
   "desktop.cli.installed.title": "CLI on paigaldatud",
   "desktop.cli.installed.message":
-    "CLI paigaldati asukohta {{path}}\n\nKäsu 'opencode2' kasutamiseks taaskäivita terminal.",
+    "CLI paigaldati asukohta {{path}}\n\nKäsu 'jocode' kasutamiseks taaskäivita terminal.",
   "desktop.cli.failed.title": "Paigaldamine ebaõnnestus",
   "desktop.cli.failed.message": "CLI paigaldamine ebaõnnestus: {{error}}",
   "command.project.copyID": "Kopeeri projekti ID",
   "command.session.copyID": "Kopeeri seansi ID",
   "server.row.incompatible":
-    "See server käitab OpenCode'i versiooni {{version}}, mis ei ühildu selle rakendusega. Jätkamiseks uuenda server OpenCode V2-le.",
+    "See server käitab JoCode'i versiooni {{version}}, mis ei ühildu selle rakendusega. Jätkamiseks uuenda server JoCode V2-le.",
   "toast.session.copyID.failed.title": "Seansi ID kopeerimine ebaõnnestus",
   "toast.session.copyID.failed.description": "Seansi ID kopeerimisel tekkis viga",
   "toast.project.copyID.failed.title": "Projekti ID kopeerimine ebaõnnestus",
@@ -1050,7 +1050,7 @@ export const dict = {
   "server.connect.link": "Sidumislink",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Kleebi täielik sidumislink käsust opencode pair või serveri arvutist jaotisest Seaded → Sidumine.",
+    "Kleebi täielik sidumislink käsust jocode pair või serveri arvutist jaotisest Seaded → Sidumine.",
   "server.connect.password.prompt": "Sidumislinki pole?",
   "server.connect.password.use": "Kasuta parooli",
   "server.connect.password.hint": "Selle nägemiseks käivita serveri arvutis jocode service get password.",
@@ -1062,7 +1062,7 @@ export const dict = {
   "server.connect.link.unreachable":
     "Aadressiga {{url}} ei õnnestunud ühendust saada. Kontrolli, et see seade pääseb serverini, ja proovi uuesti.",
   "server.connect.link.legacy":
-    "See sidumiskood on OpenCode'i vanemast versioonist. Uuenda serveris OpenCode ja käivita uuesti opencode pair.",
+    "See sidumiskood on JoCode'i vanemast versioonist. Uuenda serveris JoCode ja käivita uuesti jocode pair.",
   "server.connect.camera.native":
     "See leht ei saa HTTP kaudu kaamerat kasutada. Kleebi sidumislink ülalolevale väljale.",
   "dialog.server.signedOut":

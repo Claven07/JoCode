@@ -605,13 +605,13 @@ export const dict = {
   "desktop.menu.installCli": "Տեղադրել CLI-ն...",
   "desktop.cli.installed.title": "CLI-ն տեղադրված է",
   "desktop.cli.installed.message":
-    "CLI-ն տեղադրվել է {{path}} ուղում\n\nՎերագործարկեք տերմինալը՝ 'opencode2' հրամանն օգտագործելու համար։",
+    "CLI-ն տեղադրվել է {{path}} ուղում\n\nՎերագործարկեք տերմինալը՝ 'jocode' հրամանն օգտագործելու համար։",
   "desktop.cli.failed.title": "Տեղադրումը ձախողվեց",
   "desktop.cli.failed.message": "Չհաջողվեց տեղադրել CLI-ն՝ {{error}}",
   "command.project.copyID": "Պատճենել նախագծի ID-ն",
   "command.session.copyID": "Պատճենել նիստի ID-ն",
   "server.row.incompatible":
-    "Այս սերվերում աշխատում է OpenCode {{version}}-ը, որն անհամատեղելի է այս հավելվածի հետ։ Շարունակելու համար թարմացրեք այն OpenCode V2-ի։",
+    "Այս սերվերում աշխատում է JoCode {{version}}-ը, որն անհամատեղելի է այս հավելվածի հետ։ Շարունակելու համար թարմացրեք այն JoCode V2-ի։",
   "toast.session.copyID.failed.title": "Չհաջողվեց պատճենել նիստի ID-ն",
   "toast.session.copyID.failed.description": "Նիստի ID-ն պատճենելիս սխալ առաջացավ",
   "toast.project.copyID.failed.title": "Չհաջողվեց պատճենել նախագծի ID-ն",
@@ -1060,7 +1060,7 @@ export const dict = {
   "server.connect.link": "Զուգակցման հղում",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Տեղադրեք ամբողջական զուգակցման հղումը opencode pair-ից կամ սերվերի համակարգչի Կարգավորումներ → Զուգակցում բաժնից։",
+    "Տեղադրեք ամբողջական զուգակցման հղումը jocode pair-ից կամ սերվերի համակարգչի Կարգավորումներ → Զուգակցում բաժնից։",
   "server.connect.password.prompt": "Զուգակցման հղում չկա՞",
   "server.connect.password.use": "Օգտագործել գաղտնաբառ",
   "server.connect.password.hint": "Այն տեսնելու համար սերվերի համակարգչում գործարկեք jocode service get password։",
@@ -1069,11 +1069,11 @@ export const dict = {
   "server.connect.pair.link": "Գործարկեք այս հրամանը սերվերի համակարգչում՝ զուգակցման հղում և QR կոդ ստանալու համար։",
   "server.connect.scan.failed": "Այս դիտարկիչը չկարողացավ կարդալ QR կոդը։ Մուտքագրեք կապի տվյալները ձեռքով։",
   "server.connect.link.expired":
-    "Այս զուգակցման հղման ժամկետը սպառվել է կամ այն արդեն օգտագործվել է։ Գործարկեք opencode pair՝ նորը ստանալու համար։",
+    "Այս զուգակցման հղման ժամկետը սպառվել է կամ այն արդեն օգտագործվել է։ Գործարկեք jocode pair՝ նորը ստանալու համար։",
   "server.connect.link.unreachable":
     "Չհաջողվեց հասնել {{url}}-ին։ Ստուգեք, որ այս սարքը կարող է հասնել սերվերին, ապա կրկին փորձեք։",
   "server.connect.link.legacy":
-    "Այս զուգակցման կոդը OpenCode-ի ավելի հին տարբերակից է։ Թարմացրեք OpenCode-ը սերվերում, ապա կրկին գործարկեք opencode pair։",
+    "Այս զուգակցման կոդը JoCode-ի ավելի հին տարբերակից է։ Թարմացրեք JoCode-ը սերվերում, ապա կրկին գործարկեք jocode pair։",
   "server.connect.camera.native": "Այս էջը չի կարող օգտագործել տեսախցիկը HTTP-ով։ Տեղադրեք զուգակցման հղումը վերևում։",
   "dialog.server.signedOut":
     "Այս սերվերում ձեր մուտքն այլևս վավեր չէ։ Տեղադրեք նոր զուգակցման հղում կամ մուտքագրեք սերվերի գաղտնաբառը։",

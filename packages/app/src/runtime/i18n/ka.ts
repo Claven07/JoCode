@@ -604,13 +604,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI-ის დაყენება...",
   "desktop.cli.installed.title": "CLI დაყენებულია",
   "desktop.cli.installed.message":
-    "CLI დაყენდა მისამართზე {{path}}\n\n'opencode2' ბრძანების გამოსაყენებლად გადატვირთეთ ტერმინალი.",
+    "CLI დაყენდა მისამართზე {{path}}\n\n'jocode' ბრძანების გამოსაყენებლად გადატვირთეთ ტერმინალი.",
   "desktop.cli.failed.title": "დაყენება ვერ მოხერხდა",
   "desktop.cli.failed.message": "CLI-ის დაყენება ვერ მოხერხდა: {{error}}",
   "command.project.copyID": "პროექტის ID-ის კოპირება",
   "command.session.copyID": "სესიის ID-ის კოპირება",
   "server.row.incompatible":
-    "ამ სერვერზე გაშვებულია OpenCode {{version}}, რომელიც ამ აპთან თავსებადი არ არის. გასაგრძელებლად განაახლეთ OpenCode V2-მდე.",
+    "ამ სერვერზე გაშვებულია JoCode {{version}}, რომელიც ამ აპთან თავსებადი არ არის. გასაგრძელებლად განაახლეთ JoCode V2-მდე.",
   "toast.session.copyID.failed.title": "სესიის ID-ის კოპირება ვერ მოხერხდა",
   "toast.session.copyID.failed.description": "სესიის ID-ის კოპირებისას შეცდომა მოხდა",
   "toast.project.copyID.failed.title": "პროექტის ID-ის კოპირება ვერ მოხერხდა",
@@ -726,7 +726,7 @@ export const dict = {
   "server.connect.scan": "სკანირება QR კოდით",
   "server.connect.scan.description": "მიმართეთ კამერა jocode pair-ის მიერ ნაჩვენებ QR კოდზე.",
   "server.connect.scan.invalid":
-    "ეს OpenCode-ის დაწყვილების კოდი არ არის. დაასკანირეთ opencode pair-ის მიერ ნაჩვენები კოდი.",
+    "ეს JoCode-ის დაწყვილების კოდი არ არის. დაასკანირეთ jocode pair-ის მიერ ნაჩვენები კოდი.",
   "server.connect.camera": "კამერასთან წყვილობა",
   "server.connect.camera.starting": "კამერის გახსნა…",
   "server.connect.mixedContent":
@@ -1064,7 +1064,7 @@ export const dict = {
   "server.connect.link": "დაწყვილების ბმული",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "ჩასვით სრული დაწყვილების ბმული opencode pair-იდან ან სერვერის კომპიუტერზე პარამეტრები → დაწყვილებიდან.",
+    "ჩასვით სრული დაწყვილების ბმული jocode pair-იდან ან სერვერის კომპიუტერზე პარამეტრები → დაწყვილებიდან.",
   "server.connect.password.prompt": "არ გაქვთ დაწყვილების ბმული?",
   "server.connect.password.use": "პაროლის გამოყენება",
   "server.connect.password.hint": "მის სანახავად სერვერის კომპიუტერზე გაუშვით jocode service get password.",
@@ -1073,11 +1073,11 @@ export const dict = {
   "server.connect.pair.link": "დაწყვილების ბმულისა და QR კოდის მისაღებად გაუშვით ეს ბრძანება სერვერის კომპიუტერზე.",
   "server.connect.scan.failed": "ამ ბრაუზერმა QR კოდი ვერ წაიკითხა. შეიყვანეთ კავშირის დეტალები ხელით.",
   "server.connect.link.expired":
-    "ამ დაწყვილების ბმულს ვადა გაუვიდა ან უკვე გამოყენებულია. ახლის მისაღებად გაუშვით opencode pair.",
+    "ამ დაწყვილების ბმულს ვადა გაუვიდა ან უკვე გამოყენებულია. ახლის მისაღებად გაუშვით jocode pair.",
   "server.connect.link.unreachable":
     "{{url}}-თან დაკავშირება ვერ მოხერხდა. შეამოწმეთ, აქვს თუ არა ამ მოწყობილობას სერვერთან წვდომა, და სცადეთ ხელახლა.",
   "server.connect.link.legacy":
-    "ეს დაწყვილების კოდი OpenCode-ის ძველი ვერსიიდანაა. განაახლეთ OpenCode სერვერზე, შემდეგ ხელახლა გაუშვით opencode pair.",
+    "ეს დაწყვილების კოდი JoCode-ის ძველი ვერსიიდანაა. განაახლეთ JoCode სერვერზე, შემდეგ ხელახლა გაუშვით jocode pair.",
   "server.connect.camera.native": "ეს გვერდი HTTP-ით კამერას ვერ გამოიყენებს. ჩასვით დაწყვილების ბმული ზემოთ.",
   "dialog.server.signedOut":
     "ამ სერვერზე თქვენი შესვლა აღარ მოქმედებს. ჩასვით ახალი დაწყვილების ბმული ან შეიყვანეთ სერვერის პაროლი.",

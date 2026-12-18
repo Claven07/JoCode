@@ -615,13 +615,13 @@ export const dict = {
   "desktop.menu.installCli": "CLI انسٹال کرو...",
   "desktop.cli.installed.title": "CLI انسٹال ہو گئی",
   "desktop.cli.installed.message":
-    "CLI \u2068{{path}}\u2069 تے انسٹال ہو گئی\n\n'opencode2' کمانڈ ورتن لئی اپنا ٹرمینل دوبارہ شروع کرو۔",
+    "CLI \u2068{{path}}\u2069 تے انسٹال ہو گئی\n\n'jocode' کمانڈ ورتن لئی اپنا ٹرمینل دوبارہ شروع کرو۔",
   "desktop.cli.failed.title": "انسٹالیشن ناکام ہو گئی",
   "desktop.cli.failed.message": "CLI انسٹال نئیں ہو سکی: \u2068{{error}}\u2069",
   "command.project.copyID": "پروجیکٹ ID کاپی کرو",
   "command.session.copyID": "سیشن ID کاپی کرو",
   "server.row.incompatible":
-    "ایس سرور تے OpenCode \u2068{{version}}\u2069 چل رہیا اے، جہڑا ایس ایپ نال میل نئیں کھاندا۔ جاری رکھن لئی اینوں OpenCode V2 تے اپ گریڈ کرو۔",
+    "ایس سرور تے JoCode \u2068{{version}}\u2069 چل رہیا اے، جہڑا ایس ایپ نال میل نئیں کھاندا۔ جاری رکھن لئی اینوں JoCode V2 تے اپ گریڈ کرو۔",
   "toast.session.copyID.failed.title": "سیشن ID کاپی نئیں ہو سکی",
   "toast.session.copyID.failed.description": "سیشن ID کاپی کردیاں اک غلطی ہو گئی",
   "toast.project.copyID.failed.title": "پروجیکٹ ID کاپی نئیں ہو سکی",
@@ -739,7 +739,7 @@ export const dict = {
   "server.connect.scan": "QR کوڈ اسکین کرو۔",
   "server.connect.scan.description": "اپنے کیمرے کو اوپن کوڈ پیئر دے ذریعے دکھائے گئے QR کوڈ دی طرف پوائنٹ کرو۔",
   "server.connect.scan.invalid":
-    "یہ OpenCode جوڑا بنانے والا کوڈ نئیں اے۔ اوپن کوڈ جوڑی دے ذریعہ دکھائے گئے کوڈ کو اسکین کرو۔",
+    "یہ JoCode جوڑا بنانے والا کوڈ نئیں اے۔ اوپن کوڈ جوڑی دے ذریعہ دکھائے گئے کوڈ کو اسکین کرو۔",
   "server.connect.camera": "کیمرہ جوڑنا",
   "server.connect.camera.starting": "کیمرہ کھل رہا ہے…",
   "server.connect.mixedContent":
@@ -1070,7 +1070,7 @@ export const dict = {
   "server.connect.link": "پیئرنگ لنک",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair توں، یا سرور آلے کمپیوٹر تے ترتیبات ← Pairing توں پورا پیئرنگ لنک چپکاؤ۔",
+    "jocode pair توں، یا سرور آلے کمپیوٹر تے ترتیبات ← Pairing توں پورا پیئرنگ لنک چپکاؤ۔",
   "server.connect.password.prompt": "پیئرنگ لنک نئیں؟",
   "server.connect.password.use": "پاس ورڈ ورتو",
   "server.connect.password.hint": "ایہنوں ویکھن لئی سرور آلے کمپیوٹر تے jocode service get password چلاؤ۔",
@@ -1079,11 +1079,11 @@ export const dict = {
   "server.connect.pair.link": "پیئرنگ لنک تے QR کوڈ لین لئی سرور آلے کمپیوٹر تے ایہہ کمانڈ چلاؤ۔",
   "server.connect.scan.failed": "ایہہ براؤزر QR کوڈ نئیں پڑھ سکیا۔ اپنے کنکشن دیاں تفصیلاں ہتھ نال درج کرو۔",
   "server.connect.link.expired":
-    "ایس پیئرنگ لنک دی میعاد مُک گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ نواں لین لئی opencode pair چلاؤ۔",
+    "ایس پیئرنگ لنک دی میعاد مُک گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ نواں لین لئی jocode pair چلاؤ۔",
   "server.connect.link.unreachable":
     "⁨{{url}}⁩ تک نئیں اپڑ سکے۔ چیک کرو کہ ایہہ ڈیوائس سرور تک اپڑ سکدی اے، فیر کوشش کرو۔",
   "server.connect.link.legacy":
-    "ایہہ پیئرنگ کوڈ OpenCode دے پرانے ورژن دا اے۔ سرور تے OpenCode اپ ڈیٹ کرو، فیر opencode pair دوبارہ چلاؤ۔",
+    "ایہہ پیئرنگ کوڈ JoCode دے پرانے ورژن دا اے۔ سرور تے JoCode اپ ڈیٹ کرو، فیر jocode pair دوبارہ چلاؤ۔",
   "server.connect.camera.native": "ایہہ صفحہ HTTP تے کیمرہ نئیں ورت سکدا۔ اُتے پیئرنگ لنک چپکاؤ۔",
   "dialog.server.signedOut":
     "ایس سرور لئی تہاڈا سائن ان ہن درست نئیں۔ نواں پیئرنگ لنک چپکاؤ، یا سرور دا پاس ورڈ درج کرو۔",

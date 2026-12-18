@@ -613,7 +613,7 @@ export const dict = {
   "command.project.copyID": "کپی شناسه پروژه",
   "command.session.copyID": "کپی شناسه جلسه",
   "server.row.incompatible":
-    "این سرور OpenCode \u2068{{version}}\u2069 را اجرا می‌کند که با این برنامه سازگار نیست. برای ادامه، آن را به OpenCode V2 ارتقا دهید.",
+    "این سرور JoCode \u2068{{version}}\u2069 را اجرا می‌کند که با این برنامه سازگار نیست. برای ادامه، آن را به JoCode V2 ارتقا دهید.",
   "toast.session.copyID.failed.title": "کپی شناسه جلسه ناموفق بود",
   "toast.session.copyID.failed.description": "هنگام کپی شناسه جلسه خطایی رخ داد",
   "toast.project.copyID.failed.title": "کپی شناسه پروژه ناموفق بود",
@@ -628,7 +628,7 @@ export const dict = {
   "desktop.menu.installCli": "نصب CLI...",
   "desktop.cli.installed.title": "CLI نصب شد",
   "desktop.cli.installed.message":
-    "CLI در \u2068{{path}}\u2069 نصب شد\n\nبرای استفاده از دستور 'opencode2'، ترمینال را دوباره راه‌اندازی کنید.",
+    "CLI در \u2068{{path}}\u2069 نصب شد\n\nبرای استفاده از دستور 'jocode'، ترمینال را دوباره راه‌اندازی کنید.",
   "desktop.cli.failed.title": "نصب ناموفق بود",
   "desktop.cli.failed.message": "نصب CLI ناموفق بود: \u2068{{error}}\u2069",
   "dialog.server.menu.hide": "پنهان کردن از فهرست پروژه‌ها",
@@ -1057,7 +1057,7 @@ export const dict = {
   "server.connect.link": "پیوند جفت‌سازی",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "پیوند کامل جفت‌سازی را از opencode pair یا از «تنظیمات ← جفت‌سازی» در رایانه سرور بچسبانید.",
+    "پیوند کامل جفت‌سازی را از jocode pair یا از «تنظیمات ← جفت‌سازی» در رایانه سرور بچسبانید.",
   "server.connect.password.prompt": "پیوند جفت‌سازی ندارید؟",
   "server.connect.password.use": "استفاده از گذرواژه",
   "server.connect.password.hint": "برای دیدن آن، در رایانه سرور jocode service get password را اجرا کنید.",
@@ -1066,11 +1066,11 @@ export const dict = {
   "server.connect.pair.link": "این دستور را در رایانه سرور اجرا کنید تا پیوند جفت‌سازی و کد QR بگیرید.",
   "server.connect.scan.failed": "این مرورگر نتوانست کد QR را بخواند. جزئیات اتصال را دستی وارد کنید.",
   "server.connect.link.expired":
-    "این پیوند جفت‌سازی منقضی شده یا قبلاً استفاده شده است. برای دریافت پیوند جدید opencode pair را اجرا کنید.",
+    "این پیوند جفت‌سازی منقضی شده یا قبلاً استفاده شده است. برای دریافت پیوند جدید jocode pair را اجرا کنید.",
   "server.connect.link.unreachable":
     "دسترسی به ⁨{{url}}⁩ ممکن نشد. مطمئن شوید این دستگاه به سرور دسترسی دارد و دوباره تلاش کنید.",
   "server.connect.link.legacy":
-    "این کد جفت‌سازی از نسخه قدیمی‌تر OpenCode است. OpenCode را روی سرور به‌روزرسانی کنید و دوباره opencode pair را اجرا کنید.",
+    "این کد جفت‌سازی از نسخه قدیمی‌تر JoCode است. JoCode را روی سرور به‌روزرسانی کنید و دوباره jocode pair را اجرا کنید.",
   "server.connect.camera.native":
     "این صفحه نمی‌تواند از طریق HTTP از دوربین استفاده کند. پیوند جفت‌سازی را در بالا بچسبانید.",
   "dialog.server.signedOut":

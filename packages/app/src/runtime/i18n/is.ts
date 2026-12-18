@@ -48,7 +48,7 @@ export const dict = {
   "app.menu.ariaLabel": "JoCode-valmynd",
   "desktop.cli.installed.title": "CLI uppsett",
   "desktop.cli.installed.message":
-    "CLI var sett upp í {{path}}\n\nEndurræstu skjáherminn til að nota 'opencode2' skipunina.",
+    "CLI var sett upp í {{path}}\n\nEndurræstu skjáherminn til að nota 'jocode' skipunina.",
   "desktop.cli.failed.title": "Uppsetning mistókst",
   "desktop.cli.failed.message": "Ekki tókst að setja upp CLI: {{error}}",
   "desktop.recovery.action.relaunch": "Endurræsa forrit",
@@ -603,7 +603,7 @@ export const dict = {
   "command.project.copyID": "Afrita auðkenni verkefnis",
   "command.session.copyID": "Afrita auðkenni setu",
   "server.row.incompatible":
-    "Þessi netþjónn keyrir OpenCode {{version}}, sem er ekki samhæft þessu forriti. Uppfærðu hann í OpenCode V2 til að halda áfram.",
+    "Þessi netþjónn keyrir JoCode {{version}}, sem er ekki samhæft þessu forriti. Uppfærðu hann í JoCode V2 til að halda áfram.",
   "toast.session.copyID.failed.title": "Ekki tókst að afrita auðkenni setu",
   "toast.session.copyID.failed.description": "Villa kom upp við að afrita auðkenni setu",
   "toast.project.copyID.failed.title": "Ekki tókst að afrita auðkenni verkefnis",
@@ -1044,7 +1044,7 @@ export const dict = {
   "server.connect.link": "Pörunartengill",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Límdu allan pörunartengilinn úr opencode pair, eða úr Stillingar → Pörun á tölvu netþjónsins.",
+    "Límdu allan pörunartengilinn úr jocode pair, eða úr Stillingar → Pörun á tölvu netþjónsins.",
   "server.connect.password.prompt": "Enginn pörunartengill?",
   "server.connect.password.use": "Nota lykilorð",
   "server.connect.password.hint": "Keyrðu jocode service get password á tölvu netþjónsins til að sjá það.",
@@ -1053,11 +1053,11 @@ export const dict = {
   "server.connect.pair.link": "Keyrðu þessa skipun á tölvu netþjónsins til að fá pörunartengil og QR-kóða.",
   "server.connect.scan.failed": "Þessi vafri gat ekki lesið QR-kóðann. Sláðu inn tengiupplýsingarnar handvirkt.",
   "server.connect.link.expired":
-    "Þessi pörunartengill er útrunninn eða hefur þegar verið notaður. Keyrðu opencode pair til að fá nýjan.",
+    "Þessi pörunartengill er útrunninn eða hefur þegar verið notaður. Keyrðu jocode pair til að fá nýjan.",
   "server.connect.link.unreachable":
     "Ekki náðist samband við {{url}}. Athugaðu að þetta tæki nái sambandi við netþjóninn og reyndu svo aftur.",
   "server.connect.link.legacy":
-    "Þessi pörunarkóði er úr eldri útgáfu af OpenCode. Uppfærðu OpenCode á netþjóninum og keyrðu svo opencode pair aftur.",
+    "Þessi pörunarkóði er úr eldri útgáfu af JoCode. Uppfærðu JoCode á netþjóninum og keyrðu svo jocode pair aftur.",
   "server.connect.camera.native":
     "Þessi síða getur ekki notað myndavélina yfir HTTP. Límdu pörunartengilinn hér fyrir ofan.",
   "dialog.server.signedOut":
