@@ -2,7 +2,16 @@ import { expect, test } from "bun:test"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import type { TerminalColors } from "@opentui/core"
-import { allThemes, hasTheme, getOpenCodeClassicTheme, getOpenCodeTheme, parseTheme, resolveTheme } from "../src/theme"
+import {
+  allThemes,
+  hasTheme,
+  getJoCodeClassicTheme,
+  getJoCodeTheme,
+  getOpenCodeClassicTheme,
+  getOpenCodeTheme,
+  parseTheme,
+  resolveTheme,
+} from "../src/theme"
 import { discoverThemes } from "../src/theme/discovery"
 import { configDirectories } from "../src/util/config-directories"
 import { terminalMode } from "../src/theme/system"
@@ -17,9 +26,14 @@ test("rejects unrecognized theme structures", () => {
   expect(() => parseTheme({ version: 3 })).toThrow("Invalid theme")
 })
 
-test("registers opencode as a native V2 theme", () => {
+test("registers JoCode themes and preserves legacy OpenCode theme IDs", () => {
+  expect(allThemes().jocode).toBe(getJoCodeTheme())
+  expect(allThemes()["jocode-classic"]).toBe(getJoCodeClassicTheme())
   expect(allThemes().opencode).toBe(getOpenCodeTheme())
-  expect(parseTheme(getOpenCodeClassicTheme()).base).toBeDefined()
+  expect(allThemes()["opencode-classic"]).toBe(getOpenCodeClassicTheme())
+  expect(allThemes().opencode).toBe(allThemes().jocode)
+  expect(allThemes()["opencode-classic"]).toBe(allThemes()["jocode-classic"])
+  expect(parseTheme(getJoCodeClassicTheme()).base).toBeDefined()
 })
 
 test("keeps the experimental opencode2 theme out of the global theme list", () => {
@@ -77,6 +91,7 @@ test("replacement sources receive independent parse caches", () => {
 
 test("hasTheme checks theme presence", () => {
   expect(hasTheme("missing-theme")).toBe(false)
+  expect(hasTheme("jocode")).toBe(true)
   expect(hasTheme("opencode")).toBe(true)
 })
 
