@@ -98,6 +98,8 @@ test("uses JoCode theme names while retaining legacy OpenCode config IDs", async
     expect(themes.selected).toBe("jocode")
     expect(themes.set("jocode-classic")).toBeTrue()
     expect(theme.background.base.equals(classic)).toBeTrue()
+    expect(themes.set("opencode2")).toBeTrue()
+    expect(theme.background.base.equals(newTheme)).toBeTrue()
     expect(themes.set("opencode")).toBeTrue()
     expect(theme.background.base.equals(newTheme)).toBeTrue()
 
@@ -151,7 +153,7 @@ test("removing theme or theme.name from config reverts to JoCode", async () => {
 
   try {
     await app.renderOnce()
-    const jocodeLight = resolveThemeDocument(getOpenCodeTheme(), "light").background.base
+    const jocodeLight = resolveThemeDocument(getJoCodeTheme(), "light").background.base
     expect(themes.selected).toBe("gruvbox")
     expect(themes.mode()).toBe("light")
     expect(theme.background.base.equals(jocodeLight)).toBeFalse()
@@ -163,7 +165,7 @@ test("removing theme or theme.name from config reverts to JoCode", async () => {
     await app.renderOnce()
     expect(themes.selected).toBe("jocode")
     expect(themes.mode()).toBe("light")
-    expect(theme.background.base.equals(opencodeLight)).toBeTrue()
+    expect(theme.background.base.equals(jocodeLight)).toBeTrue()
 
     // Re-applying a theme and removing the entire theme block also reverts to JoCode.
     await config.update((draft) => {
@@ -177,7 +179,7 @@ test("removing theme or theme.name from config reverts to JoCode", async () => {
       delete draft.theme
     })
     await app.renderOnce()
-    expect(themes.selected).toBe("opencode")
+    expect(themes.selected).toBe("jocode")
     expect(theme.background.base.equals(opencodeLight)).toBeTrue()
   } finally {
     app.renderer.destroy()
