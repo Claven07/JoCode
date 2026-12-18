@@ -6,7 +6,15 @@ import { onCleanup } from "solid-js"
 /** `onClose` returns to the caller, e.g. Settings, instead of closing every dialog. */
 export function DialogThemeList(props: { onClose?: () => void }) {
   const themes = useThemes()
-  const options = Object.keys(themes.all())
+  const available = themes.all()
+  const options = Object.keys(available)
+    // Hide only built-in compatibility aliases; custom themes using these names remain selectable.
+    .filter((name) => {
+      if (name === "opencode" && available.opencode === available.jocode) return false
+      if (name === "opencode-classic" && available["opencode-classic"] === available["jocode-classic"])
+        return false
+      return true
+    })
     .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
     .map((value) => ({
       title: value,
