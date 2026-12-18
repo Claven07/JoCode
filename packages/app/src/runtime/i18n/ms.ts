@@ -839,17 +839,17 @@ export const dict = {
   "voice.failure.microphone": "Akses mikrofon diperlukan untuk membuat panggilan.",
   "voice.failure.dropped": "Panggilan terputus.",
   "voice.failure.connection": "Tidak dapat menyambungkan panggilan.",
-  "desktop.microphoneUsage": "OpenCode menggunakan mikrofon anda untuk panggilan suara.",
+  "desktop.microphoneUsage": "JoCode menggunakan mikrofon anda untuk panggilan suara.",
   "desktop.documentsFolderUsage":
-    "OpenCode menggunakan fail dalam folder Dokumen anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
+    "JoCode menggunakan fail dalam folder Dokumen anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
   "desktop.desktopFolderUsage":
-    "OpenCode menggunakan fail pada Desktop anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
+    "JoCode menggunakan fail pada Desktop anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
   "desktop.downloadsFolderUsage":
-    "OpenCode menggunakan fail dalam folder Muat Turun anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
+    "JoCode menggunakan fail dalam folder Muat Turun anda untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
   "desktop.networkVolumesUsage":
-    "OpenCode menggunakan fail pada volum rangkaian untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
+    "JoCode menggunakan fail pada volum rangkaian untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
   "desktop.removableVolumesUsage":
-    "OpenCode menggunakan fail pada volum boleh tanggal untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
+    "JoCode menggunakan fail pada volum boleh tanggal untuk projek yang anda buka dan arahan yang anda jalankan di sana.",
   "desktop.contextMenu.spellcheck": "Semakan Ejaan",
   "desktop.contextMenu.spellcheckLanguages": "Bahasa Semakan Ejaan",
   "session.location.unavailable": "Lokasi sesi tidak tersedia",

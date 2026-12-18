@@ -830,17 +830,17 @@ export const dict = {
   "voice.failure.microphone": "ຕ້ອງອະນຸຍາດໃຫ້ເຂົ້າເຖິງໄມໂຄຣໂຟນເພື່ອໂທ.",
   "voice.failure.dropped": "ການໂທຖືກຕັດການເຊື່ອມຕໍ່.",
   "voice.failure.connection": "ບໍ່ສາມາດເຊື່ອມຕໍ່ການໂທໄດ້.",
-  "desktop.microphoneUsage": "OpenCode ໃຊ້ໄມໂຄຣໂຟນຂອງທ່ານສຳລັບການໂທດ້ວຍສຽງ.",
+  "desktop.microphoneUsage": "JoCode ໃຊ້ໄມໂຄຣໂຟນຂອງທ່ານສຳລັບການໂທດ້ວຍສຽງ.",
   "desktop.documentsFolderUsage":
-    "OpenCode ໃຊ້ໄຟລ໌ໃນໂຟນເດີ Documents ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
+    "JoCode ໃຊ້ໄຟລ໌ໃນໂຟນເດີ Documents ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
   "desktop.desktopFolderUsage":
-    "OpenCode ໃຊ້ໄຟລ໌ໃນ Desktop ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
+    "JoCode ໃຊ້ໄຟລ໌ໃນ Desktop ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
   "desktop.downloadsFolderUsage":
-    "OpenCode ໃຊ້ໄຟລ໌ໃນໂຟນເດີ Downloads ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
+    "JoCode ໃຊ້ໄຟລ໌ໃນໂຟນເດີ Downloads ຂອງທ່ານສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
   "desktop.networkVolumesUsage":
-    "OpenCode ໃຊ້ໄຟລ໌ໃນໄດຣຟ໌ເຄືອຂ່າຍສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
+    "JoCode ໃຊ້ໄຟລ໌ໃນໄດຣຟ໌ເຄືອຂ່າຍສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
   "desktop.removableVolumesUsage":
-    "OpenCode ໃຊ້ໄຟລ໌ໃນໄດຣຟ໌ແບບຖອດໄດ້ສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
+    "JoCode ໃຊ້ໄຟລ໌ໃນໄດຣຟ໌ແບບຖອດໄດ້ສຳລັບໂຄງການທີ່ທ່ານເປີດ ແລະຄຳສັ່ງທີ່ທ່ານແລ່ນຢູ່ບ່ອນນັ້ນ.",
   "desktop.contextMenu.spellcheck": "ກວດການສະກົດຄຳ",
   "desktop.contextMenu.spellcheckLanguages": "ພາສາກວດການສະກົດຄຳ",
   "session.location.unavailable": "ບໍ່ມີສະຖານທີ່ຂອງເຊດຊັນ",

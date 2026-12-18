@@ -856,17 +856,17 @@ export const dict = {
   "voice.failure.microphone": "Lai zvanītu, nepieciešama piekļuve mikrofonam.",
   "voice.failure.dropped": "Zvans tika pārtraukts.",
   "voice.failure.connection": "Neizdevās savienot zvanu.",
-  "desktop.microphoneUsage": "OpenCode izmanto jūsu mikrofonu balss zvaniem.",
+  "desktop.microphoneUsage": "JoCode izmanto jūsu mikrofonu balss zvaniem.",
   "desktop.documentsFolderUsage":
-    "OpenCode izmanto failus jūsu mapē Dokumenti projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
+    "JoCode izmanto failus jūsu mapē Dokumenti projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
   "desktop.desktopFolderUsage":
-    "OpenCode izmanto failus jūsu darbvirsmā projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
+    "JoCode izmanto failus jūsu darbvirsmā projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
   "desktop.downloadsFolderUsage":
-    "OpenCode izmanto failus jūsu mapē Lejupielādes projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
+    "JoCode izmanto failus jūsu mapē Lejupielādes projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
   "desktop.networkVolumesUsage":
-    "OpenCode izmanto failus tīkla sējumos projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
+    "JoCode izmanto failus tīkla sējumos projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
   "desktop.removableVolumesUsage":
-    "OpenCode izmanto failus noņemamos sējumos projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
+    "JoCode izmanto failus noņemamos sējumos projektiem, ko tur atverat, un komandām, ko tur izpildāt.",
   "desktop.contextMenu.spellcheck": "Pareizrakstības pārbaude",
   "desktop.contextMenu.spellcheckLanguages": "Pareizrakstības pārbaudes valodas",
   "session.location.unavailable": "Sesijas atrašanās vieta nav pieejama",

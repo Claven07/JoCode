@@ -914,17 +914,17 @@ export const dict = {
   "voice.failure.microphone": "Arama yapmak için mikrofon erişimi gerekir.",
   "voice.failure.dropped": "Arama kesildi.",
   "voice.failure.connection": "Arama bağlanamadı.",
-  "desktop.microphoneUsage": "OpenCode, sesli aramalar için mikrofonunuzu kullanır.",
+  "desktop.microphoneUsage": "JoCode, sesli aramalar için mikrofonunuzu kullanır.",
   "desktop.documentsFolderUsage":
-    "OpenCode, açtığınız projeler ve orada çalıştırdığınız komutlar için Belgeler klasörünüzdeki dosyaları kullanır.",
+    "JoCode, açtığınız projeler ve orada çalıştırdığınız komutlar için Belgeler klasörünüzdeki dosyaları kullanır.",
   "desktop.desktopFolderUsage":
-    "OpenCode, açtığınız projeler ve orada çalıştırdığınız komutlar için Masaüstünüzdeki dosyaları kullanır.",
+    "JoCode, açtığınız projeler ve orada çalıştırdığınız komutlar için Masaüstünüzdeki dosyaları kullanır.",
   "desktop.downloadsFolderUsage":
-    "OpenCode, açtığınız projeler ve orada çalıştırdığınız komutlar için İndirilenler klasörünüzdeki dosyaları kullanır.",
+    "JoCode, açtığınız projeler ve orada çalıştırdığınız komutlar için İndirilenler klasörünüzdeki dosyaları kullanır.",
   "desktop.networkVolumesUsage":
-    "OpenCode, açtığınız projeler ve orada çalıştırdığınız komutlar için ağ birimlerindeki dosyaları kullanır.",
+    "JoCode, açtığınız projeler ve orada çalıştırdığınız komutlar için ağ birimlerindeki dosyaları kullanır.",
   "desktop.removableVolumesUsage":
-    "OpenCode, açtığınız projeler ve orada çalıştırdığınız komutlar için çıkarılabilir birimlerdeki dosyaları kullanır.",
+    "JoCode, açtığınız projeler ve orada çalıştırdığınız komutlar için çıkarılabilir birimlerdeki dosyaları kullanır.",
   "desktop.contextMenu.spellcheck": "Yazım denetimi",
   "desktop.contextMenu.spellcheckLanguages": "Yazım Denetimi Dilleri",
   "session.location.unavailable": "Oturum konumu kullanılamıyor",

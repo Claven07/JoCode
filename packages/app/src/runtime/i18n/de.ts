@@ -867,17 +867,17 @@ export const dict = {
   "voice.failure.microphone": "Für Anrufe ist Mikrofonzugriff erforderlich.",
   "voice.failure.dropped": "Der Anruf wurde getrennt.",
   "voice.failure.connection": "Der Anruf konnte nicht verbunden werden.",
-  "desktop.microphoneUsage": "OpenCode verwendet Ihr Mikrofon für Sprachanrufe.",
+  "desktop.microphoneUsage": "JoCode verwendet Ihr Mikrofon für Sprachanrufe.",
   "desktop.documentsFolderUsage":
-    "OpenCode verwendet Dateien in Ihrem Dokumente-Ordner für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
+    "JoCode verwendet Dateien in Ihrem Dokumente-Ordner für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
   "desktop.desktopFolderUsage":
-    "OpenCode verwendet Dateien auf Ihrem Schreibtisch für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
+    "JoCode verwendet Dateien auf Ihrem Schreibtisch für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
   "desktop.downloadsFolderUsage":
-    "OpenCode verwendet Dateien in Ihrem Downloads-Ordner für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
+    "JoCode verwendet Dateien in Ihrem Downloads-Ordner für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
   "desktop.networkVolumesUsage":
-    "OpenCode verwendet Dateien auf Netzwerkvolumes für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
+    "JoCode verwendet Dateien auf Netzwerkvolumes für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
   "desktop.removableVolumesUsage":
-    "OpenCode verwendet Dateien auf Wechseldatenträgern für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
+    "JoCode verwendet Dateien auf Wechseldatenträgern für Projekte, die Sie öffnen, und Befehle, die Sie dort ausführen.",
   "desktop.contextMenu.spellcheck": "Rechtschreibprüfung",
   "desktop.contextMenu.spellcheckLanguages": "Sprachen der Rechtschreibprüfung",
   "session.location.unavailable": "Sitzungsort nicht verfügbar",

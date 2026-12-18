@@ -842,17 +842,17 @@ export const dict = {
   "voice.failure.microphone": "Soittaminen vaatii mikrofonin käyttöoikeuden.",
   "voice.failure.dropped": "Puhelu katkesi.",
   "voice.failure.connection": "Puhelua ei voitu yhdistää.",
-  "desktop.microphoneUsage": "OpenCode käyttää mikrofoniasi äänipuheluihin.",
+  "desktop.microphoneUsage": "JoCode käyttää mikrofoniasi äänipuheluihin.",
   "desktop.documentsFolderUsage":
-    "OpenCode käyttää Dokumentit-kansiosi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
+    "JoCode käyttää Dokumentit-kansiosi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
   "desktop.desktopFolderUsage":
-    "OpenCode käyttää työpöytäsi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
+    "JoCode käyttää työpöytäsi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
   "desktop.downloadsFolderUsage":
-    "OpenCode käyttää Lataukset-kansiosi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
+    "JoCode käyttää Lataukset-kansiosi tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
   "desktop.networkVolumesUsage":
-    "OpenCode käyttää verkkoasemien tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
+    "JoCode käyttää verkkoasemien tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
   "desktop.removableVolumesUsage":
-    "OpenCode käyttää siirrettävien asemien tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
+    "JoCode käyttää siirrettävien asemien tiedostoja projekteissa, jotka avaat, ja komennoissa, jotka suoritat siellä.",
   "desktop.contextMenu.spellcheck": "Oikeinkirjoituksen tarkistus",
   "desktop.contextMenu.spellcheckLanguages": "Oikeinkirjoituksen kielet",
   "session.location.unavailable": "Istunnon sijainti ei ole käytettävissä",

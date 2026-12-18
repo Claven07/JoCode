@@ -841,17 +841,17 @@ export const dict = {
   "voice.failure.microphone": "ඇමතීමට මයික්‍රෆෝන ප්‍රවේශය අවශ්‍යයි.",
   "voice.failure.dropped": "ඇමතුම විසන්ධි විය.",
   "voice.failure.connection": "ඇමතුම සම්බන්ධ කළ නොහැකි විය.",
-  "desktop.microphoneUsage": "OpenCode හඬ ඇමතුම් සඳහා ඔබගේ මයික්‍රෆෝනය භාවිතා කරයි.",
+  "desktop.microphoneUsage": "JoCode හඬ ඇමතුම් සඳහා ඔබගේ මයික්‍රෆෝනය භාවිතා කරයි.",
   "desktop.documentsFolderUsage":
-    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා OpenCode ඔබගේ Documents ෆෝල්ඩරයේ ගොනු භාවිතා කරයි.",
+    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා JoCode ඔබගේ Documents ෆෝල්ඩරයේ ගොනු භාවිතා කරයි.",
   "desktop.desktopFolderUsage":
-    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා OpenCode ඔබගේ Desktop හි ගොනු භාවිතා කරයි.",
+    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා JoCode ඔබගේ Desktop හි ගොනු භාවිතා කරයි.",
   "desktop.downloadsFolderUsage":
-    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා OpenCode ඔබගේ Downloads ෆෝල්ඩරයේ ගොනු භාවිතා කරයි.",
+    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා JoCode ඔබගේ Downloads ෆෝල්ඩරයේ ගොනු භාවිතා කරයි.",
   "desktop.networkVolumesUsage":
-    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා OpenCode ජාල වෙළුම්වල ගොනු භාවිතා කරයි.",
+    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා JoCode ජාල වෙළුම්වල ගොනු භාවිතා කරයි.",
   "desktop.removableVolumesUsage":
-    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා OpenCode ඉවත් කළ හැකි වෙළුම්වල ගොනු භාවිතා කරයි.",
+    "ඔබ විවෘත කරන ව්‍යාපෘති සහ එහි ධාවනය කරන විධාන සඳහා JoCode ඉවත් කළ හැකි වෙළුම්වල ගොනු භාවිතා කරයි.",
   "desktop.contextMenu.spellcheck": "අක්ෂර වින්‍යාස පරීක්ෂාව",
   "desktop.contextMenu.spellcheckLanguages": "අක්ෂර වින්‍යාස පරීක්ෂා භාෂා",
   "session.location.unavailable": "සැසියේ ස්ථානය නොමැත",

@@ -913,17 +913,17 @@ export const dict = {
   "voice.failure.microphone": "Za poziv je potreban pristup mikrofonu.",
   "voice.failure.dropped": "Poziv je prekinut.",
   "voice.failure.connection": "Povezivanje poziva nije uspjelo.",
-  "desktop.microphoneUsage": "OpenCode koristi vaš mikrofon za glasovne pozive.",
+  "desktop.microphoneUsage": "JoCode koristi vaš mikrofon za glasovne pozive.",
   "desktop.documentsFolderUsage":
-    "OpenCode koristi datoteke u vašoj fascikli Dokumenti za projekte koje otvorite i komande koje tamo pokrenete.",
+    "JoCode koristi datoteke u vašoj fascikli Dokumenti za projekte koje otvorite i komande koje tamo pokrenete.",
   "desktop.desktopFolderUsage":
-    "OpenCode koristi datoteke na vašoj radnoj površini za projekte koje otvorite i komande koje tamo pokrenete.",
+    "JoCode koristi datoteke na vašoj radnoj površini za projekte koje otvorite i komande koje tamo pokrenete.",
   "desktop.downloadsFolderUsage":
-    "OpenCode koristi datoteke u vašoj fascikli Preuzimanja za projekte koje otvorite i komande koje tamo pokrenete.",
+    "JoCode koristi datoteke u vašoj fascikli Preuzimanja za projekte koje otvorite i komande koje tamo pokrenete.",
   "desktop.networkVolumesUsage":
-    "OpenCode koristi datoteke na mrežnim diskovima za projekte koje otvorite i komande koje tamo pokrenete.",
+    "JoCode koristi datoteke na mrežnim diskovima za projekte koje otvorite i komande koje tamo pokrenete.",
   "desktop.removableVolumesUsage":
-    "OpenCode koristi datoteke na prenosivim diskovima za projekte koje otvorite i komande koje tamo pokrenete.",
+    "JoCode koristi datoteke na prenosivim diskovima za projekte koje otvorite i komande koje tamo pokrenete.",
   "desktop.contextMenu.spellcheck": "Provjera pravopisa",
   "desktop.contextMenu.spellcheckLanguages": "Jezici za provjeru pravopisa",
   "session.location.unavailable": "Lokacija sesije nije dostupna",

@@ -847,17 +847,17 @@ export const dict = {
   "voice.failure.microphone": "कॉल करने के लिए माइक्रोफ़ोन की अनुमति आवश्यक है।",
   "voice.failure.dropped": "कॉल डिस्कनेक्ट हो गई।",
   "voice.failure.connection": "कॉल कनेक्ट नहीं हो सकी।",
-  "desktop.microphoneUsage": "OpenCode वॉइस कॉल के लिए आपके माइक्रोफ़ोन का उपयोग करता है।",
+  "desktop.microphoneUsage": "JoCode वॉइस कॉल के लिए आपके माइक्रोफ़ोन का उपयोग करता है।",
   "desktop.documentsFolderUsage":
-    "OpenCode आपके Documents फ़ोल्डर की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
+    "JoCode आपके Documents फ़ोल्डर की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
   "desktop.desktopFolderUsage":
-    "OpenCode आपके Desktop की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
+    "JoCode आपके Desktop की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
   "desktop.downloadsFolderUsage":
-    "OpenCode आपके Downloads फ़ोल्डर की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
+    "JoCode आपके Downloads फ़ोल्डर की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
   "desktop.networkVolumesUsage":
-    "OpenCode नेटवर्क वॉल्यूम की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
+    "JoCode नेटवर्क वॉल्यूम की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
   "desktop.removableVolumesUsage":
-    "OpenCode रिमूवेबल वॉल्यूम की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
+    "JoCode रिमूवेबल वॉल्यूम की फ़ाइलों का उपयोग वहाँ खोले गए प्रोजेक्ट और वहाँ चलाए गए कमांड के लिए करता है।",
   "desktop.contextMenu.spellcheck": "वर्तनी जाँच",
   "desktop.contextMenu.spellcheckLanguages": "वर्तनी जाँच की भाषाएँ",
   "session.location.unavailable": "सेशन का स्थान उपलब्ध नहीं है",

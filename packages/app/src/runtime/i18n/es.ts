@@ -926,17 +926,17 @@ export const dict = {
   "voice.failure.microphone": "Se necesita acceso al micrófono para llamar.",
   "voice.failure.dropped": "La llamada se desconectó.",
   "voice.failure.connection": "No se pudo conectar la llamada.",
-  "desktop.microphoneUsage": "OpenCode usa tu micrófono para las llamadas de voz.",
+  "desktop.microphoneUsage": "JoCode usa tu micrófono para las llamadas de voz.",
   "desktop.documentsFolderUsage":
-    "OpenCode usa archivos de tu carpeta Documentos para los proyectos que abres y los comandos que ejecutas en ellos.",
+    "JoCode usa archivos de tu carpeta Documentos para los proyectos que abres y los comandos que ejecutas en ellos.",
   "desktop.desktopFolderUsage":
-    "OpenCode usa archivos de tu Escritorio para los proyectos que abres y los comandos que ejecutas en ellos.",
+    "JoCode usa archivos de tu Escritorio para los proyectos que abres y los comandos que ejecutas en ellos.",
   "desktop.downloadsFolderUsage":
-    "OpenCode usa archivos de tu carpeta Descargas para los proyectos que abres y los comandos que ejecutas en ellos.",
+    "JoCode usa archivos de tu carpeta Descargas para los proyectos que abres y los comandos que ejecutas en ellos.",
   "desktop.networkVolumesUsage":
-    "OpenCode usa archivos de volúmenes de red para los proyectos que abres y los comandos que ejecutas en ellos.",
+    "JoCode usa archivos de volúmenes de red para los proyectos que abres y los comandos que ejecutas en ellos.",
   "desktop.removableVolumesUsage":
-    "OpenCode usa archivos de volúmenes extraíbles para los proyectos que abres y los comandos que ejecutas en ellos.",
+    "JoCode usa archivos de volúmenes extraíbles para los proyectos que abres y los comandos que ejecutas en ellos.",
   "desktop.contextMenu.spellcheck": "Revisión ortográfica",
   "desktop.contextMenu.spellcheckLanguages": "Idiomas de revisión ortográfica",
   "session.location.unavailable": "Ubicación de la sesión no disponible",

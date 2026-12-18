@@ -900,17 +900,17 @@ export const dict = {
   "voice.failure.microphone": "Der kræves adgang til mikrofonen for at ringe op.",
   "voice.failure.dropped": "Opkaldet blev afbrudt.",
   "voice.failure.connection": "Kunne ikke forbinde opkaldet.",
-  "desktop.microphoneUsage": "OpenCode bruger din mikrofon til stemmeopkald.",
+  "desktop.microphoneUsage": "JoCode bruger din mikrofon til stemmeopkald.",
   "desktop.documentsFolderUsage":
-    "OpenCode bruger filer i din Dokumenter-mappe til projekter, du åbner, og kommandoer, du kører der.",
+    "JoCode bruger filer i din Dokumenter-mappe til projekter, du åbner, og kommandoer, du kører der.",
   "desktop.desktopFolderUsage":
-    "OpenCode bruger filer på dit skrivebord til projekter, du åbner, og kommandoer, du kører der.",
+    "JoCode bruger filer på dit skrivebord til projekter, du åbner, og kommandoer, du kører der.",
   "desktop.downloadsFolderUsage":
-    "OpenCode bruger filer i din Overførsler-mappe til projekter, du åbner, og kommandoer, du kører der.",
+    "JoCode bruger filer i din Overførsler-mappe til projekter, du åbner, og kommandoer, du kører der.",
   "desktop.networkVolumesUsage":
-    "OpenCode bruger filer på netværksdrev til projekter, du åbner, og kommandoer, du kører der.",
+    "JoCode bruger filer på netværksdrev til projekter, du åbner, og kommandoer, du kører der.",
   "desktop.removableVolumesUsage":
-    "OpenCode bruger filer på flytbare drev til projekter, du åbner, og kommandoer, du kører der.",
+    "JoCode bruger filer på flytbare drev til projekter, du åbner, og kommandoer, du kører der.",
   "desktop.contextMenu.spellcheck": "Stavekontrol",
   "desktop.contextMenu.spellcheckLanguages": "Sprog til stavekontrol",
   "session.location.unavailable": "Sessionens placering er ikke tilgængelig",

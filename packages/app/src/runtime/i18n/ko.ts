@@ -848,17 +848,17 @@ export const dict = {
   "voice.failure.microphone": "통화하려면 마이크 접근 권한이 필요합니다.",
   "voice.failure.dropped": "통화 연결이 끊어졌습니다.",
   "voice.failure.connection": "통화를 연결할 수 없습니다.",
-  "desktop.microphoneUsage": "OpenCode는 음성 통화에 마이크를 사용합니다.",
+  "desktop.microphoneUsage": "JoCode는 음성 통화에 마이크를 사용합니다.",
   "desktop.documentsFolderUsage":
-    "OpenCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 문서 폴더의 파일을 사용합니다.",
+    "JoCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 문서 폴더의 파일을 사용합니다.",
   "desktop.desktopFolderUsage":
-    "OpenCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 데스크탑의 파일을 사용합니다.",
+    "JoCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 데스크탑의 파일을 사용합니다.",
   "desktop.downloadsFolderUsage":
-    "OpenCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 다운로드 폴더의 파일을 사용합니다.",
+    "JoCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 다운로드 폴더의 파일을 사용합니다.",
   "desktop.networkVolumesUsage":
-    "OpenCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 네트워크 볼륨의 파일을 사용합니다.",
+    "JoCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 네트워크 볼륨의 파일을 사용합니다.",
   "desktop.removableVolumesUsage":
-    "OpenCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 이동식 볼륨의 파일을 사용합니다.",
+    "JoCode는 사용자가 연 프로젝트와 그곳에서 실행한 명령을 위해 이동식 볼륨의 파일을 사용합니다.",
   "desktop.contextMenu.spellcheck": "맞춤법 검사",
   "desktop.contextMenu.spellcheckLanguages": "맞춤법 검사 언어",
   "session.location.unavailable": "세션 위치를 사용할 수 없음",

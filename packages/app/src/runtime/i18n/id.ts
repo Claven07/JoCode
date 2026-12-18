@@ -904,17 +904,17 @@ export const dict = {
   "voice.failure.microphone": "Akses mikrofon diperlukan untuk melakukan panggilan.",
   "voice.failure.dropped": "Panggilan terputus.",
   "voice.failure.connection": "Tidak dapat menghubungkan panggilan.",
-  "desktop.microphoneUsage": "OpenCode menggunakan mikrofon Anda untuk panggilan suara.",
+  "desktop.microphoneUsage": "JoCode menggunakan mikrofon Anda untuk panggilan suara.",
   "desktop.documentsFolderUsage":
-    "OpenCode menggunakan berkas di folder Dokumen Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
+    "JoCode menggunakan berkas di folder Dokumen Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
   "desktop.desktopFolderUsage":
-    "OpenCode menggunakan berkas di Desktop Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
+    "JoCode menggunakan berkas di Desktop Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
   "desktop.downloadsFolderUsage":
-    "OpenCode menggunakan berkas di folder Unduhan Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
+    "JoCode menggunakan berkas di folder Unduhan Anda untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
   "desktop.networkVolumesUsage":
-    "OpenCode menggunakan berkas di volume jaringan untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
+    "JoCode menggunakan berkas di volume jaringan untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
   "desktop.removableVolumesUsage":
-    "OpenCode menggunakan berkas di volume yang dapat dilepas untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
+    "JoCode menggunakan berkas di volume yang dapat dilepas untuk proyek yang Anda buka dan perintah yang Anda jalankan di sana.",
   "desktop.contextMenu.spellcheck": "Pemeriksa ejaan",
   "desktop.contextMenu.spellcheckLanguages": "Bahasa Pemeriksa Ejaan",
   "session.location.unavailable": "Lokasi sesi tidak tersedia",

@@ -837,17 +837,17 @@ export const dict = {
   "voice.failure.microphone": "Atgongd til mikrofonina krevst fyri at ringja.",
   "voice.failure.dropped": "Samrøðan slitnaði.",
   "voice.failure.connection": "Kundi ikki seta samrøðuna í samband.",
-  "desktop.microphoneUsage": "OpenCode brúkar mikrofonina til røddarsamrøður.",
+  "desktop.microphoneUsage": "JoCode brúkar mikrofonina til røddarsamrøður.",
   "desktop.documentsFolderUsage":
-    "OpenCode brúkar fílur í Skjøl-mappuni til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
+    "JoCode brúkar fílur í Skjøl-mappuni til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
   "desktop.desktopFolderUsage":
-    "OpenCode brúkar fílur á skriviborðinum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
+    "JoCode brúkar fílur á skriviborðinum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
   "desktop.downloadsFolderUsage":
-    "OpenCode brúkar fílur í Niðurtøkur-mappuni til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
+    "JoCode brúkar fílur í Niðurtøkur-mappuni til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
   "desktop.networkVolumesUsage":
-    "OpenCode brúkar fílur á netdrevum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
+    "JoCode brúkar fílur á netdrevum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
   "desktop.removableVolumesUsage":
-    "OpenCode brúkar fílur á útskiftiligum drevum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
+    "JoCode brúkar fílur á útskiftiligum drevum til verkætlanir, tú letur upp, og skipanir, tú koyrir har.",
   "desktop.contextMenu.spellcheck": "Stavikanning",
   "desktop.contextMenu.spellcheckLanguages": "Mál til stavikanning",
   "session.location.unavailable": "Staðsetingin hjá setuni er ikki tøk",

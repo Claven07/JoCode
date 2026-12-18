@@ -851,17 +851,17 @@ export const dict = {
   "voice.failure.microphone": "通話するにはマイクへのアクセスが必要です。",
   "voice.failure.dropped": "通話が切断されました。",
   "voice.failure.connection": "通話に接続できませんでした。",
-  "desktop.microphoneUsage": "OpenCodeは音声通話にマイクを使用します。",
+  "desktop.microphoneUsage": "JoCodeは音声通話にマイクを使用します。",
   "desktop.documentsFolderUsage":
-    "OpenCodeは、書類フォルダで開いたプロジェクトや実行したコマンドのために、そのフォルダ内のファイルを使用します。",
+    "JoCodeは、書類フォルダで開いたプロジェクトや実行したコマンドのために、そのフォルダ内のファイルを使用します。",
   "desktop.desktopFolderUsage":
-    "OpenCodeは、デスクトップで開いたプロジェクトや実行したコマンドのために、デスクトップ上のファイルを使用します。",
+    "JoCodeは、デスクトップで開いたプロジェクトや実行したコマンドのために、デスクトップ上のファイルを使用します。",
   "desktop.downloadsFolderUsage":
-    "OpenCodeは、ダウンロードフォルダで開いたプロジェクトや実行したコマンドのために、そのフォルダ内のファイルを使用します。",
+    "JoCodeは、ダウンロードフォルダで開いたプロジェクトや実行したコマンドのために、そのフォルダ内のファイルを使用します。",
   "desktop.networkVolumesUsage":
-    "OpenCodeは、ネットワークボリュームで開いたプロジェクトや実行したコマンドのために、そのボリューム上のファイルを使用します。",
+    "JoCodeは、ネットワークボリュームで開いたプロジェクトや実行したコマンドのために、そのボリューム上のファイルを使用します。",
   "desktop.removableVolumesUsage":
-    "OpenCodeは、リムーバブルボリュームで開いたプロジェクトや実行したコマンドのために、そのボリューム上のファイルを使用します。",
+    "JoCodeは、リムーバブルボリュームで開いたプロジェクトや実行したコマンドのために、そのボリューム上のファイルを使用します。",
   "desktop.contextMenu.spellcheck": "スペルチェック",
   "desktop.contextMenu.spellcheckLanguages": "スペルチェックの言語",
   "session.location.unavailable": "セッションの場所を利用できません",

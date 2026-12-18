@@ -907,17 +907,17 @@ export const dict = {
   "voice.failure.microphone": "Mikrofontilgang kreves for å ringe.",
   "voice.failure.dropped": "Anropet ble frakoblet.",
   "voice.failure.connection": "Kunne ikke koble til anropet.",
-  "desktop.microphoneUsage": "OpenCode bruker mikrofonen din til taleanrop.",
+  "desktop.microphoneUsage": "JoCode bruker mikrofonen din til taleanrop.",
   "desktop.documentsFolderUsage":
-    "OpenCode bruker filer i Dokumenter-mappen for prosjekter du åpner og kommandoer du kjører der.",
+    "JoCode bruker filer i Dokumenter-mappen for prosjekter du åpner og kommandoer du kjører der.",
   "desktop.desktopFolderUsage":
-    "OpenCode bruker filer på skrivebordet for prosjekter du åpner og kommandoer du kjører der.",
+    "JoCode bruker filer på skrivebordet for prosjekter du åpner og kommandoer du kjører der.",
   "desktop.downloadsFolderUsage":
-    "OpenCode bruker filer i Nedlastinger-mappen for prosjekter du åpner og kommandoer du kjører der.",
+    "JoCode bruker filer i Nedlastinger-mappen for prosjekter du åpner og kommandoer du kjører der.",
   "desktop.networkVolumesUsage":
-    "OpenCode bruker filer på nettverksvolumer for prosjekter du åpner og kommandoer du kjører der.",
+    "JoCode bruker filer på nettverksvolumer for prosjekter du åpner og kommandoer du kjører der.",
   "desktop.removableVolumesUsage":
-    "OpenCode bruker filer på flyttbare volumer for prosjekter du åpner og kommandoer du kjører der.",
+    "JoCode bruker filer på flyttbare volumer for prosjekter du åpner og kommandoer du kjører der.",
   "desktop.contextMenu.spellcheck": "Stavekontroll",
   "desktop.contextMenu.spellcheckLanguages": "Språk for stavekontroll",
   "session.location.unavailable": "Øktens plassering er utilgjengelig",

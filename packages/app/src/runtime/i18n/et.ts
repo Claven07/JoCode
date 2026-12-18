@@ -833,17 +833,17 @@ export const dict = {
   "voice.failure.microphone": "Helistamiseks on vaja juurdepääsu mikrofonile.",
   "voice.failure.dropped": "Kõne katkes.",
   "voice.failure.connection": "Kõnet ei õnnestunud ühendada.",
-  "desktop.microphoneUsage": "OpenCode kasutab häälkõnede jaoks sinu mikrofoni.",
+  "desktop.microphoneUsage": "JoCode kasutab häälkõnede jaoks sinu mikrofoni.",
   "desktop.documentsFolderUsage":
-    "OpenCode kasutab sinu kausta Dokumendid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
+    "JoCode kasutab sinu kausta Dokumendid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
   "desktop.desktopFolderUsage":
-    "OpenCode kasutab sinu töölaual olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
+    "JoCode kasutab sinu töölaual olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
   "desktop.downloadsFolderUsage":
-    "OpenCode kasutab sinu kausta Allalaadimised faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
+    "JoCode kasutab sinu kausta Allalaadimised faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
   "desktop.networkVolumesUsage":
-    "OpenCode kasutab võrgukettal olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
+    "JoCode kasutab võrgukettal olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
   "desktop.removableVolumesUsage":
-    "OpenCode kasutab eemaldatavatel ketastel olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
+    "JoCode kasutab eemaldatavatel ketastel olevaid faile projektide jaoks, mida seal avad, ja käskude jaoks, mida seal käivitad.",
   "desktop.contextMenu.spellcheck": "Õigekirjakontroll",
   "desktop.contextMenu.spellcheckLanguages": "Õigekirjakontrolli keeled",
   "session.location.unavailable": "Seansi asukoht pole saadaval",

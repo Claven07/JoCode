@@ -842,17 +842,17 @@ export const dict = {
   "voice.failure.microphone": "Mikrofonåtkomst krävs för att ringa.",
   "voice.failure.dropped": "Samtalet kopplades bort.",
   "voice.failure.connection": "Det gick inte att koppla upp samtalet.",
-  "desktop.microphoneUsage": "OpenCode använder din mikrofon för röstsamtal.",
+  "desktop.microphoneUsage": "JoCode använder din mikrofon för röstsamtal.",
   "desktop.documentsFolderUsage":
-    "OpenCode använder filer i mappen Dokument för projekt du öppnar och kommandon du kör där.",
+    "JoCode använder filer i mappen Dokument för projekt du öppnar och kommandon du kör där.",
   "desktop.desktopFolderUsage":
-    "OpenCode använder filer på skrivbordet för projekt du öppnar och kommandon du kör där.",
+    "JoCode använder filer på skrivbordet för projekt du öppnar och kommandon du kör där.",
   "desktop.downloadsFolderUsage":
-    "OpenCode använder filer i mappen Hämtade filer för projekt du öppnar och kommandon du kör där.",
+    "JoCode använder filer i mappen Hämtade filer för projekt du öppnar och kommandon du kör där.",
   "desktop.networkVolumesUsage":
-    "OpenCode använder filer på nätverksvolymer för projekt du öppnar och kommandon du kör där.",
+    "JoCode använder filer på nätverksvolymer för projekt du öppnar och kommandon du kör där.",
   "desktop.removableVolumesUsage":
-    "OpenCode använder filer på flyttbara volymer för projekt du öppnar och kommandon du kör där.",
+    "JoCode använder filer på flyttbara volymer för projekt du öppnar och kommandon du kör där.",
   "desktop.contextMenu.spellcheck": "Stavningskontroll",
   "desktop.contextMenu.spellcheckLanguages": "Språk för stavningskontroll",
   "session.location.unavailable": "Sessionens plats är inte tillgänglig",

@@ -843,17 +843,17 @@ export const dict = {
   "voice.failure.microphone": "Për të thirrur kërkohet qasja në mikrofon.",
   "voice.failure.dropped": "Thirrja u shkëput.",
   "voice.failure.connection": "Thirrja nuk mund të lidhej.",
-  "desktop.microphoneUsage": "OpenCode përdor mikrofonin tuaj për thirrjet zanore.",
+  "desktop.microphoneUsage": "JoCode përdor mikrofonin tuaj për thirrjet zanore.",
   "desktop.documentsFolderUsage":
-    "OpenCode përdor skedarët në dosjen Dokumentet për projektet që hapni dhe komandat që ekzekutoni atje.",
+    "JoCode përdor skedarët në dosjen Dokumentet për projektet që hapni dhe komandat që ekzekutoni atje.",
   "desktop.desktopFolderUsage":
-    "OpenCode përdor skedarët në Desktop për projektet që hapni dhe komandat që ekzekutoni atje.",
+    "JoCode përdor skedarët në Desktop për projektet që hapni dhe komandat që ekzekutoni atje.",
   "desktop.downloadsFolderUsage":
-    "OpenCode përdor skedarët në dosjen Shkarkimet për projektet që hapni dhe komandat që ekzekutoni atje.",
+    "JoCode përdor skedarët në dosjen Shkarkimet për projektet që hapni dhe komandat që ekzekutoni atje.",
   "desktop.networkVolumesUsage":
-    "OpenCode përdor skedarët në vëllimet e rrjetit për projektet që hapni dhe komandat që ekzekutoni atje.",
+    "JoCode përdor skedarët në vëllimet e rrjetit për projektet që hapni dhe komandat që ekzekutoni atje.",
   "desktop.removableVolumesUsage":
-    "OpenCode përdor skedarët në vëllimet e lëvizshme për projektet që hapni dhe komandat që ekzekutoni atje.",
+    "JoCode përdor skedarët në vëllimet e lëvizshme për projektet që hapni dhe komandat që ekzekutoni atje.",
   "desktop.contextMenu.spellcheck": "Kontrolli drejtshkrimor",
   "desktop.contextMenu.spellcheckLanguages": "Gjuhët e kontrollit drejtshkrimor",
   "session.location.unavailable": "Vendndodhja e sesionit nuk është e disponueshme",

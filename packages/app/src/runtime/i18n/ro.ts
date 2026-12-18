@@ -856,17 +856,17 @@ export const dict = {
   "voice.failure.microphone": "Pentru a apela este necesar accesul la microfon.",
   "voice.failure.dropped": "Apelul s-a întrerupt.",
   "voice.failure.connection": "Apelul nu a putut fi conectat.",
-  "desktop.microphoneUsage": "OpenCode folosește microfonul pentru apeluri vocale.",
+  "desktop.microphoneUsage": "JoCode folosește microfonul pentru apeluri vocale.",
   "desktop.documentsFolderUsage":
-    "OpenCode folosește fișiere din folderul Documente pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
+    "JoCode folosește fișiere din folderul Documente pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
   "desktop.desktopFolderUsage":
-    "OpenCode folosește fișiere de pe Desktop pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
+    "JoCode folosește fișiere de pe Desktop pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
   "desktop.downloadsFolderUsage":
-    "OpenCode folosește fișiere din folderul Descărcări pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
+    "JoCode folosește fișiere din folderul Descărcări pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
   "desktop.networkVolumesUsage":
-    "OpenCode folosește fișiere de pe volume de rețea pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
+    "JoCode folosește fișiere de pe volume de rețea pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
   "desktop.removableVolumesUsage":
-    "OpenCode folosește fișiere de pe volume amovibile pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
+    "JoCode folosește fișiere de pe volume amovibile pentru proiectele pe care le deschizi și comenzile pe care le rulezi acolo.",
   "desktop.contextMenu.spellcheck": "Verificare ortografică",
   "desktop.contextMenu.spellcheckLanguages": "Limbi pentru verificarea ortografică",
   "session.location.unavailable": "Locația sesiunii nu este disponibilă",

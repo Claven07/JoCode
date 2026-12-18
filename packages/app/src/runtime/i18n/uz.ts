@@ -847,17 +847,17 @@ export const dict = {
   "voice.failure.microphone": "Qo‘ng‘iroq qilish uchun mikrofonga ruxsat kerak.",
   "voice.failure.dropped": "Qo‘ng‘iroq uzildi.",
   "voice.failure.connection": "Qo‘ng‘iroqni ulab bo‘lmadi.",
-  "desktop.microphoneUsage": "OpenCode ovozli qo‘ng‘iroqlar uchun mikrofoningizdan foydalanadi.",
+  "desktop.microphoneUsage": "JoCode ovozli qo‘ng‘iroqlar uchun mikrofoningizdan foydalanadi.",
   "desktop.documentsFolderUsage":
-    "OpenCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Hujjatlar jildidagi fayllardan foydalanadi.",
+    "JoCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Hujjatlar jildidagi fayllardan foydalanadi.",
   "desktop.desktopFolderUsage":
-    "OpenCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Ish stolidagi fayllardan foydalanadi.",
+    "JoCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Ish stolidagi fayllardan foydalanadi.",
   "desktop.downloadsFolderUsage":
-    "OpenCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Yuklanmalar jildidagi fayllardan foydalanadi.",
+    "JoCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun Yuklanmalar jildidagi fayllardan foydalanadi.",
   "desktop.networkVolumesUsage":
-    "OpenCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun tarmoq disklaridagi fayllardan foydalanadi.",
+    "JoCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun tarmoq disklaridagi fayllardan foydalanadi.",
   "desktop.removableVolumesUsage":
-    "OpenCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun olinadigan disklardagi fayllardan foydalanadi.",
+    "JoCode siz ochgan loyihalar va u yerda ishga tushirgan buyruqlaringiz uchun olinadigan disklardagi fayllardan foydalanadi.",
   "desktop.contextMenu.spellcheck": "Imlo tekshiruvi",
   "desktop.contextMenu.spellcheckLanguages": "Imlo tekshiruvi tillari",
   "session.location.unavailable": "Sessiya joylashuvi mavjud emas",

@@ -852,15 +852,15 @@ export const dict = {
   "voice.failure.microphone": "Cần quyền truy cập micrô để gọi.",
   "voice.failure.dropped": "Cuộc gọi đã bị ngắt.",
   "voice.failure.connection": "Không thể kết nối cuộc gọi.",
-  "desktop.microphoneUsage": "OpenCode dùng micrô của bạn cho cuộc gọi thoại.",
+  "desktop.microphoneUsage": "JoCode dùng micrô của bạn cho cuộc gọi thoại.",
   "desktop.documentsFolderUsage":
-    "OpenCode dùng các tệp trong thư mục Tài liệu của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
+    "JoCode dùng các tệp trong thư mục Tài liệu của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
   "desktop.desktopFolderUsage":
-    "OpenCode dùng các tệp trên Màn hình nền của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
+    "JoCode dùng các tệp trên Màn hình nền của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
   "desktop.downloadsFolderUsage":
-    "OpenCode dùng các tệp trong thư mục Tải về của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
-  "desktop.networkVolumesUsage": "OpenCode dùng các tệp trên ổ mạng cho những dự án bạn mở và lệnh bạn chạy ở đó.",
-  "desktop.removableVolumesUsage": "OpenCode dùng các tệp trên ổ di động cho những dự án bạn mở và lệnh bạn chạy ở đó.",
+    "JoCode dùng các tệp trong thư mục Tải về của bạn cho những dự án bạn mở và lệnh bạn chạy ở đó.",
+  "desktop.networkVolumesUsage": "JoCode dùng các tệp trên ổ mạng cho những dự án bạn mở và lệnh bạn chạy ở đó.",
+  "desktop.removableVolumesUsage": "JoCode dùng các tệp trên ổ di động cho những dự án bạn mở và lệnh bạn chạy ở đó.",
   "desktop.contextMenu.spellcheck": "Kiểm tra chính tả",
   "desktop.contextMenu.spellcheckLanguages": "Ngôn ngữ kiểm tra chính tả",
   "session.location.unavailable": "Vị trí phiên không khả dụng",

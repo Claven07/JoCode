@@ -879,17 +879,17 @@ export const dict = {
   "voice.failure.microphone": "Do rozmowy wymagany jest dostęp do mikrofonu.",
   "voice.failure.dropped": "Rozmowa została rozłączona.",
   "voice.failure.connection": "Nie udało się nawiązać połączenia.",
-  "desktop.microphoneUsage": "OpenCode używa mikrofonu do rozmów głosowych.",
+  "desktop.microphoneUsage": "JoCode używa mikrofonu do rozmów głosowych.",
   "desktop.documentsFolderUsage":
-    "OpenCode używa plików z folderu Dokumenty dla otwieranych projektów i uruchamianych w nich poleceń.",
+    "JoCode używa plików z folderu Dokumenty dla otwieranych projektów i uruchamianych w nich poleceń.",
   "desktop.desktopFolderUsage":
-    "OpenCode używa plików z Biurka dla otwieranych projektów i uruchamianych w nich poleceń.",
+    "JoCode używa plików z Biurka dla otwieranych projektów i uruchamianych w nich poleceń.",
   "desktop.downloadsFolderUsage":
-    "OpenCode używa plików z folderu Pobrane dla otwieranych projektów i uruchamianych w nich poleceń.",
+    "JoCode używa plików z folderu Pobrane dla otwieranych projektów i uruchamianych w nich poleceń.",
   "desktop.networkVolumesUsage":
-    "OpenCode używa plików z woluminów sieciowych dla otwieranych projektów i uruchamianych w nich poleceń.",
+    "JoCode używa plików z woluminów sieciowych dla otwieranych projektów i uruchamianych w nich poleceń.",
   "desktop.removableVolumesUsage":
-    "OpenCode używa plików z woluminów wymiennych dla otwieranych projektów i uruchamianych w nich poleceń.",
+    "JoCode używa plików z woluminów wymiennych dla otwieranych projektów i uruchamianych w nich poleceń.",
   "desktop.contextMenu.spellcheck": "Sprawdzanie pisowni",
   "desktop.contextMenu.spellcheckLanguages": "Języki sprawdzania pisowni",
   "session.location.unavailable": "Lokalizacja sesji jest niedostępna",

@@ -839,15 +839,15 @@ export const dict = {
   "voice.failure.microphone": "נדרשת גישה למיקרופון כדי להתקשר.",
   "voice.failure.dropped": "השיחה התנתקה.",
   "voice.failure.connection": "לא ניתן לחבר את השיחה.",
-  "desktop.microphoneUsage": "OpenCode משתמש במיקרופון שלך לשיחות קוליות.",
+  "desktop.microphoneUsage": "JoCode משתמש במיקרופון שלך לשיחות קוליות.",
   "desktop.documentsFolderUsage":
-    "OpenCode משתמש בקבצים בתיקיית המסמכים שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בה.",
-  "desktop.desktopFolderUsage": "OpenCode משתמש בקבצים בשולחן העבודה שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בו.",
+    "JoCode משתמש בקבצים בתיקיית המסמכים שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בה.",
+  "desktop.desktopFolderUsage": "JoCode משתמש בקבצים בשולחן העבודה שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בו.",
   "desktop.downloadsFolderUsage":
-    "OpenCode משתמש בקבצים בתיקיית ההורדות שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בה.",
-  "desktop.networkVolumesUsage": "OpenCode משתמש בקבצים בכונני רשת עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בהם.",
+    "JoCode משתמש בקבצים בתיקיית ההורדות שלך עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בה.",
+  "desktop.networkVolumesUsage": "JoCode משתמש בקבצים בכונני רשת עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בהם.",
   "desktop.removableVolumesUsage":
-    "OpenCode משתמש בקבצים בכוננים נשלפים עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בהם.",
+    "JoCode משתמש בקבצים בכוננים נשלפים עבור פרויקטים שאתה פותח ופקודות שאתה מריץ בהם.",
   "desktop.contextMenu.spellcheck": "בדיקת איות",
   "desktop.contextMenu.spellcheckLanguages": "שפות לבדיקת איות",
   "session.location.unavailable": "מיקום ההפעלה אינו זמין",

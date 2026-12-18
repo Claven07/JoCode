@@ -880,17 +880,17 @@ export const dict = {
   "voice.failure.microphone": "L’accès au microphone est nécessaire pour appeler.",
   "voice.failure.dropped": "L’appel a été interrompu.",
   "voice.failure.connection": "Impossible de connecter l’appel.",
-  "desktop.microphoneUsage": "OpenCode utilise votre microphone pour les appels vocaux.",
+  "desktop.microphoneUsage": "JoCode utilise votre microphone pour les appels vocaux.",
   "desktop.documentsFolderUsage":
-    "OpenCode utilise les fichiers de votre dossier Documents pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
+    "JoCode utilise les fichiers de votre dossier Documents pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
   "desktop.desktopFolderUsage":
-    "OpenCode utilise les fichiers de votre Bureau pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
+    "JoCode utilise les fichiers de votre Bureau pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
   "desktop.downloadsFolderUsage":
-    "OpenCode utilise les fichiers de votre dossier Téléchargements pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
+    "JoCode utilise les fichiers de votre dossier Téléchargements pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
   "desktop.networkVolumesUsage":
-    "OpenCode utilise les fichiers des volumes réseau pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
+    "JoCode utilise les fichiers des volumes réseau pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
   "desktop.removableVolumesUsage":
-    "OpenCode utilise les fichiers des volumes amovibles pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
+    "JoCode utilise les fichiers des volumes amovibles pour les projets que vous y ouvrez et les commandes que vous y exécutez.",
   "desktop.contextMenu.spellcheck": "Vérification orthographique",
   "desktop.contextMenu.spellcheckLanguages": "Langues de vérification orthographique",
   "session.location.unavailable": "Emplacement de la session indisponible",

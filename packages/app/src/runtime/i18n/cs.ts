@@ -865,17 +865,17 @@ export const dict = {
   "voice.failure.microphone": "Pro volání je nutný přístup k mikrofonu.",
   "voice.failure.dropped": "Hovor byl přerušen.",
   "voice.failure.connection": "Hovor se nepodařilo spojit.",
-  "desktop.microphoneUsage": "OpenCode používá mikrofon pro hlasové hovory.",
+  "desktop.microphoneUsage": "JoCode používá mikrofon pro hlasové hovory.",
   "desktop.documentsFolderUsage":
-    "OpenCode používá soubory ve složce Dokumenty pro projekty, které otevřete, a příkazy, které v nich spustíte.",
+    "JoCode používá soubory ve složce Dokumenty pro projekty, které otevřete, a příkazy, které v nich spustíte.",
   "desktop.desktopFolderUsage":
-    "OpenCode používá soubory na ploše pro projekty, které otevřete, a příkazy, které v nich spustíte.",
+    "JoCode používá soubory na ploše pro projekty, které otevřete, a příkazy, které v nich spustíte.",
   "desktop.downloadsFolderUsage":
-    "OpenCode používá soubory ve složce Stažené soubory pro projekty, které otevřete, a příkazy, které v nich spustíte.",
+    "JoCode používá soubory ve složce Stažené soubory pro projekty, které otevřete, a příkazy, které v nich spustíte.",
   "desktop.networkVolumesUsage":
-    "OpenCode používá soubory na síťových svazcích pro projekty, které otevřete, a příkazy, které v nich spustíte.",
+    "JoCode používá soubory na síťových svazcích pro projekty, které otevřete, a příkazy, které v nich spustíte.",
   "desktop.removableVolumesUsage":
-    "OpenCode používá soubory na vyměnitelných svazcích pro projekty, které otevřete, a příkazy, které v nich spustíte.",
+    "JoCode používá soubory na vyměnitelných svazcích pro projekty, které otevřete, a příkazy, které v nich spustíte.",
   "desktop.contextMenu.spellcheck": "Kontrola pravopisu",
   "desktop.contextMenu.spellcheckLanguages": "Jazyky kontroly pravopisu",
   "session.location.unavailable": "Umístění relace není dostupné",

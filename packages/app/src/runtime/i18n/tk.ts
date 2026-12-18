@@ -836,17 +836,17 @@ export const dict = {
   "voice.failure.microphone": "Jaň etmek üçin mikrofona rugsat gerek.",
   "voice.failure.dropped": "Jaň kesildi.",
   "voice.failure.connection": "Jaňy birikdirip bolmady.",
-  "desktop.microphoneUsage": "OpenCode sesli jaňlar üçin mikrofonyňyzy ulanýar.",
+  "desktop.microphoneUsage": "JoCode sesli jaňlar üçin mikrofonyňyzy ulanýar.",
   "desktop.documentsFolderUsage":
-    "OpenCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Resminamalar bukjaňyzdaky faýllary ulanýar.",
+    "JoCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Resminamalar bukjaňyzdaky faýllary ulanýar.",
   "desktop.desktopFolderUsage":
-    "OpenCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Iş stolundaky faýllary ulanýar.",
+    "JoCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Iş stolundaky faýllary ulanýar.",
   "desktop.downloadsFolderUsage":
-    "OpenCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Göçürip alnanlar bukjaňyzdaky faýllary ulanýar.",
+    "JoCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin Göçürip alnanlar bukjaňyzdaky faýllary ulanýar.",
   "desktop.networkVolumesUsage":
-    "OpenCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin tor diskleridäki faýllary ulanýar.",
+    "JoCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin tor diskleridäki faýllary ulanýar.",
   "desktop.removableVolumesUsage":
-    "OpenCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin aýrylýan diskleridäki faýllary ulanýar.",
+    "JoCode açýan taslamalaryňyz we şol ýerde işledýän buýruklaryňyz üçin aýrylýan diskleridäki faýllary ulanýar.",
   "desktop.contextMenu.spellcheck": "Orfografiýa barlagy",
   "desktop.contextMenu.spellcheckLanguages": "Orfografiýa barlagynyň dilleri",
   "session.location.unavailable": "Sessiýanyň ýerleşişi elýeterli däl",

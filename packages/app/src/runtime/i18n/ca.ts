@@ -865,17 +865,17 @@ export const dict = {
   "voice.failure.microphone": "Cal accés al micròfon per trucar.",
   "voice.failure.dropped": "La trucada s'ha desconnectat.",
   "voice.failure.connection": "No s'ha pogut connectar la trucada.",
-  "desktop.microphoneUsage": "OpenCode utilitza el micròfon per a les trucades de veu.",
+  "desktop.microphoneUsage": "JoCode utilitza el micròfon per a les trucades de veu.",
   "desktop.documentsFolderUsage":
-    "OpenCode utilitza fitxers de la carpeta Documents per als projectes que hi obriu i les ordres que hi executeu.",
+    "JoCode utilitza fitxers de la carpeta Documents per als projectes que hi obriu i les ordres que hi executeu.",
   "desktop.desktopFolderUsage":
-    "OpenCode utilitza fitxers de l'Escriptori per als projectes que hi obriu i les ordres que hi executeu.",
+    "JoCode utilitza fitxers de l'Escriptori per als projectes que hi obriu i les ordres que hi executeu.",
   "desktop.downloadsFolderUsage":
-    "OpenCode utilitza fitxers de la carpeta Baixades per als projectes que hi obriu i les ordres que hi executeu.",
+    "JoCode utilitza fitxers de la carpeta Baixades per als projectes que hi obriu i les ordres que hi executeu.",
   "desktop.networkVolumesUsage":
-    "OpenCode utilitza fitxers de volums de xarxa per als projectes que hi obriu i les ordres que hi executeu.",
+    "JoCode utilitza fitxers de volums de xarxa per als projectes que hi obriu i les ordres que hi executeu.",
   "desktop.removableVolumesUsage":
-    "OpenCode utilitza fitxers de volums extraïbles per als projectes que hi obriu i les ordres que hi executeu.",
+    "JoCode utilitza fitxers de volums extraïbles per als projectes que hi obriu i les ordres que hi executeu.",
   "desktop.contextMenu.spellcheck": "Correcció ortogràfica",
   "desktop.contextMenu.spellcheckLanguages": "Idiomes de la correcció ortogràfica",
   "session.location.unavailable": "La ubicació de la sessió no està disponible",

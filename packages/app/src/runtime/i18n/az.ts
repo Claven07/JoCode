@@ -847,17 +847,17 @@ export const dict = {
   "voice.failure.microphone": "Zəng etmək üçün mikrofona giriş tələb olunur.",
   "voice.failure.dropped": "Zəng kəsildi.",
   "voice.failure.connection": "Zəngi qoşmaq mümkün olmadı.",
-  "desktop.microphoneUsage": "OpenCode səsli zənglər üçün mikrofonunuzdan istifadə edir.",
+  "desktop.microphoneUsage": "JoCode səsli zənglər üçün mikrofonunuzdan istifadə edir.",
   "desktop.documentsFolderUsage":
-    "OpenCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün Sənədlər qovluğunuzdakı fayllardan istifadə edir.",
+    "JoCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün Sənədlər qovluğunuzdakı fayllardan istifadə edir.",
   "desktop.desktopFolderUsage":
-    "OpenCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün İş masanızdakı fayllardan istifadə edir.",
+    "JoCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün İş masanızdakı fayllardan istifadə edir.",
   "desktop.downloadsFolderUsage":
-    "OpenCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün Endirmələr qovluğunuzdakı fayllardan istifadə edir.",
+    "JoCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün Endirmələr qovluğunuzdakı fayllardan istifadə edir.",
   "desktop.networkVolumesUsage":
-    "OpenCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün şəbəkə disklərindəki fayllardan istifadə edir.",
+    "JoCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün şəbəkə disklərindəki fayllardan istifadə edir.",
   "desktop.removableVolumesUsage":
-    "OpenCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün çıxarıla bilən disklərdəki fayllardan istifadə edir.",
+    "JoCode açdığınız layihələr və orada işlətdiyiniz əmrlər üçün çıxarıla bilən disklərdəki fayllardan istifadə edir.",
   "desktop.contextMenu.spellcheck": "Orfoqrafiya yoxlanışı",
   "desktop.contextMenu.spellcheckLanguages": "Orfoqrafiya yoxlanışı dilləri",
   "session.location.unavailable": "Sessiyanın yeri əlçatan deyil",

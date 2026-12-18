@@ -865,17 +865,17 @@ export const dict = {
   "voice.failure.microphone": "Za klic je potreben dostop do mikrofona.",
   "voice.failure.dropped": "Klic je bil prekinjen.",
   "voice.failure.connection": "Klica ni bilo mogoče vzpostaviti.",
-  "desktop.microphoneUsage": "OpenCode uporablja vaš mikrofon za glasovne klice.",
+  "desktop.microphoneUsage": "JoCode uporablja vaš mikrofon za glasovne klice.",
   "desktop.documentsFolderUsage":
-    "OpenCode uporablja datoteke v mapi Dokumenti za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
+    "JoCode uporablja datoteke v mapi Dokumenti za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
   "desktop.desktopFolderUsage":
-    "OpenCode uporablja datoteke na namizju za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
+    "JoCode uporablja datoteke na namizju za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
   "desktop.downloadsFolderUsage":
-    "OpenCode uporablja datoteke v mapi Prenosi za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
+    "JoCode uporablja datoteke v mapi Prenosi za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
   "desktop.networkVolumesUsage":
-    "OpenCode uporablja datoteke na omrežnih nosilcih za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
+    "JoCode uporablja datoteke na omrežnih nosilcih za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
   "desktop.removableVolumesUsage":
-    "OpenCode uporablja datoteke na izmenljivih nosilcih za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
+    "JoCode uporablja datoteke na izmenljivih nosilcih za projekte, ki jih odprete, in ukaze, ki jih tam izvajate.",
   "desktop.contextMenu.spellcheck": "Črkovalnik",
   "desktop.contextMenu.spellcheckLanguages": "Jeziki črkovalnika",
   "session.location.unavailable": "Lokacija seje ni na voljo",

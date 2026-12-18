@@ -852,17 +852,17 @@ export const dict = {
   "voice.failure.microphone": "Microfoontoegang is vereist om te bellen.",
   "voice.failure.dropped": "De verbinding met de oproep is verbroken.",
   "voice.failure.connection": "Kan de oproep niet verbinden.",
-  "desktop.microphoneUsage": "OpenCode gebruikt je microfoon voor spraakoproepen.",
+  "desktop.microphoneUsage": "JoCode gebruikt je microfoon voor spraakoproepen.",
   "desktop.documentsFolderUsage":
-    "OpenCode gebruikt bestanden in je map Documenten voor projecten die je opent en opdrachten die je daar uitvoert.",
+    "JoCode gebruikt bestanden in je map Documenten voor projecten die je opent en opdrachten die je daar uitvoert.",
   "desktop.desktopFolderUsage":
-    "OpenCode gebruikt bestanden op je bureaublad voor projecten die je opent en opdrachten die je daar uitvoert.",
+    "JoCode gebruikt bestanden op je bureaublad voor projecten die je opent en opdrachten die je daar uitvoert.",
   "desktop.downloadsFolderUsage":
-    "OpenCode gebruikt bestanden in je map Downloads voor projecten die je opent en opdrachten die je daar uitvoert.",
+    "JoCode gebruikt bestanden in je map Downloads voor projecten die je opent en opdrachten die je daar uitvoert.",
   "desktop.networkVolumesUsage":
-    "OpenCode gebruikt bestanden op netwerkvolumes voor projecten die je opent en opdrachten die je daar uitvoert.",
+    "JoCode gebruikt bestanden op netwerkvolumes voor projecten die je opent en opdrachten die je daar uitvoert.",
   "desktop.removableVolumesUsage":
-    "OpenCode gebruikt bestanden op verwisselbare volumes voor projecten die je opent en opdrachten die je daar uitvoert.",
+    "JoCode gebruikt bestanden op verwisselbare volumes voor projecten die je opent en opdrachten die je daar uitvoert.",
   "desktop.contextMenu.spellcheck": "Spellingcontrole",
   "desktop.contextMenu.spellcheckLanguages": "Talen voor spellingcontrole",
   "session.location.unavailable": "Sessielocatie niet beschikbaar",
