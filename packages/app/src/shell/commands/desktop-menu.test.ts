@@ -7,6 +7,18 @@ import { goBackCommand, goForwardCommand, newTabCommand } from "@/shell/titlebar
 import { exportLogsCommand } from "./desktop"
 import { DESKTOP_MENU, nextDesktopZoomLevel } from "./desktop-menu"
 
+test("help links point to the JoCode project rather than upstream OpenCode", () => {
+  const help = DESKTOP_MENU.find((menu) => menu.id === "help")
+  const links = (help?.items ?? []).flatMap((entry) => (entry.type === "item" && entry.href ? [entry.href] : []))
+
+  expect(links).toEqual([
+    "https://github.com/Claven07/JoCode#readme",
+    "https://github.com/Claven07/JoCode/issues",
+    "https://github.com/Claven07/JoCode/issues/new",
+    "https://github.com/Claven07/JoCode/issues/new",
+  ])
+})
+
 test("every desktop menu command is one its owner registers", () => {
   const registered = new Set([
     settingsOpenCommand.id,
