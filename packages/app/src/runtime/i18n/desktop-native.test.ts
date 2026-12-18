@@ -24,6 +24,8 @@ describe("desktop native translations", () => {
       const bundle = createDesktopNativeBundle(locale, (key) => dict[key] ?? DESKTOP_NATIVE_ENGLISH[key])
 
       expect(bundle.messages["desktop.menu.app"]).toBe("JoCode")
+      expect(bundle.messages["desktop.menu.documentation"]).toBe("JoCode Documentation")
+      expect(bundle.messages["desktop.menu.supportForum"]).toBe("GitHub Issues")
       expect(bundle.messages["desktop.menu.installCli"]).toBe(install)
       expect(bundle.messages["desktop.menu.supportForum"]).toBe(support)
       expect(bundle.messages["desktop.cli.installed.title"]).toBe(installed)
