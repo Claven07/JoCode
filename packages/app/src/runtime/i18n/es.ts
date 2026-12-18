@@ -24,7 +24,7 @@ export const dict = {
   "server.connect.failed":
     "No se pudo conectar. Verifique la dirección y la contraseña del servidor y vuelva a intentarlo.",
   "server.connect.scan": "Escanea el código QR",
-  "server.connect.scan.description": "Apunte su cámara al código QR mostrado por opencode pair.",
+  "server.connect.scan.description": "Apunte su cámara al código QR mostrado por jocode pair.",
   "server.connect.scan.invalid":
     "Este no es un código de emparejamiento OpenCode. Escanea el código mostrado por opencode pair.",
   "server.connect.camera": "Emparejamiento de cámara",
@@ -213,7 +213,7 @@ export const dict = {
     "Elige si poner los seguimientos en cola u orientar el turno actual. Usa {{keybind}} para cambiar.",
   "settings.general.row.followUpBehavior.queue": "Poner en cola",
   "settings.general.row.followUpBehavior.steer": "Orientar",
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "JoCode",
   "desktop.menu.file": "Archivo",
   "desktop.menu.edit": "Editar",
   "desktop.menu.view": "Ver",
@@ -252,11 +252,11 @@ export const dict = {
   "desktop.menu.nextProject": "Siguiente proyecto",
   "desktop.menu.minimize": "Minimizar",
   "desktop.menu.maximize": "Maximizar",
-  "desktop.menu.documentation": "Documentación de OpenCode",
+  "desktop.menu.documentation": "Documentación de JoCode",
   "desktop.menu.supportForum": "Foro de asistencia",
   "desktop.menu.shareFeedback": "Enviar comentarios",
   "desktop.menu.reportBug": "Informar de un error",
-  "desktop.menu.ariaLabel": "Menú de OpenCode",
+  "desktop.menu.ariaLabel": "Menú de JoCode",
   "app.menu.documentation": "Documentación de JoCode",
   "app.menu.ariaLabel": "Menú de JoCode",
 
@@ -264,9 +264,9 @@ export const dict = {
   "desktop.recovery.action.exportLogs": "Exportar registros",
   "desktop.recovery.action.keepWaiting": "Seguir esperando",
   "desktop.recovery.action.quit": "Salir",
-  "desktop.recovery.loadFailed": "No se pudo cargar OpenCode",
-  "desktop.recovery.terminated": "La ventana de OpenCode se cerró de forma inesperada",
-  "desktop.recovery.unresponsive": "OpenCode no responde",
+  "desktop.recovery.loadFailed": "No se pudo cargar JoCode",
+  "desktop.recovery.terminated": "La ventana de JoCode se cerró de forma inesperada",
+  "desktop.recovery.unresponsive": "JoCode no responde",
   "desktop.recovery.unresponsive.detail":
     "Puedes volver a iniciar la aplicación, abrir los registros o seguir esperando.",
   "desktop.recovery.loadFailed.detail": "Ventana: {{window}}\nURL: {{url}}\nError: {{code}} {{description}}",
@@ -1153,7 +1153,7 @@ export const dict = {
     "Pega el enlace de emparejamiento completo de opencode pair o de Ajustes → Emparejamiento en el equipo del servidor.",
   "server.connect.password.prompt": "¿No tienes enlace de emparejamiento?",
   "server.connect.password.use": "Usar contraseña",
-  "server.connect.password.hint": "Para verla, ejecuta opencode service get password en el equipo del servidor.",
+  "server.connect.password.hint": "Para verla, ejecuta jocode service get password en el equipo del servidor.",
   "server.connect.link.prompt": "¿Tienes un enlace de emparejamiento?",
   "server.connect.link.use": "Usar enlace de emparejamiento",
   "server.connect.pair.link":

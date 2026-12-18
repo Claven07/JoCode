@@ -3,7 +3,7 @@ import en from "./en"
 type Keys = keyof typeof en
 
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "JoCode",
   "desktop.menu.file": "ཡིག༌སྣོད",
   "desktop.menu.edit": "ཞུན༌དག",
   "desktop.menu.view": "བསམ༌འཆར",
@@ -43,11 +43,11 @@ export const dict = {
   "desktop.menu.nextProject": "ལས་གཞི་རྗེས་མ།",
   "desktop.menu.minimize": "ཉུང་ཉུང་བཟོ།",
   "desktop.menu.maximize": "ཆེར་བསྐྱེད་འབད།",
-  "desktop.menu.documentation": "OpenCode ཡིག་ཆ།",
+  "desktop.menu.documentation": "JoCode ཡིག་ཆ།",
   "desktop.menu.supportForum": "རྒྱབ་སྐྱོར་གླེང་སྟེགས།",
   "desktop.menu.shareFeedback": "བསམ་འཆར་བརྗེ་རེས།",
   "desktop.menu.reportBug": "རྐྱེན་ཅིག་སྙན་ཞུ་འབད།",
-  "desktop.menu.ariaLabel": "OpenCode དཀར་ཆག།",
+  "desktop.menu.ariaLabel": "JoCode དཀར་ཆག།",
   "app.menu.documentation": "JoCode ཡིག་ཆ།",
   "app.menu.ariaLabel": "JoCode དཀར་ཆག།",
   "desktop.cli.installed.title": "CLI གཞི་བཙུགས་འབད་ཡོདཔ།",
@@ -59,9 +59,9 @@ export const dict = {
   "desktop.recovery.action.exportLogs": "ཕྱིར་འདྲེན་དྲན་དེབ་ཚུ།",
   "desktop.recovery.action.keepWaiting": "བསྒུག་སྡོད།",
   "desktop.recovery.action.quit": "བཞག༌ནི",
-  "desktop.recovery.loadFailed": "OpenCode མངོན་གསལ་འབད་ནི་ལུ་འཐུས་ཤོར་བྱུང་ཡོདཔ།",
-  "desktop.recovery.terminated": "OpenCode སྒོ་སྒྲིག་འདི་ རེ་བ་མེད་པར་ མཇུག་བསྡུ་ཡོདཔ།",
-  "desktop.recovery.unresponsive": "OpenCodeགིས་ ལན་གསལ་འབད་མི་བཏུབ།",
+  "desktop.recovery.loadFailed": "JoCode མངོན་གསལ་འབད་ནི་ལུ་འཐུས་ཤོར་བྱུང་ཡོདཔ།",
+  "desktop.recovery.terminated": "JoCode སྒོ་སྒྲིག་འདི་ རེ་བ་མེད་པར་ མཇུག་བསྡུ་ཡོདཔ།",
+  "desktop.recovery.unresponsive": "JoCodeགིས་ ལན་གསལ་འབད་མི་བཏུབ།",
   "desktop.recovery.unresponsive.detail":
     "ཁྱོད་ཀྱིས་གློག་རིམ་འདི་ལོག་སྟེ་འགོ་བཙུགས་ཚུགས། དྲན་ཐོ་ཚུ་ཁ་ཕྱེ་ཚུགས། ཡང་ན་བསྒུག་སྡོད་ཚུགས།",
   "desktop.recovery.loadFailed.detail": "སྒོ་སྒྲིག་: {{window}}\nURL: {{url}}\nའཛོལ་བ་: {{code}} {{description}}",
@@ -728,7 +728,7 @@ export const dict = {
   "server.connect.address.invalid": "ནུས་ཅན་ HTTP ཡང་ན་ HTTPS སར་བར་ཁ་བྱང་ཅིག་བཙུགས།",
   "server.connect.failed": "མཐུད་མ་ཚུགས། སར་བར་ཁ་བྱང་དང་ཆོག་ཡིག་ཞིབ་དཔྱད་འབད་ཞིནམ་ལས་ ལོག་སྟེ་འབད་རྩོལ་བསྐྱེད།",
   "server.connect.scan": "QR གསང་གྲངས་པར་བཤུས་",
-  "server.connect.scan.description": "ཁྱོད་རའི་པར་ཆས་འདི་ opencode pair གིས་སྟོན་མི་ QR གསང་ཡིག་ལུ་སྟོན་དགོ།",
+  "server.connect.scan.description": "ཁྱོད་རའི་པར་ཆས་འདི་ jocode pair གིས་སྟོན་མི་ QR གསང་ཡིག་ལུ་སྟོན་དགོ།",
   "server.connect.scan.invalid":
     "འདི་ OpenCode ཆ་སྒྲིག་ཨང་རྟགས་ཅིག་མེན། opencode pair གིས་སྟོན་ཡོད་པའི་ཨང་རྟགས་འདི་པར་བཤུས་འབད།",
   "server.connect.camera": "པར་ཆས་ཆ་སྒྲིག་འབད་དོ།",
@@ -1085,7 +1085,7 @@ export const dict = {
     "opencode pair ལས་ ཡང་ན་ སར་བར་གྱི་གློག་རིག་གུ་ Settings → Pairing ལས་ ཆ་སྒྲིག་འབྲེལ་མཐུད་ཆ་ཚང་འདི་སྦྱར།",
   "server.connect.password.prompt": "ཆ་སྒྲིག་འབྲེལ་མཐུད་མེད་ག?",
   "server.connect.password.use": "ཆོག་ཡིག་ལག་ལེན་འཐབ།",
-  "server.connect.password.hint": "དེ་བལྟ་ནིའི་དོན་ལུ་ སར་བར་གྱི་གློག་རིག་གུ་ opencode service get password གཡོག་བཀོལ།",
+  "server.connect.password.hint": "དེ་བལྟ་ནིའི་དོན་ལུ་ སར་བར་གྱི་གློག་རིག་གུ་ jocode service get password གཡོག་བཀོལ།",
   "server.connect.link.prompt": "ཆ་སྒྲིག་འབྲེལ་མཐུད་ཡོད་ག?",
   "server.connect.link.use": "ཆ་སྒྲིག་འབྲེལ་མཐུད་ལག་ལེན་འཐབ།",
   "server.connect.pair.link":

@@ -1,5 +1,5 @@
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "JoCode",
   "desktop.menu.file": "فائل",
   "desktop.menu.edit": "ترمیم",
   "desktop.menu.view": "دیکھیں",
@@ -38,11 +38,11 @@ export const dict = {
   "desktop.menu.nextProject": "اگلا پروجیکٹ",
   "desktop.menu.minimize": "چھوٹا کریں",
   "desktop.menu.maximize": "بڑا کریں",
-  "desktop.menu.documentation": "OpenCode دستاویزات",
+  "desktop.menu.documentation": "JoCode دستاویزات",
   "desktop.menu.supportForum": "معاونتی فورم",
   "desktop.menu.shareFeedback": "رائے کا اشتراک کریں",
   "desktop.menu.reportBug": "خرابی کی اطلاع دیں",
-  "desktop.menu.ariaLabel": "OpenCode مینو",
+  "desktop.menu.ariaLabel": "JoCode مینو",
   "app.menu.documentation": "JoCode دستاویزات",
   "app.menu.ariaLabel": "JoCode مینو",
 
@@ -50,9 +50,9 @@ export const dict = {
   "desktop.recovery.action.exportLogs": "لاگز برآمد کریں",
   "desktop.recovery.action.keepWaiting": "انتظار جاری رکھیں",
   "desktop.recovery.action.quit": "بند کریں",
-  "desktop.recovery.loadFailed": "OpenCode لوڈ نہیں ہو سکا",
-  "desktop.recovery.terminated": "OpenCode ونڈو غیر متوقع طور پر بند ہو گئی",
-  "desktop.recovery.unresponsive": "OpenCode جواب نہیں دے رہا",
+  "desktop.recovery.loadFailed": "JoCode لوڈ نہیں ہو سکا",
+  "desktop.recovery.terminated": "JoCode ونڈو غیر متوقع طور پر بند ہو گئی",
+  "desktop.recovery.unresponsive": "JoCode جواب نہیں دے رہا",
   "desktop.recovery.unresponsive.detail":
     "آپ ایپ کو دوبارہ چلا سکتے ہیں، لاگز کھول سکتے ہیں یا انتظار جاری رکھ سکتے ہیں۔",
   "desktop.recovery.loadFailed.detail":
@@ -1079,7 +1079,7 @@ export const dict = {
     "opencode pair سے، یا سرور والے کمپیوٹر پر ترتیبات ← Pairing سے، جوڑنے کا مکمل لنک چسپاں کریں۔",
   "server.connect.password.prompt": "جوڑنے کا لنک نہیں ہے؟",
   "server.connect.password.use": "پاس ورڈ استعمال کریں",
-  "server.connect.password.hint": "اسے دیکھنے کے لیے سرور والے کمپیوٹر پر opencode service get password چلائیں۔",
+  "server.connect.password.hint": "اسے دیکھنے کے لیے سرور والے کمپیوٹر پر jocode service get password چلائیں۔",
   "server.connect.link.prompt": "جوڑنے کا لنک موجود ہے؟",
   "server.connect.link.use": "جوڑنے کا لنک استعمال کریں",
   "server.connect.pair.link": "جوڑنے کا لنک اور QR کوڈ حاصل کرنے کے لیے سرور والے کمپیوٹر پر یہ کمانڈ چلائیں۔",
