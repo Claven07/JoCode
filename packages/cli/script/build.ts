@@ -26,7 +26,8 @@ import {
 
 const dir = path.resolve(import.meta.dirname, "..")
 const repoRoot = path.resolve(dir, "../..")
-const binary = "opencode"
+const binary = "jocode"
+const legacyBinary = "opencode"
 const outdir = path.resolve(
   dir,
   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
@@ -39,7 +40,7 @@ await rm(outdir, { recursive: true, force: true })
 const singleFlag = process.argv.includes("--single")
 const baselineFlag = process.argv.includes("--baseline")
 const targetArg = process.argv.find((arg) => arg.startsWith("--target="))?.slice("--target=".length)
-const requestedTarget = targetArg ?? process.env.OPENCODE_TARGET
+const requestedTarget = targetArg ?? process.env.JOCODE_TARGET ?? process.env.OPENCODE_TARGET
 const skipInstall = process.argv.includes("--skip-install")
 const skipWebUi = process.argv.includes("--skip-web-ui")
 // For builds without network access that put their own rg on PATH, such as Nix.
@@ -76,6 +77,7 @@ const targets =
         return (
           requestedTarget === slug ||
           requestedTarget === `${binary}-${slug}` ||
+          requestedTarget === `${legacyBinary}-${slug}` ||
           requestedTarget === `${targetBinaryName(item.os)}-${slug}`
         )
       })
