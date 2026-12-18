@@ -16,8 +16,16 @@ import { resolveOpencodePty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
+import {
+  platformTarget,
+  resolveCatalogSpec,
+  stageWindowsArtifact,
+  targetBinaryFile,
+  targetBinaryName,
+} from "./windows-dist"
 
 const dir = path.resolve(import.meta.dirname, "..")
+const repoRoot = path.resolve(dir, "../..")
 const binary = "opencode"
 const outdir = path.resolve(
   dir,
@@ -30,7 +38,8 @@ await rm(outdir, { recursive: true, force: true })
 
 const singleFlag = process.argv.includes("--single")
 const baselineFlag = process.argv.includes("--baseline")
-const requestedTarget = process.env.OPENCODE_TARGET
+const targetArg = process.argv.find((arg) => arg.startsWith("--target="))?.slice("--target=".length)
+const requestedTarget = targetArg ?? process.env.OPENCODE_TARGET
 const skipInstall = process.argv.includes("--skip-install")
 const skipWebUi = process.argv.includes("--skip-web-ui")
 // For builds without network access that put their own rg on PATH, such as Nix.
@@ -62,7 +71,14 @@ const allTargets: {
 
 const targets =
   requestedTarget !== undefined
-    ? allTargets.filter((item) => targetName(item) === `${binary}-${requestedTarget}`)
+    ? allTargets.filter((item) => {
+        const slug = platformTarget(item)
+        return (
+          requestedTarget === slug ||
+          requestedTarget === `${binary}-${slug}` ||
+          requestedTarget === `${targetBinaryName(item.os)}-${slug}`
+        )
+      })
     : singleFlag
       ? allTargets.filter((item) => {
           if (item.os !== process.platform || item.arch !== process.arch) return false
@@ -72,9 +88,15 @@ const targets =
       : allTargets
 if (!targets.length) throw new Error(`Unknown build target: ${requestedTarget}`)
 
-// Bun 1.4.4 skips native packages for the other libc by default, but the musl targets need them.
-if (!skipInstall)
-  await $`bun install --os="*" --cpu="*" --libc="*" @opentui/core@${pkg.dependencies["@opentui/core"]} @opencode/pty@${pkg.dependencies["@opencode/pty"]}`
+// Bun 1.4.4 skips native packages for the other libc by default, but cross-OS or musl targets need them.
+const needsCrossInstall = targets.some((item) => item.os !== process.platform || item.arch !== process.arch || item.abi)
+if (!skipInstall && needsCrossInstall) {
+  const rootManifest = await Bun.file(path.join(repoRoot, "package.json")).json()
+  const catalog = rootManifest?.workspaces?.catalog as Readonly<Record<string, string>> | undefined
+  const opentuiSpec = resolveCatalogSpec("@opentui/core", pkg.dependencies["@opentui/core"], catalog)
+  const ptySpec = resolveCatalogSpec("@opencode/pty", pkg.dependencies["@opencode/pty"], catalog)
+  await $`bun install --os="*" --cpu="*" --libc="*" ${opentuiSpec} ${ptySpec}`
+}
 const appArchive = path.join(dir, ".cache", "bun-app-archive.bin")
 await Bun.write(appArchive, await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi }))
 const appAssetsPlugin: BunPlugin = {
@@ -196,10 +218,12 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       }))
     },
   }
-  const target = targetName(item)
-  const name = target.replace(binary, "cli")
+  const slug = platformTarget(item)
+  const name = `cli-${slug}`
+  const outputBinary = targetBinaryName(item.os)
+  const outputFile = targetBinaryFile(item.os)
   const executablePath = await compileExecutable(item)
-  console.log(`building ${name}`)
+  console.log(`building ${name} (${outputFile})`)
   const result = await Bun.build({
     entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
     tsconfig: "./tsconfig.json",
@@ -215,7 +239,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       simulationGraphPlugin,
       modelsSnapshot,
     ],
-    external: ["node-gyp"],
+    external: ["node-gyp", "@anthropic-ai/claude-agent-sdk"],
     format: "esm",
     minify: true,
     bytecode: true,
@@ -226,12 +250,12 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       autoloadDotenv: false,
       autoloadTsconfig: true,
       autoloadPackageJson: true,
-      target: target.replace(binary, "bun") as Bun.Build.CompileTarget,
+      target: `bun-${slug}` as Bun.Build.CompileTarget,
       ...(executablePath ? { executablePath } : {}),
-      outfile: path.join(outdir, name, "bin", binary),
+      outfile: path.join(outdir, name, "bin", outputBinary),
       execArgv: [
         "--smol",
-        `--user-agent=opencode/${Script.channel}/${Script.version}/cli`,
+        `--user-agent=${outputBinary}/${Script.channel}/${Script.version}/cli`,
         "--use-system-ca",
         "--no-warnings",
         "--",
@@ -240,7 +264,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     },
     define: {
       OPENCODE_VERSION: `'${Script.version}'`,
-      OPENCODE_CLI_NAME: "'opencode'",
+      OPENCODE_CLI_NAME: JSON.stringify(outputBinary),
       OPENCODE_CHANNEL: `'${Script.channel}'`,
       OPENCODE_ARTIFACT: `'cli'`,
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
@@ -256,7 +280,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     process.exit(1)
   }
   verifySimulationGraph(simulationInputs)
-  await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
+  const compiledBinaryPath = path.join(outdir, name, "bin", outputFile)
+  await NativeArch.verify(compiledBinaryPath, item.arch)
 
   await Bun.write(
     path.join(outdir, name, "package.json"),
@@ -274,6 +299,19 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     ),
   )
   await verifyArtifact(path.join(outdir, name))
+  if (item.os === "win32") {
+    const distDir = path.join(outdir, slug)
+    await stageWindowsArtifact({
+      repoRoot,
+      binaryPath: compiledBinaryPath,
+      distDir,
+      arch: item.arch,
+      version: Script.version,
+      channel: Script.channel,
+    })
+    await verifyArtifact(distDir)
+    console.log(`staged standalone Windows artifact at ${distDir}`)
+  }
 }
 
 async function compileExecutable(item: (typeof allTargets)[number]) {
@@ -363,16 +401,4 @@ function compileReleaseAssets(release: string) {
     })
   releaseAssets.set(release, pending)
   return pending
-}
-
-function targetName(item: (typeof allTargets)[number]) {
-  return [
-    binary,
-    item.os === "win32" ? "windows" : item.os,
-    item.arch,
-    item.avx2 === false ? "baseline" : undefined,
-    item.abi,
-  ]
-    .filter(Boolean)
-    .join("-")
 }

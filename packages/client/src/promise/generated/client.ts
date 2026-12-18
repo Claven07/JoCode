@@ -2228,7 +2228,7 @@ export function make(options: ClientOptions) {
             {
               method: "PATCH",
               path: `/api/experimental/config`,
-              body: { shell: input?.["shell"], agents: input?.["agents"] },
+              body: { shell: input?.["shell"], model: input?.["model"], agents: input?.["agents"] },
               successStatus: 204,
               declaredStatuses: [400, 401, 404],
               empty: true,
@@ -2335,7 +2335,7 @@ export function make(options: ClientOptions) {
               method: "POST",
               path: `/api/integration/${encodeURIComponent(input.integrationID)}/connect/key`,
               query: { location: input["location"] },
-              body: { key: input["key"], answer: input["answer"], label: input["label"] },
+              body: { key: input["key"], answer: input["answer"], label: input["label"], validate: input["validate"] },
               successStatus: 204,
               declaredStatuses: [400, 401, 404],
               empty: true,

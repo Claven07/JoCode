@@ -16,6 +16,8 @@ export type DialogPromptAction = {
   onTrigger: (prompt: { setValue: (value: string) => void }) => void
 }
 
+const MASK_CHAR = "•"
+
 export type DialogPromptProps = {
   title: string
   size?: DialogSize
@@ -24,6 +26,7 @@ export type DialogPromptProps = {
   description?: () => JSX.Element
   placeholder?: string
   value?: string
+  masked?: boolean
   busy?: boolean
   busyText?: string
   actions?: DialogPromptAction[]
@@ -38,22 +41,92 @@ export function DialogPrompt(props: DialogPromptProps) {
   const cursorStyle = useCursorStyle()
   const newDesigns = useNewDesigns()
   const [textareaTarget, setTextareaTarget] = createSignal<TextareaRenderable>()
+  const [revealed, setRevealed] = createSignal(false)
+  let secretValue = props.value ?? ""
+  let syncingMask = false
   let textarea: TextareaRenderable
+
+  function currentValue() {
+    if (props.masked && !revealed()) return secretValue
+    return textarea.plainText
+  }
+
+  function applyMaskText(text: string, cursor: number) {
+    if (!textarea || textarea.isDestroyed) return
+    syncingMask = true
+    try {
+      textarea.setText(text)
+      textarea.cursorOffset = Math.max(0, Math.min(text.length, cursor))
+    } finally {
+      syncingMask = false
+    }
+  }
+
+  function handleContentChange() {
+    if (!props.masked || revealed() || syncingMask || !textarea || textarea.isDestroyed) return
+    const displayed = textarea.plainText
+    const expected = MASK_CHAR.repeat(secretValue.length)
+    if (displayed === expected) return
+
+    const prevLen = secretValue.length
+    if (displayed === MASK_CHAR.repeat(displayed.length) && displayed.length < prevLen) {
+      const deleted = prevLen - displayed.length
+      const start = Math.max(0, Math.min(prevLen - deleted, textarea.cursorOffset))
+      secretValue = secretValue.slice(0, start) + secretValue.slice(start + deleted)
+      return
+    }
+
+    const minLen = Math.min(displayed.length, prevLen)
+    let prefix = 0
+    while (prefix < minLen && displayed[prefix] === MASK_CHAR) prefix++
+    let suffix = 0
+    while (suffix < minLen - prefix && displayed[displayed.length - 1 - suffix] === MASK_CHAR) suffix++
+    const inserted = displayed.slice(prefix, displayed.length - suffix)
+    secretValue = secretValue.slice(0, prefix) + inserted + secretValue.slice(prevLen - suffix)
+    applyMaskText(MASK_CHAR.repeat(secretValue.length), prefix + inserted.length)
+  }
+
+  function toggleReveal() {
+    if (!props.masked || !textarea || textarea.isDestroyed) return
+    const cursor = textarea.cursorOffset
+    if (revealed()) {
+      secretValue = textarea.plainText
+      setRevealed(false)
+      applyMaskText(MASK_CHAR.repeat(secretValue.length), cursor)
+      return
+    }
+    setRevealed(true)
+    applyMaskText(secretValue, cursor)
+  }
 
   function confirm() {
     if (props.busy) return
-    props.onConfirm?.(textarea.plainText)
+    props.onConfirm?.(currentValue())
   }
 
   const handle = {
     setValue(value: string) {
-      textarea.setText(value)
+      secretValue = value
+      textarea.setText(props.masked && !revealed() ? MASK_CHAR.repeat(value.length) : value)
       textarea.gotoLineEnd()
     },
   }
 
+  const allActions = () => [
+    ...(props.actions ?? []),
+    ...(props.masked
+      ? [
+          {
+            title: revealed() ? "hide key" : "show key",
+            command: "dialog.prompt.toggle_mask",
+            onTrigger: toggleReveal,
+          } satisfies DialogPromptAction,
+        ]
+      : []),
+  ]
+
   const extraActions = () =>
-    (props.actions ?? []).map((action) => ({
+    allActions().map((action) => ({
       title: action.title,
       command: action.command,
       disabled: props.busy,
@@ -73,7 +146,7 @@ export function DialogPrompt(props: DialogPromptProps) {
         group: "Dialog",
         run: confirm,
       },
-      ...(props.actions ?? []).map((action) => ({
+      ...allActions().map((action) => ({
         id: action.command,
         title: action.commandTitle ?? action.title,
         group: "Dialog",
@@ -163,7 +236,8 @@ export function DialogPrompt(props: DialogPromptProps) {
             textarea = val
             setTextareaTarget(val)
           }}
-          initialValue={props.value}
+          initialValue={props.masked && !revealed() ? MASK_CHAR.repeat((props.value ?? "").length) : props.value}
+          onContentChange={handleContentChange}
           placeholder={props.placeholder ?? "Enter text"}
           placeholderColor={theme.text.muted}
           textColor={props.busy ? theme.text.formfield.disabled : theme.text.formfield.base}

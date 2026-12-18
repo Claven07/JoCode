@@ -55,7 +55,9 @@ export type ProviderTypedSignIn = Extract<ProviderSignIn, { kind: "key" | "code"
 /** A sign-in that finishes outside the dialog while the dialog polls the server. */
 export type ProviderPolledSignIn = Extract<ProviderSignIn, { kind: "browser" | "command" }>
 
-export type ProviderEntryError = { readonly type: "required" } | { readonly type: "rejected"; readonly message: string }
+export type ProviderEntryError =
+  | { readonly type: "required" }
+  | { readonly type: "rejected"; readonly message: string; readonly canSkipVerification?: boolean }
 
 /** The pasted redirect URL of a browser sign-in. The browser's own callback still completes the sign-in meanwhile. */
 export type ProviderPaste =
@@ -87,8 +89,13 @@ export type ProviderConnectState =
       readonly status: "entering"
       readonly signIn: ProviderTypedSignIn
       readonly error?: ProviderEntryError
+      readonly lastValue?: string
     })
-  | (Selection & { readonly status: "submitting"; readonly signIn: ProviderTypedSignIn })
+  | (Selection & {
+      readonly status: "submitting"
+      readonly signIn: ProviderTypedSignIn
+      readonly value: string
+    })
   | (Selection & { readonly status: "waiting"; readonly signIn: ProviderPolledSignIn })
   | (Selection & { readonly status: "refreshing"; readonly signIn: ProviderSignIn })
   | (Selection & { readonly status: "connected"; readonly signIn: ProviderSignIn })
@@ -119,7 +126,7 @@ export type ProviderConnectEvent =
       readonly browser: number
       readonly opened: boolean
     }
-  | { readonly type: "entry.submitted"; readonly value: string }
+  | { readonly type: "entry.submitted"; readonly value: string; readonly validate?: boolean }
   | { readonly type: "paste.changed"; readonly value: string }
   | { readonly type: "paste.toggled"; readonly open: boolean }
   | { readonly type: "paste.submitted" }
@@ -134,7 +141,12 @@ export type ProviderConnectEvent =
   | { readonly type: "browser.opened"; readonly attemptID: string; readonly opened: boolean }
   | { readonly type: "polled"; readonly attempt: number; readonly outcome: ProviderPollOutcome }
   | { readonly type: "submit.succeeded"; readonly attempt: number }
-  | { readonly type: "submit.failed"; readonly attempt: number; readonly error: string }
+  | {
+      readonly type: "submit.failed"
+      readonly attempt: number
+      readonly error: string
+      readonly canSkipVerification?: boolean
+    }
   | { readonly type: "refresh.succeeded"; readonly attempt: number }
   | { readonly type: "refresh.failed"; readonly attempt: number; readonly error: string }
   | { readonly type: "retry" }
@@ -167,6 +179,7 @@ export type ProviderConnectEffect =
       readonly signIn: ProviderTypedSignIn
       readonly value: string
       readonly answer?: FormAnswer
+      readonly validate?: boolean
     }
   | {
       readonly type: "paste"
@@ -277,8 +290,17 @@ export function transitionProviderConnect(
     const attempt = state.attempt + 1
 
     return {
-      state: { ...selection(state, attempt), status: "submitting", signIn: state.signIn },
-      effects: [{ type: "submit", attempt, signIn: state.signIn, value: event.value, answer: state.answer }],
+      state: { ...selection(state, attempt), status: "submitting", signIn: state.signIn, value: event.value },
+      effects: [
+        {
+          type: "submit",
+          attempt,
+          signIn: state.signIn,
+          value: event.value,
+          answer: state.answer,
+          ...(event.validate !== undefined ? { validate: event.validate } : {}),
+        },
+      ],
     }
   }
 
@@ -291,7 +313,12 @@ export function transitionProviderConnect(
       ...selection(state, state.attempt),
       status: "entering",
       signIn: state.signIn,
-      error: { type: "rejected", message: event.error },
+      lastValue: state.value,
+      error: {
+        type: "rejected",
+        message: event.error,
+        ...(event.canSkipVerification ? { canSkipVerification: true } : {}),
+      },
     })
   }
 
@@ -355,6 +382,12 @@ export function selectProviderConnectView(state: ProviderConnectState) {
     commandOutput: signIn?.kind === "command" ? signIn.output : "",
     form: state.status === "form" ? selectProviderFormView(state.form) : undefined,
     entryError: state.status === "entering" ? state.error : undefined,
+    lastEntryValue: state.status === "entering" ? state.lastValue : undefined,
+    canSkipVerification:
+      state.status === "entering" &&
+      state.signIn.kind === "key" &&
+      state.error?.type === "rejected" &&
+      !!state.error.canSkipVerification,
     paste:
       state.status === "waiting" && signIn?.kind === "browser" && signIn.paste ? pasteView(signIn.paste) : undefined,
     // A typed secret is sent and the catalogs are refreshing: the form takes no second submit.

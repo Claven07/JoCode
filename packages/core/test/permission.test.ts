@@ -1493,4 +1493,20 @@ describe("shell scanner permission impact", () => {
       yield* service.reply({ requestID: asked.id, reply: "once" })
     }),
   )
+
+  it.effect("does not cascade reject across unrelated standalone asks without source messageID", () =>
+    Effect.gen(function* () {
+      yield* setup()
+      const service = yield* Permission.Service
+      const first = yield* service.ask(
+        assertion({ id: Permission.ID.create("per_standalone_1"), action: "shell", resources: ["echo 1"] }),
+      )
+      const second = yield* service.ask(
+        assertion({ id: Permission.ID.create("per_standalone_2"), action: "shell", resources: ["echo 2"] }),
+      )
+      yield* service.reply({ requestID: first.id, reply: "reject" })
+      expect((yield* service.list()).map((request) => request.id)).toEqual([second.id])
+      yield* service.reply({ requestID: second.id, reply: "once" })
+    }),
+  )
 })

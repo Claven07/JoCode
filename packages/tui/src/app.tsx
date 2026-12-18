@@ -199,6 +199,7 @@ export type TuiInput = {
     }
   }
   args: Args
+  directory?: string
   config: Config.Interface
   updater?: UpdateSource
   packages: PackageSource
@@ -226,13 +227,14 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
     headers,
     fetch: noTimeoutFetch,
   }
+  const cwd = input.directory ?? process.cwd()
   const api = OpenCode.make(options)
-  const location = yield* Effect.tryPromise(() => api.file.list({ location: { directory: process.cwd() } })).pipe(
+  const location = yield* Effect.tryPromise(() => api.file.list({ location: { directory: cwd } })).pipe(
     Effect.map((response) => response.location),
     Effect.catch((cause) => (input.server.local ? Effect.fail(cause) : Effect.tryPromise(() => api.location.get()))),
   )
   const directory = location.directory
-  const pluginDirectories = yield* Effect.promise(() => localPluginDirectories(process.cwd(), global.config))
+  const pluginDirectories = yield* Effect.promise(() => localPluginDirectories(cwd, global.config))
   const handoff = input.terminalHandoff ? yield* Effect.promise(input.terminalHandoff) : undefined
   const managed = input.server.service
   const service = managed
@@ -346,7 +348,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                     >
                       <TuiPathsProvider
                         value={{
-                          cwd: process.cwd(),
+                          cwd,
                           home: global.home,
                           state: global.state,
                           worktree: global.data + "/worktree",
@@ -721,7 +723,10 @@ function App() {
       })
       .then((response) => {
         const match = response.data[0]?.id
-        if (!match) return
+        if (!match) {
+          route.navigate({ type: "home", prompt: startupPrompt })
+          return
+        }
         if (!args.fork) {
           route.navigate({ type: "session", sessionID: match, prompt: startupPrompt })
           return
@@ -729,9 +734,15 @@ function App() {
         void client.api.session
           .fork({ sessionID: match })
           .then((result) => route.navigate({ type: "session", sessionID: result.id, prompt: startupPrompt }))
-          .catch(toast.error)
+          .catch((error) => {
+            toast.error(error)
+            route.navigate({ type: "home" })
+          })
       })
-      .catch(toast.error)
+      .catch((error) => {
+        toast.error(error)
+        route.navigate({ type: "home" })
+      })
   })
 
   // Handle --session with --fork once.
@@ -1485,7 +1496,15 @@ function App() {
                   <Home />
                 </Match>
                 <Match when={route.data.type === "session"}>
-                  <Show when={route.data.type === "session" ? route.data.sessionID : undefined} keyed>
+                  <Show
+                    when={
+                      route.data.type === "session" &&
+                      (!args.continue || args.sessionID || route.data.sessionID !== "dummy")
+                        ? route.data.sessionID
+                        : undefined
+                    }
+                    keyed
+                  >
                     {(sessionID) => (
                       <SessionFrame
                         sessionID={sessionID}

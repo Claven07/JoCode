@@ -109,13 +109,24 @@ export function ScriptTool(props: ToolProps) {
   const dialog = useDialog()
   const pending = () => props.status === "streaming" || props.status === "running"
   const code = createMemo(() => (toolInput(props.input).code ?? "").trimEnd())
-  const error = createMemo(() => formatExecuteError(props.status, props.metadata, props.error, props.output, i18n))
+  const error = createMemo(() =>
+    props.stopped ? undefined : formatExecuteError(props.status, props.metadata, props.error, props.output, i18n),
+  )
   const output = createMemo(() => formatExecuteOutput(props.status, props.metadata, props.output))
-  const summary = createMemo(() => scriptSummary(props.metadata, props.status, i18n))
+  const summary = createMemo(() =>
+    scriptSummary(props.metadata, props.stopped ? "completed" : props.status, i18n),
+  )
   const viewable = () => props.status !== "streaming" && !!code()
 
   const openDetails = () =>
-    dialog.show(() => <ExecuteDetails code={code()} output={output()} error={error()} status={props.status} />)
+    dialog.show(() => (
+      <ExecuteDetails
+        code={code()}
+        output={output()}
+        error={error()}
+        status={props.stopped ? "completed" : props.status}
+      />
+    ))
 
   return (
     <div data-component="script-tool-row">
@@ -132,7 +143,10 @@ export function ScriptTool(props: ToolProps) {
                 <TextShimmer text={i18n.t("ui.timeline.script.title")} active={pending()} />
               </span>
               <Show when={summary()}>{(text) => <span data-slot="basic-tool-tool-subtitle">{text()}</span>}</Show>
-              <Show when={error()}>
+              <Show when={props.stopped}>
+                <Badge variant="neutral">{i18n.t("ui.timeline.shell.stopped")}</Badge>
+              </Show>
+              <Show when={!props.stopped && error()}>
                 <Badge variant="danger">{i18n.t("ui.toolErrorCard.failed")}</Badge>
               </Show>
             </div>

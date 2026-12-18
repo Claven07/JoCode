@@ -511,3 +511,36 @@ test("Back while the form opens the browser ignores the late result", () => {
     transitionProviderConnect(back.state, { type: "form.browser.opened", attempt: 1, browser: 1, opened: true }).state,
   ).toBe(back.state)
 })
+
+test("offers save-without-verifying only on transient errors and forwards validate=false", () => {
+  const sent = submittingKey()
+  const authFailed = transitionProviderConnect(sent.state, {
+    type: "submit.failed",
+    attempt: sent.attempt,
+    error: "Invalid key",
+    canSkipVerification: false,
+  })
+  expect(selectProviderConnectView(authFailed.state)).toMatchObject({
+    canSkipVerification: false,
+    lastEntryValue: "sk-1",
+  })
+
+  const sent2 = transitionProviderConnect(authFailed.state, { type: "entry.submitted", value: "sk-2" })
+  const networkFailed = transitionProviderConnect(sent2.state, {
+    type: "submit.failed",
+    attempt: sent.attempt + 1,
+    error: "ENOTFOUND",
+    canSkipVerification: true,
+  })
+  expect(selectProviderConnectView(networkFailed.state)).toMatchObject({
+    canSkipVerification: true,
+    lastEntryValue: "sk-2",
+  })
+
+  const skipped = transitionProviderConnect(networkFailed.state, {
+    type: "entry.submitted",
+    value: "sk-2",
+    validate: false,
+  })
+  expect(skipped.effects).toMatchObject([{ type: "submit", value: "sk-2", validate: false }])
+})

@@ -122,6 +122,7 @@ export class Info extends Schema.Class<Info>("Config.Info")({
 
 export const Patch = Schema.Struct({
   shell: Schema.NullOr(Schema.String).pipe(optional),
+  model: Schema.NullOr(ConfigModel.Short).pipe(optional),
   agents: Schema.Struct({
     title: Schema.Struct({
       model: Schema.NullOr(ConfigModel.Short).pipe(optional),

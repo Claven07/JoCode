@@ -2,7 +2,7 @@ import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, createSignal, Match, Show, Switch } from "solid-js"
 import { contextUsage, formatContextUsage } from "../../util/session"
 import { useTerminalDimensions } from "@opentui/solid"
-import { TextAttributes } from "@opentui/core"
+import { TextAttributes, type BoxRenderable } from "@opentui/core"
 import { useInteractivity } from "../../context/interactivity"
 import { stringWidth } from "../../util/string-width"
 import { createGoal, GoalStatus } from "./goal"
@@ -20,6 +20,7 @@ export function PromptFooter(props: {
   showDetails: boolean
 }) {
   const dimensions = useTerminalDimensions()
+  const [containerWidth, setContainerWidth] = createSignal<number>()
   const [liveHovered, setLiveHovered] = createSignal(false)
   const counts = createMemo(() =>
     props.sessionID
@@ -49,11 +50,12 @@ export function PromptFooter(props: {
   // Prompt hints read as disabled while the session does not own input, e.g. while a side panel is focused.
   const interactive = useInteractivity()
   const shortcut = (id: string) => props.context.keymap.shortcuts(id)[0]
+  const availableWidth = () => containerWidth() ?? dimensions().width
   const layout = createMemo(() => {
     const command = shortcut("command.palette.show")
-    if (status().length === 0) return { usage: false, shortcuts: dimensions().width >= 44 }
+    if (status().length === 0) return { usage: false, shortcuts: availableWidth() >= 44 }
     return promptFooterLayout({
-      width: Math.max(0, dimensions().width - 8),
+      width: Math.max(0, availableWidth() - 8),
       usage: status(),
       shortcuts: command ? [`${command} commands`] : [],
     })
@@ -64,7 +66,15 @@ export function PromptFooter(props: {
       <Match when={props.mode === "normal"}>
         <Switch>
           <Match when={goal() || live().length > 0 || status().length > 0}>
-            <box flexDirection="row" flexShrink={props.showDetails && layout().usage ? 0 : 1} minWidth={0}>
+            <box
+              flexDirection="row"
+              flexShrink={props.showDetails && layout().usage ? 0 : 1}
+              minWidth={0}
+              onSizeChange={function (this: BoxRenderable) {
+                const parentWidth = this.parent?.width
+                if (parentWidth && parentWidth > 0) queueMicrotask(() => setContainerWidth(parentWidth))
+              }}
+            >
               <Show when={live().length > 0}>
                 <box
                   flexShrink={0}
@@ -126,7 +136,7 @@ export function PromptFooter(props: {
         <text fg={props.context.theme.text.base} flexShrink={0}>
           esc{" "}
           <span style={{ fg: props.context.theme.text.muted }}>
-            {dimensions().width < 44 ? "shell" : "exit shell mode"}
+            {availableWidth() < 44 ? "shell" : "exit shell mode"}
           </span>
         </text>
       </Match>

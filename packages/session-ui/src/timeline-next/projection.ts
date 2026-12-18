@@ -288,7 +288,7 @@ export function createNextTimelineProjection(input: {
  */
 export function workedDuration(user: SessionMessageUser | undefined, steps: readonly SessionMessageAssistant[]) {
   const start = user?.time.created ?? steps[0]?.time.created
-  const stopped = steps.find((step) => isInterruptedError(step.error))
+  const stopped = steps.findLast((step) => isInterruptedError(step.error))
 
   if (start === undefined || !stopped) return undefined
 
@@ -630,7 +630,7 @@ function turnRows(
     const settled = !live ? [] : thinking ? tail : tail.slice(0, -1)
     const refs = live ? visibleRefs.slice(0, visibleRefs.length - tail.length) : visibleRefs
 
-    const interruptedAt = messages.findIndex((message) => isInterruptedError(message.error))
+    const interruptedAt = messages.findLastIndex((message) => isInterruptedError(message.error))
     const before = interruptedAt < 0 ? refs : refs.filter((ref) => ref.messageIndex <= interruptedAt)
     const after = interruptedAt < 0 ? [] : refs.filter((ref) => ref.messageIndex > interruptedAt)
 

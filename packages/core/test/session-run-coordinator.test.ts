@@ -708,4 +708,25 @@ describe("SessionRunCoordinator", () => {
       expect(runs).toBe(limit)
     }),
   )
+
+  it.effect("does not invoke settled when interrupted before started executes", () =>
+    Effect.gen(function* () {
+      let startedCount = 0
+      let settledCount = 0
+      const coordinator = yield* SessionRunCoordinator.make<string, never, string>({
+        started: () => Effect.sync(() => void startedCount++),
+        drain: () => Effect.void,
+        settled: () => Effect.sync(() => void settledCount++),
+      })
+
+      yield* coordinator.wake("session")
+      // Interrupt synchronously before the forked fiber yields into `started`.
+      expect(yield* coordinator.interrupt("session", "user")).toBeTrue()
+      yield* coordinator.awaitIdle("session")
+
+      expect(startedCount).toBe(0)
+      expect(settledCount).toBe(0)
+      expect(yield* coordinator.isActive("session")).toBe(false)
+    }),
+  )
 })

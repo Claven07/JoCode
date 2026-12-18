@@ -26,6 +26,7 @@ import { IntegrationConnection } from "./integration/connection.js"
 import { AppProcess } from "@opencode/util/process"
 import { ChildProcess } from "effect/process"
 import { Form } from "./form.js"
+import { redactSecrets } from "@opencode/util/redact"
 
 export const ID = Integration.ID
 export type ID = Integration.ID
@@ -132,7 +133,7 @@ export class AuthorizationError extends Schema.TaggedError<AuthorizationError>()
 }) {
   override get message() {
     const cause = this.cause
-    if (cause instanceof Error && cause.message) return cause.message
+    if (cause instanceof Error && cause.message) return redactSecrets(cause.message)
     return "Authorization failed"
   }
 }
@@ -679,7 +680,8 @@ const layer = Layer.effect(
         const exitCode = yield* handle.exitCode
         if (exitCode !== 0) {
           const attempt = (yield* SynchronizedRef.get(commandAttempts)).get(attemptID)
-          return yield* Effect.fail(new Error(attempt?.message?.trim() || `Authentication command exited ${exitCode}`))
+          const detail = attempt?.message?.trim() ? redactSecrets(attempt.message.trim()) : ""
+          return yield* Effect.fail(new Error(detail || `Authentication command exited ${exitCode}`))
         }
         const credential = (yield* Fiber.join(stdout)).buffer.toString("utf8").trim()
         if (!credential) return yield* Effect.fail(new Error("Authentication command returned no credential"))
@@ -737,12 +739,14 @@ const layer = Layer.effect(
           const answer = input.answer ?? {}
           const invalid = answerError(method.form, answer, "Key")
           if (invalid) return yield* new AuthorizationError({ cause: new Error(invalid) })
+          const key = input.key.trim()
+          if (!key) return yield* new AuthorizationError({ cause: new Error("API key is required") })
           yield* createCredential({
             integrationID: input.integrationID,
             label: input.label,
             value: Credential.Key.make({
               type: "key",
-              key: input.key,
+              key,
               ...(Object.keys(answer).length > 0 ? { metadata: answer } : {}),
             }),
           })

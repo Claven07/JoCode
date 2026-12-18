@@ -1,4 +1,6 @@
 import { isRecord } from "./record"
+import { classifyProviderError, formatProviderSessionError } from "@opencode/util/provider-error"
+import { redactSecrets } from "@opencode/util/redact"
 
 type ConfigIssue = { message: string; path: string[] }
 
@@ -10,10 +12,10 @@ export function cliErrorMessage(input: unknown): string | undefined {
 
   if (tagged(input, "CliError")) {
     if (typeof input.exitCode === "number") process.exitCode = input.exitCode
-    return field(input, "message") ?? ""
+    return redactSecrets(field(input, "message") ?? "")
   }
   if (tagged(input, "AccountServiceError") || tagged(input, "AccountTransportError")) {
-    return field(input, "message") ?? ""
+    return redactSecrets(field(input, "message") ?? "")
   }
 
   const model = configData(input, "ProviderModelNotFoundError")
@@ -120,22 +122,67 @@ export function errorFormat(error: unknown): string {
 
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) {
-    if (error.message) return error.message
+    if (error.message) return redactSecrets(error.message)
     if (error.name) return error.name
   }
 
   if (isRecord(error) && typeof error.message === "string" && error.message) {
-    return error.message
+    return redactSecrets(error.message)
   }
 
   if (isRecord(error) && isRecord(error.data) && typeof error.data.message === "string" && error.data.message) {
-    return error.data.message
+    return redactSecrets(error.data.message)
   }
 
   const text = String(error)
-  if (text && text !== "[object Object]") return text
+  if (text && text !== "[object Object]") return redactSecrets(text)
 
   const formatted = errorFormat(error)
-  if (formatted) return formatted
+  if (formatted) return redactSecrets(formatted)
   return "unknown error"
+}
+
+export function formatSessionProviderError(
+  error:
+    | {
+        readonly type?: string
+        readonly message?: string
+        readonly status?: number
+      }
+    | undefined,
+) {
+  if (!error) return ""
+  return formatProviderSessionError(error, errorMessage(error))
+}
+
+export function isSkippableConnectError(error: unknown): boolean {
+  const status =
+    isRecord(error) && typeof error.status === "number"
+      ? error.status
+      : isRecord(error) && isRecord(error.cause) && typeof error.cause.status === "number"
+        ? error.cause.status
+        : undefined
+  if (status === 400 || status === 401 || status === 403) return false
+
+  const body = isRecord(error) && isRecord(error.cause) && isRecord(error.cause.body) ? error.cause.body : error
+  const kindValue = isRecord(body) && typeof body.kind === "string" ? body.kind : undefined
+  const code = isRecord(body) && typeof body.code === "string" ? body.code : undefined
+  if (kindValue === "integration_authorization" || code === "auth" || code === "invalid_form") return false
+  if (
+    kindValue === "integration_rate_limit" ||
+    kindValue === "integration_unavailable" ||
+    kindValue === "integration_network" ||
+    code === "rate_limit" ||
+    code === "outage" ||
+    code === "network"
+  ) {
+    return true
+  }
+
+  const message = errorMessage(error)
+  if (/invalid[_ -]?api[_ -]?key|unauthorized|forbidden|authentication failed|\b(401|403)\b/i.test(message)) {
+    return false
+  }
+  const kind = classifyProviderError({ status, message })
+  return kind === "network" || kind === "outage" || kind === "rate_limit"
 }

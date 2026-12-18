@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test"
 import type { FileNotFoundError, SessionNotFoundError } from "@opencode/client/promise"
 import type { ConfigInvalidError, ProviderModelNotFoundError } from "./errors"
-import { formatServerError, isSessionNotFoundError, parseReadableConfigInvalidError } from "./errors"
+import {
+  canSkipConnectVerification,
+  formatServerError,
+  isSessionNotFoundError,
+  parseReadableConfigInvalidError,
+} from "./errors"
 
 function fill(text: string, vars?: Record<string, string | number>) {
   if (!vars) return text
@@ -147,5 +152,36 @@ describe("isSessionNotFoundError", () => {
         "ses_tab",
       ),
     ).toBe(false)
+  })
+})
+
+describe("provider verification helpers", () => {
+  test("redacts leaked secrets in formatted server errors", () => {
+    const error = new Error("Upstream failed with sk-proj-secret123456 and Bearer tok_987654")
+    const formatted = formatServerError(error, language.t)
+    expect(formatted).not.toContain("sk-proj-secret123456")
+    expect(formatted).not.toContain("tok_987654")
+    expect(formatted).toContain("[REDACTED]")
+  })
+
+  test("only permits skipping verification on transient rate-limit, outage, or network errors", () => {
+    expect(
+      canSkipConnectVerification(
+        new Error("Invalid key", { cause: { body: { _tag: "InvalidRequestError", kind: "integration_authorization" } } }),
+      ),
+    ).toBe(false)
+    expect(
+      canSkipConnectVerification(
+        new Error("Service unavailable", {
+          cause: { body: { _tag: "InvalidRequestError", kind: "integration_unavailable" } },
+        }),
+      ),
+    ).toBe(true)
+    expect(
+      canSkipConnectVerification(
+        new Error("Rate limited", { cause: { body: { _tag: "InvalidRequestError", kind: "integration_rate_limit" } } }),
+      ),
+    ).toBe(true)
+    expect(canSkipConnectVerification(new Error("getaddrinfo ENOTFOUND api.openai.com"))).toBe(true)
   })
 })

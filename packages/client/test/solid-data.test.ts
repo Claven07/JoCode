@@ -2342,3 +2342,174 @@ test("a start seen before its message was read does not mark the loaded part as 
     setup.dispose()
   }
 })
+
+test("deduplicates repeated started events and targets parts by per-type ordinal", async () => {
+  const listeners = new Set<Parameters<CreateDataInput["event"]["listen"]>[0]>()
+  const api = OpenCode.make({
+    baseUrl: "http://opencode.local",
+    fetch: async () =>
+      Response.json({
+        data: [
+          {
+            id: "msg_assistant",
+            type: "assistant",
+            agent: "build",
+            model: { providerID: "provider", id: "model" },
+            time: { created: 1 },
+            content: [],
+          },
+        ],
+        cursor: {},
+      }),
+  })
+  const setup = createRoot((dispose) => ({
+    data: createData({
+      api: () => api,
+      directory: "/project",
+      event: {
+        on: () => () => {},
+        listen(handler) {
+          listeners.add(handler)
+          return () => listeners.delete(handler)
+        },
+      },
+    }),
+    dispose,
+  }))
+  let seq = 0
+  const emit = (type: string, data: object) => {
+    const event = {
+      id: `evt_${++seq}`,
+      created: 2,
+      type,
+      durable: { aggregateID: "ses_ordinals", seq, version: 1 },
+      data: { sessionID: "ses_ordinals", assistantMessageID: "msg_assistant", ...data },
+    } as OpenCodeEvent
+    listeners.forEach((listener) => listener({ name: event.type, details: event }))
+  }
+  const message = () => setup.data.session.message.get("ses_ordinals", "msg_assistant")
+  try {
+    await setup.data.session.message.sync("ses_ordinals")
+
+    emit("session.reasoning.started", { ordinal: 0 })
+    emit("session.reasoning.started", { ordinal: 0 })
+    emit("session.reasoning.delta", { ordinal: 0, delta: "plan" })
+    emit("session.reasoning.ended", { ordinal: 0, text: "plan" })
+
+    emit("session.text.started", { ordinal: 0 })
+    emit("session.text.started", { ordinal: 0 })
+    emit("session.text.delta", { ordinal: 0, delta: "first" })
+    emit("session.text.ended", { ordinal: 0, text: "first" })
+
+    emit("session.tool.input.started", { id: "call_1", name: "read" })
+    emit("session.tool.input.started", { id: "call_1", name: "read" })
+    emit("session.tool.input.ended", { id: "call_1", text: '{"path":"a.ts"}' })
+    // Out-of-order completion arrives while tool is still streaming, followed by a stale called event.
+    emit("session.tool.success", {
+      id: "call_1",
+      executed: true,
+      content: [{ type: "text", text: "ok" }],
+      metadata: {},
+    })
+    emit("session.tool.called", { id: "call_1", input: { path: "a.ts" }, executed: true })
+
+    emit("session.text.started", { ordinal: 1 })
+    emit("session.text.delta", { ordinal: 1, delta: "second" })
+    // Late edit to ordinal 0 must update first text part rather than overwriting ordinal 1.
+    emit("session.text.delta", { ordinal: 0, delta: "!" })
+
+    expect(message()).toMatchObject({
+      content: [
+        { type: "reasoning", text: "plan" },
+        { type: "text", text: "first!" },
+        { type: "tool", id: "call_1", state: { status: "completed", input: { path: "a.ts" } } },
+        { type: "text", text: "second" },
+      ],
+    })
+  } finally {
+    setup.dispose()
+  }
+})
+
+test("reconciles unsettled tools when shutdown interrupts a running session", async () => {
+  const listeners = new Set<Parameters<CreateDataInput["event"]["listen"]>[0]>()
+  let reads = 0
+  const api = OpenCode.make({
+    baseUrl: "http://opencode.local",
+    fetch: async () => {
+      reads++
+      return Response.json({
+        data: [
+          {
+            id: "msg_assistant",
+            type: "assistant",
+            agent: "build",
+            model: { providerID: "provider", id: "model" },
+            time: reads === 1 ? { created: 1 } : { created: 1, completed: 3 },
+            content: [
+              {
+                type: "tool",
+                id: "call_shutdown",
+                name: "shell",
+                time: reads === 1 ? { created: 1, ran: 2 } : { created: 1, ran: 2, completed: 3 },
+                state:
+                  reads === 1
+                    ? { status: "running", input: { command: "sleep 5" }, metadata: {} }
+                    : {
+                        status: "error",
+                        input: { command: "sleep 5" },
+                        error: { type: "aborted", message: "Tool execution interrupted" },
+                      },
+              },
+            ],
+          },
+        ],
+        cursor: {},
+      })
+    },
+  })
+  const setup = createRoot((dispose) => ({
+    data: createData({
+      api: () => api,
+      directory: "/project",
+      event: {
+        on: () => () => {},
+        listen(handler) {
+          listeners.add(handler)
+          return () => listeners.delete(handler)
+        },
+      },
+      connection: { status: () => "connected" },
+    }),
+    dispose,
+  }))
+  try {
+    await setup.data.session.message.sync("ses_shutdown")
+    expect(setup.data.session.message.get("ses_shutdown", "msg_assistant")).toMatchObject({
+      content: [{ type: "tool", state: { status: "running" } }],
+    })
+    listeners.forEach((listener) =>
+      listener({
+        name: "session.execution.interrupted",
+        details: {
+          id: "evt_shutdown",
+          created: 3,
+          type: "session.execution.interrupted",
+          durable: { aggregateID: "ses_shutdown", seq: 1, version: 1 },
+          data: { sessionID: "ses_shutdown", reason: "shutdown" },
+        } as OpenCodeEvent,
+      }),
+    )
+    await wait(
+      () =>
+        setup.data.session.message.get("ses_shutdown", "msg_assistant")?.content[0]?.type === "tool" &&
+        setup.data.session.message.get("ses_shutdown", "msg_assistant")?.content[0]?.state.status === "error",
+    )
+    expect(reads).toBe(2)
+    expect(setup.data.session.message.get("ses_shutdown", "msg_assistant")).toMatchObject({
+      content: [{ type: "tool", state: { status: "error", error: { type: "aborted" } } }],
+    })
+  } finally {
+    setup.dispose()
+  }
+})

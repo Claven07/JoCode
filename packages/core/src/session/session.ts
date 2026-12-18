@@ -182,8 +182,9 @@ export const make = Effect.fn("Session.make")(function* () {
             // services, so projections see its config whoever called prompt.
             return yield* Effect.gen(function* () {
               const item = yield* restore(SessionPrompt.prepare({ session, messageID, input }))
-              // Commit a staged revert only after preparation succeeds, before admitting new work.
-              if (session.revert) yield* SessionRevert.commit(bus, session)
+              // Re-read after interruptible preparation so a concurrent commit cannot be replayed twice.
+              const fresh = yield* get(sessionID)
+              if (fresh.revert) yield* SessionRevert.commit(bus, fresh)
               return yield* admission.admit({
                 id: messageID,
                 sessionID: session.id,

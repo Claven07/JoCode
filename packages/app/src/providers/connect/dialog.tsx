@@ -9,7 +9,18 @@ import { Field } from "@opencode/ui/field"
 import { DialogBody, DialogHeader, DialogTitle, DialogTitleGroup, Dialog } from "@opencode/ui/dialog"
 import { RedirectPasteForm } from "@opencode/ui/redirect-paste"
 import { TextInput } from "@opencode/ui/text-input"
-import { type Component, createMemo, createUniqueId, For, type JSX, Match, onMount, Show, Switch } from "solid-js"
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  type JSX,
+  Match,
+  onMount,
+  Show,
+  Switch,
+} from "solid-js"
 import { createStore } from "solid-js/store"
 import { useParams } from "@solidjs/router"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -138,10 +149,12 @@ export const DialogConnectProvider: Component<{
             providerName={providerName()}
             server={remoteServer()}
             groups={controller.connectionGroups()}
-            onSelect={(model) =>
+            hasDefaultModel={controller.hasDefaultModel()}
+            onSelect={(model, options) =>
               controller.dispatch({
                 type: "model.confirmed",
                 selection: { providerID: model.providerID, modelID: model.id },
+                setDefault: options?.setDefault,
               })
             }
           />
@@ -254,7 +267,9 @@ export const DialogConnectProvider: Component<{
                 <ProviderPicker directory={props.directory} onSelect={controller.select} onPrepare={holdFocus} />
               }
             >
-              {(provider) => <ProviderSteps provider={provider} controller={controller} />}
+              {(provider) => (
+                <ProviderSteps provider={provider} controller={controller} standalone={!!props.standalone} />
+              )}
             </Show>
           </div>
         </DialogBody>
@@ -485,7 +500,7 @@ function ProviderPicker(props: { directory?: string; onSelect: (provider: string
   )
 }
 
-function ProviderSteps(props: { provider: string; controller: ProviderDialogController }) {
+function ProviderSteps(props: { provider: string; controller: ProviderDialogController; standalone?: boolean }) {
   const language = useLanguage()
   const platform = usePlatform()
   const sdk = useServerSDK()
@@ -777,45 +792,66 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
               )}
             </Match>
             <Match when={text()}>
-              {(step) => (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    send({ type: "step.submitted" })
-                  }}
-                  class="flex w-full flex-col items-start gap-5"
-                >
-                  <Field invalid={step().error !== undefined}>
-                    <Field.Label>{step().title}</Field.Label>
-                    <Show when={step().description}>
-                      {(description) => (
-                        <Field.Prefix class="!-mt-1 !text-[13px] !leading-5 !tracking-[-0.04px]">
-                          {description()}
-                        </Field.Prefix>
-                      )}
-                    </Show>
-                    <TextInput
-                      ref={(input: HTMLInputElement) => queueMicrotask(() => input.focus({ preventScroll: true }))}
-                      class="!w-full"
-                      appearance="large"
-                      type="text"
-                      inputMode={step().numeric ? "decimal" : undefined}
-                      placeholder={step().placeholder}
-                      value={step().text}
-                      invalid={step().error !== undefined}
-                      autocomplete="off"
-                      spellcheck={false}
-                      onInput={(event) => send({ type: "text.changed", value: event.currentTarget.value })}
-                    />
-                    <FormError />
-                  </Field>
-                  <StepActions>
-                    <Button type="submit" variant="submit">
-                      {language.t("common.continue")}
-                    </Button>
-                  </StepActions>
-                </form>
-              )}
+              {(step) => {
+                const secret = () => /(?:key|token|secret|password)/i.test(step().key)
+                const [revealed, setRevealed] = createSignal(false)
+
+                return (
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      send({ type: "step.submitted" })
+                    }}
+                    class="flex w-full flex-col items-start gap-5"
+                  >
+                    <Field invalid={step().error !== undefined}>
+                      <Field.Label>{step().title}</Field.Label>
+                      <Show when={step().description}>
+                        {(description) => (
+                          <Field.Prefix class="!-mt-1 !text-[13px] !leading-5 !tracking-[-0.04px]">
+                            {description()}
+                          </Field.Prefix>
+                        )}
+                      </Show>
+                      <TextInput
+                        ref={(input: HTMLInputElement) => queueMicrotask(() => input.focus({ preventScroll: true }))}
+                        class="!w-full"
+                        appearance="large"
+                        type={secret() && !revealed() ? "password" : "text"}
+                        inputMode={step().numeric ? "decimal" : undefined}
+                        placeholder={step().placeholder}
+                        value={step().text}
+                        invalid={step().error !== undefined}
+                        autocomplete="off"
+                        spellcheck={false}
+                        trailing={
+                          <Show when={secret()}>
+                            <button
+                              type="button"
+                              data-action="toggle-secret-visibility"
+                              class="flex size-7 items-center justify-center rounded-[4px] text-v2-icon-icon-muted hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base"
+                              aria-label={language.t(
+                                revealed() ? "provider.connect.apiKey.hide" : "provider.connect.apiKey.show",
+                              )}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => setRevealed((prev) => !prev)}
+                            >
+                              <Icon name={revealed() ? "outline-eye-slash" : "eye"} size="small" />
+                            </button>
+                          </Show>
+                        }
+                        onInput={(event) => send({ type: "text.changed", value: event.currentTarget.value })}
+                      />
+                      <FormError />
+                    </Field>
+                    <StepActions>
+                      <Button type="submit" variant="submit">
+                        {language.t("common.continue")}
+                      </Button>
+                    </StepActions>
+                  </form>
+                )
+              }}
             </Match>
           </Switch>
         </div>
@@ -929,9 +965,11 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
     name: string
     label: string
     placeholder: string
+    secret?: boolean
     ref: (el: HTMLInputElement) => void
   }) {
     const errorID = createUniqueId()
+    const [revealed, setRevealed] = createSignal(false)
 
     return (
       <div class="flex w-full flex-col gap-2">
@@ -941,6 +979,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             ref={input.ref}
             class="!w-full"
             appearance="large"
+            type={input.secret && !revealed() ? "password" : "text"}
             name={input.name}
             data-input={input.name === "apiKey" ? "provider-api-key" : undefined}
             placeholder={input.placeholder}
@@ -949,6 +988,20 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             aria-describedby={entryError() ? errorID : undefined}
             autocomplete="off"
             spellcheck={false}
+            trailing={
+              <Show when={input.secret}>
+                <button
+                  type="button"
+                  data-action="toggle-secret-visibility"
+                  class="flex size-7 items-center justify-center rounded-[4px] text-v2-icon-icon-muted hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base"
+                  aria-label={language.t(revealed() ? "provider.connect.apiKey.hide" : "provider.connect.apiKey.show")}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setRevealed((prev) => !prev)}
+                >
+                  <Icon name={revealed() ? "outline-eye-slash" : "eye"} size="small" />
+                </button>
+              </Show>
+            }
           />
         </label>
         <Show when={entryError()}>
@@ -974,11 +1027,30 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
         <p>{language.t("provider.connect.apiKey.description", { provider: name() })}</p>
         <EntryField
           name="apiKey"
+          secret
           label={language.t("provider.connect.apiKey.label", { provider: name() })}
           placeholder={language.t("provider.connect.apiKey.placeholder")}
           ref={(el) => (apiKey = el)}
         />
+        <p class="flex items-center gap-1.5 text-[12px] leading-4 text-v2-text-text-faint">
+          <Icon name="shield-lock" size="small" class="shrink-0 text-v2-icon-icon-faint" />
+          <span>{language.t("provider.connect.apiKey.securityNote")}</span>
+        </p>
         <StepActions>
+          <Show when={connect().canSkipVerification}>
+            <Button
+              type="button"
+              variant="ghost"
+              data-action="provider-connect-skip-verify"
+              disabled={connect().submitting}
+              onClick={() => {
+                const value = apiKey?.value || connect().lastEntryValue || ""
+                props.controller.input({ type: "entry.submitted", value, validate: false })
+              }}
+            >
+              {language.t("provider.connect.apiKey.saveWithoutVerifying")}
+            </Button>
+          </Show>
           <Button
             type="submit"
             variant="submit"
@@ -986,7 +1058,10 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             disabled={connect().submitting}
             aria-busy={connect().submitting}
           >
-            {language.t("common.continue")}
+            <Show when={connect().submitting} fallback={language.t("common.continue")}>
+              <Loader class="size-3.5 animate-spin" />
+              <span>{language.t("provider.connect.apiKey.validating")}</span>
+            </Show>
           </Button>
         </StepActions>
       </form>
@@ -1050,11 +1125,26 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
         </p>
         <EntryField
           name="apiKey"
+          secret
           label={language.t("provider.connect.console.key.label")}
           placeholder={language.t("provider.connect.apiKey.placeholder")}
           ref={(el) => (apiKey = el)}
         />
         <StepActions>
+          <Show when={connect().canSkipVerification}>
+            <Button
+              type="button"
+              variant="ghost"
+              data-action="provider-connect-skip-verify"
+              disabled={connect().submitting}
+              onClick={() => {
+                const value = apiKey?.value || connect().lastEntryValue || ""
+                props.controller.input({ type: "entry.submitted", value, validate: false })
+              }}
+            >
+              {language.t("provider.connect.apiKey.saveWithoutVerifying")}
+            </Button>
+          </Show>
           <Show when={input.body.signIn !== undefined}>
             <Button
               variant="ghost"
@@ -1072,7 +1162,10 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
             disabled={connect().submitting}
             aria-busy={connect().submitting}
           >
-            {language.t("common.continue")}
+            <Show when={connect().submitting} fallback={language.t("common.continue")}>
+              <Loader class="size-3.5 animate-spin" />
+              <span>{language.t("provider.connect.apiKey.validating")}</span>
+            </Show>
           </Button>
         </StepActions>
       </form>
@@ -1382,20 +1475,41 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
     )
   }
 
-  function ConsoleNoModels(input: { body: Extract<ProviderDialogBody, { kind: "no-models" }> }) {
+  function ProviderNoModels(input: { body: Extract<ProviderDialogBody, { kind: "no-models" }> }) {
     return (
       <div role="status" class={`${STEP_CLASS} pt-2`}>
-        <div>
+        <div class="flex flex-col gap-2">
           <p class="flex items-center gap-2 font-medium text-v2-text-text-base">
             <Icon name="circle-check" />
-            {language.t("provider.connect.console.connected")}
+            {isConsole
+              ? language.t("provider.connect.console.connected")
+              : language.t("provider.connect.noModels.title", { provider: name() })}
           </p>
-          <p>{language.t("provider.connect.console.noModels")}</p>
+          <p>
+            {isConsole
+              ? language.t("provider.connect.console.noModels")
+              : language.t("provider.connect.noModels.description", { provider: name() })}
+          </p>
+          <Show when={!isConsole}>
+            <p class="text-[12px] text-v2-text-text-faint">{language.t("provider.connect.noModels.customHint")}</p>
+          </Show>
         </div>
         <StepActions>
-          <Button variant="ghost" onClick={() => platform.openExternal(CONSOLE_URL)}>
-            {language.t("provider.connect.console.openAgain")}
-          </Button>
+          <Show when={isConsole}>
+            <Button variant="ghost" onClick={() => platform.openExternal(CONSOLE_URL)}>
+              {language.t("provider.connect.console.openAgain")}
+            </Button>
+          </Show>
+          <Show when={!isConsole && !props.standalone}>
+            <Button variant="ghost" onClick={() => props.controller.navigate("picker")}>
+              {language.t("provider.connect.noModels.chooseOther")}
+            </Button>
+          </Show>
+          <Show when={!isConsole}>
+            <Button variant="ghost" onClick={() => props.controller.dispatch({ type: "no-models.done" })}>
+              {language.t("common.done")}
+            </Button>
+          </Show>
           <Button
             variant="submit"
             disabled={input.body.refreshing}
@@ -1427,7 +1541,7 @@ function ProviderSteps(props: { provider: string; controller: ProviderDialogCont
         classList={{ "pb-2": view().frame === "provider" && !kind("methods") }}
       >
         <Switch>
-          <Match when={narrow("no-models")}>{(current) => <ConsoleNoModels body={current()} />}</Match>
+          <Match when={narrow("no-models")}>{(current) => <ProviderNoModels body={current()} />}</Match>
           <Match when={narrow("console-sign-in")}>
             {(current) => (
               <div class="px-2">

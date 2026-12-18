@@ -66,7 +66,7 @@ test("skips hidden authentication fields and sends their defaults", async () => 
       {
         method: "POST",
         path: "/api/integration/openai/connect/key",
-        body: { key: "test-key", answer: { server: "https://example.com/console" } },
+        body: { key: "test-key", validate: true, answer: { server: "https://example.com/console" } },
       },
     ])
   } finally {
@@ -606,3 +606,136 @@ async function renderOAuth(input: { paste?: true; newDesigns: boolean }) {
     [Symbol.asyncDispose]: async () => app.renderer.destroy(),
   }
 }
+
+async function renderKeyVerification(
+  respond: (body: { key: string; validate?: boolean }) => Response | Promise<Response>,
+) {
+  const requests: Array<{ key: string; validate?: boolean }> = []
+  const calls = createFetch(async (url, request) => {
+    const directory = decodeURIComponent(request.headers.get("x-opencode-directory") ?? process.cwd())
+    const location = { directory, project: { id: "proj_test", directory, canonical: directory } }
+    if (url.pathname === "/api/integration") {
+      return json({
+        location,
+        data: [{ id: "openai", name: "OpenAI", methods: [{ type: "key", label: "API key" }], connections: [] }],
+      })
+    }
+    if (request.method === "POST" && url.pathname === "/api/integration/openai/connect/key") {
+      const body = (await request.json()) as { key: string; validate?: boolean }
+      requests.push(body)
+      return respond(body)
+    }
+    if (url.pathname === "/api/model" || url.pathname === "/api/provider") {
+      return json({ location, data: [] })
+    }
+    return undefined
+  })
+
+  function Probe() {
+    const data = useData()
+    const dialog = useDialog()
+    onMount(() => {
+      void data.location.integration
+        .sync()
+        .then(() => dialog.replace(() => <DialogIntegration integrationID="openai" autoConnect />))
+    })
+    return null
+  }
+
+  const app = await testRender(
+    () => (
+      <TestTuiContexts>
+        <ConfigProvider config={createTuiResolvedConfig({ experimental: { "new-designs": false } })}>
+          <Keymap.Provider>
+            <ToastProvider>
+              <ClientProvider api={createApi(calls.fetch)}>
+                <DataProvider directory={process.cwd()}>
+                  <LocationProvider>
+                    <ThemeProvider mode="dark" source={emptyThemeSource}>
+                      <DialogProvider>
+                        <Probe />
+                      </DialogProvider>
+                    </ThemeProvider>
+                  </LocationProvider>
+                </DataProvider>
+              </ClientProvider>
+            </ToastProvider>
+          </Keymap.Provider>
+        </ConfigProvider>
+      </TestTuiContexts>
+    ),
+    { width: 100, height: 30, kittyKeyboard: true },
+  )
+  app.renderer.start()
+
+  return {
+    app,
+    requests,
+    [Symbol.asyncDispose]: async () => app.renderer.destroy(),
+  }
+}
+
+test("masks API key input by default, reveals with Ctrl+R, and rejects invalid keys without offering skip-verify", async () => {
+  await using fixture = await renderKeyVerification(() =>
+    new Response(
+      JSON.stringify({
+        _tag: "InvalidRequestError",
+        kind: "integration_authorization",
+        message: "Provider rejected API key: sk-bad-secret-value",
+      }),
+      { status: 400, headers: { "content-type": "application/json" } },
+    ),
+  )
+
+  await fixture.app.waitFor(() => fixture.app.renderer.currentFocusedEditor instanceof TextareaRenderable)
+  await fixture.app.mockInput.typeText("sk-bad-secret-value")
+  await fixture.app.waitForFrame((frame) => frame.includes("••••") && frame.includes("show key"))
+  expect(fixture.app.captureCharFrame()).not.toContain("sk-bad-secret-value")
+
+  fixture.app.mockInput.pressKey("r", { ctrl: true })
+  await fixture.app.waitForFrame((frame) => frame.includes("sk-bad-secret-value") && frame.includes("hide key"))
+
+  fixture.app.mockInput.pressKey("r", { ctrl: true })
+  await fixture.app.waitForFrame((frame) => frame.includes("••••") && frame.includes("show key"))
+  expect(fixture.app.captureCharFrame()).not.toContain("sk-bad-secret-value")
+
+  fixture.app.mockInput.pressEnter()
+  await fixture.app.waitFor(() => fixture.requests.length === 1)
+  expect(fixture.requests[0]).toEqual({ key: "sk-bad-secret-value", validate: true })
+
+  await fixture.app.waitForFrame((frame) => frame.includes("[REDACTED]"))
+  const frameAfterAuthFail = fixture.app.captureCharFrame()
+  expect(frameAfterAuthFail).not.toContain("sk-bad-secret-value")
+  expect(frameAfterAuthFail).not.toContain("save without verifying")
+})
+
+test("offers save without verifying on upstream outage and persists with validate=false", async () => {
+  let attempt = 0
+  await using fixture = await renderKeyVerification((body) => {
+    attempt++
+    if (body.validate !== false) {
+      return new Response(
+        JSON.stringify({
+          _tag: "InvalidRequestError",
+          kind: "integration_unavailable",
+          message: "Upstream provider temporarily unavailable (HTTP 503)",
+        }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      )
+    }
+    return new Response(null, { status: 204 })
+  })
+
+  await fixture.app.waitFor(() => fixture.app.renderer.currentFocusedEditor instanceof TextareaRenderable)
+  await fixture.app.mockInput.typeText("sk-outage-secret")
+  fixture.app.mockInput.pressEnter()
+  await fixture.app.waitForFrame((frame) => frame.includes("save without verifying"))
+
+  fixture.app.mockInput.pressKey("s", { ctrl: true })
+  await fixture.app.waitFor(() => fixture.requests.length === 2)
+  expect(fixture.requests).toEqual([
+    { key: "sk-outage-secret", validate: true },
+    { key: "sk-outage-secret", validate: false },
+  ])
+  expect(attempt).toBe(2)
+})

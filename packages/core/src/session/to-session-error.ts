@@ -10,6 +10,7 @@ import { Machines } from "../machine/machines.js"
 import { Permission } from "../permission.js"
 import { Integration } from "../integration.js"
 import { AgentNotFoundError, StepFailedError } from "./error.js"
+import { redactSecrets } from "@opencode/util/redact"
 import { ModelResolver } from "../model-resolver.js"
 import { ModelRetry } from "../model-retry.js"
 import { Workspace } from "../workspace.js"
@@ -80,22 +81,27 @@ export function toSessionError(cause: unknown): SessionError.Error {
       }
     }
   }
-  if (cause instanceof Permission.BlockedError) return { type: "permission.rejected", message: cause.message }
-  if (cause instanceof Permission.CorrectedError) return { type: "permission.rejected", message: cause.feedback }
+  if (cause instanceof Permission.BlockedError)
+    return { type: "permission.rejected", message: redactSecrets(cause.message) }
+  if (cause instanceof Permission.CorrectedError)
+    return { type: "permission.rejected", message: redactSecrets(cause.feedback) }
   if (cause instanceof ToolFailure || cause instanceof Tool.Error) {
-    if (cause.error === undefined) return { type: "tool.execution", message: cause.message }
+    if (cause.error === undefined) return { type: "tool.execution", message: redactSecrets(cause.message) }
     // A machine failure says why, however the tool wrapped it; every other cause keeps the tool's curated message.
     const machine = machineMessage(cause.error)
-    if (machine !== undefined) return { type: "tool.execution", message: machine }
+    if (machine !== undefined) return { type: "tool.execution", message: redactSecrets(machine) }
     // The canonical error is the sole model-visible representation, so a cause
     // with no message must not erase the tool's curated failure message.
     const unwrapped = toSessionError(cause.error)
-    return unwrapped.message === "" ? { ...unwrapped, type: "tool.execution", message: cause.message } : unwrapped
+    return unwrapped.message === ""
+      ? { ...unwrapped, type: "tool.execution", message: redactSecrets(cause.message) }
+      : unwrapped
   }
-  if (cause instanceof StepFailedError) return cause.error
+  if (cause instanceof StepFailedError)
+    return { ...cause.error, message: redactSecrets(cause.error.message) }
   if (cause instanceof ModelResolver.UnsupportedCompactionError)
-    return { type: "provider.unsupported-operation", message: cause.message }
-  if (cause instanceof AgentNotFoundError) return { type: "unknown", message: cause.message }
+    return { type: "provider.unsupported-operation", message: redactSecrets(cause.message) }
+  if (cause instanceof AgentNotFoundError) return { type: "unknown", message: redactSecrets(cause.message) }
   if (
     cause instanceof SessionRunnerModel.ModelNotSelectedError ||
     cause instanceof SessionRunnerModel.ModelUnavailableError ||
@@ -105,13 +111,16 @@ export function toSessionError(cause: unknown): SessionError.Error {
     cause instanceof ModelResolver.ModelInitializationError ||
     cause instanceof ModelResolver.UnresolvedProviderVariablesError
   )
-    return { type: "provider.no-route", message: cause.message }
-  if (cause instanceof Integration.AuthorizationError) return { type: "provider.auth", message: cause.message }
-  return { type: "unknown", message: cause instanceof Error ? cause.message : String(cause) }
+    return { type: "provider.no-route", message: redactSecrets(cause.message) }
+  if (cause instanceof Integration.AuthorizationError) return { type: "provider.auth", message: redactSecrets(cause.message) }
+  return { type: "unknown", message: redactSecrets(cause instanceof Error ? cause.message : String(cause)) }
 }
 
 export function contentFilterError(summary: string, detail: string | undefined): SessionError.Error {
-  return { type: "provider.content-filter", message: detail ? `${summary}: ${detail}` : summary }
+  return {
+    type: "provider.content-filter",
+    message: redactSecrets(detail ? `${summary}: ${detail}` : summary),
+  }
 }
 
 // OpenCode Console names what a refusing budget covers, in its envelope's metadata or, for Google clients, ErrorInfo.
@@ -133,20 +142,24 @@ function goLimit(reason: AIError["reason"]): SessionError.Error {
 // Names the network as the problem, so a DNS outage doesn't read like a broken model or provider.
 function unreachable(reason: AIError["reason"]): SessionError.Error {
   const host = "url" in reason && reason.url !== undefined ? URL.parse(reason.url)?.hostname : undefined
+  const detail = redactSecrets(reason.message)
   return {
     ...providerError("provider.transport", reason),
-    message: `Can't reach ${host || "the provider"}. Check the network connection. (${reason.message})`,
+    message: `Can't reach ${host || "the provider"}. Check the network connection. (${detail})`,
   }
 }
 
 function providerError(type: string, reason: AIError["reason"]): SessionError.Error {
   const status = reason.http?.status
   const retryAfterMs = "retryAfterMs" in reason ? reason.retryAfterMs : undefined
+  const safeBody = reason.body === undefined ? undefined : redactSecrets(reason.body)
   return {
     type,
-    message: Object.entries(tokenSharingMessages).find(([code]) => reason.body?.includes(code))?.[1] ?? reason.message,
+    message: redactSecrets(
+      Object.entries(tokenSharingMessages).find(([code]) => reason.body?.includes(code))?.[1] ?? reason.message,
+    ),
     ...(status === undefined ? {} : { status }),
-    ...(reason.body === undefined ? {} : { response: { body: reason.body } }),
+    ...(safeBody === undefined ? {} : { response: { body: safeBody } }),
     ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
   }
 }

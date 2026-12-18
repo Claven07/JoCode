@@ -30,6 +30,10 @@ export interface Adapter {
     messageID: SessionMessage.ID,
     parts: ReadonlyArray<SessionMessage.AssistantContent>,
   ) => Effect.Effect<void>
+  readonly updateOpenTools: (
+    messageID: SessionMessage.ID,
+    recipe: (draft: WritableDraft<SessionMessage.AssistantTool>) => void,
+  ) => Effect.Effect<void>
   readonly updateShell: (shell: SessionMessage.Shell) => Effect.Effect<void>
   readonly updateCompaction: (compaction: SessionMessage.Compaction) => Effect.Effect<void>
   readonly appendMessage: (message: SessionMessage.Info) => Effect.Effect<void>
@@ -76,11 +80,49 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent) {
     )
   })
 
+  const settleOpenTools = (messageID: SessionMessage.ID, error: SessionMessage.Idle["error"]) => {
+    const toolError = error ?? { type: "aborted", message: "Tool execution interrupted" }
+    return adapter.updateOpenTools(messageID, (match) => {
+      if (match.state.status !== "streaming" && match.state.status !== "running") return
+      match.time.completed = created
+      const metadata = match.state.status === "running" ? match.state.metadata : undefined
+      match.state = castDraft(
+        SessionMessage.ToolStateError.make({
+          status: "error",
+          error: toolError,
+          input: typeof match.state.input === "string" ? {} : match.state.input,
+          ...(metadata && Object.keys(metadata).length > 0 ? { metadata } : {}),
+        }),
+      )
+    })
+  }
+
+  const settleRunningCompaction = (error?: SessionMessage.Idle["error"]) =>
+    Effect.gen(function* () {
+      const current = yield* adapter.getCompaction()
+      if (!current || current.status !== "running") return
+      yield* adapter.updateCompaction(
+        SessionMessage.CompactionFailed.make({
+          id: current.id,
+          type: "compaction",
+          status: "failed",
+          metadata: current.metadata,
+          reason: current.reason,
+          error: error ?? { type: "compaction.interrupted", message: "Compaction was interrupted" },
+          time: current.time,
+        }),
+      )
+    })
+
   const idle = (outcome: SessionMessage.Idle["outcome"], error?: SessionMessage.Idle["error"]) =>
     Effect.gen(function* () {
       const assistant = yield* adapter.getCurrentAssistant()
-      if (assistant)
-        yield* adapter.updateAssistant(produce(assistant, (draft) => settleAssistant(draft, created, error)))
+      if (assistant) {
+        yield* settleOpenTools(assistant.id, error)
+        const latest = yield* adapter.getAssistant(assistant.id)
+        if (latest) yield* adapter.updateAssistant(produce(latest, (draft) => settleAssistant(draft, created, error)))
+      }
+      if (outcome !== "succeeded") yield* settleRunningCompaction(error)
       // A failed stream can project retry state onto an assistant that already completed.
       yield* clearCurrentRetry
       yield* adapter.appendMessage(
@@ -256,7 +298,7 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent) {
             yield* adapter.updateAssistant(
               produce(currentAssistant, (draft) => {
                 draft.retry = undefined
-                draft.time.completed = created
+                settleAssistant(draft, created, { type: "aborted", message: "Step superseded" })
               }),
             )
           } else {
@@ -299,8 +341,11 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent) {
       },
       "session.step.failed": (event) =>
         Effect.gen(function* () {
-          const assistant = yield* adapter.getAssistant(event.data.assistantMessageID)
+          const initial = yield* adapter.getAssistant(event.data.assistantMessageID)
           // A late failure must not overwrite a step that already published its terminal.
+          if (!initial || initial.time.completed !== undefined) return
+          yield* settleOpenTools(initial.id, event.data.error)
+          const assistant = yield* adapter.getAssistant(event.data.assistantMessageID)
           if (!assistant || assistant.time.completed !== undefined) return
           yield* adapter.updateAssistant(
             produce(assistant, (draft) => {
@@ -365,9 +410,13 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent) {
           event.data.assistantMessageID,
           { type: "tool", callID: event.data.id },
           (match) => {
-            match.executed = event.data.executed
-            match.native = event.data.native
-            match.time.ran = created
+            match.executed = event.data.executed || match.executed === true
+            if (event.data.native) match.native = { ...match.native, ...event.data.native }
+            match.time.ran ??= created
+            if (match.state.status === "completed" || match.state.status === "error") {
+              if (Object.keys(match.state.input).length === 0) match.state.input = castDraft(event.data.input)
+              return
+            }
             match.state = castDraft(
               SessionMessage.ToolStateRunning.make({
                 status: "running",
@@ -385,14 +434,14 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent) {
           event.data.assistantMessageID,
           { type: "tool", callID: event.data.id },
           (match) => {
-            if (match.state.status === "running") {
+            if (match.state.status === "streaming" || match.state.status === "running") {
               match.executed = event.data.executed || match.executed === true
               if (event.data.native) match.native = { ...match.native, ...event.data.native }
               match.time.completed = created
               match.state = castDraft(
                 SessionMessage.ToolStateCompleted.make({
                   status: "completed",
-                  input: match.state.input,
+                  input: typeof match.state.input === "string" ? {} : match.state.input,
                   content: event.data.content,
                   ...(event.data.metadata === undefined ? {} : { metadata: event.data.metadata }),
                 }),

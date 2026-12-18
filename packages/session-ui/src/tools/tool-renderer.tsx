@@ -1401,6 +1401,7 @@ export interface ToolProps {
   sessionID?: string
   output?: string
   status?: string
+  stopped?: boolean
   hideDetails?: boolean
   defaultOpen?: boolean
   open?: boolean
@@ -1630,6 +1631,7 @@ export function ToolDisplay(
   const errorSubtitle = createMemo(() => toolErrorSubtitle(props, i18n))
   const error = createMemo(() => toolDisplayError(props))
   const stopped = createMemo(() => stoppedShell({ ...props, metadata: toolMetadata(props.metadata) }))
+  const cancelled = createMemo(() => !stopped() && props.stopped === true)
   const render = createMemo(() => ToolRegistry.render(props.tool) ?? GenericTool)
 
   return (
@@ -1643,6 +1645,9 @@ export function ToolDisplay(
                 <ToolErrorCard tool={props.tool} error={stopped().notice} subtitle={errorSubtitle()} />
               </>
             )}
+          </Match>
+          <Match when={cancelled()}>
+            <Dynamic component={render()} {...props} status="completed" stopped error={undefined} />
           </Match>
           <Match when={error()}>
             {(error) => {
@@ -1734,8 +1739,8 @@ export function toolErrorSubtitle(props: ToolProps, i18n: UiI18n) {
 }
 
 export function toolDisplayError(props: ToolProps & { error?: string }) {
-  // Code Mode failures render inline in the execution's call list.
-  if (props.tool === "execute") return undefined
+  // Code Mode failures render inline in the execution's call list; stopped calls aren't errors.
+  if (props.tool === "execute" || props.stopped) return undefined
 
   if (props.status === "error") return props.error
 

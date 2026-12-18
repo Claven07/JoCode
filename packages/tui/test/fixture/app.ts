@@ -14,6 +14,8 @@ export async function createAppFixture(
     state?: string
     config?: Config.Info
     args?: TuiInput["args"]
+    directory?: string
+    serverUrl?: string
     fetch?: FetchHandler
     // A renderer whose owner already set up its terminal, such as the simulation renderer.
     setup?: TestRendererSetup
@@ -42,11 +44,12 @@ export async function createAppFixture(
     experimental: { "new-designs": false, ...base.experimental },
     theme: { name: "opencode-classic", ...base.theme },
   })
-  const server = Bun.serve({ port: 0, fetch: (request) => calls.fetch(request) })
+  const server = input.serverUrl ? undefined : Bun.serve({ port: 0, fetch: (request) => calls.fetch(request) })
   const task = Effect.runPromise(
     run({
       app: { name: "test", version: "test", channel: "test" },
-      server: { endpoint: { url: server.url.toString() } },
+      server: { endpoint: { url: input.serverUrl ?? server!.url.toString() } },
+      directory: input.directory,
       config: {
         get: async () => config,
         update: async (mutate) => {
@@ -87,7 +90,7 @@ export async function createAppFixture(
         if (!setup.renderer.isDestroyed) setup.renderer.destroy()
         await task
       } finally {
-        await server.stop()
+        if (server) await server.stop()
         await root[Symbol.asyncDispose]()
       }
     },

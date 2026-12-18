@@ -31,6 +31,7 @@ import { SessionHistory } from "../history.js"
 import { SessionMessage } from "../message.js"
 import { SessionSchema } from "../schema.js"
 import { SessionStore } from "../store.js"
+import { toSessionError } from "../to-session-error.js"
 import { SessionInboxTable } from "../sql.js"
 import { ShellResult } from "../../shell/result.js"
 import { Tool } from "../../tool.js"
@@ -162,6 +163,25 @@ export const layer = (options?: Options) =>
       const wake = Effect.fnUntraced(function* (sessionID: SessionSchema.ID) {
         const owner = yield* store.get(sessionID)
         if (owner && !owner.revert) yield* execution.wake(sessionID)
+      })
+
+      const ensureLocationAvailable = Effect.fnUntraced(function* (sessionID: SessionSchema.ID) {
+        const session = yield* store.get(sessionID)
+        if (!session) return { ok: false as const, missingDirectory: false as const }
+        const checked = yield* Effect.void.pipe(
+          instances.provide(session),
+          Effect.as({ ok: true as const }),
+          Effect.catchTag("FileSystem.DirectoryNotFoundError", (error) =>
+            Effect.succeed({ ok: false as const, error }),
+          ),
+        )
+        if (checked.ok) return checked
+        yield* bus.publish(
+          SessionEvent.Execution.Failed,
+          { sessionID, error: toSessionError(checked.error) },
+          { commit: (seq) => store.release(sessionID, seq) },
+        )
+        return { ok: false as const, missingDirectory: true as const, error: checked.error.message }
       })
 
       const prepareResume = Effect.fnUntraced(function* (sessionID: SessionSchema.ID) {
@@ -625,6 +645,16 @@ export const layer = (options?: Options) =>
         }
 
         if (yield* execution.isActive(recovery.childSessionID)) return false
+        const location = yield* ensureLocationAvailable(recovery.childSessionID)
+        if (!location.ok) {
+          if (location.missingDirectory) {
+            yield* deliverSubagentSafe(notices, background.notificationID, recovery, {
+              status: "error",
+              error: location.error,
+            })
+          }
+          return false
+        }
         // prepareResume publishes Execution.Failed directly on the bus outside the
         // coordinator, so the settle hook never reports an exhausted child.
         if (!(yield* prepareResume(recovery.childSessionID))) {
@@ -864,6 +894,11 @@ export const layer = (options?: Options) =>
                 yield* store.release(sessionID)
                 return false
               }
+              const location = yield* ensureLocationAvailable(sessionID)
+              if (!location.ok) {
+                suspended.delete(sessionID)
+                return false
+              }
               return yield* prepareResume(sessionID)
             }),
           )
@@ -871,7 +906,9 @@ export const layer = (options?: Options) =>
             direct,
             Effect.fnUntraced(function* (sessionID) {
               suspended.delete(sessionID)
-              yield* execution.resume(sessionID, { continued: true }).pipe(Effect.ignore, Effect.forkIn(scope))
+              yield* execution
+                .resume(sessionID, { continued: true })
+                .pipe(Effect.ignore, Effect.forkIn(scope, { startImmediately: true }))
             }),
             { concurrency: "unbounded", discard: true },
           )

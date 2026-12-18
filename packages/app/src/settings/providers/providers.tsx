@@ -9,6 +9,7 @@ import { showToast } from "@/shell/notifications/toast"
 import { popularProviders, useProviders } from "@/providers/catalog/providers"
 import { useIntegrations } from "@/providers/catalog/integrations"
 import { createEffect, createMemo, createSignal, on, untrack, type Component, For, type JSX, Show } from "solid-js"
+import { createDefaultModelController, parseDefaultModelRef } from "@/settings/models/default-model"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServerSDK } from "@/runtime/server/client"
 import { formatServerError } from "@/runtime/server/errors"
@@ -53,6 +54,8 @@ export const SettingsProviders: Component<{
   const dialog = useDialog()
   const language = useLanguage()
   const serverSdk = useServerSDK()
+  const defaultModel = createDefaultModelController()
+  const defaultProviderID = createMemo(() => parseDefaultModelRef(defaultModel.current())?.providerID)
   const providers = useProviders(() => props.directory)
   const integrations = useIntegrations(() => props.directory)
   const providerConnect = useProviderConnectController()
@@ -501,6 +504,16 @@ export const SettingsProviders: Component<{
                       <div class="settings-provider-main">
                         <span class="settings-provider-name truncate">{item.name}</span>
                         <Badge>{type(item)}</Badge>
+                        <Show when={defaultProviderID() === item.id}>
+                          <Badge>{language.t("settings.providers.defaultBadge")}</Badge>
+                        </Show>
+                        <Show when={Object.keys(item.models).length > 0}>
+                          <span class="text-[11px] text-v2-text-text-faint">
+                            {language.t("settings.providers.modelsCount", {
+                              count: Object.keys(item.models).length,
+                            })}
+                          </span>
+                        </Show>
                       </div>
                     </div>
                     <Show
@@ -526,9 +539,19 @@ export const SettingsProviders: Component<{
                               </span>
                             }
                           >
-                            <Button size="normal" variant="ghost-muted" onClick={() => disconnect(item, item.name)}>
-                              {language.t("common.disconnect")}
-                            </Button>
+                            <div class="flex shrink-0 items-center gap-1.5">
+                              <Button
+                                size="normal"
+                                variant="ghost"
+                                data-action="provider-update-credentials"
+                                onClick={() => connect(item.id)}
+                              >
+                                {language.t("settings.providers.updateCredentials")}
+                              </Button>
+                              <Button size="normal" variant="ghost-muted" onClick={() => disconnect(item, item.name)}>
+                                {language.t("common.disconnect")}
+                              </Button>
+                            </div>
                           </Show>
                         }
                       >

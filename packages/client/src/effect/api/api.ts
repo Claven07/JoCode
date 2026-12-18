@@ -1652,6 +1652,7 @@ export type IntegrationConnectKeyInput = {
   readonly key: string
   readonly answer?: Form.Answer | undefined
   readonly label?: string | undefined
+  readonly validate?: boolean | undefined
 }
 export type IntegrationConnectKeyOutput = void
 export type IntegrationConnectKeyOperation<E = never> = (
@@ -3194,6 +3195,7 @@ export interface ConfigApi<E = never> {
 
 export type ExperimentalConfigUpdateInput = {
   readonly shell?: string | null | undefined
+  readonly model?: string | null | undefined
   readonly agents?: { readonly title?: { readonly model?: string | null | undefined } | undefined } | undefined
 }
 export type ExperimentalConfigUpdateOutput = void

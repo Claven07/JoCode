@@ -5,18 +5,27 @@ import { Service } from "@opencode/client/effect/service"
 import { MCP_CLIENT_PATH } from "@opencode/protocol/groups/mcp"
 import { ServerInfo } from "@opencode/protocol/groups/server"
 import { Effect, Schema } from "effect"
+import { existsSync } from "node:fs"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 
 const nodeBuild = process.argv.includes("--node")
-const target = `cli${nodeBuild ? "-node" : ""}-${process.platform === "win32" ? "windows" : process.platform}-${process.arch}`
+const archSlug = `${process.platform === "win32" ? "windows" : process.platform}-${process.arch}`
+const target = `cli${nodeBuild ? "-node" : ""}-${archSlug}`
 const directory = path.join(import.meta.dir, "..", "dist", ...(nodeBuild ? ["node"] : []), target, "bin")
-const binary = path.join(
-  directory,
-  `${nodeBuild ? "opencode2-node" : "opencode"}${process.platform === "win32" ? ".exe" : ""}`,
-)
-if (!(await Bun.file(binary).exists())) throw new Error(`Missing compiled CLI in ${directory}`)
+const candidates = nodeBuild
+  ? [path.join(directory, `opencode2-node${process.platform === "win32" ? ".exe" : ""}`)]
+  : process.platform === "win32"
+    ? [
+        path.join(import.meta.dir, "..", "dist", archSlug, "jocode.exe"),
+        path.join(directory, "jocode.exe"),
+        path.join(directory, "opencode.exe"),
+      ]
+    : [path.join(directory, "opencode")]
+const matched = candidates.find((candidate) => existsSync(candidate))
+if (!matched) throw new Error(`Missing compiled CLI in ${directory}`)
+const binary = matched
 
 const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-smoke-")))
 const env = {

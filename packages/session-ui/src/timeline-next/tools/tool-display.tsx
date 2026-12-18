@@ -119,11 +119,12 @@ export function ToolDisplay(
             )}
           </Match>
           <Match when={toolProps.stopped}>
-            {/* A call the user stopped ran rather than failed; a flat Execute block draws as one that finished. */}
+            {/* A call the user stopped ran rather than failed; draw completed with an explicit Stopped status. */}
             <Dynamic
               component={render()}
               {...toolProps}
-              status={toolProps.tool === "execute" && flatExecuteBlock() ? "completed" : toolProps.status}
+              status="completed"
+              stopped
               error={undefined}
               metadata={toolProps.tool === "shell" ? { ...toolProps.metadata, interrupted: true } : toolProps.metadata}
               action={codeAction()}

@@ -1,6 +1,7 @@
 import { createMemo, For, Match, Show, Switch, type Accessor, type JSX } from "solid-js"
 import { Option, Schema } from "effect"
 import { useI18n } from "@opencode/ui/context/i18n"
+import { Badge } from "@opencode/ui/badge"
 import { Collapsible } from "@opencode/ui/collapsible"
 import type { IconProps } from "@opencode/ui/icon"
 import { TextShimmer } from "@opencode/ui/text-shimmer"
@@ -26,6 +27,7 @@ export interface BasicToolProps {
   /** Declare known content without constructing lazy JSX to test its presence. */
   hasContent?: boolean
   status?: string
+  stopped?: boolean
   hideDetails?: boolean
   defaultOpen?: boolean
   open?: boolean
@@ -47,6 +49,7 @@ export interface BasicToolProps {
 }
 
 export function BasicTool(props: BasicToolProps) {
+  const i18n = useI18n()
   const pending = () => props.status === "streaming" || props.status === "running"
   const hasChildren = () => props.hasContent ?? (props.defer ? "children" in props : props.children)
 
@@ -135,6 +138,9 @@ export function BasicTool(props: BasicToolProps) {
                           )}
                         </For>
                       </Show>
+                    </Show>
+                    <Show when={props.stopped}>
+                      <Badge variant="neutral">{i18n.t("ui.timeline.shell.stopped")}</Badge>
                     </Show>
                   </div>
                   <Show when={!pending() && title().action}>
@@ -243,6 +249,7 @@ function args(input: GenericToolInput | undefined) {
 export function GenericTool(props: {
   tool: string
   status?: string
+  stopped?: boolean
   hideDetails?: boolean
   input?: GenericToolInput
   action?: JSX.Element

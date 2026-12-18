@@ -20,8 +20,11 @@ import { Permission } from "@opencode/core/permission"
 import { ID } from "@opencode/core/model"
 import { ModelResolver } from "@opencode/core/model-resolver"
 import { Provider } from "@opencode/core/provider"
+import { Agent } from "@opencode/schema/agent"
 import { Tool } from "@opencode/schema/tool"
-import { toSessionError } from "@opencode/core/session/to-session-error"
+import { AgentNotFoundError, StepFailedError } from "@opencode/core/session/error"
+import { SessionSchema } from "@opencode/core/session/schema"
+import { contentFilterError, toSessionError } from "@opencode/core/session/to-session-error"
 
 const llm = (reason: AIError["reason"]) => new AIError({ reason })
 
@@ -217,6 +220,43 @@ describe("toSessionError", () => {
       type: "tool.execution",
       message: "failed",
     })
+  })
+
+  test("redacts secrets from permission, tool, model, agent, step, and content-filter errors", () => {
+    const secret = "sk-proj-abc123456789xyz"
+    const bearer = "Bearer supersecret_token_99"
+    const query = "https://api.example.com/v1?api_key=very_secret_key_val"
+
+    const blocked = new Permission.BlockedError({ rules: [], permission: `shell ${secret}`, resources: [] })
+    expect(toSessionError(blocked).message).not.toContain(secret)
+    expect(toSessionError(blocked).message).toContain("[REDACTED]")
+
+    const corrected = new Permission.CorrectedError({ feedback: `Retry with ${bearer}` })
+    expect(toSessionError(corrected).message).not.toContain("supersecret_token_99")
+    expect(toSessionError(corrected).message).toContain("Bearer [REDACTED]")
+
+    const toolErr = new Tool.Error({ message: `GET ${query} failed with ${secret}` })
+    expect(toSessionError(toolErr).message).not.toContain("very_secret_key_val")
+    expect(toSessionError(toolErr).message).not.toContain(secret)
+
+    expect(
+      toSessionError(
+        new AgentNotFoundError({ sessionID: SessionSchema.ID.make("ses_secret_test"), agent: Agent.ID.make(secret) }),
+      ).message,
+    ).not.toContain(secret)
+    expect(
+      toSessionError(
+        new ModelResolver.UnsupportedCompactionError({
+          providerID: Provider.ID.make("openai"),
+          modelID: ID.make(secret),
+          route: `bad ${secret}`,
+        }),
+      ).message,
+    ).not.toContain(secret)
+    expect(
+      toSessionError(new StepFailedError({ error: { type: "unknown", message: `step failed ${secret}` } })).message,
+    ).not.toContain(secret)
+    expect(contentFilterError("Blocked", `header ${bearer}`).message).not.toContain("supersecret_token_99")
   })
 
   test("preserves provider HTTP status without exposing runtime diagnostics", () => {

@@ -4442,6 +4442,7 @@ export type IntegrationConnectKeyInput = {
   readonly key: string
   readonly answer?: { readonly [x: string]: string | number | boolean | ReadonlyArray<string> } | undefined
   readonly label?: string | undefined
+  readonly validate?: boolean | undefined
 }
 
 export type IntegrationConnectKeyOutput = void
@@ -5416,6 +5417,7 @@ export type ConfigShellsOutput = Array<ConfigShellOption>
 
 export type ExperimentalConfigUpdateInput = {
   readonly shell?: string | null | undefined
+  readonly model?: string | null | undefined
   readonly agents?: { readonly title?: { readonly model?: string | null } } | undefined
 }
 

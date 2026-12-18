@@ -1,8 +1,10 @@
-import { createEffect, createSignal, Match, on, Show, Switch, type JSX } from "solid-js"
+import { createEffect, createSignal, ErrorBoundary, Match, on, Show, Switch, type JSX } from "solid-js"
 import { Button } from "@opencode/ui/button"
 import { Mark } from "@opencode/ui/logo"
 import { displayName } from "@opencode/ui/project-avatar"
 import { useLanguage } from "@/runtime/i18n/language"
+import { ProviderOnboardingCard } from "@/providers/connect/onboarding"
+import { ServerProvider } from "@/runtime/server/current"
 import {
   isServerFailed,
   isServerHealthy,
@@ -175,6 +177,15 @@ export function HomeLaunchpadHero(props: HomeLaunchpadHeroProps) {
           </div>
         </Match>
       </Switch>
+      <Show when={healthy() && props.server} keyed>
+        {(server) => (
+          <ErrorBoundary fallback={() => null}>
+            <ServerProvider conn={server}>
+              <ProviderOnboardingCard defaultLocation />
+            </ServerProvider>
+          </ErrorBoundary>
+        )}
+      </Show>
     </header>
   )
 }

@@ -3,6 +3,7 @@ import { createMemo, createSignal } from "solid-js"
 import { useData } from "../context/data"
 import { useLocal } from "../context/local"
 import { useLocation } from "../context/location"
+import { useTheme } from "../context/theme"
 import { modelPreferenceKey } from "../model-preference"
 import { DialogSelect } from "../ui/dialog-select"
 import { FavoriteMarker, ModelDetail, isFreeModel, prioritizeFavorites } from "./model-options"
@@ -15,6 +16,7 @@ export function DialogFreeModels(props: {
   const local = useLocal()
   const data = useData()
   const location = useLocation()
+  const theme = useTheme().surface("dialog")
   const [query, setQuery] = createSignal("")
   // Favoriting does not reorder the list until the dialog is reopened.
   const favoritePriority = new Set(local.model.favorite().map(modelPreferenceKey))
@@ -57,6 +59,13 @@ export function DialogFreeModels(props: {
       title="Free models"
       description="Connect a provider for access to more models"
       options={options()}
+      emptyView={
+        <box paddingTop={1} paddingBottom={1}>
+          <text fg={theme.text.muted}>
+            No free starter models available yet. Press Ctrl+A to connect an AI provider or configure Ollama.
+          </text>
+        </box>
+      }
       actions={[
         {
           command: "model.dialog.provider",

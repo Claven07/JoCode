@@ -1,8 +1,12 @@
 import type { ModelInfo } from "@opencode/client"
 import { createMemo, createSignal, Show } from "solid-js"
+import { useClient } from "../context/client"
 import { useLocal } from "../context/local"
+import { useTheme } from "../context/theme"
 import { DialogSelect } from "../ui/dialog-select"
 import { useDialog } from "../ui/dialog"
+import { useToast } from "../ui/toast"
+import { errorMessage } from "../util/error"
 import { DialogIntegration } from "./dialog-integration"
 import { DialogVariant } from "./dialog-variant"
 import * as fuzzysort from "fuzzysort"
@@ -80,6 +84,9 @@ function DialogConnectedModels(props: {
   const newDesigns = useNewDesigns()
   const data = useData()
   const location = useLocation()
+  const client = useClient()
+  const toast = useToast()
+  const theme = useTheme().surface("dialog")
   const [query, setQuery] = createSignal("")
   // Under new designs, favoriting does not reorder the list until the dialog is reopened.
   const favoritesAtOpen = [...local.model.favorite()]
@@ -219,11 +226,36 @@ function DialogConnectedModels(props: {
       "Select model",
   )
 
+  const setDefaultModel = (value: { providerID: string; modelID: string }, modelTitle?: string) => {
+    const modelRef = `${value.providerID}/${value.modelID}`
+    local.model.set(value, { recent: true })
+    void client.api.experimental.config
+      .update({ model: modelRef })
+      .then(() => {
+        toast.show({
+          variant: "success",
+          message: `Default model set to ${modelTitle ?? modelRef}`,
+        })
+      })
+      .catch((cause) => {
+        toast.show({ variant: "error", message: errorMessage(cause) })
+      })
+  }
+
   return (
     <DialogSelect<ReturnType<typeof options>[number]["value"]>
       searchInTitle
       titlePlaceholder="Search models"
       options={options()}
+      emptyView={
+        <box paddingTop={1} paddingBottom={1}>
+          <text fg={theme.text.muted}>
+            {props.integrationID
+              ? "No enabled models returned by this provider yet. Try another provider (Ctrl+A) or configure custom models in opencode.json."
+              : "No models available yet. Press Ctrl+A to connect an AI provider."}
+          </text>
+        </box>
+      }
       actions={[
         {
           command: "model.dialog.provider",
@@ -242,6 +274,13 @@ function DialogConnectedModels(props: {
           title: newDesigns() ? (option) => (isFavorite(option?.value) ? "unfavorite" : "favorite") : "Favorite",
           onTrigger: (option) => {
             local.model.toggleFavorite(option.value as { providerID: string; modelID: string })
+          },
+        },
+        {
+          command: "model.dialog.default",
+          title: newDesigns() ? "set default" : "Set as default",
+          onTrigger: (option) => {
+            setDefaultModel(option.value as { providerID: string; modelID: string }, option.title)
           },
         },
       ]}

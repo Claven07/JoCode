@@ -99,3 +99,36 @@ function isActive(item: Item, closed: boolean) {
     return !closed && item.part.time?.completed === undefined && item.message.time.completed === undefined
   return item.part.state.status === "streaming" || item.part.state.status === "running"
 }
+
+function isInterruptedToolError(error: { readonly type: string; readonly message?: string } | undefined) {
+  const type = error?.type.toLowerCase()
+  return (!!type && (type.includes("abort") || type.includes("interrupt"))) || error?.message === "Command cancelled"
+}
+
+/** Counts non-interrupted tool failures inside an activity group's subtree. */
+export function countActivityFailures(
+  node: Extract<SessionNode, { type: "group" }>,
+  message: (messageID: string) => SessionMessageInfo | undefined,
+  pending: readonly PartRef[],
+) {
+  const entries: SessionEntry[] = []
+  visitEntries(node.children, (entry) => entries.push(entry))
+  let count = 0
+  for (const entry of entries) {
+    if (entry.type !== "part") continue
+    if (pending.some((ref) => ref.messageID === entry.ref.messageID && ref.partID === entry.ref.partID)) continue
+    const item = message(entry.ref.messageID)
+    if (item?.type !== "assistant") continue
+    const part = resolvePart(item, entry.ref.partID)
+    if (part?.type !== "tool") continue
+    if (part.state.status === "error" && !isInterruptedToolError(part.state.error)) count++
+    else if (
+      canonicalToolName(part.name) === "execute" &&
+      part.state.status === "completed" &&
+      part.state.metadata?.scriptError === true
+    ) {
+      count++
+    }
+  }
+  return count
+}

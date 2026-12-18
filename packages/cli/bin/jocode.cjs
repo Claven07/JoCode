@@ -37,7 +37,7 @@ const envPath = process.env.OPENCODE_BIN_PATH
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
 const base = `@opencode/cli-${platform}-${arch}`
-const binary = platform === "windows" ? "opencode.exe" : "opencode"
+const binaries = platform === "windows" ? ["jocode.exe", "opencode.exe"] : ["jocode", "opencode"]
 const cached = path.join(scriptDir, ".jocode")
 const legacyCached = path.join(scriptDir, ".opencode")
 
@@ -47,8 +47,10 @@ function findBinary(startDir) {
     const modules = path.join(current, "node_modules")
     if (fs.existsSync(modules)) {
       for (const name of [base, `${base}-baseline`]) {
-        const candidate = path.join(modules, name, "bin", binary)
-        if (fs.existsSync(candidate)) return candidate
+        for (const binary of binaries) {
+          const candidate = path.join(modules, name, "bin", binary)
+          if (fs.existsSync(candidate)) return candidate
+        }
       }
     }
     const parent = path.dirname(current)

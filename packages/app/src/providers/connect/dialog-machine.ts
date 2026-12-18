@@ -137,7 +137,8 @@ export type ProviderDialogEvent =
       readonly hasModels: boolean
     }
   | { readonly type: "link.copied"; readonly session: number; readonly attemptID: string; readonly copied: boolean }
-  | { readonly type: "model.confirmed"; readonly selection: ModelChoice }
+  | { readonly type: "model.confirmed"; readonly selection: ModelChoice; readonly setDefault?: boolean }
+  | { readonly type: "no-models.done" }
   /** A breadcrumb in the header: the provider list, or the provider's accounts or sign-in methods. */
   | { readonly type: "navigate"; readonly target: ProviderBackTarget }
   | { readonly type: "disposed" }
@@ -178,7 +179,7 @@ export type ProviderDialogEffect =
   | { readonly type: "models.reveal"; readonly provider: string }
   | { readonly type: "connected.notify"; readonly provider: string }
   | { readonly type: "toast.connected"; readonly provider: string }
-  | { readonly type: "model.apply"; readonly selection: ModelChoice }
+  | { readonly type: "model.apply"; readonly selection: ModelChoice; readonly setDefault?: boolean }
   | { readonly type: "dialog.close" }
 
 export type ProviderDialogTransition = {
@@ -274,9 +275,22 @@ export function transitionProviderDialog(
 
     return {
       state: { ...state, completed: true, closed: true },
-      effects: [{ type: "dialog.close" }, { type: "model.apply", selection: event.selection }],
+      effects: [
+        { type: "dialog.close" },
+        {
+          type: "model.apply",
+          selection: event.selection,
+          ...(event.setDefault ? { setDefault: true } : {}),
+        },
+      ],
     }
   }
+
+  if (step.kind === "no-models" && event.type === "no-models.done")
+    return {
+      state: { ...state, closed: true },
+      effects: [{ type: "dialog.close" }],
+    }
 
   if (step.kind !== "connect" || event.type !== "link.copied" || event.session !== state.session)
     return unchanged(state)
@@ -755,8 +769,8 @@ function connectTransition(
   return { state: finished.state, effects: [...reveal, ...finished.effects] }
 }
 
-// Like the TUI, every connection continues to that provider's models. A Console connection without models stays
-// open so the workspace can be fixed.
+// Like the TUI, every connection continues to that provider's models. Any connection without discoverable models
+// stays open on an informative recovery view instead of closing silently.
 function finish(
   state: ProviderState,
   hasModels: boolean,
@@ -771,7 +785,7 @@ function finish(
       effects: announce,
     }
 
-  if (state.provider === CONSOLE_INTEGRATION && connect)
+  if (connect)
     return {
       state: { ...state, step: { kind: "no-models", returnTo, connect } },
       effects: announce,

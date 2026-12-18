@@ -2908,6 +2908,146 @@ describe("SessionProjector", () => {
         if (row.type === "assistant") expect(row.data).toMatchObject({ content: [] })
     }),
   )
+
+  it.effect("supersedes an open incomplete assistant with aborted state when a new step starts", () =>
+    Effect.gen(function* () {
+      yield* seedSession()
+      const bus = yield* Bus.Service
+      const store = yield* SessionStore.Service
+      const first = SessionMessage.ID.make("msg_open_first")
+      const second = SessionMessage.ID.make("msg_open_second")
+
+      yield* bus.publish(SessionEvent.Step.Started, {
+        sessionID,
+        assistantMessageID: first,
+        agent: build,
+        model,
+        started: 1,
+      })
+      yield* bus.publish(SessionEvent.RetryScheduled, {
+        sessionID,
+        assistantMessageID: first,
+        attempt: 1,
+        at: 1_000,
+        error: { type: "provider.rate-limit", message: "retry later" },
+      })
+      yield* bus.publish(SessionEvent.Step.Started, {
+        sessionID,
+        assistantMessageID: second,
+        agent: build,
+        model,
+        started: 2,
+      })
+
+      const messages = yield* store.messages({ sessionID, order: "asc" })
+      const firstMsg = messages.find((item) => item.id === first)
+      expect(firstMsg).toMatchObject({
+        type: "assistant",
+        finish: "error",
+        error: { type: "aborted", message: "Step superseded" },
+      })
+      expect(firstMsg?.type === "assistant" ? firstMsg.retry : "unexpected").toBeUndefined()
+      expect(firstMsg?.type === "assistant" && firstMsg.time.completed !== undefined).toBe(true)
+    }),
+  )
+
+  it.effect("keeps terminal completed tool state when an out-of-order tool.called arrives late", () =>
+    Effect.gen(function* () {
+      yield* seedSession()
+      const bus = yield* Bus.Service
+      const store = yield* SessionStore.Service
+      const assistantMessageID = SessionMessage.ID.make("msg_tool_ooo")
+
+      yield* bus.publish(SessionEvent.Step.Started, {
+        sessionID,
+        assistantMessageID,
+        agent: build,
+        model,
+        started: 1,
+      })
+      yield* bus.publish(SessionEvent.Tool.Input.Started, {
+        sessionID,
+        assistantMessageID,
+        id: "call_ooo",
+        name: "read",
+      })
+      yield* bus.publish(SessionEvent.Tool.Success, {
+        sessionID,
+        assistantMessageID,
+        id: "call_ooo",
+        content: [{ type: "text", text: "file body" }],
+        executed: true,
+      })
+      yield* bus.publish(SessionEvent.Tool.Called, {
+        sessionID,
+        assistantMessageID,
+        id: "call_ooo",
+        input: { path: "README.md" },
+        executed: true,
+      })
+
+      const messages = yield* store.messages({ sessionID, order: "asc" })
+      const assistant = messages.find((item) => item.id === assistantMessageID)
+      expect(assistant).toMatchObject({
+        type: "assistant",
+        content: [
+          {
+            type: "tool",
+            id: "call_ooo",
+            state: { status: "completed", input: { path: "README.md" } },
+          },
+        ],
+      })
+    }),
+  )
+
+  it.effect("checkpoints ephemeral text deltas to the matching per-type ordinal part", () =>
+    Effect.gen(function* () {
+      yield* seedSession()
+      const bus = yield* Bus.Service
+      const store = yield* SessionStore.Service
+      const assistantMessageID = SessionMessage.ID.make("msg_ordinal_delta")
+
+      yield* bus.publish(SessionEvent.Step.Started, {
+        sessionID,
+        assistantMessageID,
+        agent: build,
+        model,
+        started: 1,
+      })
+      yield* bus.publish(SessionEvent.Text.Started, { sessionID, assistantMessageID, ordinal: 0 })
+      yield* bus.publish(SessionEvent.Tool.Input.Started, {
+        sessionID,
+        assistantMessageID,
+        id: "call_mid",
+        name: "read",
+      })
+      yield* bus.publish(SessionEvent.Text.Started, { sessionID, assistantMessageID, ordinal: 1 })
+      yield* bus.publish(SessionEvent.Text.Delta, {
+        sessionID,
+        assistantMessageID,
+        ordinal: 0,
+        delta: "part-zero",
+      })
+      yield* bus.publish(SessionEvent.Text.Delta, {
+        sessionID,
+        assistantMessageID,
+        ordinal: 1,
+        delta: "part-one",
+      })
+
+      const messages = yield* store.messages({ sessionID, order: "asc" })
+      const assistant = messages.find((item) => item.id === assistantMessageID)
+      expect(assistant).toMatchObject({
+        type: "assistant",
+        content: [
+          { type: "text", text: "part-zero" },
+          { type: "tool", id: "call_mid" },
+          { type: "text", text: "part-one" },
+        ],
+      })
+    }),
+  )
 })
 
 /**

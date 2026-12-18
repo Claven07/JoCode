@@ -406,20 +406,22 @@ const layer = Layer.effect(
               input.message ? new CorrectedError({ feedback: input.message }) : new DeclinedError(),
             )
             pending.delete(input.requestID)
-            for (const [id, item] of pending) {
-              if (item.request.sessionID !== existing.request.sessionID) continue
-              if (item.request.source?.messageID !== existing.request.source?.messageID) continue
-              yield* bus.publish(Permission.Event.Replied, {
-                sessionID: item.request.sessionID,
-                requestID: item.request.id,
-                reply: "reject",
-              })
-              // Feedback applies to the whole batch, so parallel asks don't end the step.
-              yield* Deferred.fail(
-                item.deferred,
-                input.message ? new CorrectedError({ feedback: input.message }) : new DeclinedError(),
-              )
-              pending.delete(id)
+            if (existing.request.source?.messageID) {
+              for (const [id, item] of Array.from(pending)) {
+                if (item.request.sessionID !== existing.request.sessionID) continue
+                if (item.request.source?.messageID !== existing.request.source.messageID) continue
+                yield* bus.publish(Permission.Event.Replied, {
+                  sessionID: item.request.sessionID,
+                  requestID: item.request.id,
+                  reply: "reject",
+                })
+                // Feedback applies to the whole batch, so parallel asks don't end the step.
+                yield* Deferred.fail(
+                  item.deferred,
+                  input.message ? new CorrectedError({ feedback: input.message }) : new DeclinedError(),
+                )
+                pending.delete(id)
+              }
             }
             return
           }
@@ -435,19 +437,21 @@ const layer = Layer.effect(
           pending.delete(input.requestID)
           if (input.reply !== "always" || !existing.request.save?.length) return
 
-          for (const [id, item] of pending) {
+          for (const [id, item] of Array.from(pending)) {
             if (item.request.metadata?.required === true) continue
             const result = yield* evaluateInput({ ...item.request, agent: item.agent }).pipe(
               Effect.catchTag("Session.NotFoundError", () => Effect.undefined),
             )
             if (result?.effect !== "allow") continue
+            const current = pending.get(id)
+            if (!current || current !== item) continue
+            pending.delete(id)
             yield* bus.publish(Permission.Event.Replied, {
               sessionID: item.request.sessionID,
               requestID: item.request.id,
               reply: "always",
             })
             yield* Deferred.succeed(item.deferred, undefined)
-            pending.delete(id)
           }
         }),
       ),

@@ -7,7 +7,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useServerSDK } from "@/runtime/server/client"
 import { useData } from "@/runtime/server/current"
-import { formatServerError } from "@/runtime/server/errors"
+import { canSkipConnectVerification, formatServerError } from "@/runtime/server/errors"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
 import { useProviderAccountActions } from "@/settings/providers/account-actions"
@@ -56,6 +56,20 @@ export function createProviderDialogController(options: {
   const accountActions = useProviderAccountActions(directory)
   // Not createResource: the dialog is owned by whichever page opened it, so reading a pending
   // resource here would suspend that page's <Suspense> and blank the screen behind the dialog.
+  const [hasDefaultModel, setHasDefaultModel] = createSignal(false)
+
+  void serverSDK.api.config
+    .get()
+    .then((entries) => {
+      const configured = entries.some((entry) => {
+        if (entry.type !== "document") return false
+        const model = entry.info.model
+        return typeof model === "string" ? model.trim().length > 0 : !!model
+      })
+      setHasDefaultModel(configured)
+    })
+    .catch(() => undefined)
+
   const [machine, setMachine] = createSignal(createProviderDialogState({ standalone: options.standalone }))
   const view = createMemo(() => selectProviderDialogView(machine()))
   const queue: ProviderDialogEvent[] = []
@@ -258,6 +272,14 @@ export function createProviderDialogController(options: {
 
     if (effect.type === "dialog.close") return dialog.close()
 
+    if (effect.setDefault) {
+      const nextDefault = `${effect.selection.providerID}/${effect.selection.modelID}`
+      void serverSDK.api.experimental.config
+        .update({ model: nextDefault })
+        .then(() => setHasDefaultModel(true))
+        .catch(() => undefined)
+    }
+
     if (options.selection) {
       options.selection.set(effect.selection)
 
@@ -378,9 +400,16 @@ export function createProviderDialogController(options: {
     }
 
     if (effect.type === "submit") {
+      const validate = effect.validate ?? true
       const request: Promise<unknown> =
         effect.signIn.kind === "key"
-          ? serverSDK.api.integration.connect.key({ integrationID, location, key: effect.value, answer: effect.answer })
+          ? serverSDK.api.integration.connect.key({
+              integrationID,
+              location,
+              key: effect.value,
+              answer: effect.answer,
+              validate,
+            })
           : serverSDK.api.integration.oauth.complete({
               integrationID,
               attemptID: effect.signIn.authorization.attemptID,
@@ -396,6 +425,7 @@ export function createProviderDialogController(options: {
             type: "submit.failed",
             attempt: effect.attempt,
             error: formatServerError(error, language.t, fallback),
+            canSkipVerification: effect.signIn.kind === "key" && validate && canSkipConnectVerification(error),
           }),
       )
 
@@ -620,6 +650,7 @@ export function createProviderDialogController(options: {
     providerName,
     connectionModels,
     connectionGroups,
+    hasDefaultModel,
     claudeProblem,
     // Sorted by name so rows stay put when the server moves the active account first.
     accounts: () => {

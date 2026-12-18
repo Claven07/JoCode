@@ -16,6 +16,7 @@ import {
   currentToolOutput,
 } from "./current-tool-state"
 import type { UserRun } from "../timeline/user-runs"
+import { toolStopped } from "../timeline/facts"
 import type { TurnSources } from "../sources/sources"
 
 export type { SessionUserActions, SessionUserAttachmentReference, SessionUserComment } from "../actions"
@@ -124,6 +125,7 @@ export function SessionAssistantContent(props: {
             images={currentToolImages(tool())}
             status={tool().state.status}
             error={currentToolError(tool())}
+            stopped={toolStopped(tool())}
             defaultOpen={props.defaultOpen}
             open={props.toolOpen}
             onOpenChange={props.onToolOpenChange}

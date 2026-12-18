@@ -1,6 +1,6 @@
 import { DialogBody, DialogTitle } from "@opencode/ui/dialog"
 import { SearchHighlight, SearchList } from "@opencode/ui/search-list"
-import { createMemo, createSignal, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js"
 import { matchesModelSearch } from "@/providers/models/search"
 import { useLanguage } from "@/runtime/i18n/language"
 import { modelKey } from "./controller"
@@ -8,11 +8,52 @@ import { RemoteServerLabel } from "./remote"
 import "@/shell/commands/dialog.css"
 import "@/providers/models/select-dialog.css"
 
-type ConnectionModel = { id: string; name: string; providerID: string }
+export type ConnectionModel = {
+  id: string
+  name: string
+  providerID: string
+  limit?: { context?: number }
+  capabilities?: {
+    reasoning?: boolean
+    toolcall?: boolean
+    input?: readonly string[] | { image?: boolean }
+  }
+}
 
 type ConnectionGroup = { provider: { id: string; name: string }; models: ConnectionModel[] }
 
 type Row = { id: string; model: ConnectionModel; provider: ConnectionGroup["provider"] }
+
+export function formatContextLimit(context: number | undefined): string | undefined {
+  if (!context || !Number.isFinite(context) || context <= 0) return undefined
+  if (context >= 1_000_000) {
+    const millions = context / 1_000_000
+    return `${Number.isInteger(millions) ? millions : millions.toFixed(1)}M`
+  }
+  if (context >= 1_000) return `${Math.round(context / 1_000)}K`
+  return String(context)
+}
+
+export function connectedModelMetadataTags(
+  model: ConnectionModel,
+  labels: {
+    readonly context: (limit: string) => string
+    readonly tools: string
+    readonly reasoning: string
+    readonly vision: string
+  },
+): string[] {
+  const tags: string[] = []
+  const ctx = formatContextLimit(model.limit?.context)
+  if (ctx) tags.push(labels.context(ctx))
+  if (model.capabilities?.toolcall) tags.push(labels.tools)
+  if (model.capabilities?.reasoning) tags.push(labels.reasoning)
+  const input = model.capabilities?.input
+  if (Array.isArray(input) ? input.includes("image") : input && "image" in input && input.image) {
+    tags.push(labels.vision)
+  }
+  return tags
+}
 
 /**
  * The model picker's search and rows, over only the models a new connection brought. It needs no composer: choosing a
@@ -23,10 +64,29 @@ export function ConnectedModelPicker(props: {
   /** The remote server a Console sign-in is stored on. */
   server?: string
   groups: ConnectionGroup[]
-  onSelect: (model: ConnectionModel) => void
+  hasDefaultModel?: boolean
+  onSelect: (model: ConnectionModel, options?: { setDefault?: boolean }) => void
 }) {
   const language = useLanguage()
   const [query, setQuery] = createSignal("")
+  const [makeDefault, setMakeDefault] = createSignal(!(props.hasDefaultModel ?? false))
+
+  createEffect(
+    on(
+      () => props.hasDefaultModel,
+      (configured) => {
+        if (configured !== undefined) setMakeDefault(!configured)
+      },
+    ),
+  )
+
+  const metadataTags = (model: ConnectionModel) =>
+    connectedModelMetadataTags(model, {
+      context: (limit) => language.t("provider.connect.models.context", { limit }),
+      tools: language.t("provider.connect.models.tools"),
+      reasoning: language.t("provider.connect.models.reasoning"),
+      vision: language.t("provider.connect.models.vision"),
+    })
 
   const rows = createMemo(() => {
     const search = query().trim()
@@ -72,18 +132,46 @@ export function ConnectedModelPicker(props: {
               : undefined
           }
           empty={language.t("dialog.model.empty")}
-          onSelect={(row) => props.onSelect(row.model)}
+          onSelect={(row) => props.onSelect(row.model, { setDefault: makeDefault() })}
         >
-          {(row, attrs) => (
-            <button type="button" {...attrs} data-option-key={row().id}>
-              <span data-slot="model-dialog-name">
-                <span class="min-w-0 truncate">
-                  <SearchHighlight text={row().model.name} />
+          {(row, attrs) => {
+            const tags = () => metadataTags(row().model)
+
+            return (
+              <button type="button" {...attrs} data-option-key={row().id}>
+                <span data-slot="model-dialog-name" class="min-w-0 flex-1">
+                  <span class="min-w-0 truncate">
+                    <SearchHighlight text={row().model.name} />
+                  </span>
                 </span>
-              </span>
-            </button>
-          )}
+                <Show when={tags().length > 0}>
+                  <span class="ms-2 flex shrink-0 items-center gap-1.5 text-[11px] font-[440] text-v2-text-text-faint">
+                    <For each={tags()}>
+                      {(tag) => (
+                        <span class="rounded-[4px] border border-v2-border-border-muted bg-v2-background-bg-layer-02 px-1.5 py-0.5 leading-none">
+                          {tag}
+                        </span>
+                      )}
+                    </For>
+                  </span>
+                </Show>
+              </button>
+            )
+          }}
         </SearchList>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-v2-border-border-muted px-4 py-2.5 text-[12px] text-v2-text-text-muted">
+          <label class="inline-flex cursor-pointer items-center gap-2 select-none text-v2-text-text-base">
+            <input
+              type="checkbox"
+              data-action="connected-model-set-default"
+              class="size-3.5 rounded border-v2-border-border-strong accent-v2-accent-brand"
+              checked={makeDefault()}
+              onChange={(event) => setMakeDefault(event.currentTarget.checked)}
+            />
+            <span>{language.t("provider.connect.models.setDefault")}</span>
+          </label>
+          <span class="text-v2-text-text-faint">{language.t("provider.connect.models.description")}</span>
+        </div>
       </DialogBody>
     </>
   )

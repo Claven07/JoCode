@@ -1,4 +1,5 @@
 import type { SessionMessageAssistant } from "@opencode/client/promise"
+import { redactSecrets } from "@opencode/util/redact"
 import { Effect, Option, Schema } from "effect"
 import type { TurnErrorInfo } from "../timeline/turn-phase-machine"
 
@@ -84,18 +85,18 @@ export function unwrapErrorMessage(message: string) {
   const json = whole === undefined && start !== -1 && end > start ? read(text.slice(start, end + 1)) : whole
   const envelope = Option.getOrUndefined(decodeErrorEnvelope(json))
 
-  if (!envelope) return message
+  if (!envelope) return redactSecrets(message)
   const error = Option.getOrUndefined(decodeErrorDetails(envelope.error))
 
-  if (error?.type && error.message) return `${error.type}: ${error.message}`
+  if (error?.type && error.message) return redactSecrets(`${error.type}: ${error.message}`)
 
-  if (error?.message) return error.message
+  if (error?.message) return redactSecrets(error.message)
 
-  if (error?.type) return error.type
+  if (error?.type) return redactSecrets(error.type)
 
-  if (error?.code) return error.code
+  if (error?.code) return redactSecrets(error.code)
 
-  if (envelope.message) return envelope.message
+  if (envelope.message) return redactSecrets(envelope.message)
 
-  return Option.getOrUndefined(decodeString(envelope.error)) || message
+  return redactSecrets(Option.getOrUndefined(decodeString(envelope.error)) || message)
 }

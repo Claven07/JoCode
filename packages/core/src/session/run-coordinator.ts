@@ -102,14 +102,27 @@ export const make = <Key, E, Reason = never>(options: {
       // The leading yield lets `owner` be assigned before the drain can settle, and keeps
       // failing self-waking executions from growing the stack across successor starts.
       // Drains start one tick after wake; callers observe progress through events or run.
+      let didStart = false
       execution.owner = fork(
         Effect.yieldNow.pipe(
-          Effect.andThen(Effect.uninterruptible(options.started?.(key) ?? Effect.void)),
+          Effect.andThen(
+            Effect.uninterruptible(
+              (options.started?.(key) ?? Effect.void).pipe(
+                Effect.andThen(
+                  Effect.sync(() => {
+                    didStart = true
+                  }),
+                ),
+              ),
+            ),
+          ),
           Effect.andThen(loop(key, execution, force, continued)),
           Effect.onExit((exit) =>
             Effect.sync(() => {
               execution.owner = undefined
-            }).pipe(Effect.andThen(options.settled?.(key, exit, execution.interruptionReason) ?? Effect.void)),
+            }).pipe(
+              Effect.andThen(didStart ? (options.settled?.(key, exit, execution.interruptionReason) ?? Effect.void) : Effect.void),
+            ),
           ),
           Effect.onExit((exit) => Effect.sync(() => settle(key, execution, exit))),
           Effect.exit,

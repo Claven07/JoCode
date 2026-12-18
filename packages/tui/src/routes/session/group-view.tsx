@@ -9,7 +9,7 @@ import { Locale } from "../../util/locale"
 import { EntryAnchor, GroupAnchor, visitEntries } from "./anchor-view"
 import { groupID } from "./anchors"
 import { instructionPaths, type PartRef, type SessionEntry, type SessionGroup, type SessionNode } from "./grouping/session"
-import { summarizeActivity } from "./activity-summary"
+import { countActivityFailures, summarizeActivity } from "./activity-summary"
 import { InlineToolRow, ReasoningBody, reasoningContent, toolDisplay } from "./message-parts"
 import { use } from "./render-context"
 import { resolvePart } from "./rows"
@@ -199,6 +199,7 @@ function ActivityGroup(props: GroupProps) {
   const [hover, setHover] = createSignal(false)
   const entries = createMemo(() => descendants(props.node))
   const summary = createMemo(() => summarizeActivity(props.node, props.message, props.pending, props.completed))
+  const failures = createMemo(() => countActivityFailures(props.node, props.message, props.pending))
   return (
     <GroupAnchor groupID={disclosure.id()} active={summary().label !== ""}>
       <Show when={summary().label}>
@@ -208,6 +209,11 @@ function ActivityGroup(props: GroupProps) {
           complete={true}
           pending={summary().label}
           spinner={!disclosure.expanded() && summary().active}
+          status={
+            !disclosure.expanded() && failures() > 0 ? (
+              <text fg={theme.text.feedback.error.base}>({failures()} failed)</text>
+            ) : undefined
+          }
           onMouseOver={() => setHover(true)}
           onMouseOut={() => setHover(false)}
           onMouseUp={(event) => disclosure.toggle(event.currentTarget)}

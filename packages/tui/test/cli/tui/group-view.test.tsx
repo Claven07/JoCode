@@ -290,10 +290,12 @@ test("failed low activity uses a disclosure icon and keeps details expandable", 
     app.renderer.start()
     await app.waitForFrame((frame) => frame.includes("1 command"))
     expect(app.captureCharFrame()).toContain("+ 1 command")
+    expect(app.captureCharFrame()).toContain("(1 failed)")
     expect(app.captureCharFrame()).not.toContain("command failed")
     await app.mockMouse.click(4, anchors.get({ type: "group", groupID: groupID(row, 0)! })?.node.y ?? -1)
     await app.renderOnce()
     expect(app.captureCharFrame()).toContain("− 1 command")
+    expect(app.captureCharFrame()).not.toContain("(1 failed)")
     expect(app.captureCharFrame()).toContain("command failed")
   } finally {
     app.renderer.destroy()

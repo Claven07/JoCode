@@ -35,7 +35,7 @@ import { DialogPrompt } from "../ui/dialog-prompt"
 import { DialogSelect } from "../ui/dialog-select"
 import { Link } from "../ui/link"
 import { useToast } from "../ui/toast"
-import { errorMessage } from "../util/error"
+import { errorMessage, isSkippableConnectError } from "../util/error"
 import {
   formInitialValues,
   formLabel,
@@ -565,23 +565,54 @@ function KeyMethod(props: {
   const toast = useToast()
   const theme = useTheme().surface("dialog")
   const [error, setError] = createSignal<string>()
+  const [busy, setBusy] = createSignal(false)
+  const [lastKey, setLastKey] = createSignal("")
+  const [canSkipVerify, setCanSkipVerify] = createSignal(false)
+
+  function submitKey(key: string, validate: boolean) {
+    if (!key.trim() || busy()) {
+      if (!key.trim()) setError("API key is required")
+      return
+    }
+    setBusy(true)
+    setError(undefined)
+    setCanSkipVerify(false)
+    setLastKey(key)
+    void client.api.integration.connect
+      .key({
+        integrationID: props.integration.id,
+        location: locationQuery(props.location),
+        key,
+        validate,
+        ...(props.answer ? { answer: props.answer } : {}),
+      })
+      .then(() => connected(props.integration, props.location, data, dialog, toast, props.onConnected))
+      .catch((cause) => {
+        setError(errorMessage(cause))
+        setCanSkipVerify(validate && isSkippableConnectError(cause))
+      })
+      .finally(() => setBusy(false))
+  }
 
   return (
     <DialogPrompt
       title={props.method.label ?? `Connect ${props.integration.name}`}
       placeholder="API key"
-      onConfirm={(key) => {
-        if (!key) return
-        void client.api.integration.connect
-          .key({
-            integrationID: props.integration.id,
-            location: locationQuery(props.location),
-            key,
-            ...(props.answer ? { answer: props.answer } : {}),
-          })
-          .then(() => connected(props.integration, props.location, data, dialog, toast, props.onConnected))
-          .catch((cause) => setError(errorMessage(cause)))
-      }}
+      masked
+      busy={busy()}
+      busyText="Validating credentials…"
+      actions={
+        canSkipVerify() && lastKey()
+          ? [
+              {
+                title: "save without verifying",
+                command: "dialog.prompt.skip_verify",
+                onTrigger: () => submitKey(lastKey(), false),
+              },
+            ]
+          : undefined
+      }
+      onConfirm={(key) => submitKey(key, true)}
       description={() => (
         <Show when={error()}>{(value) => <text fg={theme.text.feedback.error.base}>{value()}</text>}</Show>
       )}
@@ -1163,6 +1194,7 @@ function textAnswer(
             title={formLabel(field) || title}
             placeholder={field.type === "string" ? field.placeholder : undefined}
             value={initial}
+            masked={field.type === "string" && /(?:key|token|secret|password)/i.test(field.key)}
             onConfirm={(input) => {
               const text = input.trim()
               const value = text === "" && !field.required ? undefined : field.type === "string" ? text : Number(text)

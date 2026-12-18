@@ -19,7 +19,7 @@ import { useToast } from "../../ui/toast"
 
 type PermissionStage = "permission" | "reject"
 
-function EditBody(props: { file?: string; diff?: string; patch?: string }) {
+function EditBody(props: { file?: string; diff?: string; patch?: string; width?: number }) {
   const theme = useTheme()
   const themes = useThemes()
   const syntax = themes.currentSyntax
@@ -33,7 +33,7 @@ function EditBody(props: { file?: string; diff?: string; patch?: string }) {
     const diffView = config.diffs?.view
     if (diffView === "unified") return "unified"
     if (diffView === "split") return "split"
-    return dimensions().width > 120 ? "split" : "unified"
+    return (props.width ?? dimensions().width) > 120 ? "split" : "unified"
   })
 
   const ft = createMemo(() => filetype(filepath()))
@@ -110,7 +110,7 @@ function EditBody(props: { file?: string; diff?: string; patch?: string }) {
   )
 }
 
-export function PermissionPrompt(props: { request: PermissionRequest; directory?: string }) {
+export function PermissionPrompt(props: { request: PermissionRequest; directory?: string; width?: number }) {
   const data = useData()
   const toast = useToast()
   const [store, setStore] = createStore({
@@ -139,6 +139,73 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
       .catch((error: unknown) => toast.error(error))
   }
 
+  const current = createMemo(() =>
+    permissionPresentation(
+      {
+        action: props.request.action,
+        resources: props.request.resources,
+        metadata: props.request.metadata,
+        input: source().input,
+        toolMetadata: source().metadata,
+      },
+      pathFormatter.format,
+    ),
+  )
+
+  const presentationBody = () =>
+    props.request.action === "edit" ? (
+      <EditBody file={current().file} diff={current().diff} patch={current().patch} width={props.width} />
+    ) : props.request.action === "external_directory" ? (
+      <Show when={current().lines.length > 0}>
+        <box paddingLeft={1} gap={1}>
+          <text fg={theme.text.muted}>Patterns</text>
+          <box>
+            <For each={current().lines}>{(line) => <text fg={theme.text.base}>{line}</text>}</For>
+          </box>
+        </box>
+      </Show>
+    ) : (
+      <box paddingLeft={1}>
+        <Show when={props.request.action === "shell" || props.request.action === "bash"}>
+          <text fg={theme.text.muted}>Runs directly under your OS account without OS-level sandboxing</text>
+        </Show>
+        <For each={current().lines}>
+          {(line) => (
+            <text
+              fg={
+                props.request.action === "shell" ||
+                props.request.action === "subagent" ||
+                props.request.action === "task"
+                  ? theme.text.base
+                  : theme.text.muted
+              }
+            >
+              {line}
+            </text>
+          )}
+        </For>
+      </box>
+    )
+
+  const header = () => (
+    <box flexDirection="column" gap={0}>
+      <box flexDirection="row" gap={1} flexShrink={0}>
+        <text fg={theme.text.feedback.warning.base}>{"△"}</text>
+        <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
+          Permission required
+        </text>
+      </box>
+      <Show when={props.request.action !== "shell" && current().title}>
+        <box flexDirection="row" gap={1} paddingLeft={2} flexShrink={0}>
+          <text fg={theme.text.muted} flexShrink={0}>
+            {current().icon}
+          </text>
+          <text fg={theme.text.base}>{current().title}</text>
+        </box>
+      </Show>
+    </box>
+  )
+
   return (
     <Switch>
       <Match when={store.stage === "reject"}>
@@ -154,117 +221,47 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
         />
       </Match>
       <Match when={store.stage === "permission"}>
-        {(() => {
-          const current = permissionPresentation(
-            {
-              action: props.request.action,
-              resources: props.request.resources,
-              metadata: props.request.metadata,
-              input: source().input,
-              toolMetadata: source().metadata,
-            },
-            pathFormatter.format,
-          )
-          const presentationBody = () =>
-            props.request.action === "edit" ? (
-              <EditBody file={current.file} diff={current.diff} patch={current.patch} />
-            ) : props.request.action === "external_directory" ? (
-              <Show when={current.lines.length > 0}>
-                <box paddingLeft={1} gap={1}>
-                  <text fg={theme.text.muted}>Patterns</text>
-                  <box>
-                    <For each={current.lines}>{(line) => <text fg={theme.text.base}>{line}</text>}</For>
-                  </box>
-                </box>
-              </Show>
-            ) : (
-              <box paddingLeft={1}>
-                <Show when={props.request.action === "shell" || props.request.action === "bash"}>
-                  <text fg={theme.text.muted}>Runs directly under your OS account without OS-level sandboxing</text>
-                </Show>
-                <For each={current.lines}>
-                  {(line) => (
-                    <text
-                      fg={
-                        props.request.action === "shell" ||
-                        props.request.action === "subagent" ||
-                        props.request.action === "task"
-                          ? theme.text.base
-                          : theme.text.muted
-                      }
-                    >
-                      {line}
-                    </text>
-                  )}
+        <SessionQuestion
+          title="Permission required"
+          semanticLabel={permissionSemanticLabel(props.request.action, current().title)}
+          instance={props.request.id}
+          header={header()}
+          body={(option) => (
+            <Show when={option === "always"} fallback={presentationBody()}>
+              <box paddingLeft={1} gap={1}>
+                <For each={permissionAlwaysLines(props.request)}>
+                  {(line, index) => <text fg={index() === 0 ? theme.text.muted : theme.text.base}>{line}</text>}
                 </For>
               </box>
-            )
-
-          const header = () => (
-            <box flexDirection="column" gap={0}>
-              <box flexDirection="row" gap={1} flexShrink={0}>
-                <text fg={theme.text.feedback.warning.base}>{"△"}</text>
-                <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
-                  Permission required
-                </text>
-              </box>
-              <Show when={props.request.action !== "shell" && current.title}>
-                <box flexDirection="row" gap={1} paddingLeft={2} flexShrink={0}>
-                  <text fg={theme.text.muted} flexShrink={0}>
-                    {current.icon}
-                  </text>
-                  <text fg={theme.text.base}>{current.title}</text>
-                </box>
-              </Show>
-            </box>
-          )
-
-          const body = (
-            <SessionQuestion
-              title="Permission required"
-              semanticLabel={permissionSemanticLabel(props.request.action, current.title)}
-              instance={props.request.id}
-              header={header()}
-              body={(option) => (
-                <Show when={option === "always"} fallback={presentationBody()}>
-                  <box paddingLeft={1} gap={1}>
-                    <For each={permissionAlwaysLines(props.request)}>
-                      {(line, index) => <text fg={index() === 0 ? theme.text.muted : theme.text.base}>{line}</text>}
-                    </For>
-                  </box>
-                </Show>
-              )}
-              options={
-                props.request.save?.length
-                  ? {
-                      once: permissionOptionLabel("once"),
-                      always: permissionOptionLabel("always"),
-                      reject: permissionOptionLabel("reject"),
-                    }
-                  : { once: permissionOptionLabel("once"), reject: permissionOptionLabel("reject") }
+            </Show>
+          )}
+          options={
+            props.request.save?.length
+              ? {
+                  once: permissionOptionLabel("once"),
+                  always: permissionOptionLabel("always"),
+                  reject: permissionOptionLabel("reject"),
+                }
+              : { once: permissionOptionLabel("once"), reject: permissionOptionLabel("reject") }
+          }
+          escapeKey="reject"
+          fullscreen
+          onSelect={(option) => {
+            if (option === "always") {
+              reply("always")
+              return
+            }
+            if (option === "reject") {
+              if (session()?.parentID) {
+                setStore("stage", "reject")
+                return
               }
-              escapeKey="reject"
-              fullscreen
-              onSelect={(option) => {
-                if (option === "always") {
-                  reply("always")
-                  return
-                }
-                if (option === "reject") {
-                  if (session()?.parentID) {
-                    setStore("stage", "reject")
-                    return
-                  }
-                  reply("reject")
-                  return
-                }
-                reply("once")
-              }}
-            />
-          )
-
-          return body
-        })()}
+              reply("reject")
+              return
+            }
+            reply("once")
+          }}
+        />
       </Match>
     </Switch>
   )

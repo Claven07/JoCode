@@ -618,4 +618,18 @@ describe("workedDuration", () => {
       undefined,
     )
   })
+
+  test("uses the final interrupted step when multiple interruptions occur in one turn", () => {
+    const user = { id: "user", type: "user", text: "Go", time: { created: 100 } } satisfies SessionMessageUser
+    const firstStopped = step("stop_1", 1_000, {
+      error: { type: "aborted", message: "First stop" },
+      time: { created: 1_000, completed: 2_500 },
+    })
+    const secondStopped = step("stop_2", 3_000, {
+      error: { type: "aborted", message: "Second stop" },
+      time: { created: 3_000, completed: 6_100 },
+    })
+
+    expect(workedDuration(user, [firstStopped, secondStopped])).toBe(6_000)
+  })
 })

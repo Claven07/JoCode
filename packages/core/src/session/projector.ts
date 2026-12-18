@@ -342,6 +342,7 @@ type Writes = Pick<
   | "appendAssistantPart"
   | "updateAssistantPart"
   | "replaceAssistantParts"
+  | "updateOpenTools"
   | "updateShell"
   | "updateCompaction"
 >
@@ -612,6 +613,14 @@ function messageWrites(db: DatabaseService, event: MessageEvent): Writes {
       editAssistant(messageID, (draft) => {
         draft.content = castDraft([...parts])
       }),
+    updateOpenTools: (messageID, recipe) =>
+      editAssistant(messageID, (draft) => {
+        for (const item of draft.content) {
+          if (item.type === "tool" && (item.state.status === "streaming" || item.state.status === "running")) {
+            recipe(item)
+          }
+        }
+      }),
   }
 }
 
@@ -801,6 +810,42 @@ function partRowWrites(db: DatabaseService, event: MessageEvent): Writes {
         yield* SessionBlob.syncRefs(db, owner, { content: partRows.map((part) => part.data) })
       })
     },
+    updateOpenTools(messageID, recipe) {
+      return Effect.gen(function* () {
+        const owner = yield* prepareAssistantParts(messageID, true)
+        if (!owner) return
+        const rows = yield* db
+          .select()
+          .from(SessionPartTable)
+          .where(
+            and(
+              eq(SessionPartTable.message_id, messageID),
+              eq(SessionPartTable.session_id, event.data.sessionID),
+              eq(SessionPartTable.type, "tool"),
+              sql`json_extract(${SessionPartTable.data}, '$.state.status') IN ('streaming', 'running')`,
+            ),
+          )
+          .orderBy(asc(SessionPartTable.ordinal))
+          .all()
+          .pipe(Effect.orDie)
+        for (const row of rows) {
+          const current = SessionHistory.decodePartRowSync(row)
+          if (current.type !== "tool" || (current.state.status !== "streaming" && current.state.status !== "running"))
+            continue
+          const updated = produce(current, recipe)
+          if (updated === current) continue
+          const stored = yield* SessionBlob.externalizePart(db, updated)
+          const data = SessionHistory.encodePart(stored)
+          yield* db
+            .update(SessionPartTable)
+            .set({ data, time_updated: event.created })
+            .where(and(eq(SessionPartTable.message_id, messageID), eq(SessionPartTable.ordinal, row.ordinal)))
+            .run()
+            .pipe(Effect.orDie)
+          if (stored !== updated) yield* SessionBlob.recordRefs(db, owner, { content: [data] })
+        }
+      })
+    },
     updateAssistant: updateMessage,
     updateShell: updateMessage,
     updateCompaction: updateMessage,
@@ -913,10 +958,105 @@ function projectIdle(
   })
 }
 
+function checkpointStreamingDelta(
+  db: DatabaseService,
+  event: typeof SessionEvent.Text.Delta.Type | typeof SessionEvent.Reasoning.Delta.Type,
+) {
+  if (!event.data.delta) return Effect.void
+  const partType = event.type === SessionEvent.Text.Delta.type ? "text" : "reasoning"
+  return db
+    .transaction(
+      () =>
+        Effect.gen(function* () {
+          const messageRow = yield* db
+            .select()
+            .from(SessionMessageTable)
+            .where(
+              and(
+                eq(SessionMessageTable.id, event.data.assistantMessageID),
+                eq(SessionMessageTable.session_id, event.data.sessionID),
+                eq(SessionMessageTable.type, "assistant"),
+                sql`json_extract(${SessionMessageTable.data}, '$.time.completed') is null`,
+              ),
+            )
+            .get()
+            .pipe(Effect.orDie)
+          if (!messageRow) return
+          const partRows = yield* db
+            .select()
+            .from(SessionPartTable)
+            .where(
+              and(
+                eq(SessionPartTable.message_id, messageRow.id),
+                eq(SessionPartTable.session_id, event.data.sessionID),
+                eq(SessionPartTable.type, partType),
+              ),
+            )
+            .orderBy(asc(SessionPartTable.ordinal))
+            .all()
+            .pipe(Effect.orDie)
+          const partRow = partRows[event.data.ordinal] ?? partRows.at(-1)
+          if (partRow) {
+            const current = SessionHistory.decodePartRowSync(partRow)
+            if (current.type === "text" && partType === "text") {
+              const updated = SessionHistory.encodePart({ ...current, text: current.text + event.data.delta })
+              yield* db
+                .update(SessionPartTable)
+                .set({ data: updated, time_updated: event.created })
+                .where(and(eq(SessionPartTable.message_id, messageRow.id), eq(SessionPartTable.ordinal, partRow.ordinal)))
+                .run()
+                .pipe(Effect.orDie)
+            } else if (current.type === "reasoning" && partType === "reasoning" && !current.time?.completed) {
+              const updated = SessionHistory.encodePart({ ...current, text: current.text + event.data.delta })
+              yield* db
+                .update(SessionPartTable)
+                .set({ data: updated, time_updated: event.created })
+                .where(and(eq(SessionPartTable.message_id, messageRow.id), eq(SessionPartTable.ordinal, partRow.ordinal)))
+                .run()
+                .pipe(Effect.orDie)
+            }
+            return
+          }
+          const inline = "content" in messageRow.data ? messageRow.data.content : undefined
+          if (!Array.isArray(inline) || inline.length === 0) return
+          const message = SessionHistory.decodeMessageRowSync(messageRow)
+          if (message.type !== "assistant" || message.time.completed !== undefined) return
+          const updated = produce(message, (draft) => {
+            const matches = draft.content.filter((item) => item.type === partType)
+            const match = matches[event.data.ordinal] ?? matches.at(-1)
+            if (match?.type === "text") match.text += event.data.delta
+            else if (match?.type === "reasoning" && !match.time?.completed) match.text += event.data.delta
+          })
+          if (updated === message) return
+          const { id: _, type: __, ...data } = encodeMessage(updated)
+          yield* db
+            .update(SessionMessageTable)
+            .set({ data })
+            .where(and(eq(SessionMessageTable.id, messageRow.id), eq(SessionMessageTable.session_id, event.data.sessionID)))
+            .run()
+            .pipe(Effect.orDie)
+        }),
+      { behavior: "immediate" },
+    )
+    .pipe(Effect.orDie)
+}
+
 const layer = Layer.effectDiscard(
   Effect.gen(function* () {
     const bus = yield* Bus.Service
     const db = (yield* Database.Service).db
+    yield* Effect.acquireRelease(
+      bus.listen((event) => {
+        if (event.type === SessionEvent.Text.Delta.type || event.type === SessionEvent.Reasoning.Delta.type) {
+          return checkpointStreamingDelta(
+            db,
+            event as typeof SessionEvent.Text.Delta.Type | typeof SessionEvent.Reasoning.Delta.Type,
+          ).pipe(Effect.ignoreCause({ log: "Warn", message: "Failed to checkpoint streaming delta" }))
+        }
+        return Effect.void
+      }),
+      (unsubscribe) => unsubscribe,
+    )
     // Sessions whose ownership came from the directory's previous resolution
     // follow its new identity. Location, transcript, instructions, and recency
     // are untouched: the session did not move, its directory got identified.

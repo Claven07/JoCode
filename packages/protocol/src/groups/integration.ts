@@ -66,6 +66,7 @@ export const IntegrationGroup = HttpApiGroup.make("server.integration")
         key: Schema.String,
         answer: Schema.optional(Form.Answer),
         label: Schema.optional(Schema.String),
+        validate: Schema.optional(Schema.Boolean),
       }),
       success: HttpApiSchema.NoContent,
       error: [IntegrationNotFoundError, InvalidRequestError],

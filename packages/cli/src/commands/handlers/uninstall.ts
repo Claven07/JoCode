@@ -7,9 +7,10 @@ import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
 import { ServerConnection } from "../../services/server-connection"
 import { RetainedImage } from "../../services/retained-image"
-import { Updater } from "../../services/updater"
+import { buildWindowsUninstallPlan, detectInstallationKind } from "../../services/windows-uninstall"
 import { handlePromptErrors, prompt, requireInteractive } from "../../ui/prompt"
 import { errorMessage } from "../../util/error"
+import { OPENCODE_LOCAL } from "../../version"
 
 export default Runtime.handler(
   Commands.commands.uninstall,
@@ -17,27 +18,68 @@ export default Runtime.handler(
     intro("Uninstall JoCode")
     const fs = yield* FileSystem.FileSystem
     const global = yield* Global.Service
-    const updater = yield* Updater.Service
-    const method = yield* updater.method()
-    const removal = method ? updater.removal(method) : undefined
+
+    const realExecPath = yield* fs.realPath(process.execPath).pipe(Effect.orElseSucceed(() => path.resolve(process.execPath)))
+    const rawArgv1 = process.argv[1]
+    const realArgv1 = rawArgv1
+      ? yield* fs.realPath(rawArgv1).pipe(Effect.orElseSucceed(() => path.resolve(rawArgv1)))
+      : undefined
+
+    const install = detectInstallationKind({
+      execPath: process.execPath,
+      realExecPath,
+      argv1: rawArgv1,
+      realArgv1,
+      local: OPENCODE_LOCAL,
+      home: global.home,
+      pathEnv: process.env.PATH,
+      metadataDir: process.env.JOCODE_INSTALL_METADATA_DIR,
+      localAppData: process.env.LOCALAPPDATA,
+    })
+
     // Data, config, and state hold sessions, credentials, settings, and prompt history; uninstall only removes the cache.
     // All channels share the cache. Stop background services before deleting it.
     // Read registrations directly: ServiceConfig.options() can migrate files even during a dry run.
     const services = (yield* fs.exists(global.state))
       ? (yield* fs.readDirectory(global.state)).filter((name) => /^service(?:-.*)?\.json$/.test(name))
       : []
-    const shell = method === "curl" ? yield* shellConfigs(global.home) : []
 
-    log.info(`Installation method: ${method ?? "unknown"}`)
-    log.message("The following global files will be removed (shared by JoCode versions and channels):")
+    const plan = buildWindowsUninstallPlan({
+      install,
+      cacheDir: global.cache,
+      dataDir: global.data,
+      configDir: global.config,
+      stateDir: global.state,
+      servicesCount: services.length,
+    })
+
+    const isWindows = process.platform === "win32"
+    const shell = !isWindows && install.kind === "standalone" ? yield* shellConfigs(global.home, realExecPath) : []
+
+    log.info(`Installation method: ${plan.methodLabel}`)
+    if (plan.executablePath) log.info(`Executable: ${plan.executablePath}`)
+    if (plan.metadataFile) log.info(`Installer metadata: ${plan.metadataFile}`)
+    if (plan.preservedRepository) log.info(`Repository (preserved): ${plan.preservedRepository}`)
+
+    log.message("The following cache and runtime items will be cleaned up:")
     if (yield* fs.exists(global.cache)) log.info(`  Cache: ${global.cache}`)
     services.forEach((name) =>
       log.info(`  Stop background service and persistent terminals: ${path.join(global.state, name)}`),
     )
     shell.forEach((file) => log.info(`  Shell PATH: ${file}`))
-    if (removal) log.info(`  Package: ${removal.command.join(" ")}`)
-    if (method === "curl") log.info(`  Binary (manual removal): ${process.execPath}`)
-    if (!method) log.warn("Could not detect the installation method. Remove the installation manually after cleanup.")
+
+    log.message("The following user data directories are preserved by default:")
+    plan.preservedDataPaths.forEach((dir) => log.info(`  Preserved: ${dir}`))
+
+    if (isWindows) {
+      for (const warning of plan.warnings) log.warn(warning)
+      log.message("Windows removal commands (after exiting JoCode):")
+      plan.powershellCommands.forEach((cmd) => log.info(`  PowerShell: ${cmd}`))
+      plan.cmdCommands.forEach((cmd) => log.info(`  CMD:        ${cmd}`))
+      log.message("Optional user-data removal (ONLY run if you want to erase config, credentials, and sessions):")
+      plan.optionalDataPowershellCommands.forEach((cmd) => log.info(`  PowerShell: ${cmd}`))
+      plan.optionalDataCmdCommands.forEach((cmd) => log.info(`  CMD:        ${cmd}`))
+    }
 
     if (input.dryRun) {
       log.warn("Dry run - no changes made")
@@ -47,7 +89,7 @@ export default Runtime.handler(
     if (!input.force) {
       yield* requireInteractive("Use --force to uninstall without an interactive terminal, or --dry-run to preview.")
       const accepted = yield* prompt(() =>
-        confirm({ message: "Are you sure you want to uninstall?", initialValue: false }),
+        confirm({ message: "Stop services and clear JoCode cache (user data will be preserved)?", initialValue: false }),
       )
       if (!accepted) {
         outro("Cancelled")
@@ -70,15 +112,15 @@ export default Runtime.handler(
       )
     }
 
-    // Links that keep an older OpenCode replaceable may still run; move them so the cache can go.
-    if (process.platform === "win32") yield* RetainedImage.relocate(global.cache, global.tmp)
+    // Links that keep an older executable replaceable may still run; move them so the cache can go.
+    if (isWindows) yield* RetainedImage.relocate(global.cache, global.tmp)
     const errors: string[] = []
     progress.start("Removing Cache...")
     yield* fs.remove(global.cache, { recursive: true, force: true }).pipe(
       // Windows reports a terminated service as gone before it releases its file handles,
       // so the first removal can race that teardown.
       Effect.retry({
-        while: (error) => process.platform === "win32" && error.reason._tag === "Busy",
+        while: (error) => isWindows && error.reason._tag === "Busy",
         schedule: Schedule.max([Schedule.spaced("250 millis"), Schedule.recurs(40)]),
       }),
       Effect.tap(() => Effect.sync(() => progress.stop("Removed Cache"))),
@@ -95,33 +137,21 @@ export default Runtime.handler(
         Effect.catch((error) => Effect.sync(() => errors.push(`Shell config ${file}: ${errorMessage(error)}`))),
       ),
     )
-    if (removal) {
-      progress.start(`Running ${removal.command.join(" ")}...`)
-      yield* removal.run.pipe(
-        Effect.tap(() => Effect.sync(() => progress.stop("Package removed"))),
-        Effect.catch((error) =>
-          Effect.sync(() => {
-            progress.stop("Package manager uninstall failed", 1)
-            errors.push(errorMessage(error))
-            log.warn(`Run manually: ${removal.command.join(" ")}`)
-          }),
-        ),
-      )
-    }
-    if (method === "curl") {
+
+    if (!isWindows && install.kind === "standalone") {
       log.message("To finish removing the binary, run:")
-      log.info(`  rm '${process.execPath.replaceAll("'", "'\\''")}'`)
+      log.info(`  rm '${realExecPath.replaceAll("'", "'\\''")}'`)
     }
     if (errors.length) yield* Effect.fail(new Error(errors.join("\n")))
     outro("Done")
   }, handlePromptErrors),
 )
 
-const shellConfigs = Effect.fnUntraced(function* (home: string) {
+const shellConfigs = Effect.fnUntraced(function* (home: string, executablePath: string) {
   const fs = yield* FileSystem.FileSystem
-  const bin = path.dirname(process.execPath)
-  // V1 and V2 curl installs share a PATH entry; retain it while another binary uses it.
-  if ((yield* fs.readDirectory(bin)).some((name) => name !== path.basename(process.execPath))) return []
+  const bin = path.dirname(executablePath)
+  const dirEntries = yield* fs.readDirectory(bin).pipe(Effect.orElseSucceed(() => [] as string[]))
+  if (dirEntries.some((name) => name !== path.basename(executablePath))) return []
   const xdg = process.env.XDG_CONFIG_HOME || path.join(home, ".config")
   const zsh = process.env.ZDOTDIR || home
   const candidates: Record<string, string[]> = {

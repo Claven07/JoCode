@@ -15,6 +15,7 @@ import { useTheme } from "../context/theme"
 import { useUpdateNotification } from "../context/update-notification"
 import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
+import { useConnected } from "../component/use-connected"
 
 const placeholder = {
   normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
@@ -34,6 +35,7 @@ export function Home() {
   const dimensions = useTerminalDimensions()
   const theme = useTheme()
   const update = useUpdateNotification()
+  const connected = useConnected()
   const [logoWidth, setLogoWidth] = createSignal(0)
   // Global MCP elicitations can arrive without a session route, so keep them reachable from Home.
   const currentLocation = () => route.location ?? data.location.default()
@@ -131,6 +133,23 @@ export function Home() {
             </text>
             <text fg={theme.text.muted} wrapMode="none">
               <span style={{ fg: theme.text.base }}>!</span> shell mode
+            </text>
+          </box>
+        </Show>
+        <Show
+          when={
+            dimensions().height >= 20 &&
+            dimensions().width >= 56 &&
+            forms().length === 0 &&
+            local.model.catalogReady &&
+            (!connected() || !local.model.current())
+          }
+        >
+          <box width="100%" maxWidth={75} flexShrink={0} paddingTop={1} paddingLeft={1}>
+            <text fg={!local.model.current() ? theme.text.feedback.warning.base : theme.text.muted}>
+              {!local.model.current()
+                ? "No model configured yet — run /connect to add an AI provider key."
+                : "Starter mode — run /connect to add your own AI provider (Anthropic, OpenAI, Google, Ollama)."}
             </text>
           </box>
         </Show>

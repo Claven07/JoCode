@@ -112,8 +112,6 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     return text.trim().length === 0 && attachments().length === 0 && commentCount() === 0
   })
 
-  const stopping = createMemo(() => adapter.working() && blank())
-
   const placeholder = () => {
     if (mode() === "shell") return language.t("prompt.placeholder.shell", { example: "git status" })
 
@@ -321,11 +319,36 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     queueFirst: (inboxID) => options?.queue?.first(inboxID),
     ready: (sessionID) => plugins.ready(server.key, sessionID),
     notify: {
-      missingSelection: () =>
+      missingSelection: () => {
+        const noModels = adapter.controls().model.selection.list().length === 0
+
         showToast({
-          title: language.t("prompt.toast.modelAgentRequired.title"),
-          description: language.t("prompt.toast.modelAgentRequired.description"),
-        }),
+          title: language.t(
+            noModels ? "provider.onboarding.missingModel.title" : "prompt.toast.modelAgentRequired.title",
+          ),
+          description: language.t(
+            noModels ? "provider.onboarding.missingModel.description" : "prompt.toast.modelAgentRequired.description",
+          ),
+          ...(noModels
+            ? {
+                actions: [
+                  {
+                    label: language.t("provider.onboarding.connectProvider"),
+                    onClick: () =>
+                      void import("@/providers/connect/dialog").then(({ DialogConnectProvider }) => {
+                        void dialog.show(() =>
+                          createComponent(DialogConnectProvider, {
+                            directory: sdk().directory,
+                            selection: adapter.controls().model.selection,
+                          }),
+                        )
+                      }),
+                  },
+                ],
+              }
+            : {}),
+        })
+      },
       unqueueable: () => showToast({ title: language.t("prompt.toast.unqueueable.title") }),
       failed: (kind, error) =>
         showToast({
@@ -355,6 +378,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   })
 
   const submitView = createMemo(() => composerSubmitView(submission.state()))
+
+  const stopping = createMemo(() => (adapter.working() && blank()) || submitView().held)
 
   const commentSendable = () =>
     available() && !adapter.controls().model.loading && submitView().canSubmit && !options?.queue?.undoing()

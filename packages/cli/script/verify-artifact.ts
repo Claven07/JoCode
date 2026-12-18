@@ -24,7 +24,22 @@ const overlap = Math.max(...forbidden.map((value) => value.length)) - 1
 export async function verifyArtifact(target: string) {
   const files = await artifactFiles(target)
   if (files.length === 0) throw new Error(`Artifact contains no published files: ${target}`)
-  for (const file of files) await scan(file)
+  for (const file of files) {
+    assertCleanArtifactPath(target, file)
+    await scan(file)
+  }
+}
+
+function assertCleanArtifactPath(root: string, file: string) {
+  const relative = root === file ? path.basename(file) : path.relative(root, file)
+  const segments = relative.toLowerCase().split(/[\\/]+/)
+  if (segments.some((segment) => segment === "node_modules" || segment === ".git" || segment === ".cache")) {
+    throw new Error(`Artifact file belongs to a development directory: ${file}`)
+  }
+  const base = segments.at(-1) ?? ""
+  if (base === ".env" || base.startsWith(".env.") || base.endsWith(".map") || base.endsWith(".pdb")) {
+    throw new Error(`Artifact contains forbidden development or debug file: ${file}`)
+  }
 }
 
 export function verifySimulationGraph(inputs: Iterable<string>) {

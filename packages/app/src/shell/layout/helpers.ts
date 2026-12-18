@@ -1,4 +1,5 @@
 import { Option, Schema } from "effect"
+import { redactSecrets } from "@opencode/util/redact"
 import type { SessionInfo } from "@opencode/client/promise"
 import { pathKey } from "@/workspaces/path-key"
 import { isProjectDirectory } from "@/workspaces/paths"
@@ -72,9 +73,9 @@ const decodeErrorData = Schema.decodeUnknownOption(Schema.Struct({ data: Schema.
 export const errorMessage = (err: unknown, fallback: string) => {
   const decoded = decodeErrorData(err)
 
-  if (Option.isSome(decoded) && decoded.value.data.message) return decoded.value.data.message
+  if (Option.isSome(decoded) && decoded.value.data.message) return redactSecrets(decoded.value.data.message)
 
-  if (err instanceof Error) return err.message
+  if (err instanceof Error) return redactSecrets(err.message)
 
-  return fallback
+  return redactSecrets(fallback)
 }

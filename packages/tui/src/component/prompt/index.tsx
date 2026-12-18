@@ -51,6 +51,7 @@ import { errorMessage } from "../../util/error"
 import { createColors, createFrames } from "../../ui/spinner"
 import { useDialog } from "../../ui/dialog"
 import { DialogIntegration } from "../dialog-integration"
+import { openAfterSignIn } from "../dialog-model"
 import { useConnected } from "../use-connected"
 import { useToast } from "../../ui/toast"
 import { createFadeIn } from "../../util/signal"
@@ -330,7 +331,9 @@ export function Prompt(props: PromptProps) {
       duration: 3000,
     })
     if (!connected()) {
-      dialog.replace(() => <DialogIntegration />)
+      dialog.replace(() => (
+        <DialogIntegration onConnected={(integrationID) => openAfterSignIn(local, dialog, integrationID)} />
+      ))
     }
   }
 
@@ -370,13 +373,24 @@ export function Prompt(props: PromptProps) {
     extmarkToPart: new Map(),
     interrupt: 0,
   })
+  let interruptTimer: ReturnType<typeof setTimeout> | undefined
+  const clearInterruptTimer = () => {
+    if (!interruptTimer) return
+    clearTimeout(interruptTimer)
+    interruptTimer = undefined
+  }
+  onCleanup(clearInterruptTimer)
+
   // A single escape arms the interrupt for five seconds. The arm belongs to the run it was
   // pressed in, so leaving that run clears it and the next run starts unarmed.
   createEffect(
     on(
       status,
       (value) => {
-        if (value !== "running") setStore("interrupt", 0)
+        if (value !== "running") {
+          clearInterruptTimer()
+          setStore("interrupt", 0)
+        }
       },
       { defer: true },
     ),
@@ -552,22 +566,25 @@ export function Prompt(props: PromptProps) {
         palette: undefined,
         enabled: status() === "running",
         run: () => {
-          if (auto()?.visible) return
-          if (!input.focused) return
+          if (auto()?.visible || dialog.stack.length > 0) return
           // TODO: this should be its own command
           if (store.mode === "shell") {
+            if (!input.focused) return
             setStore("mode", "normal")
             return
           }
           if (!props.sessionID) return
 
+          clearInterruptTimer()
           setStore("interrupt", store.interrupt + 1)
 
-          setTimeout(() => {
+          interruptTimer = setTimeout(() => {
+            interruptTimer = undefined
             setStore("interrupt", 0)
           }, 5000)
 
           if (store.interrupt >= 2) {
+            clearInterruptTimer()
             void interrupt(props.sessionID).catch((error) =>
               toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }),
             )

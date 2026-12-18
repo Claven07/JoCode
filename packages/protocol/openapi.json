@@ -6597,6 +6597,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "validate": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["key"],
@@ -20803,6 +20813,16 @@
             "anyOf": [
               {
                 "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Config.ModelShort"
               },
               {
                 "type": "null"

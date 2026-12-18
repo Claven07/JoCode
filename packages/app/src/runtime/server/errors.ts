@@ -1,4 +1,6 @@
 import { Predicate } from "effect"
+import { classifyProviderError } from "@opencode/util/provider-error"
+import { redactSecrets } from "@opencode/util/redact"
 
 export type ConfigInvalidError = {
   name: "ConfigInvalidError"
@@ -32,9 +34,10 @@ function tr(translator: Translator | undefined, key: string, text: string, vars?
 export function formatServerError(cause: unknown, translate?: Translator, fallback?: string) {
   const unwrapped = unwrapNamedError(cause)
 
-  if (isConfigInvalidErrorLike(unwrapped)) return parseReadableConfigInvalidError(unwrapped, translate)
+  if (isConfigInvalidErrorLike(unwrapped)) return redactSecrets(parseReadableConfigInvalidError(unwrapped, translate))
 
-  if (isProviderModelNotFoundErrorLike(unwrapped)) return parseReadableProviderModelNotFoundError(unwrapped, translate)
+  if (isProviderModelNotFoundErrorLike(unwrapped))
+    return redactSecrets(parseReadableProviderModelNotFoundError(unwrapped, translate))
 
   if (
     Predicate.isObjectOrArray(unwrapped) &&
@@ -42,15 +45,37 @@ export function formatServerError(cause: unknown, translate?: Translator, fallba
     Predicate.isString(unwrapped.message) &&
     unwrapped.message
   )
-    return unwrapped.message
+    return redactSecrets(unwrapped.message)
 
-  if (cause instanceof Error && cause.message) return cause.message
+  if (cause instanceof Error && cause.message) return redactSecrets(cause.message)
 
-  if (Predicate.isString(cause) && cause) return cause
+  if (Predicate.isString(cause) && cause) return redactSecrets(cause)
 
-  if (fallback) return fallback
+  if (fallback) return redactSecrets(fallback)
 
   return tr(translate, "error.chain.unknown", "Unknown error")
+}
+
+export function serverErrorKind(cause: unknown): string | undefined {
+  const unwrapped = unwrapNamedError(cause)
+  if (
+    Predicate.isObjectOrArray(unwrapped) &&
+    Predicate.hasProperty(unwrapped, "kind") &&
+    Predicate.isString(unwrapped.kind)
+  ) {
+    return unwrapped.kind
+  }
+  return undefined
+}
+
+export function canSkipConnectVerification(cause: unknown): boolean {
+  const kind = serverErrorKind(cause)
+  if (kind === "integration_authorization") return false
+  if (kind === "integration_network" || kind === "integration_unavailable" || kind === "integration_rate_limit") {
+    return true
+  }
+  const category = classifyProviderError({ kind, message: formatServerError(cause) })
+  return category === "network" || category === "outage" || category === "rate_limit"
 }
 
 function unwrapNamedError(cause: unknown) {

@@ -1,0 +1,273 @@
+name: windows-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional SemVer release version (defaults to packages/cli/package.json)"
+        required: false
+        type: string
+        default: ""
+      channel:
+        description: "Release channel metadata label"
+        required: false
+        type: choice
+        default: "latest"
+        options:
+          - latest
+          - beta
+          - next
+          - dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-x64:
+    name: Build and validate Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      NODE_OPTIONS: "--max-old-space-size=4096"
+      OPENCODE_DISABLE_AUTOUPDATE: "1"
+      OPENCODE_DISABLE_MODELS_FETCH: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          clean: true
+
+      - name: Setup pinned Bun and frozen dependencies
+        uses: ./.github/actions/setup-bun
+
+      - name: Prepare clean workspace and verify workflow context
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          if ($env:GITHUB_ACTIONS -ne "true") {
+            throw "windows-release workflow must run with GITHUB_ACTIONS=true"
+          }
+          if ($env:GITHUB_RUN_ID -notmatch '^\d+$') {
+            throw "Missing numeric GITHUB_RUN_ID: '$($env:GITHUB_RUN_ID)'"
+          }
+          $expectedSha = "$env:GITHUB_SHA".Trim().ToLowerInvariant()
+          if ($expectedSha -notmatch '^[0-9a-f]{40}$') {
+            throw "Missing 40-char GITHUB_SHA: '$expectedSha'"
+          }
+          $headSha = (git rev-parse HEAD).Trim().ToLowerInvariant()
+          if ($LASTEXITCODE -ne 0 -or $headSha -ne $expectedSha) {
+            throw "Checked-out HEAD ($headSha) does not match GITHUB_SHA ($expectedSha)"
+          }
+
+          $rawVersion = "$env:INPUT_VERSION".Trim()
+          if ([string]::IsNullOrWhiteSpace($rawVersion)) {
+            $cliPackage = Get-Content -Raw -Path "packages/cli/package.json" | ConvertFrom-Json
+            $resolvedVersion = [string]$cliPackage.version
+          } else {
+            $resolvedVersion = $rawVersion -replace '^v', ''
+          }
+          if ($resolvedVersion -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') {
+            throw "Invalid SemVer release version: '$resolvedVersion'"
+          }
+          $channel = if ([string]::IsNullOrWhiteSpace($env:INPUT_CHANNEL)) { "latest" } else { "$env:INPUT_CHANNEL".Trim() }
+          if ($channel -notin @("latest", "beta", "next", "dev")) {
+            throw "Invalid release channel: '$channel'"
+          }
+
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
+            "packages/cli/dist", `
+            "packages/cli/.cache/bun-app-archive.bin", `
+            "packages/cli/.cache/ripgrep", `
+            "packages/app/dist"
+          if ((Test-Path "packages/cli/dist") -or (Test-Path "packages/cli/.cache/bun-app-archive.bin")) {
+            throw "Pre-existing build outputs remain before clean release build"
+          }
+
+          $buildStartedUtc = (Get-Date).ToUniversalTime().AddSeconds(-1).ToString("o")
+          @(
+            "OPENCODE_VERSION=$resolvedVersion"
+            "OPENCODE_CHANNEL=$channel"
+            "OPENCODE_TARGET=windows-x64"
+            "RELEASE_BUILD_STARTED_UTC=$buildStartedUtc"
+          ) | Add-Content -Path $env:GITHUB_ENV -Encoding utf8NoBOM
+          Write-Host "Configured clean JoCode Windows x64 build: version=$resolvedVersion channel=$channel sha=$expectedSha runId=$($env:GITHUB_RUN_ID)"
+
+      - name: Build standalone Windows x64 executable
+        working-directory: packages/cli
+        run: |
+          $ErrorActionPreference = "Stop"
+          bun run build:windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $exePath = "dist/windows-x64/jocode.exe"
+          if (-not (Test-Path -LiteralPath $exePath)) {
+            throw "Fresh build did not produce $exePath"
+          }
+          $exeItem = Get-Item -LiteralPath $exePath
+          $startedUtc = [DateTimeOffset]::Parse($env:RELEASE_BUILD_STARTED_UTC).UtcDateTime
+          if ($exeItem.LastWriteTimeUtc -lt $startedUtc) {
+            throw "Stale executable detected: $($exeItem.LastWriteTimeUtc.ToString('o')) < $($startedUtc.ToString('o'))"
+          }
+
+          $probeHome = Join-Path $env:RUNNER_TEMP "jocode-build-probe"
+          New-Item -ItemType Directory -Force -Path $probeHome | Out-Null
+          try {
+            $prevHome = $env:HOME
+            $prevProfile = $env:USERPROFILE
+            $env:HOME = $probeHome
+            $env:USERPROFILE = $probeHome
+            $actualVer = (& $exeItem.FullName --version).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actualVer -ne "jocode v$($env:OPENCODE_VERSION)") {
+              throw "Freshly compiled binary reported '$actualVer' instead of 'jocode v$($env:OPENCODE_VERSION)'"
+            }
+          } finally {
+            $env:HOME = $prevHome
+            $env:USERPROFILE = $prevProfile
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $probeHome
+          }
+
+      - name: Package portable ZIP, checksums, and release metadata
+        working-directory: packages/cli
+        run: |
+          $ErrorActionPreference = "Stop"
+          bun run package:windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Validate Windows release artifacts and extracted ZIP integrity
+        working-directory: packages/cli
+        run: |
+          $ErrorActionPreference = "Stop"
+          bun run validate:windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $startedUtc = [DateTimeOffset]::Parse($env:RELEASE_BUILD_STARTED_UTC).UtcDateTime
+          $expectedReleaseFiles = @(
+            "JoCode-windows-x64-portable.zip",
+            "JoCode-windows-x64-portable.zip.sha256",
+            "SHA256SUMS",
+            "release-metadata.json"
+          ) | Sort-Object
+          $actualReleaseItems = Get-ChildItem -File -Force "dist/release"
+          $actualReleaseFiles = ($actualReleaseItems | Select-Object -ExpandProperty Name) | Sort-Object
+          if (($actualReleaseFiles -join ",") -ne ($expectedReleaseFiles -join ",")) {
+            throw "Unexpected release inventory: expected [$($expectedReleaseFiles -join ', ')], got [$($actualReleaseFiles -join ', ')]"
+          }
+          foreach ($item in $actualReleaseItems) {
+            if ($item.LastWriteTimeUtc -lt $startedUtc) {
+              throw "Stale release artifact detected: $($item.Name)"
+            }
+          }
+
+          $expectedDistFiles = @("LICENSE", "README.txt", "THIRD_PARTY_NOTICES.txt", "jocode.exe") | Sort-Object
+          $actualDistFiles = (Get-ChildItem -File -Force "dist/windows-x64" | Select-Object -ExpandProperty Name) | Sort-Object
+          if (($actualDistFiles -join ",") -ne ($expectedDistFiles -join ",")) {
+            throw "Unexpected staged dist inventory: expected [$($expectedDistFiles -join ', ')], got [$($actualDistFiles -join ', ')]"
+          }
+
+          $zipItem = Get-Item -LiteralPath "dist/release/JoCode-windows-x64-portable.zip"
+          $zipHash = (Get-FileHash -Algorithm SHA256 -Path $zipItem.FullName).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash -Algorithm SHA256 -Path "dist/windows-x64/jocode.exe").Hash.ToLowerInvariant()
+          $metadata = Get-Content -Raw -Path "dist/release/release-metadata.json" | ConvertFrom-Json
+          if (
+            $metadata.product -ne "JoCode" -or
+            $metadata.target -ne "windows-x64" -or
+            $metadata.architecture -ne "x64" -or
+            $metadata.buildContext -ne "github-actions" -or
+            $metadata.workflowRunId -ne $env:GITHUB_RUN_ID -or
+            $metadata.commitSha -ne $env:GITHUB_SHA.ToLowerInvariant()
+          ) {
+            throw "Release metadata provenance check failed: $($metadata | ConvertTo-Json -Compress)"
+          }
+          if (
+            $metadata.sha256 -ne $zipHash -or
+            $metadata.executableSha256 -ne $exeHash -or
+            $metadata.artifactSize -ne $zipItem.Length -or
+            $metadata.version -ne $env:OPENCODE_VERSION
+          ) {
+            throw "Release metadata checksum, size, or version mismatch against packaged artifact"
+          }
+          Write-Host "Verified fresh CI build JoCode v$($metadata.version) ($zipHash) run=$($metadata.workflowRunId) commit=$($metadata.commitSha)"
+
+      - name: Run Windows packaging, installer, update, and standalone tests
+        working-directory: packages/cli
+        run: |
+          bun test --timeout 60000 `
+            test/windows-standalone-dist.test.ts `
+            test/windows-update-uninstall.test.ts `
+            test/windows-installer-portable.test.ts `
+            test/windows-release-ci.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run Windows service smoke test
+        working-directory: packages/cli
+        run: |
+          bun run script/service-smoke.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run CLI TypeScript and lint checks
+        working-directory: packages/cli
+        run: |
+          bun run typecheck:tsc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun typecheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect safe failure diagnostics
+        if: failure()
+        run: |
+          $tempBase = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [System.IO.Path]::GetTempPath() }
+          $diagDir = Join-Path $tempBase "jocode-ci-diagnostics"
+          New-Item -ItemType Directory -Force -Path $diagDir | Out-Null
+          $bunVer = if (Get-Command bun -ErrorAction SilentlyContinue) { (& bun --version 2>$null) } else { "not-installed" }
+          $summary = [ordered]@{
+            workflow = $env:GITHUB_WORKFLOW
+            runId = $env:GITHUB_RUN_ID
+            runAttempt = $env:GITHUB_RUN_ATTEMPT
+            commitSha = $env:GITHUB_SHA
+            runnerOs = $env:RUNNER_OS
+            runnerArch = $env:RUNNER_ARCH
+            opencodeVersion = $env:OPENCODE_VERSION
+            opencodeChannel = $env:OPENCODE_CHANNEL
+            opencodeTarget = $env:OPENCODE_TARGET
+            bunVersion = $bunVer
+            distFiles = @(Get-ChildItem -File -Force "packages/cli/dist/windows-x64" -ErrorAction SilentlyContinue | Select-Object Name, Length)
+            releaseFiles = @(Get-ChildItem -File -Force "packages/cli/dist/release" -ErrorAction SilentlyContinue | Select-Object Name, Length)
+          }
+          $summary | ConvertTo-Json -Depth 4 | Out-File -FilePath (Join-Path $diagDir "build-summary.json") -Encoding utf8
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jocode-windows-x64-diagnostics-${{ github.run_id }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/jocode-ci-diagnostics/build-summary.json
+            packages/cli/dist/release/release-metadata.json
+            packages/cli/dist/release/SHA256SUMS
+
+      - name: Upload validated Windows x64 release artifacts
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jocode-windows-x64
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            packages/cli/dist/release/JoCode-windows-x64-portable.zip
+            packages/cli/dist/release/JoCode-windows-x64-portable.zip.sha256
+            packages/cli/dist/release/SHA256SUMS
+            packages/cli/dist/release/release-metadata.json

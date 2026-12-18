@@ -88,7 +88,11 @@ const layer = Layer.effect(
       let entering = true
       if (at._tag === "Fresh" && !at.forced) {
         const pending = yield* SessionInbox.boundary(db, sessionID, reach(at, entering, promotable))
-        if (pending._tag === "Empty" || pending._tag === "Parked") return DrainResult.Complete()
+        if (pending._tag === "Empty" || pending._tag === "Parked") {
+          yield* settleStaleCompactions(sessionID)
+          yield* settleStaleToolCalls(sessionID)
+          return DrainResult.Complete()
+        }
       }
       yield* plugins.awaitActivation
       yield* settleStaleCompactions(sessionID)

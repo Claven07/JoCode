@@ -35,6 +35,20 @@ Build the web application:
 bun --cwd packages/app build
 ```
 
+Build the standalone Windows x64 CLI executable and portable ZIP archive (see [docs/release/WINDOWS_INSTALLATION_GUIDE.md](./docs/release/WINDOWS_INSTALLATION_GUIDE.md) and [docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md](./docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md) for installation, prerequisites, and verification):
+
+```powershell
+$env:NODE_OPTIONS = "--max-old-space-size=4096"
+bun --cwd packages/cli run build:windows
+bun --cwd packages/cli run package:windows
+```
+
+Windows user installation from an extracted portable build (`%LOCALAPPDATA%\Programs\JoCode`, no admin rights or Bun required):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
+```
+
 Run checks:
 
 ```bash

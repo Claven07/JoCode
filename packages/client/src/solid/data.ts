@@ -658,17 +658,35 @@ export function createData(config: CreateDataInput) {
         if (tool) fn(tool)
       })
     },
-    editText(sessionID: string, messageID: string, fn: (text: SessionMessageAssistantText) => void) {
+    editText(
+      sessionID: string,
+      messageID: string,
+      ordinalOrFn: number | ((text: SessionMessageAssistantText) => void),
+      maybeFn?: (text: SessionMessageAssistantText) => void,
+    ) {
+      const ordinal = typeof ordinalOrFn === "number" ? ordinalOrFn : undefined
+      const fn = typeof ordinalOrFn === "function" ? ordinalOrFn : maybeFn!
       message.editAssistant(sessionID, messageID, (assistant) => {
-        const text = assistant.content.findLast((item): item is SessionMessageAssistantText => item.type === "text")
+        const matches = assistant.content.filter((item): item is SessionMessageAssistantText => item.type === "text")
+        const text = ordinal === undefined ? matches.at(-1) : (matches[ordinal] ?? matches.at(-1))
         if (text) fn(text)
       })
     },
-    editReasoning(sessionID: string, messageID: string, fn: (reasoning: SessionMessageAssistantReasoning) => void) {
+    editReasoning(
+      sessionID: string,
+      messageID: string,
+      ordinalOrFn: number | ((reasoning: SessionMessageAssistantReasoning) => void),
+      maybeFn?: (reasoning: SessionMessageAssistantReasoning) => void,
+    ) {
+      const ordinal = typeof ordinalOrFn === "number" ? ordinalOrFn : undefined
+      const fn = typeof ordinalOrFn === "function" ? ordinalOrFn : maybeFn!
       message.editAssistant(sessionID, messageID, (assistant) => {
-        const reasoning = assistant.content.findLast(
-          (item): item is SessionMessageAssistantReasoning => item.type === "reasoning" && !item.time?.completed,
+        const matches = assistant.content.filter(
+          (item): item is SessionMessageAssistantReasoning => item.type === "reasoning",
         )
+        const targeted = ordinal === undefined ? undefined : matches[ordinal]
+        const reasoning =
+          targeted && !targeted.time?.completed ? targeted : matches.findLast((item) => !item.time?.completed)
         if (reasoning) fn(reasoning)
       })
     },
@@ -1230,24 +1248,27 @@ export function createData(config: CreateDataInput) {
         return
       case "session.text.started":
         message.editAssistant(event.data.sessionID, event.data.assistantMessageID, (assistant) => {
+          const existing = assistant.content.filter((item): item is SessionMessageAssistantText => item.type === "text")
+          if (existing.length > event.data.ordinal) return
           streaming.add(streamKey("text", event.data))
           assistant.content.push({ type: "text", text: "" })
         })
         return
       case "session.text.delta":
-        message.editText(event.data.sessionID, event.data.assistantMessageID, (text) => {
+        message.editText(event.data.sessionID, event.data.assistantMessageID, event.data.ordinal, (text) => {
           if (!streaming.has(streamKey("text", event.data)) && text.text === "") return
           text.text += event.data.delta
         })
         return
       case "session.text.ended":
         streaming.delete(streamKey("text", event.data))
-        message.editText(event.data.sessionID, event.data.assistantMessageID, (text) => {
+        message.editText(event.data.sessionID, event.data.assistantMessageID, event.data.ordinal, (text) => {
           text.text = event.data.text
         })
         return
       case "session.tool.input.started":
         message.editAssistant(event.data.sessionID, event.data.assistantMessageID, (assistant) => {
+          if (assistant.content.some((part) => part.type === "tool" && part.id === event.data.id)) return
           assistant.content.push({
             type: "tool",
             id: event.data.id,
@@ -1269,9 +1290,13 @@ export function createData(config: CreateDataInput) {
         return
       case "session.tool.called":
         message.editTool(event.data.sessionID, event.data.assistantMessageID, event.data.id, (tool) => {
-          tool.time.ran = event.created
-          tool.executed = event.data.executed
-          tool.native = event.data.native
+          tool.time.ran ??= event.created
+          tool.executed = event.data.executed || tool.executed === true
+          if (event.data.native) tool.native = { ...tool.native, ...event.data.native }
+          if (tool.state.status === "completed" || tool.state.status === "error") {
+            if (Object.keys(tool.state.input).length === 0) tool.state.input = event.data.input
+            return
+          }
           tool.state = { status: "running", input: event.data.input, metadata: {} }
         })
         return
@@ -1282,10 +1307,23 @@ export function createData(config: CreateDataInput) {
         return
       case "session.tool.success":
         message.editTool(event.data.sessionID, event.data.assistantMessageID, event.data.id, (tool) => {
-          if (tool.state.status !== "running") return
+          if (tool.state.status !== "streaming" && tool.state.status !== "running") return
+          const input =
+            tool.state.status === "running"
+              ? tool.state.input
+              : (() => {
+                  try {
+                    const parsed = JSON.parse(tool.state.input)
+                    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+                      ? (parsed as Extract<typeof tool.state, { status: "running" }>["input"])
+                      : {}
+                  } catch {
+                    return {}
+                  }
+                })()
           tool.state = {
             status: "completed",
-            input: tool.state.input,
+            input,
             metadata: event.data.metadata,
             content: omitFiles() ? omitFileData(event.data.content) : [...event.data.content],
           }
@@ -1311,6 +1349,10 @@ export function createData(config: CreateDataInput) {
         return
       case "session.reasoning.started":
         message.editAssistant(event.data.sessionID, event.data.assistantMessageID, (assistant) => {
+          const existing = assistant.content.filter(
+            (item): item is SessionMessageAssistantReasoning => item.type === "reasoning",
+          )
+          if (existing.length > event.data.ordinal) return
           streaming.add(streamKey("reasoning", event.data))
           assistant.content.push({
             type: "reasoning",
@@ -1321,14 +1363,14 @@ export function createData(config: CreateDataInput) {
         })
         return
       case "session.reasoning.delta":
-        message.editReasoning(event.data.sessionID, event.data.assistantMessageID, (reasoning) => {
+        message.editReasoning(event.data.sessionID, event.data.assistantMessageID, event.data.ordinal, (reasoning) => {
           if (!streaming.has(streamKey("reasoning", event.data)) && reasoning.text === "") return
           reasoning.text += event.data.delta
         })
         return
       case "session.reasoning.ended":
         streaming.delete(streamKey("reasoning", event.data))
-        message.editReasoning(event.data.sessionID, event.data.assistantMessageID, (reasoning) => {
+        message.editReasoning(event.data.sessionID, event.data.assistantMessageID, event.data.ordinal, (reasoning) => {
           reasoning.text = event.data.text
           reasoning.time = { created: reasoning.time?.created ?? event.created, completed: event.created }
           if (event.data.native !== undefined) reasoning.native = event.data.native
@@ -1366,20 +1408,21 @@ export function createData(config: CreateDataInput) {
           const latestAssistant = message.latestAssistant(draft)
           if (latestAssistant) latestAssistant.retry = undefined
         })
-        if (event.type === "session.execution.interrupted" && event.data.reason === "shutdown") return
-        // Mirror the projected idle marker so turn boundaries match before the next message read.
-        message.insert(event.data.sessionID, {
-          id: SessionMessage.ID.fromEvent(event.id),
-          type: "idle",
-          outcome:
-            event.type === "session.execution.succeeded"
-              ? "succeeded"
-              : event.type === "session.execution.failed"
-                ? "failed"
-                : "interrupted",
-          ...(event.type === "session.execution.failed" ? { error: event.data.error } : {}),
-          time: { created: event.created },
-        })
+        if (!(event.type === "session.execution.interrupted" && event.data.reason === "shutdown")) {
+          // Mirror the projected idle marker so turn boundaries match before the next message read.
+          message.insert(event.data.sessionID, {
+            id: SessionMessage.ID.fromEvent(event.id),
+            type: "idle",
+            outcome:
+              event.type === "session.execution.succeeded"
+                ? "succeeded"
+                : event.type === "session.execution.failed"
+                  ? "failed"
+                  : "interrupted",
+            ...(event.type === "session.execution.failed" ? { error: event.data.error } : {}),
+            time: { created: event.created },
+          })
+        }
         if (
           store.session.message[event.data.sessionID]?.some(
             (item) =>
@@ -1393,6 +1436,7 @@ export function createData(config: CreateDataInput) {
           sync.invalidate(`session.message:${event.data.sessionID}`)
           refresh(() => result.session.message.sync(event.data.sessionID))
         }
+        if (event.type === "session.execution.interrupted" && event.data.reason === "shutdown") return
         // An event can overtake the first read; queue a revalidation when that read is still active.
         if (!store.session.info[event.data.sessionID] && !sync.has(`session:${event.data.sessionID}`)) return
         result.session.invalidate(event.data.sessionID)

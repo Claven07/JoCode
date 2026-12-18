@@ -73,56 +73,61 @@ export function apply(db: Database, options = { legacyCredentials: true }) {
 
 export function applyOnly(db: Database, input: Migration[]) {
   return Effect.gen(function* () {
-    yield* db.run(
-      sql`CREATE TABLE IF NOT EXISTS ${sql.identifier("migration")} (id TEXT PRIMARY KEY, time_completed INTEGER NOT NULL)`,
-    )
-    let completed = new Set(
-      (yield* db.all<{ id: string }>(sql`SELECT id FROM ${sql.identifier("migration")}`)).map((row) => row.id),
-    )
-    if (completed.size === 0) {
-      // Existing installs used Drizzle's migration journal. Seed the new
-      // journal once so TypeScript migrations don't replay old SQL.
-      if (
-        yield* db.get(sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${"__drizzle_migrations"}`)
-      ) {
-        const named = (yield* db.all<{ name: string }>(
-          sql`SELECT name FROM pragma_table_info('__drizzle_migrations')`,
-        )).some((column) => column.name === "name")
+    let completed = yield* db.transaction((tx) =>
+      Effect.gen(function* () {
+        yield* tx.run(
+          sql`CREATE TABLE IF NOT EXISTS ${sql.identifier("migration")} (id TEXT PRIMARY KEY, time_completed INTEGER NOT NULL)`,
+        )
+        const existing = new Set(
+          (yield* tx.all<{ id: string }>(sql`SELECT id FROM ${sql.identifier("migration")}`)).map((row) => row.id),
+        )
+        if (existing.size === 0) {
+          // Existing installs used Drizzle's migration journal. Seed the new
+          // journal once so TypeScript migrations don't replay old SQL.
+          if (
+            yield* tx.get(sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${"__drizzle_migrations"}`)
+          ) {
+            const named = (yield* tx.all<{ name: string }>(
+              sql`SELECT name FROM pragma_table_info('__drizzle_migrations')`,
+            )).some((column) => column.name === "name")
 
-        if (named) {
-          yield* db.run(sql`
-            INSERT OR IGNORE INTO ${sql.identifier("migration")} (id, time_completed)
-            SELECT name, ${Date.now()}
-            FROM ${sql.identifier("__drizzle_migrations")}
-            WHERE name IS NOT NULL
-          `)
-        }
-
-        if (!named) {
-          const entries = yield* db.all<{ created_at: number; prefix: string | null }>(sql`
-            SELECT created_at, strftime('%Y%m%d%H%M%S', created_at / 1000, 'unixepoch') AS prefix
-            FROM ${sql.identifier("__drizzle_migrations")}
-            WHERE created_at IS NOT NULL
-          `)
-
-          for (const entry of entries) {
-            const migration = input.find((item) => item.id.startsWith(`${entry.prefix}_`))
-            if (!migration) {
-              return yield* Effect.die(
-                new Error(`Legacy migration timestamp ${entry.created_at} does not match any known migration`),
-              )
+            if (named) {
+              yield* tx.run(sql`
+                INSERT OR IGNORE INTO ${sql.identifier("migration")} (id, time_completed)
+                SELECT name, ${Date.now()}
+                FROM ${sql.identifier("__drizzle_migrations")}
+                WHERE name IS NOT NULL
+              `)
             }
-            yield* db.run(sql`
-              INSERT OR IGNORE INTO ${sql.identifier("migration")} (id, time_completed)
-              VALUES (${migration.id}, ${Date.now()})
-            `)
+
+            if (!named) {
+              const entries = yield* tx.all<{ created_at: number; prefix: string | null }>(sql`
+                SELECT created_at, strftime('%Y%m%d%H%M%S', created_at / 1000, 'unixepoch') AS prefix
+                FROM ${sql.identifier("__drizzle_migrations")}
+                WHERE created_at IS NOT NULL
+              `)
+
+              for (const entry of entries) {
+                const migration = input.find((item) => item.id.startsWith(`${entry.prefix}_`))
+                if (!migration) {
+                  return yield* Effect.die(
+                    new Error(`Legacy migration timestamp ${entry.created_at} does not match any known migration`),
+                  )
+                }
+                yield* tx.run(sql`
+                  INSERT OR IGNORE INTO ${sql.identifier("migration")} (id, time_completed)
+                  VALUES (${migration.id}, ${Date.now()})
+                `)
+              }
+            }
+            return new Set(
+              (yield* tx.all<{ id: string }>(sql`SELECT id FROM ${sql.identifier("migration")}`)).map((row) => row.id),
+            )
           }
         }
-        completed = new Set(
-          (yield* db.all<{ id: string }>(sql`SELECT id FROM ${sql.identifier("migration")}`)).map((row) => row.id),
-        )
-      }
-    }
+        return existing
+      }),
+    )
 
     for (const migration of input) {
       if (completed.has(migration.id)) continue

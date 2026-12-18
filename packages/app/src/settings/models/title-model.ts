@@ -21,7 +21,7 @@ type TitleModelRef = {
   readonly variant?: string
 }
 
-function formatConfigModelSelection(value: ConfigModelValue | undefined) {
+export function formatConfigModelSelection(value: ConfigModelValue | undefined) {
   if (!value) return ""
 
   if (Predicate.isString(value)) return value.trim()
@@ -61,7 +61,10 @@ function formatTitleModelRef(ref: TitleModelRef) {
   return `${ref.providerID}/${ref.modelID}${ref.variant ? `#${ref.variant}` : ""}`
 }
 
-export function createTitleModelController() {
+export function createModelSettingController(options: {
+  readonly extract: (entries: readonly ConfigEntry[]) => string
+  readonly write: (value: string, sdk: ReturnType<typeof useServerSDK>) => Promise<void>
+}) {
   const language = useLanguage()
   const serverSdk = useServerSDK()
 
@@ -74,18 +77,10 @@ export function createTitleModelController() {
 
       return {
         meta: undefined,
-        value: extractGlobalTitleModel(entries),
+        value: options.extract(entries),
       }
     },
-    write: async (value, sdk) => {
-      await sdk.api.experimental.config.update({
-        agents: {
-          title: {
-            model: value || null,
-          },
-        },
-      })
-    },
+    write: options.write,
     onError: (failure) => notifyServerSettingError(language, failure),
   })
 
@@ -95,14 +90,29 @@ export function createTitleModelController() {
   }
 }
 
+export function createTitleModelController() {
+  return createModelSettingController({
+    extract: extractGlobalTitleModel,
+    write: async (value, sdk) => {
+      await sdk.api.experimental.config.update({
+        agents: {
+          title: {
+            model: value || null,
+          },
+        },
+      })
+    },
+  })
+}
+
 /**
- * Adapts the server-backed title model setting to the shared `ModelSelection` contract used by `DialogSelectModel`.
+ * Adapts a server-backed config model setting to the shared `ModelSelection` contract used by `DialogSelectModel`.
  * `DialogSelectModel` calls `set` and `variant.set` back-to-back inside one `batch`; coalescing into a microtask
  * emits a single `PATCH /api/experimental/config` carrying both model and effort level.
  */
-export function createTitleModelSelection(
+export function createModelSettingSelection(
   models: Pick<ReturnType<typeof useModels>, "ready" | "listed" | "find" | "favorite" | "setVisibility">,
-  controller: Pick<ReturnType<typeof createTitleModelController>, "current" | "select">,
+  controller: Pick<ReturnType<typeof createModelSettingController>, "current" | "select">,
 ): ModelSelection {
   const parsed = () => parseTitleModelRef(controller.current())
 
@@ -174,4 +184,11 @@ export function createTitleModelSelection(
       cycle() {},
     },
   }
+}
+
+export function createTitleModelSelection(
+  models: Pick<ReturnType<typeof useModels>, "ready" | "listed" | "find" | "favorite" | "setVisibility">,
+  controller: Pick<ReturnType<typeof createTitleModelController>, "current" | "select">,
+): ModelSelection {
+  return createModelSettingSelection(models, controller)
 }

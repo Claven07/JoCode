@@ -214,3 +214,54 @@ test("selects Gemini 4 Hydrogen at high right after a Google AI plan sign-in", a
   expect(setup.local.model.variant.current()).toBe("high")
   expect(setup.dialog.stack).toHaveLength(0)
 })
+
+test("displays provider onboarding guidance when zero models are available", async () => {
+  await using setup = await renderLocal({
+    config: { experimental: { "new-designs": false } },
+    models: [],
+    fetch: (url) => {
+      if (url.pathname === "/api/integration") return json({ location: { directory }, data: [] })
+      if (url.pathname === "/api/provider") return json({ location: { directory }, data: [] })
+    },
+  })
+  setup.dialog.replace(() => <DialogModel />)
+  await setup.renderOnce()
+  const frame = setup.captureCharFrame()
+  expect(frame).toContain("No models available yet")
+  expect(frame).toContain("Ctrl+A")
+})
+
+test("sets selected model as global default on Ctrl+D", async () => {
+  const patches: Array<{ model?: string | null }> = []
+  await using setup = await renderLocal({
+    config: { experimental: { "new-designs": false } },
+    models: [
+      { ...model("gpt-4.1"), providerID: "openai", name: "GPT-4.1" },
+    ],
+    fetch: async (url, request) => {
+      if (url.pathname === "/api/integration") {
+        return json({
+          location: { directory },
+          data: [{ id: "openai", name: "OpenAI", methods: [{ type: "key" }], connections: [{ type: "credential", method: "key", id: "cred_1", label: "Work" }] }],
+        })
+      }
+      if (url.pathname === "/api/provider") {
+        return json({
+          location: { directory },
+          data: [{ id: "openai", name: "OpenAI", activation: "enabled", package: "@opencode/ai/providers/openai" }],
+        })
+      }
+      if (request.method === "PATCH" && url.pathname === "/api/experimental/config") {
+        patches.push((await request.json()) as { model?: string | null })
+        return new Response(null, { status: 204 })
+      }
+    },
+  })
+
+  setup.dialog.replace(() => <DialogModel />)
+  await setup.renderOnce()
+  expect(setup.captureCharFrame()).toContain("GPT-4.1")
+  setup.mockInput.pressKey("d", { ctrl: true })
+  await Bun.sleep(30)
+  expect(patches).toEqual([{ model: "openai/gpt-4.1" }])
+})

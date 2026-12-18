@@ -484,7 +484,7 @@ test("Refresh on a Console connection without models continues to the models onc
   expect(types(models.effects)).toEqual(["connected.notify", "models.reveal", "toast.connected"])
 })
 
-test("a connection without models closes the dialog", () => {
+test("a connection without models shows guidance and closes when Done is clicked", () => {
   const picked = replay([selected("openrouter", true)])
 
   const submitting = replay(
@@ -502,7 +502,7 @@ test("a connection without models closes the dialog", () => {
     submitting.state,
   )
 
-  const done = replay(
+  const noModels = replay(
     [
       result(
         refreshing.state,
@@ -513,9 +513,11 @@ test("a connection without models closes the dialog", () => {
     refreshing.state,
   )
 
-  expect(types(done.effects)).toEqual(["connected.notify", "models.reveal", "toast.connected", "dialog.close"])
-  // The key form stays while the dialog animates out, and takes no more input.
-  expect(selectProviderDialogView(done.state).body).toEqual({ kind: "key" })
+  expect(types(noModels.effects)).toEqual(["connected.notify", "models.reveal", "toast.connected"])
+  expect(selectProviderDialogView(noModels.state).body).toEqual({ kind: "no-models", refreshing: false })
+
+  const done = replay([{ type: "no-models.done" }], noModels.state)
+  expect(types(done.effects)).toEqual(["dialog.close"])
   expect(replay([goBack(done.state)], done.state).state).toBe(done.state)
 })
 
@@ -688,4 +690,23 @@ test("the Console sign-in link copy result belongs to its attempt", () => {
 
   const stale = replay([{ type: "link.copied", session, attemptID: "att_0", copied: false }], copied.state)
   expect(stale.state).toBe(copied.state)
+})
+
+test("confirming a model with setDefault propagates setDefault to model.apply", () => {
+  const empty = consoleWithoutModels()
+  const refreshing = replay([{ type: "connect.input", event: { type: "refresh" } }], empty.state)
+  const models = replay(
+    [
+      result(
+        refreshing.state,
+        { type: "refresh.succeeded", attempt: connectEffect(refreshing.effects, "refresh").attempt },
+        { hasModels: true },
+      ),
+    ],
+    refreshing.state,
+  )
+
+  const selection = { providerID: "opencode", modelID: "small" }
+  const confirmed = replay([{ type: "model.confirmed", selection, setDefault: true }], models.state)
+  expect(confirmed.effects).toEqual([{ type: "dialog.close" }, { type: "model.apply", selection, setDefault: true }])
 })

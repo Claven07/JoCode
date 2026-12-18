@@ -1,6 +1,8 @@
 import { Integration } from "@opencode/core/integration"
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
+import { HttpClient } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
+import { App } from "@opencode/core/app"
 import { Api } from "../api"
 import {
   IntegrationAttemptNotFoundError,
@@ -11,7 +13,9 @@ import {
 import { response } from "../location"
 import { WellKnown } from "@opencode/core/wellknown"
 import { Config } from "@opencode/core/config"
+import { Form } from "@opencode/core/form"
 import { ManagedPolicy } from "@opencode/core/managed-policy"
+import { ProviderVerify } from "@opencode/core/provider-verify"
 
 const statements = Effect.fnUntraced(function* () {
   const config = yield* Config.Service
@@ -49,6 +53,8 @@ const authorize = <A, R>(effect: Effect.Effect<A, Integration.AuthorizationError
 
 export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration", (handlers) =>
   Effect.gen(function* () {
+    const http = yield* Effect.serviceOption(HttpClient.HttpClient)
+    const app = yield* Effect.serviceOption(App.Service)
     return handlers
       .handle(
         "integration.list",
@@ -106,11 +112,44 @@ export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration"
         Effect.fnUntraced(function* (ctx) {
           yield* requireConnectable(ctx.params.integrationID)
           const service = yield* Integration.Service
-          if (!(yield* service.get(ctx.params.integrationID)))
+          const integration = yield* service.get(ctx.params.integrationID)
+          if (!integration)
             return yield* new IntegrationNotFoundError({
               integrationID: ctx.params.integrationID,
               message: `Integration not found: ${ctx.params.integrationID}`,
             })
+          const keyMethod = integration.methods.find((method) => method.type === "key")
+          if (keyMethod?.form) {
+            const issue = Form.validateFields(keyMethod.form) ?? Form.validateAnswer(keyMethod.form, ctx.payload.answer ?? {})
+            if (issue)
+              return yield* new InvalidRequestError({
+                message: issue,
+                kind: "integration_authorization",
+              })
+          }
+          if (!ctx.payload.key.trim())
+            return yield* new InvalidRequestError({
+              message: "API key is required",
+              kind: "integration_authorization",
+              field: "key",
+            })
+          if (ctx.payload.validate && Option.isSome(http)) {
+            yield* ProviderVerify.verifyKey({
+              integrationID: ctx.params.integrationID,
+              key: ctx.payload.key,
+              answer: ctx.payload.answer,
+            }).pipe(
+              Effect.provideService(HttpClient.HttpClient, http.value),
+              Option.isSome(app) ? Effect.provideService(App.Service, app.value) : (eff) => eff,
+              Effect.mapError(
+                (error) =>
+                  new InvalidRequestError({
+                    message: error.message,
+                    kind: error.kind,
+                  }),
+              ),
+            )
+          }
           yield* authorize(
             service.connection.key({
               integrationID: ctx.params.integrationID,

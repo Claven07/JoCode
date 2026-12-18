@@ -16,7 +16,7 @@ import { ModelTooltip } from "./tooltip"
 
 type ModelState = ModelSelection
 
-const featuredProviders = ["opencode", "openai", "anthropic", "google", "github-copilot"]
+const featuredProviders = ["anthropic", "openai", "google", "openrouter", "opencode", "github-copilot"]
 
 const displayModelName = (name: string) => name.replace(/\s+(?:\(free\)|free)$/i, "")
 
@@ -92,47 +92,64 @@ export const DialogSelectModelUnpaid: Component<{ model?: ModelState }> = (props
       <DialogBody class="min-h-0 gap-0">
         <MenuScroll viewportClass="px-2 pb-2">
           <div ref={listEl} class="flex min-h-0 flex-col">
-            <div data-section="free-models" class="flex w-full flex-col items-start pb-3">
-              <div class="flex h-8 w-full flex-none select-none flex-row items-center px-3 pb-2">
-                <div class="flex h-5 items-center text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted [font-family:var(--v2-font-family-sans)] [font-variant-numeric:tabular-nums] [font-variation-settings:'slnt'_0]">
-                  {language.t("dialog.model.unpaid.freeModels.title")}
+            <Show
+              when={freeModels().length > 0}
+              fallback={
+                <div
+                  data-section="unpaid-empty"
+                  class="mb-3 flex flex-col gap-1 rounded-lg border border-v2-border-border-muted bg-v2-background-bg-layer-01 px-3 py-2.5"
+                >
+                  <div class="text-[13px] font-[530] leading-5 text-v2-text-text-base">
+                    {language.t("dialog.model.unpaid.emptyTitle")}
+                  </div>
+                  <p class="text-[12px] leading-[18px] text-v2-text-text-muted">
+                    {language.t("dialog.model.unpaid.emptyDescription")}
+                  </p>
                 </div>
-              </div>
-              <For each={freeModels()}>
-                {(item) => (
-                  <Tooltip
-                    class="w-full"
-                    placement="right-start"
-                    gutter={6}
-                    openDelay={0}
-                    contentStyle={{ "font-family": "var(--v2-font-family-sans)" }}
-                    value={
-                      <ModelTooltip
-                        model={{ ...item, name: displayModelName(item.name) }}
-                        latest={item.latest}
-                        free={isFreeModel(item)}
-                        v2
-                      />
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="flex w-full scroll-my-3.5 flex-row items-center gap-1.5 rounded-md px-3 py-2 text-left text-[13px] font-[530] leading-5 tracking-[-0.04px] text-v2-text-text-base [font-family:var(--v2-font-family-sans)] [font-variation-settings:'slnt'_0] hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
-                      onClick={() => selectModel(item)}
+              }
+            >
+              <div data-section="free-models" class="flex w-full flex-col items-start pb-3">
+                <div class="flex h-8 w-full flex-none select-none flex-row items-center px-3 pb-2">
+                  <div class="flex h-5 items-center text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted [font-family:var(--v2-font-family-sans)] [font-variant-numeric:tabular-nums] [font-variation-settings:'slnt'_0]">
+                    {language.t("dialog.model.unpaid.freeModels.title")}
+                  </div>
+                </div>
+                <For each={freeModels()}>
+                  {(item) => (
+                    <Tooltip
+                      class="w-full"
+                      placement="right-start"
+                      gutter={6}
+                      openDelay={0}
+                      contentStyle={{ "font-family": "var(--v2-font-family-sans)" }}
+                      value={
+                        <ModelTooltip
+                          model={{ ...item, name: displayModelName(item.name) }}
+                          latest={item.latest}
+                          free={isFreeModel(item)}
+                          v2
+                        />
+                      }
                     >
-                      <span class="min-w-0 truncate">{displayModelName(item.name)}</span>
-                      <Badge class="shrink-0">{language.t("model.tag.free")}</Badge>
-                      <Show when={item.latest}>
-                        <Badge class="shrink-0">{language.t("model.tag.latest")}</Badge>
-                      </Show>
-                      <Show when={currentKey() === modelKey(item)}>
-                        <Icon name="check" class="ml-auto size-4 shrink-0 text-v2-icon-icon-base" />
-                      </Show>
-                    </button>
-                  </Tooltip>
-                )}
-              </For>
-            </div>
+                      <button
+                        type="button"
+                        class="flex w-full scroll-my-3.5 flex-row items-center gap-1.5 rounded-md px-3 py-2 text-left text-[13px] font-[530] leading-5 tracking-[-0.04px] text-v2-text-text-base [font-family:var(--v2-font-family-sans)] [font-variation-settings:'slnt'_0] hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2"
+                        onClick={() => selectModel(item)}
+                      >
+                        <span class="min-w-0 truncate">{displayModelName(item.name)}</span>
+                        <Badge class="shrink-0">{language.t("model.tag.free")}</Badge>
+                        <Show when={item.latest}>
+                          <Badge class="shrink-0">{language.t("model.tag.latest")}</Badge>
+                        </Show>
+                        <Show when={currentKey() === modelKey(item)}>
+                          <Icon name="check" class="ml-auto size-4 shrink-0 text-v2-icon-icon-base" />
+                        </Show>
+                      </button>
+                    </Tooltip>
+                  )}
+                </For>
+              </div>
+            </Show>
 
             <div class="flex w-full flex-col">
               <div
