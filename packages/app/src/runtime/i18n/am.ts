@@ -608,7 +608,7 @@ export const dict = {
   "error.page.action.reload": "ዳግም ጫን",
   "session.error.incompatible": "ይህ የአገልጋይ ስሪት አይደገፍም",
   "session.error.incompatible.description":
-    "{{server}} OpenCode {{version}}ን እያስኬደ ነው፣ ይህም ከዚህ መተግበሪያ ጋር ተኳሃኝ አይደለም። ለመቀጠል አገልጋዩን ወደ OpenCode V2 ያሻሽሉት።",
+    "{{server}} JoCode {{version}}ን እያስኬደ ነው፣ ይህም ከዚህ መተግበሪያ ጋር ተኳሃኝ አይደለም። ለመቀጠል አገልጋዩን ወደ JoCode V2 ያሻሽሉት።",
   "session.background.moveInline": "እየሄደ ያለውን ሥራ ወደ ዳራ ለማንቀሳቀስ {{keybind}}ን ይጫኑ",
   "dialog.server.menu.hide": "ከፕሮጀክት ዝርዝር ደብቅ",
   "dialog.server.menu.show": "በፕሮጀክት ዝርዝር ውስጥ አሳይ",

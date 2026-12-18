@@ -623,7 +623,7 @@ export const dict = {
   "error.page.action.reload": "بارگیری مجدد",
   "session.error.incompatible": "این نسخه سرور پشتیبانی نمی‌شود",
   "session.error.incompatible.description":
-    "\u2068{{server}}\u2069 نسخه OpenCode \u2068{{version}}\u2069 را اجرا می‌کند که با این برنامه سازگار نیست. برای ادامه، سرور را به OpenCode V2 ارتقا دهید.",
+    "\u2068{{server}}\u2069 نسخه JoCode \u2068{{version}}\u2069 را اجرا می‌کند که با این برنامه سازگار نیست. برای ادامه، سرور را به JoCode V2 ارتقا دهید.",
   "session.background.moveInline": "برای انتقال کار در حال اجرا به پس‌زمینه، \u2068{{keybind}}\u2069 را فشار دهید",
   "desktop.menu.installCli": "نصب CLI...",
   "desktop.cli.installed.title": "CLI نصب شد",

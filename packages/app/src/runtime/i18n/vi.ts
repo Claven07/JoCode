@@ -630,7 +630,7 @@ export const dict = {
   "error.page.action.reload": "Tải lại",
   "session.error.incompatible": "Phiên bản máy chủ này không được hỗ trợ",
   "session.error.incompatible.description":
-    "{{server}} đang chạy OpenCode {{version}}, không tương thích với ứng dụng này. Hãy nâng cấp máy chủ lên OpenCode V2 để tiếp tục.",
+    "{{server}} đang chạy JoCode {{version}}, không tương thích với ứng dụng này. Hãy nâng cấp máy chủ lên JoCode V2 để tiếp tục.",
   "session.background.moveInline": "Nhấn {{keybind}} để chuyển tác vụ đang chạy sang nền",
   "dialog.server.menu.hide": "Ẩn khỏi danh sách dự án",
   "dialog.server.menu.show": "Hiển thị trong danh sách dự án",

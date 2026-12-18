@@ -818,7 +818,7 @@ export const dict = {
   "error.page.action.reload": "Lataa uudelleen",
   "session.error.incompatible": "Tätä palvelinversiota ei tueta",
   "session.error.incompatible.description":
-    "Palvelimessa {{server}} on käytössä OpenCode {{version}}, joka ei ole yhteensopiva tämän sovelluksen kanssa. Jatka päivittämällä palvelin OpenCode V2:een.",
+    "Palvelimessa {{server}} on käytössä JoCode {{version}}, joka ei ole yhteensopiva tämän sovelluksen kanssa. Jatka päivittämällä palvelin JoCode V2:een.",
   "session.background.moveInline": "Siirrä käynnissä oleva työ taustalle painamalla {{keybind}}",
   "command.session.location.cycle": "Vaihda istunnon sijaintia",
   "dialog.provider.anthropic.note": "Suora pääsy Claude-malleihin API-avaimella",

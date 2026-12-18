@@ -623,7 +623,7 @@ export const dict = {
   "error.page.action.reload": "Аз нав бор кардан",
   "session.error.incompatible": "Ин версияи сервер дастгирӣ намешавад",
   "session.error.incompatible.description":
-    "{{server}} OpenCode {{version}}-ро иҷро мекунад, ки бо ин барнома мувофиқ нест. Барои идома серверро ба OpenCode V2 навсозӣ кунед.",
+    "{{server}} JoCode {{version}}-ро иҷро мекунад, ки бо ин барнома мувофиқ нест. Барои идома серверро ба JoCode V2 навсозӣ кунед.",
   "session.background.moveInline": "Барои ба замина гузаронидани кори иҷрошаванда {{keybind}}-ро пахш кунед",
   "dialog.server.menu.hide": "Аз рӯйхати лоиҳаҳо пинҳон кунед",
   "dialog.server.menu.show": "Дар рӯйхати лоиҳаҳо нишон диҳед",

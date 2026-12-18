@@ -616,7 +616,7 @@ export const dict = {
   "error.page.action.reload": "Laadi uuesti",
   "session.error.incompatible": "Seda serveriversiooni ei toetata",
   "session.error.incompatible.description":
-    "{{server}} käitab OpenCode'i versiooni {{version}}, mis ei ühildu selle rakendusega. Jätkamiseks uuenda server OpenCode V2-le.",
+    "{{server}} käitab JoCode'i versiooni {{version}}, mis ei ühildu selle rakendusega. Jätkamiseks uuenda server JoCode V2-le.",
   "session.background.moveInline": "Vajuta {{keybind}}, et teisaldada käimasolev töö taustale",
   "dialog.server.menu.hide": "Peida projektide loendist",
   "dialog.server.menu.show": "Kuva projektide loendis",

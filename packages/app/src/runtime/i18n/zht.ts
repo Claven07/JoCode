@@ -670,7 +670,7 @@ export const dict = {
   "error.page.action.reload": "重新載入",
   "session.error.incompatible": "不支援此伺服器版本",
   "session.error.incompatible.description":
-    "{{server}} 正在執行 OpenCode {{version}}，與此應用程式不相容。請將伺服器升級至 OpenCode V2 以繼續。",
+    "{{server}} 正在執行 JoCode {{version}}，與此應用程式不相容。請將伺服器升級至 JoCode V2 以繼續。",
   "session.background.moveInline": "按下 {{keybind}} 將執行中的工作移至背景",
   "dialog.server.menu.hide": "從專案清單中隱藏",
   "dialog.server.menu.show": "在專案清單中顯示",

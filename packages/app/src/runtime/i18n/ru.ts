@@ -691,7 +691,7 @@ export const dict = {
   "error.page.action.reload": "Перезагрузить",
   "session.error.incompatible": "Эта версия сервера не поддерживается",
   "session.error.incompatible.description":
-    "На сервере {{server}} работает OpenCode {{version}}, несовместимый с приложением. Чтобы продолжить, обновите сервер до OpenCode V2.",
+    "На сервере {{server}} работает JoCode {{version}}, несовместимый с приложением. Чтобы продолжить, обновите сервер до JoCode V2.",
   "session.background.moveInline": "Нажмите {{keybind}}, чтобы перенести текущую работу в фоновый режим",
   "session.background.runningCount.few": "{{count}} задачи выполняются в фоновом режиме",
   "session.background.runningCount.many": "{{count}} задач выполняются в фоновом режиме",

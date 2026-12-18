@@ -681,7 +681,7 @@ export const dict = {
   "error.page.action.reload": "โหลดใหม่",
   "session.error.incompatible": "ไม่รองรับเซิร์ฟเวอร์เวอร์ชันนี้",
   "session.error.incompatible.description":
-    "{{server}} กำลังใช้งาน OpenCode {{version}} ซึ่งไม่เข้ากันกับแอปนี้ โปรดอัปเกรดเซิร์ฟเวอร์เป็น OpenCode V2 เพื่อดำเนินการต่อ",
+    "{{server}} กำลังใช้งาน JoCode {{version}} ซึ่งไม่เข้ากันกับแอปนี้ โปรดอัปเกรดเซิร์ฟเวอร์เป็น JoCode V2 เพื่อดำเนินการต่อ",
   "session.background.moveInline": "กด {{keybind}} เพื่อย้ายงานที่กำลังทำงานไปยังเบื้องหลัง",
   "dialog.server.menu.hide": "ซ่อนจากรายการโปรเจกต์",
   "dialog.server.menu.show": "แสดงในรายการโปรเจกต์",

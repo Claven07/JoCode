@@ -631,7 +631,7 @@ export const dict = {
   "error.page.action.reload": "دوبارہ لوڈ کریں",
   "session.error.incompatible": "سرور کا یہ ورژن تعاون یافتہ نہیں ہے",
   "session.error.incompatible.description":
-    "\u2068{{server}}\u2069 پر OpenCode \u2068{{version}}\u2069 چل رہا ہے، جو اس ایپ کے ساتھ مطابقت نہیں رکھتا۔ جاری رکھنے کے لیے سرور کو OpenCode V2 پر اپ گریڈ کریں۔",
+    "\u2068{{server}}\u2069 پر JoCode \u2068{{version}}\u2069 چل رہا ہے، جو اس ایپ کے ساتھ مطابقت نہیں رکھتا۔ جاری رکھنے کے لیے سرور کو JoCode V2 پر اپ گریڈ کریں۔",
   "session.background.moveInline": "جاری کام کو پس منظر میں منتقل کرنے کے لیے \u2068{{keybind}}\u2069 دبائیں",
   "dialog.server.menu.hide": "پروجیکٹ کی فہرست سے چھپائیں",
   "dialog.server.menu.show": "پروجیکٹ کی فہرست میں دکھائیں",

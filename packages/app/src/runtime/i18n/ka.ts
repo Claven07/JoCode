@@ -620,7 +620,7 @@ export const dict = {
   "error.page.action.reload": "ხელახლა ჩატვირთვა",
   "session.error.incompatible": "სერვერის ეს ვერსია მხარდაჭერილი არ არის",
   "session.error.incompatible.description":
-    "{{server}}-ზე გაშვებულია OpenCode {{version}}, რომელიც ამ აპთან თავსებადი არ არის. გასაგრძელებლად განაახლეთ სერვერი OpenCode V2-მდე.",
+    "{{server}}-ზე გაშვებულია JoCode {{version}}, რომელიც ამ აპთან თავსებადი არ არის. გასაგრძელებლად განაახლეთ სერვერი JoCode V2-მდე.",
   "session.background.moveInline": "მიმდინარე სამუშაოს ფონურ რეჟიმში გადასატანად დააჭირეთ {{keybind}}-ს",
   "dialog.server.menu.hide": "პროექტების სიიდან დამალვა",
   "dialog.server.menu.show": "პროექტების სიაში ჩვენება",

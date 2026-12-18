@@ -621,7 +621,7 @@ export const dict = {
   "error.page.action.reload": "Վերբեռնել կրկին",
   "session.error.incompatible": "Սերվերի այս տարբերակը չի աջակցվում",
   "session.error.incompatible.description":
-    "{{server}}-ում աշխատում է OpenCode {{version}}-ը, որն անհամատեղելի է այս հավելվածի հետ։ Շարունակելու համար սերվերը թարմացրեք OpenCode V2-ի։",
+    "{{server}}-ում աշխատում է JoCode {{version}}-ը, որն անհամատեղելի է այս հավելվածի հետ։ Շարունակելու համար սերվերը թարմացրեք JoCode V2-ի։",
   "session.background.moveInline": "Սեղմեք {{keybind}}՝ ընթացիկ աշխատանքը հետին պլան տեղափոխելու համար",
   "dialog.server.menu.hide": "Թաքցնել նախագծերի ցանկից",
   "dialog.server.menu.show": "Ցույց տալ նախագծերի ցանկում",

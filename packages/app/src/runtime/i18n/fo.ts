@@ -620,7 +620,7 @@ export const dict = {
   "error.page.action.reload": "Les inn aftur",
   "session.error.incompatible": "Henda ambætaraútgávan verður ikki stuðlað",
   "session.error.incompatible.description":
-    "{{server}} koyrir OpenCode {{version}}, sum ikki samsvarar við hetta forritið. Dagfør ambætaran til OpenCode V2 fyri at halda fram.",
+    "{{server}} koyrir JoCode {{version}}, sum ikki samsvarar við hetta forritið. Dagfør ambætaran til JoCode V2 fyri at halda fram.",
   "session.background.moveInline": "Trýst á {{keybind}} fyri at flyta arbeiðið, ið koyrir, í bakgrundina",
   "dialog.server.menu.hide": "Fjal úr verkætlanarlistanum",
   "dialog.server.menu.show": "Vís í verkætlanarlistanum",

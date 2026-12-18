@@ -685,7 +685,7 @@ export const dict = {
   "error.page.action.reload": "Ponovo učitaj",
   "session.error.incompatible": "Ova verzija servera nije podržana",
   "session.error.incompatible.description":
-    "{{server}} koristi OpenCode {{version}}, koji nije kompatibilan s ovom aplikacijom. Nadogradite server na OpenCode V2 da biste nastavili.",
+    "{{server}} koristi JoCode {{version}}, koji nije kompatibilan s ovom aplikacijom. Nadogradite server na JoCode V2 da biste nastavili.",
   "session.background.moveInline": "Pritisnite {{keybind}} da premjestite aktivni rad u pozadinu",
   "session.background.runningCount.few": "{{count}} stavke se izvršavaju u pozadini",
   "dialog.server.menu.hide": "Sakrij sa spiska projekata",

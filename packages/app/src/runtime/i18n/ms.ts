@@ -624,7 +624,7 @@ export const dict = {
   "error.page.action.reload": "Muat semula",
   "session.error.incompatible": "Versi pelayan ini tidak disokong",
   "session.error.incompatible.description":
-    "{{server}} menjalankan OpenCode {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan pelayan kepada OpenCode V2 untuk meneruskan.",
+    "{{server}} menjalankan JoCode {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan pelayan kepada JoCode V2 untuk meneruskan.",
   "session.background.moveInline": "Tekan {{keybind}} untuk mengalihkan kerja yang sedang berjalan ke latar belakang",
   "dialog.server.menu.hide": "Sembunyikan daripada senarai projek",
   "dialog.server.menu.show": "Tunjukkan dalam senarai projek",

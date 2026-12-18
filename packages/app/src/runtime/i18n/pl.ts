@@ -640,7 +640,7 @@ export const dict = {
   "error.page.action.reload": "Wczytaj ponownie",
   "session.error.incompatible": "Ta wersja serwera nie jest obsługiwana",
   "session.error.incompatible.description":
-    "Serwer {{server}} korzysta z OpenCode {{version}}, który jest niezgodny z tą aplikacją. Aby kontynuować, uaktualnij serwer do OpenCode V2.",
+    "Serwer {{server}} korzysta z JoCode {{version}}, który jest niezgodny z tą aplikacją. Aby kontynuować, uaktualnij serwer do JoCode V2.",
   "session.background.moveInline": "Naciśnij {{keybind}}, aby przenieść trwającą pracę do tła",
   "session.background.runningCount.few": "{{count}} elementy są wykonywane w tle",
   "session.background.runningCount.many": "{{count}} elementów jest wykonywanych w tle",

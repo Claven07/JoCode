@@ -621,7 +621,7 @@ export const dict = {
   "error.page.action.reload": "Ringarko",
   "session.error.incompatible": "Ky version i serverit nuk mbështetet",
   "session.error.incompatible.description":
-    "{{server}} po ekzekuton OpenCode {{version}}, i cili nuk përputhet me këtë aplikacion. Për ta vazhduar, përmirësoni serverin në OpenCode V2.",
+    "{{server}} po ekzekuton JoCode {{version}}, i cili nuk përputhet me këtë aplikacion. Për ta vazhduar, përmirësoni serverin në JoCode V2.",
   "session.background.moveInline": "Shtypni {{keybind}} për ta zhvendosur punën në ekzekutim në sfond",
   "dialog.server.menu.hide": "Fshih nga lista e projekteve",
   "dialog.server.menu.show": "Shfaq në listën e projekteve",

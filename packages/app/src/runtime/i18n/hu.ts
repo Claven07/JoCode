@@ -621,7 +621,7 @@ export const dict = {
   "error.page.action.reload": "Újratöltés",
   "session.error.incompatible": "Ez a kiszolgálóverzió nem támogatott",
   "session.error.incompatible.description":
-    "A(z) {{server}} az OpenCode {{version}} verzióját futtatja, amely nem kompatibilis ezzel az alkalmazással. A folytatáshoz frissítse a kiszolgálót OpenCode V2-re.",
+    "A(z) {{server}} az JoCode {{version}} verzióját futtatja, amely nem kompatibilis ezzel az alkalmazással. A folytatáshoz frissítse a kiszolgálót JoCode V2-re.",
   "session.background.moveInline": "Nyomja meg a(z) {{keybind}} billentyűt a futó munka háttérbe helyezéséhez",
   "dialog.server.menu.hide": "Elrejtés a projektlistából",
   "dialog.server.menu.show": "Megjelenítés a projektlistában",

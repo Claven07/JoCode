@@ -613,7 +613,7 @@ export const dict = {
   "error.page.action.reload": "Endurhlaða",
   "session.error.incompatible": "Þessi útgáfa netþjónsins er ekki studd",
   "session.error.incompatible.description":
-    "{{server}} keyrir OpenCode {{version}}, sem er ekki samhæft þessu forriti. Uppfærðu netþjóninn í OpenCode V2 til að halda áfram.",
+    "{{server}} keyrir JoCode {{version}}, sem er ekki samhæft þessu forriti. Uppfærðu netþjóninn í JoCode V2 til að halda áfram.",
   "session.background.moveInline": "Ýttu á {{keybind}} til að færa verk sem er í gangi í bakgrunn",
   "dialog.server.menu.hide": "Fela á verkefnalista",
   "dialog.server.menu.show": "Sýna á verkefnalista",

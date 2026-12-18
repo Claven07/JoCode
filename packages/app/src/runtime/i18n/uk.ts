@@ -702,7 +702,7 @@ export const dict = {
   "error.page.action.reload": "Перезавантажити",
   "session.error.incompatible": "Ця версія сервера не підтримується",
   "session.error.incompatible.description":
-    "На сервері {{server}} працює OpenCode {{version}}, несумісний із застосунком. Щоб продовжити, оновіть сервер до OpenCode V2.",
+    "На сервері {{server}} працює JoCode {{version}}, несумісний із застосунком. Щоб продовжити, оновіть сервер до JoCode V2.",
   "session.background.moveInline": "Натисніть {{keybind}}, щоб перемістити поточну роботу у фоновий режим",
   "dialog.server.menu.hide": "Сховати зі списку проєктів",
   "dialog.server.menu.show": "Показати у списку проєктів",

@@ -641,7 +641,7 @@ export const dict = {
   "error.page.action.reload": "إعادة التحميل",
   "session.error.incompatible": "إصدار هذا الخادم غير مدعوم",
   "session.error.incompatible.description":
-    "يعمل \u2068{{server}}\u2069 بإصدار OpenCode \u2068{{version}}\u2069، وهو غير متوافق مع هذا التطبيق. رقِّ الخادم إلى OpenCode V2 للمتابعة.",
+    "يعمل \u2068{{server}}\u2069 بإصدار JoCode \u2068{{version}}\u2069، وهو غير متوافق مع هذا التطبيق. رقِّ الخادم إلى JoCode V2 للمتابعة.",
   "session.background.moveInline": "اضغط على \u2068{{keybind}}\u2069 لنقل العمل الجاري إلى الخلفية",
   "session.background.runningCount.zero": "العناصر قيد التشغيل في الخلفية: {{count}}",
   "session.background.runningCount.two": "عدد العناصر قيد التشغيل في الخلفية: {{count}}",

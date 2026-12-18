@@ -631,7 +631,7 @@ export const dict = {
   "error.page.action.reload": "دوبارہ لوڈ کرو",
   "session.error.incompatible": "ایس سرور دے ورژن نوں سپورٹ نئیں کیتا جاندا",
   "session.error.incompatible.description":
-    "\u2068{{server}}\u2069 تے OpenCode \u2068{{version}}\u2069 چل رہیا اے، جہڑا ایس ایپ نال میل نئیں کھاندا۔ جاری رکھن لئی سرور نوں OpenCode V2 تے اپ گریڈ کرو۔",
+    "\u2068{{server}}\u2069 تے JoCode \u2068{{version}}\u2069 چل رہیا اے، جہڑا ایس ایپ نال میل نئیں کھاندا۔ جاری رکھن لئی سرور نوں JoCode V2 تے اپ گریڈ کرو۔",
   "session.background.moveInline": "چلدا کم پس منظر وچ لے جان لئی \u2068{{keybind}}\u2069 دباؤ",
   "dialog.server.menu.hide": "پروجیکٹ دی فہرست توں لُکاؤ",
   "dialog.server.menu.show": "پروجیکٹ دی فہرست وچ وکھاؤ",

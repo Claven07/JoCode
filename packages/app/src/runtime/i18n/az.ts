@@ -627,7 +627,7 @@ export const dict = {
   "error.page.action.reload": "Yenidən yüklə",
   "session.error.incompatible": "Bu server versiyası dəstəklənmir",
   "session.error.incompatible.description":
-    "{{server}} bu tətbiqlə uyğun olmayan OpenCode {{version}} versiyasını işlədir. Davam etmək üçün serveri OpenCode V2-yə yeniləyin.",
+    "{{server}} bu tətbiqlə uyğun olmayan JoCode {{version}} versiyasını işlədir. Davam etmək üçün serveri JoCode V2-yə yeniləyin.",
   "session.background.moveInline": "İşləyən işi arxa plana keçirmək üçün {{keybind}} basın",
   "dialog.server.menu.hide": "Layihə siyahısından gizlət",
   "dialog.server.menu.show": "Layihə siyahısında göstər",

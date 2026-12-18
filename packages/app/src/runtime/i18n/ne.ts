@@ -623,7 +623,7 @@ export const dict = {
   "error.page.action.reload": "पुनः लोड गर्नुहोस्",
   "session.error.incompatible": "यो सर्भर संस्करण समर्थित छैन",
   "session.error.incompatible.description":
-    "{{server}} मा OpenCode {{version}} चलिरहेको छ, जुन यस एपसँग मिल्दैन। जारी राख्न सर्भरलाई OpenCode V2 मा अद्यावधिक गर्नुहोस्।",
+    "{{server}} मा JoCode {{version}} चलिरहेको छ, जुन यस एपसँग मिल्दैन। जारी राख्न सर्भरलाई JoCode V2 मा अद्यावधिक गर्नुहोस्।",
   "session.background.moveInline": "चलिरहेको काम पृष्ठभूमिमा सार्न {{keybind}} थिच्नुहोस्",
   "dialog.server.menu.hide": "परियोजना सूचीबाट लुकाउनुहोस्",
   "dialog.server.menu.show": "परियोजना सूचीमा देखाउनुहोस्",

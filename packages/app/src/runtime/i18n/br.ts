@@ -847,7 +847,7 @@ export const dict = {
   "error.page.action.reload": "Recarregar",
   "session.error.incompatible": "Esta versão do servidor não é compatível",
   "session.error.incompatible.description":
-    "{{server}} está executando o OpenCode {{version}}, que não é compatível com este aplicativo. Atualize o servidor para o OpenCode V2 para continuar.",
+    "{{server}} está executando o JoCode {{version}}, que não é compatível com este aplicativo. Atualize o servidor para o JoCode V2 para continuar.",
   "session.background.moveInline": "Pressione {{keybind}} para mover o trabalho em execução para segundo plano",
   "session.background.runningCount.many": "{{count}} de itens em execução em segundo plano",
   "command.session.location.cycle": "Alternar local da sessão",

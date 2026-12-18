@@ -631,7 +631,7 @@ export const dict = {
   "error.page.action.reload": "ပြန်လည်ဖွင့်ပါ",
   "session.error.incompatible": "ဤဆာဗာဗားရှင်းကို ပံ့ပိုးမထားပါ",
   "session.error.incompatible.description":
-    "{{server}} တွင် လုပ်ဆောင်နေသော OpenCode {{version}} သည် ဤအက်ပ်နှင့် မကိုက်ညီပါ။ ဆက်လက်လုပ်ဆောင်ရန် ဆာဗာကို OpenCode V2 သို့ အဆင့်မြှင့်ပါ။",
+    "{{server}} တွင် လုပ်ဆောင်နေသော JoCode {{version}} သည် ဤအက်ပ်နှင့် မကိုက်ညီပါ။ ဆက်လက်လုပ်ဆောင်ရန် ဆာဗာကို JoCode V2 သို့ အဆင့်မြှင့်ပါ။",
   "session.background.moveInline": "လုပ်ဆောင်နေသည့် အလုပ်ကို နောက်ခံသို့ ရွှေ့ရန် {{keybind}} ကို နှိပ်ပါ",
   "dialog.server.menu.hide": "ပရောဂျက်စာရင်းမှ ဝှက်ပါ",
   "dialog.server.menu.show": "ပရောဂျက်စာရင်းတွင် ပြပါ",

@@ -625,7 +625,7 @@ export const dict = {
   "error.page.action.reload": "Reîncarcă",
   "session.error.incompatible": "Această versiune de server nu este acceptată",
   "session.error.incompatible.description":
-    "{{server}} rulează OpenCode {{version}}, care nu este compatibil cu această aplicație. Actualizați serverul la OpenCode V2 pentru a continua.",
+    "{{server}} rulează JoCode {{version}}, care nu este compatibil cu această aplicație. Actualizați serverul la JoCode V2 pentru a continua.",
   "session.background.moveInline": "Apăsați {{keybind}} pentru a muta activitatea în curs în fundal",
   "session.background.runningCount.few": "{{count}} elemente rulează în fundal",
   "dialog.server.menu.hide": "Ascunde din lista de proiecte",

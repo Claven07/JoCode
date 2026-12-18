@@ -626,7 +626,7 @@ export const dict = {
   "error.page.action.reload": "Презареждане",
   "session.error.incompatible": "Тази версия на сървъра не се поддържа",
   "session.error.incompatible.description":
-    "{{server}} работи с OpenCode {{version}}, който не е съвместим с приложението. Надстройте сървъра до OpenCode V2, за да продължите.",
+    "{{server}} работи с JoCode {{version}}, който не е съвместим с приложението. Надстройте сървъра до JoCode V2, за да продължите.",
   "session.background.moveInline": "Натиснете {{keybind}}, за да преместите текущата работа във фонов режим",
   "dialog.server.menu.hide": "Скриване от списъка с проекти",
   "dialog.server.menu.show": "Показване в списъка с проекти",

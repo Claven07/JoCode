@@ -627,7 +627,7 @@ export const dict = {
   "error.page.action.reload": "Torna a carregar",
   "session.error.incompatible": "Aquesta versió del servidor no és compatible",
   "session.error.incompatible.description":
-    "{{server}} executa OpenCode {{version}}, que no és compatible amb aquesta aplicació. Actualitzeu el servidor a OpenCode V2 per continuar.",
+    "{{server}} executa JoCode {{version}}, que no és compatible amb aquesta aplicació. Actualitzeu el servidor a JoCode V2 per continuar.",
   "session.background.moveInline": "Premeu {{keybind}} per moure la feina en curs al segon pla",
   "session.background.runningCount.many": "{{count}} d'elements en curs en segon pla",
   "dialog.server.menu.hide": "Amaga de la llista de projectes",

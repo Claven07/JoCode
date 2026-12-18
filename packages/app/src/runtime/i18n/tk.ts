@@ -619,7 +619,7 @@ export const dict = {
   "error.page.action.reload": "Täzeden ýükle",
   "session.error.incompatible": "Bu serwer wersiýasy goldanylmaýar",
   "session.error.incompatible.description":
-    "{{server}} şu programma bilen gabat gelmeýän OpenCode {{version}} wersiýasyny işledýär. Dowam etmek üçin serweri OpenCode V2-ä täzeläň.",
+    "{{server}} şu programma bilen gabat gelmeýän JoCode {{version}} wersiýasyny işledýär. Dowam etmek üçin serweri JoCode V2-ä täzeläň.",
   "session.background.moveInline": "Işleýän işi fona geçirmek üçin {{keybind}} basyň",
   "dialog.server.menu.hide": "Taslama sanawyndan gizläň",
   "dialog.server.menu.show": "Taslama sanawynda görkeziň",

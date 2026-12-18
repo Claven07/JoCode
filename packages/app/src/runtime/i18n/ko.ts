@@ -634,7 +634,7 @@ export const dict = {
   "error.page.action.reload": "다시 로드",
   "session.error.incompatible": "이 서버 버전은 지원되지 않습니다",
   "session.error.incompatible.description":
-    "{{server}}에서 실행 중인 OpenCode {{version}}은(는) 이 앱과 호환되지 않습니다. 계속하려면 서버를 OpenCode V2로 업그레이드하세요.",
+    "{{server}}에서 실행 중인 JoCode {{version}}은(는) 이 앱과 호환되지 않습니다. 계속하려면 서버를 JoCode V2로 업그레이드하세요.",
   "session.background.moveInline": "{{keybind}} 키를 눌러 실행 중인 작업을 백그라운드로 이동",
   "dialog.server.menu.hide": "프로젝트 목록에서 숨기기",
   "dialog.server.menu.show": "프로젝트 목록에 표시",

@@ -828,7 +828,7 @@ export const dict = {
   "error.page.action.reload": "Opnieuw laden",
   "session.error.incompatible": "Deze serverversie wordt niet ondersteund",
   "session.error.incompatible.description":
-    "Op {{server}} wordt OpenCode {{version}} uitgevoerd, dat niet compatibel is met deze app. Werk de server bij naar OpenCode V2 om door te gaan.",
+    "Op {{server}} wordt JoCode {{version}} uitgevoerd, dat niet compatibel is met deze app. Werk de server bij naar JoCode V2 om door te gaan.",
   "session.background.moveInline": "Druk op {{keybind}} om actief werk naar de achtergrond te verplaatsen",
   "command.session.location.cycle": "Sessielocatie wisselen",
   "dialog.provider.anthropic.note": "Directe toegang tot Claude-modellen via een API-sleutel",

@@ -619,7 +619,7 @@ export const dict = {
   "error.page.action.reload": "නැවත පූරණය කරන්න",
   "session.error.incompatible": "මෙම සේවාදායක අනුවාදයට සහාය නොදක්වයි",
   "session.error.incompatible.description":
-    "{{server}} හි OpenCode {{version}} ධාවනය වන අතර එය මෙම යෙදුම සමඟ නොගැළපේ. ඉදිරියට යාමට සේවාදායකය OpenCode V2 වෙත උත්ශ්‍රේණි කරන්න.",
+    "{{server}} හි JoCode {{version}} ධාවනය වන අතර එය මෙම යෙදුම සමඟ නොගැළපේ. ඉදිරියට යාමට සේවාදායකය JoCode V2 වෙත උත්ශ්‍රේණි කරන්න.",
   "session.background.moveInline": "ධාවනය වන කාර්යය පසුබිමට ගෙන යාමට {{keybind}} ඔබන්න",
   "dialog.server.menu.hide": "ව්‍යාපෘති ලැයිස්තුවෙන් සඟවන්න",
   "dialog.server.menu.show": "ව්‍යාපෘති ලැයිස්තුවේ පෙන්වන්න",

@@ -625,7 +625,7 @@ export const dict = {
   "error.page.action.reload": "Дахин ачаалах",
   "session.error.incompatible": "Энэ серверийн хувилбар дэмжигдэхгүй",
   "session.error.incompatible.description":
-    "{{server}} уг апптай нийцэхгүй OpenCode {{version}} хувилбарыг ажиллуулж байна. Үргэлжлүүлэхийн тулд серверийг OpenCode V2 болгон шинэчилнэ үү.",
+    "{{server}} уг апптай нийцэхгүй JoCode {{version}} хувилбарыг ажиллуулж байна. Үргэлжлүүлэхийн тулд серверийг JoCode V2 болгон шинэчилнэ үү.",
   "session.background.moveInline": "Ажиллаж буй ажлыг арын горимд шилжүүлэхийн тулд {{keybind}} дарна уу",
   "dialog.server.menu.hide": "Төслийн жагсаалтаас нуух",
   "dialog.server.menu.show": "Төслийн жагсаалтад харуулах",

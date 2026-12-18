@@ -620,7 +620,7 @@ export const dict = {
   "error.page.action.reload": "ໂຫຼດຄືນໃໝ່",
   "session.error.incompatible": "ບໍ່ຮອງຮັບເຊີບເວີລຸ້ນນີ້",
   "session.error.incompatible.description":
-    "{{server}} ກຳລັງໃຊ້ OpenCode {{version}} ທີ່ບໍ່ເຂົ້າກັນກັບແອັບນີ້. ອັບເກຣດເຊີບເວີເປັນ OpenCode V2 ເພື່ອສືບຕໍ່.",
+    "{{server}} ກຳລັງໃຊ້ JoCode {{version}} ທີ່ບໍ່ເຂົ້າກັນກັບແອັບນີ້. ອັບເກຣດເຊີບເວີເປັນ JoCode V2 ເພື່ອສືບຕໍ່.",
   "session.background.moveInline": "ກົດ {{keybind}} ເພື່ອຍ້າຍວຽກທີ່ກຳລັງເຮັດໄປເບື້ອງຫຼັງ",
   "dialog.server.menu.hide": "ເຊື່ອງຈາກລາຍຊື່ໂຄງການ",
   "dialog.server.menu.show": "ສະແດງໃນລາຍຊື່ໂຄງການ",

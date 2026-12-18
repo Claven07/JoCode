@@ -622,7 +622,7 @@ export const dict = {
   "error.page.action.reload": "Превчитај",
   "session.error.incompatible": "Оваа верзија на серверот не е поддржана",
   "session.error.incompatible.description":
-    "{{server}} користи OpenCode {{version}}, кој не е компатибилен со апликацијава. Надградете го серверот на OpenCode V2 за да продолжите.",
+    "{{server}} користи JoCode {{version}}, кој не е компатибилен со апликацијава. Надградете го серверот на JoCode V2 за да продолжите.",
   "session.background.moveInline": "Притиснете {{keybind}} за да ја преместите тековната работа во заднина",
   "dialog.server.menu.hide": "Скриј од списокот на проекти",
   "dialog.server.menu.show": "Прикажи во списокот на проекти",

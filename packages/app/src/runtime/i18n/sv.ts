@@ -818,7 +818,7 @@ export const dict = {
   "error.page.action.reload": "Läs in igen",
   "session.error.incompatible": "Den här serverversionen stöds inte",
   "session.error.incompatible.description":
-    "{{server}} kör OpenCode {{version}}, som inte är kompatibelt med den här appen. Uppgradera servern till OpenCode V2 för att fortsätta.",
+    "{{server}} kör JoCode {{version}}, som inte är kompatibelt med den här appen. Uppgradera servern till JoCode V2 för att fortsätta.",
   "session.background.moveInline": "Tryck på {{keybind}} för att flytta pågående arbete till bakgrunden",
   "command.session.location.cycle": "Växla sessionsplats",
   "dialog.provider.anthropic.note": "Direktåtkomst till Claude-modeller via API-nyckel",

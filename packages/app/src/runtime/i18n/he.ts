@@ -619,7 +619,7 @@ export const dict = {
   "error.page.action.reload": "טען מחדש",
   "session.error.incompatible": "גרסת השרת הזו אינה נתמכת",
   "session.error.incompatible.description":
-    "\u2068{{server}}\u2069 מריץ את OpenCode \u2068{{version}}\u2069, שאינו תואם ליישום זה. יש לשדרג את השרת ל-OpenCode V2 כדי להמשיך.",
+    "\u2068{{server}}\u2069 מריץ את JoCode \u2068{{version}}\u2069, שאינו תואם ליישום זה. יש לשדרג את השרת ל-JoCode V2 כדי להמשיך.",
   "session.background.moveInline": "יש ללחוץ על \u2068{{keybind}}\u2069 כדי להעביר עבודה פעילה לרקע",
   "session.background.runningCount.two": "{{count}} פריטים פועלים ברקע",
   "desktop.menu.installCli": "התקנת CLI...",

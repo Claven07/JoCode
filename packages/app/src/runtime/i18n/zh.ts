@@ -677,7 +677,7 @@ export const dict = {
   "error.page.action.reload": "重新加载",
   "session.error.incompatible": "不支持此服务器版本",
   "session.error.incompatible.description":
-    "{{server}} 正在运行 OpenCode {{version}}，与此应用不兼容。请将服务器升级到 OpenCode V2 以继续。",
+    "{{server}} 正在运行 JoCode {{version}}，与此应用不兼容。请将服务器升级到 JoCode V2 以继续。",
   "session.background.moveInline": "按 {{keybind}} 将正在运行的任务移至后台",
   "dialog.server.menu.hide": "从项目列表中隐藏",
   "dialog.server.menu.show": "在项目列表中显示",

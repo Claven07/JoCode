@@ -625,7 +625,7 @@ export const dict = {
   "error.page.action.reload": "Qayta yuklash",
   "session.error.incompatible": "Bu server versiyasi qo‘llab-quvvatlanmaydi",
   "session.error.incompatible.description":
-    "{{server}} ushbu ilovaga mos kelmaydigan OpenCode {{version}} versiyasini ishlatmoqda. Davom etish uchun serverni OpenCode V2 versiyasiga yangilang.",
+    "{{server}} ushbu ilovaga mos kelmaydigan JoCode {{version}} versiyasini ishlatmoqda. Davom etish uchun serverni JoCode V2 versiyasiga yangilang.",
   "session.background.moveInline": "Bajarilayotgan ishni fonga o‘tkazish uchun {{keybind}} tugmasini bosing",
   "dialog.server.menu.hide": "Loyihalar ro‘yxatidan yashirish",
   "dialog.server.menu.show": "Loyihalar ro‘yxatida ko‘rsatish",

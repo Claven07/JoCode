@@ -623,7 +623,7 @@ export const dict = {
   "error.page.action.reload": "Įkelti iš naujo",
   "session.error.incompatible": "Ši serverio versija nepalaikoma",
   "session.error.incompatible.description":
-    "Serveryje {{server}} veikia OpenCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į OpenCode V2.",
+    "Serveryje {{server}} veikia JoCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į JoCode V2.",
   "session.background.moveInline": "Paspauskite {{keybind}}, kad perkeltumėte vykdomą darbą į foną",
   "session.background.runningCount.few": "{{count}} elementai vykdomi fone",
   "session.background.runningCount.many": "{{count}} elementų vykdoma fone",
