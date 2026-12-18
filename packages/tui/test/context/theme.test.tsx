@@ -173,14 +173,14 @@ test("removing theme or theme.name from config reverts to JoCode", async () => {
     })
     await app.renderOnce()
     expect(themes.selected).toBe("gruvbox")
-    expect(theme.background.base.equals(opencodeLight)).toBeFalse()
+    expect(theme.background.base.equals(jocodeLight)).toBeFalse()
 
     await config.update((draft) => {
       delete draft.theme
     })
     await app.renderOnce()
     expect(themes.selected).toBe("jocode")
-    expect(theme.background.base.equals(opencodeLight)).toBeTrue()
+    expect(theme.background.base.equals(jocodeLight)).toBeTrue()
   } finally {
     app.renderer.destroy()
   }
