@@ -1,15 +1,17 @@
 name: triage-pr-standards
 
+# Intentionally disabled pending JoCode-specific workflow governance.
+# Automatic pull_request_target triggers are removed, permissions are empty, and all jobs use `if: ${{ false }}`.
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize]
+  workflow_dispatch:
+
+permissions: {}
 
 jobs:
   check-standards:
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
+    permissions: {}
     steps:
       - name: Check PR standards
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
@@ -174,10 +176,9 @@ jobs:
             console.log('PR meets all standards');
 
   check-compliance:
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
+    permissions: {}
     steps:
       - name: Check PR template compliance
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0

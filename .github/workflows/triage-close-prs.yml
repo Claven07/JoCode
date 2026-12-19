@@ -1,28 +1,18 @@
 name: triage-close-prs
 
+# Intentionally disabled pending JoCode-specific workflow governance.
+# Automatic schedule triggers are removed, permissions are empty, and all jobs use `if: ${{ false }}`.
 on:
-  schedule:
-    - cron: "0 22 * * *" # Daily at 10:00 PM UTC
   workflow_dispatch:
-    inputs:
-      dry-run:
-        description: "Log matching PRs without closing them"
-        type: boolean
-        default: true
-      max-close:
-        description: "Maximum matching PRs to close"
-        type: string
-        required: false
-        default: "50"
+
+permissions: {}
 
 jobs:
   close:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
+    permissions: {}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 

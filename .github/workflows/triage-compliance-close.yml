@@ -1,18 +1,15 @@
 name: triage-compliance-close
 
+# Intentionally disabled pending JoCode-specific workflow governance.
+# Automatic schedule triggers are removed, permissions are empty, and all jobs use `if: ${{ false }}`.
 on:
-  schedule:
-    # Run every 30 minutes to check for expired compliance windows
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   close-non-compliant:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Close non-compliant issues and PRs after 72 hours
