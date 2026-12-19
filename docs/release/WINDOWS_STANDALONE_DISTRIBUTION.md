@@ -133,7 +133,7 @@ Notes on test coverage:
 
 ## Known Limitations
 
-- **Unsigned executables**: Release artifacts produced locally are not Authenticode code-signed; Windows SmartScreen may warn users downloading standalone executables without a publisher certificate.
+- **Unsigned executables**: Builds are currently unsigned (no Authenticode code-signing certificate) and may trigger Microsoft Defender SmartScreen warnings. Verify the downloaded archive's SHA-256 hash with built-in PowerShell (`Get-FileHash .\JoCode-windows-x64-portable.zip -Algorithm SHA256` against `SHA256SUMS`) before execution; checksum verification checks integrity against the published hash only and does not prove publisher identity or replace code signing.
 - **TUI requires an interactive console / ConPTY**: Launching bare `jocode.exe` or `jocode.exe --standalone` expects a real interactive console (Windows Terminal, PowerShell console, or CMD). Non-interactive automation should invoke subcommands (`serve`, `run`, `models`).
 - **Updater & uninstall safety policy**: Self-updates from upstream OpenCode (`opencode.ai`, `@opencode/cli`, `Anomaly.OpenCode`) are disabled, unconfigured standalone builds report updates unavailable cleanly, and `jocode uninstall` emits safe Windows PowerShell/CMD instructions preserving user data; see [WINDOWS_UPDATE_AND_UNINSTALL.md](./WINDOWS_UPDATE_AND_UNINSTALL.md).
 - **Console codepage in shell tool output**: `cmd.exe` defaults to the active OEM codepage (e.g., CP437/CP850), so non-ASCII characters echoed back by `cmd /c cd` can appear replacement-encoded on stdout even while JoCode passes exact UTF-8 working directories in `cwd` and API metadata.

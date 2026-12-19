@@ -179,15 +179,20 @@ it.live("configured HTTPS JoCode manifest verifies SHA-256 and Windows PE arch b
       fetchImpl: async (url) => {
         if (url === manifestUrl) {
           return Response.json({
+            schemaVersion: 1,
             product: "jocode",
             repository: JOCODE_REPOSITORY_URL,
             channel: "latest",
             version: "2.5.0",
             artifacts: {
               "windows-x64": {
+                kind: "pe-executable",
+                filename: "jocode.exe",
                 url: artifactUrl,
                 sha256,
                 size: replacementBytes.byteLength,
+                arch: "x64",
+                signing: { status: "unsigned" },
               },
             },
           })
@@ -222,12 +227,21 @@ it.live("self-running Windows executable refuses destructive live overwrite and 
       fetchImpl: async (url) => {
         if (url === manifestUrl) {
           return Response.json({
+            schemaVersion: 1,
             product: "jocode",
             repository: JOCODE_REPOSITORY_URL,
             channel: "latest",
             version: "2.5.0",
             artifacts: {
-              "windows-x64": { url: artifactUrl, sha256 },
+              "windows-x64": {
+                kind: "pe-executable",
+                filename: "jocode.exe",
+                url: artifactUrl,
+                sha256,
+                size: replacementBytes.byteLength,
+                arch: "x64",
+                signing: { status: "unsigned" },
+              },
             },
           })
         }

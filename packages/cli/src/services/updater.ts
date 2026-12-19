@@ -3,13 +3,18 @@ import { EffectFlock } from "@opencode/util/effect-flock"
 import { OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "../version"
 import { Context, Duration, Effect, FileSystem, Layer, Ref } from "effect"
 import { parse, type ParseError } from "jsonc-parser"
+import { createHash, timingSafeEqual } from "node:crypto"
+import { open, stat, unlink } from "node:fs/promises"
 import path from "node:path"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
 import { errorMessage } from "../util/error"
 import {
+  expectedPeArchForTarget,
+  inspectWindowsPeArch,
   JOCODE_REPOSITORY_URL,
   JOCODE_WINDOWS_BINARY,
   manualUpdateCommands,
+  MAX_WINDOWS_EXECUTABLE_BYTES,
   parseJoCodeUpdateManifest,
   PolicyError,
   replaceWindowsExecutableSafely,
@@ -17,7 +22,6 @@ import {
   resolveWindowsTarget,
   validateUpdateChannel,
   validateUpdateUrl,
-  verifyWindowsArtifactBytes,
   type WindowsTarget,
 } from "./windows-update-policy"
 import { detectInstallationKind } from "./windows-uninstall"
@@ -252,39 +256,39 @@ const make = (options: UpdaterOptions = {}) =>
         const { channel, target, manifestUrl } = yield* validateRuntimeTarget()
         const response = yield* Effect.tryPromise({
           try: (signal) =>
-            fetchFn(manifestUrl, {
+            fetchWithValidatedRedirects(fetchFn, manifestUrl, {
               signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+              allowLoopbackHttp: options.allowLoopbackHttp,
+              label: "JoCode update manifest URL",
             }),
           catch: (cause) =>
-            new UpgradeError(
-              {
-                title: "Could not check for JoCode updates",
-                detail: errorMessage(cause),
-                retry: "Check your network or configured JoCode update manifest URL and retry.",
-              },
-              { cause },
-            ),
+            cause instanceof UpgradeError || cause instanceof PolicyError
+              ? toUpgradeError(cause)
+              : new UpgradeError(
+                  {
+                    title: "Could not check for JoCode updates",
+                    detail: errorMessage(cause),
+                    retry: "Check your network or configured JoCode update manifest URL and retry.",
+                  },
+                  { cause },
+                ),
         })
         if (!response.ok) {
-          return yield* Effect.fail(
-            new UpgradeError({
-              title: "Could not check for JoCode updates",
-              detail: `The configured update manifest returned HTTP ${response.status}.`,
-              retry: "Verify the JoCode update feed or update manually.",
-            }),
+          return yield* Effect.promise(() => cancelResponseBody(response)).pipe(
+            Effect.andThen(
+              Effect.fail(
+                new UpgradeError({
+                  title: "Could not check for JoCode updates",
+                  detail: `The configured update manifest returned HTTP ${response.status}.`,
+                  retry: "Verify the JoCode update feed or update manually.",
+                }),
+              ),
+            ),
           )
         }
         const rawText = yield* Effect.tryPromise({
-          try: () => response.text(),
-          catch: (cause) =>
-            new UpgradeError(
-              {
-                title: "Could not read JoCode update metadata",
-                detail: errorMessage(cause),
-                retry: "Try again later or update manually.",
-              },
-              { cause },
-            ),
+          try: () => readBoundedManifestText(response),
+          catch: toUpgradeError,
         })
         return yield* Effect.try({
           try: () =>
@@ -336,9 +340,15 @@ const make = (options: UpdaterOptions = {}) =>
       )
 
     const isSelfExecutable = () => {
-      if (options.selfRunning !== undefined) return options.selfRunning
-      const realProc = yieldOrFallbackRealPath(process.execPath)
-      return path.resolve(targetBinaryPath).toLowerCase() === realProc.toLowerCase()
+      if (options.selfRunning !== undefined) return Effect.succeed(options.selfRunning)
+      const platform = options.platform ?? process.platform
+      // Residual TOCTOU exists between this check and file replacement; Windows image locking and backup/rollback cushion it.
+      return canonicalizeExecutablePath(fs, targetBinaryPath).pipe(
+        Effect.flatMap((resolvedTarget) => {
+          if (isSameExecutablePath(resolvedTarget, executable, platform)) return Effect.succeed(true)
+          return Effect.promise(() => isSameFileIdentity(resolvedTarget, executable))
+        }),
+      )
     }
 
     const upgrade = Effect.fnUntraced(function* (selected: Method, input: string) {
@@ -371,61 +381,58 @@ const make = (options: UpdaterOptions = {}) =>
 
           yield* fs.makeDirectory(global.cache, { recursive: true })
           const stagingDir = yield* temporaryDirectory("update-")
+          const stagedFile = path.join(stagingDir, JOCODE_WINDOWS_BINARY)
           const response = yield* Effect.tryPromise({
             try: (signal) =>
-              fetchFn(artifactUrl, {
+              fetchWithValidatedRedirects(fetchFn, artifactUrl, {
                 signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+                allowLoopbackHttp: options.allowLoopbackHttp,
+                label: "JoCode artifact URL",
               }),
             catch: (cause) =>
-              new UpgradeError(
-                {
-                  title: "Could not download JoCode release artifact",
-                  detail: errorMessage(cause),
-                  retry: "Check your network connection and try again.",
-                },
-                { cause },
-              ),
+              cause instanceof UpgradeError || cause instanceof PolicyError
+                ? toUpgradeError(cause)
+                : new UpgradeError(
+                    {
+                      title: "Could not download JoCode release artifact",
+                      detail: errorMessage(cause),
+                      retry: "Check your network connection and try again.",
+                    },
+                    { cause },
+                  ),
           })
           if (!response.ok) {
-            return yield* Effect.fail(
-              new UpgradeError({
-                title: "Could not download JoCode release artifact",
-                detail: `Artifact download failed with HTTP ${response.status}.`,
-                retry: "Verify the release artifact URL or download it manually.",
-              }),
+            return yield* Effect.promise(() => cancelResponseBody(response)).pipe(
+              Effect.andThen(
+                Effect.fail(
+                  new UpgradeError({
+                    title: "Could not download JoCode release artifact",
+                    detail: `Artifact download failed with HTTP ${response.status}.`,
+                    retry: "Verify the release artifact URL or download it manually.",
+                  }),
+                ),
+              ),
             )
           }
-          const bytes = yield* Effect.tryPromise({
-            try: async () => new Uint8Array(await response.arrayBuffer()),
-            catch: (cause) =>
-              new UpgradeError(
-                {
-                  title: "Could not read downloaded JoCode artifact",
-                  detail: errorMessage(cause),
-                  retry: "Retry the download or install manually.",
-                },
-                { cause },
-              ),
-          })
-
-          yield* Effect.try({
+          yield* Effect.tryPromise({
             try: () =>
-              verifyWindowsArtifactBytes(bytes, {
-                sha256: manifest.artifact.sha256,
-                size: manifest.artifact.size,
+              downloadArtifactToFile(response, stagedFile, {
+                expectedSize: manifest.artifact.size,
+                expectedSha256: manifest.artifact.sha256,
                 target: manifest.artifact.target,
+                maxBytes: Math.min(manifest.artifact.size, MAX_WINDOWS_EXECUTABLE_BYTES),
+                allowLoopbackHttp: options.allowLoopbackHttp,
               }),
             catch: toUpgradeError,
           })
 
-          const stagedFile = path.join(stagingDir, JOCODE_WINDOWS_BINARY)
-          yield* fs.writeFile(stagedFile, bytes)
-
-          if ((options.platform ?? process.platform) === "win32" && isSelfExecutable()) {
+          if ((options.platform ?? process.platform) === "win32" && (yield* isSelfExecutable())) {
             const persistentStageDir = path.join(global.cache, "staged", manifest.version)
             const persistentStageFile = path.join(persistentStageDir, JOCODE_WINDOWS_BINARY)
             yield* fs.makeDirectory(persistentStageDir, { recursive: true })
-            yield* fs.writeFile(persistentStageFile, bytes)
+            yield* fs
+              .copyFile(stagedFile, persistentStageFile)
+              .pipe(Effect.onError(() => fs.remove(persistentStageFile, { force: true }).pipe(Effect.ignore)))
             const cmds = manualUpdateCommands({
               executablePath: targetBinaryPath,
               stagedPath: persistentStageFile,
@@ -543,8 +550,368 @@ const make = (options: UpdaterOptions = {}) =>
     return Service.of({ run, check, apply, method, managed, latest, upgrade, removal })
   })
 
-function yieldOrFallbackRealPath(target: string) {
-  return path.resolve(target)
+export const MAX_MANIFEST_BYTES = 1_048_576
+export const MAX_REDIRECTS = 5
+const REDIRECT_STATUS_CODES = new Set([301, 302, 303, 307, 308])
+const PE_HEADER_SAMPLE_BYTES = 0x1008
+
+export function normalizeExecutablePath(target: string, platform: string): string {
+  if (platform !== "win32") return path.resolve(target)
+  const cleaned = /^\\\\\?\\UNC\\/i.test(target)
+    ? `\\\\${target.slice(8)}`
+    : /^\\\\\?\\[a-zA-Z]:\\/.test(target)
+      ? target.slice(4)
+      : target
+  return path.win32.resolve(cleaned).toLowerCase()
+}
+
+export function isSameExecutablePath(targetPath: string, execPath: string, platform: string): boolean {
+  return normalizeExecutablePath(targetPath, platform) === normalizeExecutablePath(execPath, platform)
+}
+
+export function canonicalizeExecutablePath(fs: FileSystem.FileSystem, target: string) {
+  return fs.realPath(target).pipe(Effect.orElseSucceed(() => path.resolve(target)))
+}
+
+async function isSameFileIdentity(firstPath: string, secondPath: string): Promise<boolean> {
+  try {
+    const [first, second] = await Promise.all([
+      stat(firstPath, { bigint: true }),
+      stat(secondPath, { bigint: true }),
+    ])
+    if (first.ino === 0n || second.ino === 0n) return false
+    return first.dev === second.dev && first.ino === second.ino
+  } catch {
+    return false
+  }
+}
+
+async function cancelResponseBody(response: Response) {
+  await response.body?.cancel().catch(() => {})
+}
+
+function validateDeclaredContentLength(
+  response: Response,
+  input: { readonly expectedSize?: number; readonly maxBytes: number; readonly label: string },
+) {
+  const declared = response.headers.get("content-length")?.trim()
+  if (declared === undefined || declared === "") return
+  if (!/^\d+$/.test(declared)) {
+    throw new UpgradeError({
+      title: "Invalid Content-Length header",
+      detail: `${input.label} declared malformed Content-Length "${declared}".`,
+      retry: "Retry the download or obtain the verified release manually.",
+    })
+  }
+  const contentLength = Number(declared)
+  if (contentLength > input.maxBytes || (input.expectedSize !== undefined && contentLength > input.expectedSize)) {
+    throw new UpgradeError({
+      title: `${input.label} exceeds maximum size`,
+      detail: `${input.label} declared ${contentLength} bytes, exceeding limit ${Math.min(input.maxBytes, input.expectedSize ?? input.maxBytes)}.`,
+      retry: "Refusing oversized download. Verify the release manifest or download manually.",
+    })
+  }
+  if (
+    input.expectedSize !== undefined &&
+    !response.headers.get("content-encoding") &&
+    contentLength < input.expectedSize
+  ) {
+    throw new UpgradeError({
+      title: "Artifact size check failed",
+      detail: `${input.label} declared ${contentLength} bytes, fewer than expected ${input.expectedSize} bytes.`,
+      retry: "Retry the download or obtain the verified executable manually.",
+    })
+  }
+}
+
+/** Follows redirects manually, reapplying the full URL security policy before every hop. */
+export async function fetchWithValidatedRedirects(
+  fetchFn: (input: string | URL | Request, init?: RequestInit) => Promise<Response>,
+  initialUrl: string,
+  options: {
+    readonly signal: AbortSignal
+    readonly allowLoopbackHttp?: boolean
+    readonly label: string
+    readonly maxRedirects?: number
+  },
+): Promise<Response> {
+  const maxRedirects = options.maxRedirects ?? MAX_REDIRECTS
+  const visited = new Set<string>()
+  let currentUrl = validateUpdateUrl(initialUrl, {
+    allowLoopbackHttp: options.allowLoopbackHttp,
+    label: options.label,
+  })
+  for (let hop = 0; ; hop++) {
+    visited.add(currentUrl)
+    const response = await fetchFn(currentUrl, { redirect: "manual", signal: options.signal })
+    if (!REDIRECT_STATUS_CODES.has(response.status)) {
+      if (response.url) {
+        try {
+          validateUpdateUrl(response.url, {
+            allowLoopbackHttp: options.allowLoopbackHttp,
+            label: options.label,
+          })
+        } catch (error) {
+          await cancelResponseBody(response)
+          throw error
+        }
+      }
+      return response
+    }
+    await cancelResponseBody(response)
+    if (hop >= maxRedirects) {
+      throw new UpgradeError({
+        title: "Too many redirects",
+        detail: `${options.label} exceeded the maximum of ${maxRedirects} redirects.`,
+        retry: "Verify the release URL or download manually.",
+      })
+    }
+    const location = response.headers.get("location")?.trim()
+    if (!location) {
+      throw new UpgradeError({
+        title: "Invalid redirect response",
+        detail: `${options.label} returned HTTP ${response.status} without a Location header.`,
+        retry: "Verify the release URL or download manually.",
+      })
+    }
+    let resolved: string
+    try {
+      resolved = new URL(location, currentUrl).toString()
+    } catch (error) {
+      throw new UpgradeError(
+        {
+          title: "Invalid redirect URL",
+          detail: `${options.label} redirected to invalid URL "${location}".`,
+          retry: "Verify the release URL or download manually.",
+        },
+        { cause: error },
+      )
+    }
+    const nextUrl = validateUpdateUrl(resolved, {
+      allowLoopbackHttp: options.allowLoopbackHttp,
+      label: options.label,
+    })
+    if (visited.has(nextUrl)) {
+      throw new UpgradeError({
+        title: "Redirect loop detected",
+        detail: `${options.label} redirected in a loop to "${nextUrl}".`,
+        retry: "Verify the release URL or download manually.",
+      })
+    }
+    currentUrl = nextUrl
+  }
+}
+
+/** Reads a manifest response body as UTF-8 with strict Content-Length and streaming size enforcement. */
+export async function readBoundedManifestText(response: Response, maxBytes = MAX_MANIFEST_BYTES): Promise<string> {
+  try {
+    validateDeclaredContentLength(response, { maxBytes, label: "Update manifest" })
+  } catch (error) {
+    await cancelResponseBody(response)
+    throw error
+  }
+  const reader = response.body?.getReader()
+  if (!reader) return ""
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+  try {
+    while (true) {
+      const part = await reader.read()
+      if (part.done) break
+      totalBytes += part.value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {})
+        throw new UpgradeError({
+          title: "Update manifest exceeds maximum size",
+          detail: `Update manifest streamed body exceeded ${maxBytes} bytes.`,
+          retry: "Verify the configured JoCode update manifest URL or update manually.",
+        })
+      }
+      chunks.push(part.value)
+    }
+  } catch (error) {
+    if (error instanceof UpgradeError) throw error
+    throw new UpgradeError(
+      {
+        title: "Could not read JoCode update metadata",
+        detail: errorMessage(error),
+        retry: "Try again later or update manually.",
+      },
+      { cause: error },
+    )
+  } finally {
+    reader.releaseLock()
+  }
+  const combined = new Uint8Array(totalBytes)
+  let offset = 0
+  for (const chunk of chunks) {
+    combined.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(combined)
+  } catch (error) {
+    throw new UpgradeError(
+      {
+        title: "Could not read JoCode update metadata",
+        detail: `Update manifest is not valid UTF-8: ${errorMessage(error)}`,
+        retry: "Verify the configured JoCode update manifest URL or update manually.",
+      },
+      { cause: error },
+    )
+  }
+}
+
+/**
+ * Streams an artifact response directly to `destPath` while enforcing strict size limits, computing SHA-256
+ * incrementally, and verifying the PE header from a tiny fixed sample buffer (bounded memory independent of file size).
+ */
+export async function downloadArtifactToFile(
+  response: Response,
+  destPath: string,
+  input: {
+    readonly expectedSize: number
+    readonly expectedSha256: string
+    readonly target: WindowsTarget
+    readonly maxBytes?: number
+    readonly allowLoopbackHttp?: boolean
+  },
+): Promise<{ readonly sha256: string; readonly size: number }> {
+  const maxBytes = Math.min(input.maxBytes ?? MAX_WINDOWS_EXECUTABLE_BYTES, MAX_WINDOWS_EXECUTABLE_BYTES)
+  if (!Number.isSafeInteger(input.expectedSize) || input.expectedSize <= 0 || input.expectedSize > maxBytes) {
+    await cancelResponseBody(response)
+    throw new UpgradeError({
+      title: "Artifact download size exceeds limit",
+      detail: `Expected artifact size (${input.expectedSize} bytes) is invalid or exceeds the ${maxBytes}-byte ceiling.`,
+      retry: "Verify the JoCode update manifest or download manually.",
+    })
+  }
+  if (response.url) {
+    try {
+      validateUpdateUrl(response.url, {
+        allowLoopbackHttp: input.allowLoopbackHttp,
+        label: "JoCode artifact URL",
+      })
+    } catch (error) {
+      await cancelResponseBody(response)
+      throw error
+    }
+  }
+  try {
+    validateDeclaredContentLength(response, {
+      expectedSize: input.expectedSize,
+      maxBytes,
+      label: "Artifact response",
+    })
+  } catch (error) {
+    await cancelResponseBody(response)
+    throw error
+  }
+
+  const reader = response.body?.getReader()
+  if (!reader) {
+    throw new UpgradeError({
+      title: "Artifact size check failed",
+      detail: `Expected ${input.expectedSize} bytes for ${input.target}, received 0 bytes.`,
+      retry: "Retry the download or obtain the verified executable manually.",
+    })
+  }
+
+  const handle = await open(destPath, "w")
+  const hash = createHash("sha256")
+  const headerChunks: Uint8Array[] = []
+  let headerBytes = 0
+  let totalBytes = 0
+  let succeeded = false
+  try {
+    while (true) {
+      const part = await reader.read()
+      if (part.done) break
+      const chunk = part.value
+      totalBytes += chunk.byteLength
+      if (totalBytes > maxBytes || totalBytes > input.expectedSize) {
+        await reader.cancel().catch(() => {})
+        throw new UpgradeError({
+          title: "Artifact download exceeded expected size",
+          detail: `Streamed download exceeded ${Math.min(maxBytes, input.expectedSize)} bytes before completing.`,
+          retry: "Refusing oversized download. Verify the release manifest or download manually.",
+        })
+      }
+      hash.update(chunk)
+      if (headerBytes < PE_HEADER_SAMPLE_BYTES) {
+        const take = Math.min(chunk.byteLength, PE_HEADER_SAMPLE_BYTES - headerBytes)
+        headerChunks.push(chunk.subarray(0, take))
+        headerBytes += take
+      }
+      let written = 0
+      while (written < chunk.byteLength) {
+        const res = await handle.write(chunk, written, chunk.byteLength - written)
+        if (res.bytesWritten <= 0) {
+          throw new Error("Short write produced 0 bytes while staging artifact")
+        }
+        written += res.bytesWritten
+      }
+    }
+
+    if (totalBytes !== input.expectedSize) {
+      throw new PolicyError({
+        title: "Artifact size check failed",
+        detail: `Expected ${input.expectedSize} bytes for ${input.target}, received ${totalBytes} bytes.`,
+        retry: "Retry the download or obtain the verified executable manually.",
+      })
+    }
+
+    const actualSha = hash.digest("hex")
+    const expectedSha = input.expectedSha256.trim().toLowerCase()
+    const actualBuf = Buffer.from(actualSha, "hex")
+    const expectedBuf = Buffer.from(expectedSha, "hex")
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new PolicyError({
+        title: "Artifact integrity check failed",
+        detail: `SHA-256 mismatch for ${input.target}: expected ${expectedSha}, got ${actualSha}.`,
+        retry: "Do not install unverified binaries. Re-download the release and verify its checksum.",
+      })
+    }
+
+    const header = new Uint8Array(headerBytes)
+    let headerOffset = 0
+    for (const part of headerChunks) {
+      header.set(part, headerOffset)
+      headerOffset += part.byteLength
+    }
+    const requiredArch = expectedPeArchForTarget(input.target)
+    const actualArch = inspectWindowsPeArch(header)
+    if (!actualArch) {
+      throw new PolicyError({
+        title: "Invalid Windows executable format",
+        detail: `Downloaded file for ${input.target} is not a valid Windows PE executable.`,
+        retry: "Download a valid Windows PE executable rather than an archive or HTML error page.",
+      })
+    }
+    if (actualArch !== requiredArch) {
+      throw new PolicyError({
+        title: "Downloaded executable architecture mismatch",
+        detail: `Expected ${requiredArch} Windows binary for ${input.target}, but downloaded binary targets "${actualArch}".`,
+        retry: `Download the ${input.target} build instead.`,
+      })
+    }
+    succeeded = true
+    return { sha256: actualSha, size: totalBytes }
+  } catch (error) {
+    if (error instanceof UpgradeError || error instanceof PolicyError) throw error
+    throw new UpgradeError(
+      {
+        title: "Could not read downloaded JoCode artifact",
+        detail: errorMessage(error),
+        retry: "Retry the download or install manually.",
+      },
+      { cause: error },
+    )
+  } finally {
+    reader.releaseLock()
+    await handle.close().catch(() => {})
+    if (!succeeded) await unlink(destPath).catch(() => {})
+  }
 }
 
 export const makeLayer = (options: UpdaterOptions = {}) => Layer.effect(Service, make(options))

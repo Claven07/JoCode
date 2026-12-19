@@ -133,7 +133,13 @@ export function renderWindowsReadme(input: { readonly version: string; readonly 
     "  required for Git VCS detection, worktrees, diffs, and snapshots.",
     "- Interactive TUI requires an interactive console / ConPTY (such as Windows",
     "  Terminal); piped/non-TTY stdin should use subcommands (`run`, `serve`, etc.).",
-    "- Binaries are unsigned developer/community builds unless signed separately.",
+    "- Binaries are unsigned (no Authenticode certificate) unless signed",
+    "  separately and may trigger Microsoft Defender SmartScreen warnings.",
+    "- Verify the published SHA-256 checksum before running a downloaded archive:",
+    "    Get-FileHash .\\JoCode-windows-x64-portable.zip -Algorithm SHA256",
+    "    Get-Content .\\SHA256SUMS",
+    "- Checksum verification checks file integrity against the published hash",
+    "  only; it does not prove publisher identity or replace code signing.",
     "- See `LICENSE` and `THIRD_PARTY_NOTICES.txt` for licensing and attributions.",
     "",
   ].join("\r\n")
@@ -726,6 +732,11 @@ export async function packageWindowsPortable(input?: {
   const distDir = path.resolve(input?.distDir ?? path.join(cliRoot, "dist", "windows-x64"))
   const releaseDir = path.resolve(input?.releaseDir ?? path.join(cliRoot, "dist", "release"))
   const expectedArch = input?.expectedArch ?? "x64"
+  if (expectedArch !== "x64") {
+    throw new Error(
+      `Unsupported Windows packaging architecture "${expectedArch}": only "x64" ("windows-x64") has validated packaging and release metadata support.`,
+    )
+  }
 
   await validateWindowsArtifactDir(distDir, expectedArch)
   await verifyArtifact(distDir)

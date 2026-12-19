@@ -36,15 +36,32 @@ describe("updater", () => {
     expect(action("1.2.3", "1.2.3", "notify")).toBe("none")
   })
 
-  test("reports when latest is lower (rollback)", () => {
-    expect(action("1.2.4", "1.2.3", "notify")).toBe("notify")
+  test("ignores older releases (no automatic downgrade)", () => {
+    expect(action("1.2.4", "1.2.3", "notify")).toBe("none")
+    expect(action("1.2.4", "1.2.3", "auto")).toBe("none")
+    expect(action("2.0.0", "1.9.9", "notify")).toBe("none")
+    expect(action("2.0.0", "1.9.9", "auto")).toBe("none")
+  })
+
+  test("compares stable and prerelease versions using SemVer precedence", () => {
+    expect(action("1.2.3-alpha.1", "1.2.3", "notify")).toBe("notify")
+    expect(action("1.2.3-alpha.1", "1.2.3", "auto")).toBe("auto")
+    expect(action("1.2.3", "1.2.3-alpha.1", "notify")).toBe("none")
+    expect(action("1.2.3", "1.2.3-alpha.1", "auto")).toBe("none")
+    expect(action("1.2.3-alpha", "1.2.3-alpha.1", "notify")).toBe("notify")
+    expect(action("1.2.3-alpha.1", "1.2.3-alpha", "notify")).toBe("none")
+    expect(action("1.2.3-1", "1.2.3-alpha", "notify")).toBe("notify")
+    expect(action("1.2.3-alpha", "1.2.3-1", "notify")).toBe("none")
+    expect(action("1.2.3-alpha.2", "1.2.3-alpha.10", "notify")).toBe("notify")
+    expect(action("1.2.3-alpha.10", "1.2.3-alpha.2", "notify")).toBe("none")
+    expect(action("0.0.0-beta-17404", "0.0.0-next-17403", "notify")).toBe("notify")
+    expect(action("0.0.0-next-17403", "0.0.0-beta-17404", "notify")).toBe("none")
   })
 
   test("accepts strict release version variants", () => {
     expect(action("v1.2.3", " 1.2.4\n", "notify")).toBe("notify")
     expect(action("1.2.3-alpha.1", "1.2.3-alpha.2", "notify")).toBe("notify")
     expect(action("0.0.0-dev-17403", "0.0.0-dev-17403.2", "notify")).toBe("notify")
-    expect(action("0.0.0-next-17403", "0.0.0-beta-17404", "notify")).toBe("notify")
     expect(action("1.2.3+old", "1.2.3+new", "notify")).toBe("none")
     expect(action("v1.2.3+old", "1.2.3", "notify")).toBe("none")
   })
@@ -67,7 +84,10 @@ describe("updater", () => {
       "0.9007199254740992.0",
       "0.0.9007199254740992",
     ]
-    invalid.forEach((version) => expect(action("1.2.3", version, "notify"), version).toBe("none"))
+    invalid.forEach((version) => {
+      expect(action("1.2.3", version, "notify"), version).toBe("none")
+      expect(action(version, "1.2.3", "notify"), `current:${version}`).toBe("none")
+    })
   })
 
   test("handles numeric limits without losing precision", () => {

@@ -138,7 +138,7 @@ When JoCode is ready to publish public releases in a separately approved phase:
 
 ## Current Limitations
 
-- **Unsigned Executables:** Builds are currently unsigned (`jocode.exe` triggers Windows SmartScreen warnings until Authenticode signing is integrated).
+- **Unsigned Executables:** Builds are currently unsigned (no Authenticode certificate) and may trigger Microsoft Defender SmartScreen warnings until Authenticode signing is integrated. Users should verify `JoCode-windows-x64-portable.zip` with built-in PowerShell (`Get-FileHash .\JoCode-windows-x64-portable.zip -Algorithm SHA256`) against `SHA256SUMS` before execution; checksum verification checks file integrity against the published hash only and does not prove publisher identity or replace code signing.
 - **Windows `x64` Only:** Only `windows-x64` is built, packaged, and validated in this phase (`arm64` is excluded).
 - **Manual Trigger Only:** No automatic release creation, tagging, package-manager publishing (WinGet/Chocolatey/MSI/MSIX), or live self-update feed exists yet.
 - **Hosted CI Not Yet Executed:** Workflow syntax, script reuse, and packaging/validation logic have been tested locally; actual execution on GitHub-hosted `windows-2025` runners cannot be verified until changes are pushed and dispatched on GitHub.

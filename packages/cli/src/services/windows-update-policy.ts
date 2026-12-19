@@ -8,11 +8,16 @@ export const JOCODE_PRODUCT = "jocode"
 export const JOCODE_REPOSITORY_URL = "https://github.com/Claven07/JoCode"
 export const JOCODE_REPOSITORY_SLUG = "Claven07/JoCode"
 export const JOCODE_WINDOWS_BINARY = "jocode.exe"
+export const JOCODE_PORTABLE_ZIP_NAME = "JoCode-windows-x64-portable.zip"
+export const UPDATE_MANIFEST_SCHEMA_VERSION = 1
+// Current Windows x64 standalone binary is ~257 MiB; 1 GiB leaves ~4x headroom while bounding memory/disk exposure.
+export const MAX_WINDOWS_EXECUTABLE_BYTES = 1_073_741_824
 
 export const VALID_UPDATE_CHANNELS = ["latest", "beta", "next", "dev"] as const
 export type ValidUpdateChannel = (typeof VALID_UPDATE_CHANNELS)[number]
 
-export const SUPPORTED_WINDOWS_TARGETS = ["windows-x64", "windows-x64-baseline", "windows-arm64"] as const
+// Only windows-x64 currently has validated packaging, install.ps1, and CI verification.
+export const SUPPORTED_WINDOWS_TARGETS = ["windows-x64"] as const
 export type WindowsTarget = (typeof SUPPORTED_WINDOWS_TARGETS)[number]
 
 export class PolicyError extends Error {
@@ -41,34 +46,54 @@ export class PolicyError extends Error {
 
 const blockedPackages = new Set(["opencode", "opencode-ai", "anomaly.opencode", "opencode-beta", "opencode-v2"])
 
-const ArtifactEntry = Schema.Struct({
-  url: Schema.String,
-  sha256: Schema.String,
-  size: Schema.optional(Schema.Number),
-})
+const MANIFEST_TOP_LEVEL_KEYS = new Set([
+  "schemaVersion",
+  "product",
+  "repository",
+  "channel",
+  "version",
+  "commitSha",
+  "artifacts",
+])
 
-const ManifestPayload = Schema.Struct({
-  product: Schema.String,
-  repository: Schema.String,
-  channel: Schema.String,
-  version: Schema.String,
-  artifacts: Schema.Record(Schema.String, ArtifactEntry),
-})
+const ARTIFACT_ENTRY_KEYS = new Set(["kind", "filename", "url", "sha256", "size", "arch", "archive", "signing"])
+const ARCHIVE_ENTRY_KEYS = new Set(["filename", "url", "sha256", "size"])
+const SIGNING_ENTRY_KEYS = new Set(["status"])
+const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/
+const GIT_COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/
 
-const decodeManifestJson = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestPayload))
+const decodeJsonRecord = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))
+
+export type JoCodeUpdateArchive = {
+  readonly filename: typeof JOCODE_PORTABLE_ZIP_NAME
+  readonly url: string
+  readonly sha256: string
+  readonly size: number
+}
+
+export type JoCodeUpdateSigning = {
+  readonly status: "unsigned"
+}
 
 export type JoCodeUpdateArtifact = {
   readonly target: WindowsTarget
+  readonly kind: "pe-executable"
+  readonly filename: typeof JOCODE_WINDOWS_BINARY
   readonly url: string
   readonly sha256: string
-  readonly size?: number
+  readonly size: number
+  readonly arch: "x64"
+  readonly signing: JoCodeUpdateSigning
+  readonly archive?: JoCodeUpdateArchive
 }
 
 export type JoCodeUpdateManifest = {
+  readonly schemaVersion: typeof UPDATE_MANIFEST_SCHEMA_VERSION
   readonly product: typeof JOCODE_PRODUCT
   readonly repository: string
   readonly channel: ValidUpdateChannel
   readonly version: string
+  readonly commitSha?: string
   readonly artifact: JoCodeUpdateArtifact
 }
 
@@ -84,16 +109,172 @@ function parseUrl(raw: string): URL | undefined {
   return new URL(raw)
 }
 
+function normalizeHostname(hostname: string): string {
+  const lowered = hostname.trim().toLowerCase()
+  const unbracketed = lowered.startsWith("[") && lowered.endsWith("]") ? lowered.slice(1, -1) : lowered
+  return unbracketed.replace(/\.+$/, "")
+}
+
+function decodePathname(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname).toLowerCase()
+  } catch {
+    return pathname.toLowerCase()
+  }
+}
+
+function parseIpv4Octets(host: string): readonly [number, number, number, number] | undefined {
+  const parts = host.split(".")
+  if (parts.length !== 4) return
+  const octets: number[] = []
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return
+    const value = Number(part)
+    if (value < 0 || value > 255) return
+    octets.push(value)
+  }
+  return [octets[0], octets[1], octets[2], octets[3]]
+}
+
+function parseIpv6Bytes(host: string): Uint8Array | undefined {
+  if (!host.includes(":") || host.includes("%")) return
+  const halves = host.split("::")
+  if (halves.length > 2) return
+  const expandSide = (side: string): number[] | undefined => {
+    if (side === "") return []
+    const tokens = side.split(":")
+    const groups: number[] = []
+    for (let index = 0; index < tokens.length; index++) {
+      const token = tokens[index]
+      if (token.includes(".")) {
+        if (index !== tokens.length - 1) return
+        const ipv4 = parseIpv4Octets(token)
+        if (!ipv4) return
+        groups.push((ipv4[0] << 8) | ipv4[1], (ipv4[2] << 8) | ipv4[3])
+        continue
+      }
+      if (!/^[0-9a-f]{1,4}$/.test(token)) return
+      groups.push(parseInt(token, 16))
+    }
+    return groups
+  }
+  const left = expandSide(halves[0])
+  if (!left) return
+  const right = halves.length === 2 ? expandSide(halves[1]) : []
+  if (!right) return
+  const missing = 8 - (left.length + right.length)
+  if ((halves.length === 2 && missing < 0) || (halves.length === 1 && missing !== 0)) return
+  const groups = halves.length === 2 ? [...left, ...new Array<number>(missing).fill(0), ...right] : left
+  if (groups.length !== 8) return
+  const bytes = new Uint8Array(16)
+  groups.forEach((group, index) => {
+    bytes[index * 2] = (group >> 8) & 0xff
+    bytes[index * 2 + 1] = group & 0xff
+  })
+  return bytes
+}
+
+function isLoopbackIpv4(octets: readonly [number, number, number, number]): boolean {
+  return octets[0] === 127
+}
+
+function isUnsafeIpv4(octets: readonly [number, number, number, number], allowLoopback: boolean): boolean {
+  const [a, b, c] = octets
+  if (a === 0) return true // Unspecified / "this network" (0.0.0.0/8)
+  if (a === 127) return !allowLoopback // Loopback (127.0.0.0/8)
+  if (a === 10) return true // RFC1918 private (10.0.0.0/8)
+  if (a === 100 && b >= 64 && b <= 127) return true // CGNAT (100.64.0.0/10)
+  if (a === 169 && b === 254) return true // Link-local & cloud metadata (169.254.0.0/16)
+  if (a === 172 && b >= 16 && b <= 31) return true // RFC1918 private (172.16.0.0/12)
+  if (a === 192 && b === 0 && c === 0) return true // IETF protocol assignments (192.0.0.0/24)
+  if (a === 192 && b === 168) return true // RFC1918 private (192.168.0.0/16)
+  if (a === 198 && (b === 18 || b === 19)) return true // Benchmarking (198.18.0.0/15)
+  if (a >= 224) return true // Multicast (224.0.0.0/4) & reserved/broadcast (240.0.0.0/4)
+  return false
+}
+
+function isIpv4MappedIpv6(bytes: Uint8Array): readonly [number, number, number, number] | undefined {
+  for (let index = 0; index < 10; index++) {
+    if (bytes[index] !== 0) return
+  }
+  if (bytes[10] !== 0xff || bytes[11] !== 0xff) return
+  return [bytes[12], bytes[13], bytes[14], bytes[15]]
+}
+
+function isLoopbackIpv6(bytes: Uint8Array): boolean {
+  const mapped = isIpv4MappedIpv6(bytes)
+  if (mapped) return isLoopbackIpv4(mapped)
+  for (let index = 0; index < 15; index++) {
+    if (bytes[index] !== 0) return false
+  }
+  return bytes[15] === 1
+}
+
+function isUnsafeIpv6(bytes: Uint8Array, allowLoopback: boolean): boolean {
+  const mapped = isIpv4MappedIpv6(bytes)
+  if (mapped) return isUnsafeIpv4(mapped, allowLoopback)
+  const isUnspecified = bytes.every((byte) => byte === 0)
+  if (isUnspecified) return true
+  if (isLoopbackIpv6(bytes)) return !allowLoopback
+  if ((bytes[0] & 0xfe) === 0xfc) return true // ULA (fc00::/7, includes fd00:ec2::254 AWS IMDSv6)
+  if (bytes[0] === 0xfe && (bytes[1] & 0xc0) === 0x80) return true // Link-local (fe80::/10)
+  if (bytes[0] === 0xff) return true // Multicast (ff00::/8)
+  // NAT64 well-known prefix (64:ff9b::/96) embeds an IPv4 address in the last 4 bytes.
+  if (
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    bytes[4] === 0 &&
+    bytes[5] === 0 &&
+    bytes[6] === 0 &&
+    bytes[7] === 0 &&
+    bytes[8] === 0 &&
+    bytes[9] === 0 &&
+    bytes[10] === 0 &&
+    bytes[11] === 0
+  ) {
+    return isUnsafeIpv4([bytes[12], bytes[13], bytes[14], bytes[15]], allowLoopback)
+  }
+  // 6to4 (2002::/16) embeds an IPv4 address in bytes 2..5.
+  if (bytes[0] === 0x20 && bytes[1] === 0x02) {
+    return isUnsafeIpv4([bytes[2], bytes[3], bytes[4], bytes[5]], allowLoopback)
+  }
+  return false
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  const host = normalizeHostname(hostname)
+  if (host === "localhost" || host.endsWith(".localhost")) return true
+  const ipv4 = parseIpv4Octets(host)
+  if (ipv4) return isLoopbackIpv4(ipv4)
+  const ipv6 = parseIpv6Bytes(host)
+  if (ipv6) return isLoopbackIpv6(ipv6)
+  return false
+}
+
+function isUnsafeHost(hostname: string, allowLoopback: boolean): boolean {
+  const host = normalizeHostname(hostname)
+  if (host === "localhost" || host.endsWith(".localhost")) return !allowLoopback
+  if (host === "metadata.google.internal" || host.endsWith(".metadata.google.internal")) return true
+  const ipv4 = parseIpv4Octets(host)
+  if (ipv4) return isUnsafeIpv4(ipv4, allowLoopback)
+  const ipv6 = parseIpv6Bytes(host)
+  if (ipv6) return isUnsafeIpv6(ipv6, allowLoopback)
+  return false
+}
+
 /** Rejects upstream OpenCode hosts and repositories so JoCode never fetches upstream releases. */
 export function isBlockedUpstreamUrl(raw: string): boolean {
   const parsed = parseUrl(raw.trim())
   if (!parsed) return false
-  const host = parsed.hostname.toLowerCase()
+  const host = normalizeHostname(parsed.hostname)
   if (host === "opencode.ai" || host.endsWith(".opencode.ai")) return true
   if (host === "opncd.ai" || host.endsWith(".opncd.ai")) return true
-  if (host === "formulae.brew.sh") return true
+  if (host === "formulae.brew.sh" || host.endsWith(".formulae.brew.sh")) return true
   const full = raw.toLowerCase()
-  return full.includes("anomalyco/opencode")
+  const decodedPath = decodePathname(parsed.pathname)
+  return full.includes("anomalyco/opencode") || decodedPath.includes("anomalyco/opencode")
 }
 
 /** Rejects upstream OpenCode package names so JoCode never installs `@opencode/cli` or `Anomaly.OpenCode`. */
@@ -141,8 +322,23 @@ export function resolveWindowsTarget(input?: {
       retry: "Update JoCode using the workflow for your operating system.",
     })
   }
-  if (arch === "x64") return input?.baseline ? "windows-x64-baseline" : "windows-x64"
-  if (arch === "arm64") return "windows-arm64"
+  if (arch === "x64") {
+    if (input?.baseline) {
+      throw new PolicyError({
+        title: "Unsupported Windows target",
+        detail: 'Target "windows-x64-baseline" does not have a validated JoCode Windows package yet.',
+        retry: `Use a validated Windows target (${SUPPORTED_WINDOWS_TARGETS.join(", ")}).`,
+      })
+    }
+    return "windows-x64"
+  }
+  if (arch === "arm64") {
+    throw new PolicyError({
+      title: "Unsupported Windows CPU architecture",
+      detail: 'Architecture "arm64" ("windows-arm64") does not have a validated JoCode Windows package yet.',
+      retry: `Use a validated Windows target (${SUPPORTED_WINDOWS_TARGETS.join(", ")}).`,
+    })
+  }
   throw new PolicyError({
     title: "Unsupported Windows CPU architecture",
     detail: `Architecture "${arch}" is not a supported Windows standalone release target.`,
@@ -170,13 +366,9 @@ export function validateWindowsTarget(target: string, expected: WindowsTarget): 
   return matched
 }
 
-export function expectedPeArchForTarget(target: WindowsTarget): "x64" | "arm64" {
-  return target === "windows-arm64" ? "arm64" : "x64"
-}
-
-function isLoopbackHost(hostname: string) {
-  const host = hostname.toLowerCase()
-  return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]"
+export function expectedPeArchForTarget(target: WindowsTarget): "x64" {
+  void target
+  return "x64"
 }
 
 /** Validates an explicit external JoCode release URL without ever inventing a default remote URL. */
@@ -194,6 +386,13 @@ export function validateUpdateUrl(
       retry: "Configure a valid HTTPS JoCode update manifest URL or update manually.",
     })
   }
+  if (parsed.username !== "" || parsed.password !== "") {
+    throw new PolicyError({
+      title: "URL credentials rejected",
+      detail: `${label} must not contain embedded username or password credentials.`,
+      retry: "Remove credentials from the URL and use a public HTTPS JoCode release URL.",
+    })
+  }
   if (isBlockedUpstreamUrl(trimmed)) {
     throw new PolicyError({
       title: "Upstream OpenCode update source blocked",
@@ -201,12 +400,20 @@ export function validateUpdateUrl(
       retry: `Download verified JoCode releases from ${JOCODE_REPOSITORY_URL}.`,
     })
   }
-  const loopbackHttp = options?.allowLoopbackHttp === true && parsed.protocol === "http:" && isLoopbackHost(parsed.hostname)
+  const allowLoopback = options?.allowLoopbackHttp === true
+  const loopbackHttp = allowLoopback && parsed.protocol === "http:" && isLoopbackHost(parsed.hostname)
   if (parsed.protocol !== "https:" && !loopbackHttp) {
     throw new PolicyError({
       title: "Insecure JoCode update URL rejected",
       detail: `${label} must use HTTPS (received "${parsed.protocol}").`,
       retry: "Configure an HTTPS JoCode release URL.",
+    })
+  }
+  if (isUnsafeHost(parsed.hostname, allowLoopback)) {
+    throw new PolicyError({
+      title: "Unsafe update host rejected",
+      detail: `${label} targets a disallowed loopback, private, link-local, or unspecified host ("${parsed.hostname}").`,
+      retry: "Use a public HTTPS JoCode release URL.",
     })
   }
   return parsed.toString()
@@ -246,7 +453,114 @@ function isJoCodeRepository(repository: string) {
   )
 }
 
-/** Parses and strictly validates a JoCode update manifest for product identity, channel, target, version, and SHA-256. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function rejectUnknownKeys(record: Record<string, unknown>, allowed: ReadonlySet<string>, label: string) {
+  const unknown = Object.keys(record).filter((key) => !allowed.has(key))
+  if (unknown.length === 0) return
+  throw new PolicyError({
+    title: "Could not read JoCode update metadata",
+    detail: `${label} contains unexpected field(s): ${unknown.toSorted().join(", ")}.`,
+    retry: "Use a valid JoCode v1 update manifest.",
+  })
+}
+
+function requireString(record: Record<string, unknown>, key: string, label: string): string {
+  const value = record[key]
+  if (typeof value === "string") return value
+  throw new PolicyError({
+    title: "Could not read JoCode update metadata",
+    detail: `${label} field "${key}" must be a string.`,
+    retry: "Use a valid JoCode v1 update manifest.",
+  })
+}
+
+function requireArtifactSize(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
+    throw new PolicyError({
+      title: "Invalid artifact byte size",
+      detail: `${label} must be a positive safe integer.`,
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  if (value > MAX_WINDOWS_EXECUTABLE_BYTES) {
+    throw new PolicyError({
+      title: "Artifact byte size exceeds maximum limit",
+      detail: `${label} (${value} bytes) exceeds the ${MAX_WINDOWS_EXECUTABLE_BYTES}-byte download ceiling.`,
+      retry: "Refusing oversized download. Verify the release manifest or download manually.",
+    })
+  }
+  return value
+}
+
+function requireSha256(record: Record<string, unknown>, label: string): string {
+  const raw = requireString(record, "sha256", label)
+  if (SHA256_HEX_PATTERN.test(raw)) return raw
+  throw new PolicyError({
+    title: "Missing artifact SHA-256 checksum",
+    detail: `${label} does not include a valid 64-character lowercase SHA-256 digest.`,
+    retry: "Refusing unverified download. Use a release manifest with valid SHA-256 checksums.",
+  })
+}
+
+function validateSafeFilename(filename: string, expected: string, label: string) {
+  if (filename === expected && !filename.includes("/") && !filename.includes("\\") && !filename.includes("..")) {
+    return
+  }
+  throw new PolicyError({
+    title: "Invalid artifact filename in update manifest",
+    detail: `${label} must be exactly "${expected}".`,
+    retry: "Use a valid JoCode v1 update manifest.",
+  })
+}
+
+function parseArchiveEntry(
+  raw: unknown,
+  allowLoopbackHttp: boolean | undefined,
+): JoCodeUpdateArchive {
+  if (!isPlainObject(raw)) {
+    throw new PolicyError({
+      title: "Could not read JoCode update metadata",
+      detail: "Artifact archive metadata must be an object.",
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  rejectUnknownKeys(raw, ARCHIVE_ENTRY_KEYS, "Archive metadata")
+  const filename = requireString(raw, "filename", "Archive metadata")
+  validateSafeFilename(filename, JOCODE_PORTABLE_ZIP_NAME, "Archive filename")
+  const url = validateUpdateUrl(requireString(raw, "url", "Archive metadata"), {
+    allowLoopbackHttp,
+    label: "JoCode archive URL",
+  })
+  return {
+    filename: JOCODE_PORTABLE_ZIP_NAME,
+    url,
+    sha256: requireSha256(raw, "Archive metadata"),
+    size: requireArtifactSize(raw.size, "Archive size"),
+  }
+}
+
+function parseSigningEntry(raw: unknown): JoCodeUpdateSigning {
+  if (!isPlainObject(raw)) {
+    throw new PolicyError({
+      title: "Could not read JoCode update metadata",
+      detail: "Artifact signing metadata must be an object.",
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  rejectUnknownKeys(raw, SIGNING_ENTRY_KEYS, "Signing metadata")
+  const status = requireString(raw, "status", "Signing metadata")
+  if (status === "unsigned") return { status: "unsigned" }
+  throw new PolicyError({
+    title: "Unsupported artifact signing status",
+    detail: `Signing status "${status}" is not supported yet; only "unsigned" is accepted until signing verification exists.`,
+    retry: "Use a valid JoCode v1 update manifest.",
+  })
+}
+
+/** Parses and strictly validates a canonical JoCode v1 update manifest (distinct from `release-metadata.json`). */
 export function parseJoCodeUpdateManifest(
   rawJson: string,
   expected: {
@@ -255,30 +569,41 @@ export function parseJoCodeUpdateManifest(
     readonly allowLoopbackHttp?: boolean
   },
 ): JoCodeUpdateManifest {
-  const decoded = decodeManifestJson(rawJson)
-  if (decoded._tag === "None") {
+  const expectedTarget = validateWindowsTarget(expected.target, expected.target)
+  const decoded = decodeJsonRecord(rawJson)
+  if (decoded._tag === "None" || !isPlainObject(decoded.value)) {
     throw new PolicyError({
       title: "Could not read JoCode update metadata",
-      detail: "The update manifest did not match the expected JoCode JSON schema.",
+      detail: "The update manifest did not match the expected JoCode JSON object schema.",
       retry: "Check the configured JoCode update manifest or update manually.",
     })
   }
   const manifest = decoded.value
-  if (manifest.product.trim().toLowerCase() !== JOCODE_PRODUCT) {
+  rejectUnknownKeys(manifest, MANIFEST_TOP_LEVEL_KEYS, "Update manifest")
+  if (manifest.schemaVersion !== UPDATE_MANIFEST_SCHEMA_VERSION) {
+    throw new PolicyError({
+      title: "Unsupported update manifest schema version",
+      detail: `Expected schemaVersion ${UPDATE_MANIFEST_SCHEMA_VERSION}, received ${String(manifest.schemaVersion)}.`,
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  const product = requireString(manifest, "product", "Update manifest")
+  if (product !== JOCODE_PRODUCT) {
     throw new PolicyError({
       title: "Unexpected product in update manifest",
-      detail: `Expected product "${JOCODE_PRODUCT}", but update metadata identified "${manifest.product}".`,
+      detail: `Expected product "${JOCODE_PRODUCT}", but update metadata identified "${product}".`,
       retry: `Use official JoCode releases from ${JOCODE_REPOSITORY_URL}.`,
     })
   }
-  if (!isJoCodeRepository(manifest.repository)) {
+  const repository = requireString(manifest, "repository", "Update manifest")
+  if (!isJoCodeRepository(repository)) {
     throw new PolicyError({
       title: "Unexpected repository in update manifest",
-      detail: `Expected JoCode repository "${JOCODE_REPOSITORY_SLUG}", but manifest specified "${manifest.repository}".`,
+      detail: `Expected JoCode repository "${JOCODE_REPOSITORY_SLUG}", but manifest specified "${repository}".`,
       retry: `Use official JoCode releases from ${JOCODE_REPOSITORY_URL}.`,
     })
   }
-  const channel = validateUpdateChannel(manifest.channel.trim())
+  const channel = validateUpdateChannel(requireString(manifest, "channel", "Update manifest").trim())
   if (channel !== expected.channel) {
     throw new PolicyError({
       title: "Update channel mismatch",
@@ -286,53 +611,172 @@ export function parseJoCodeUpdateManifest(
       retry: "Ensure the update feed matches this build's release channel.",
     })
   }
-  const version = manifest.version.trim().replace(/^v/, "")
-  if (!parseReleaseVersion(manifest.version)) {
+  const rawVersion = requireString(manifest, "version", "Update manifest")
+  if (rawVersion !== rawVersion.trim() || rawVersion.startsWith("v") || !parseReleaseVersion(rawVersion)) {
     throw new PolicyError({
       title: "Invalid version in JoCode update manifest",
-      detail: `Manifest version "${manifest.version}" is not a valid release version.`,
+      detail: `Manifest version "${rawVersion}" must be a canonical SemVer string without whitespace or a "v" prefix.`,
       retry: "Wait for a valid JoCode release or update manually.",
     })
   }
-  const entry = manifest.artifacts[expected.target]
-  if (!entry) {
+  const version = rawVersion
+  const commitSha =
+    manifest.commitSha === undefined ? undefined : requireString(manifest, "commitSha", "Update manifest")
+  if (commitSha !== undefined && !GIT_COMMIT_SHA_PATTERN.test(commitSha)) {
+    throw new PolicyError({
+      title: "Invalid commit SHA in update manifest",
+      detail: `Manifest commitSha "${commitSha}" must be a 40-character lowercase hex digest.`,
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  if (!isPlainObject(manifest.artifacts)) {
+    throw new PolicyError({
+      title: "Could not read JoCode update metadata",
+      detail: "Update manifest field \"artifacts\" must be an object.",
+      retry: "Use a valid JoCode v1 update manifest.",
+    })
+  }
+  const unsupportedTargets = Object.keys(manifest.artifacts).filter(
+    (key) => !SUPPORTED_WINDOWS_TARGETS.some((supported) => supported === key),
+  )
+  if (unsupportedTargets.length > 0) {
+    throw new PolicyError({
+      title: "Unsupported target in update manifest",
+      detail: `Update manifest declares unsupported target(s): ${unsupportedTargets.toSorted().join(", ")}.`,
+      retry: `Supported targets: ${SUPPORTED_WINDOWS_TARGETS.join(", ")}.`,
+    })
+  }
+  const entry = manifest.artifacts[expectedTarget]
+  if (!isPlainObject(entry)) {
     throw new PolicyError({
       title: "No compatible Windows artifact in release manifest",
-      detail: `JoCode release ${version} does not contain an artifact for "${expected.target}".`,
-      retry: `Download the ${expected.target} build manually from ${JOCODE_REPOSITORY_URL}.`,
+      detail: `JoCode release ${version} does not contain an artifact for "${expectedTarget}".`,
+      retry: `Download the ${expectedTarget} build manually from ${JOCODE_REPOSITORY_URL}.`,
     })
   }
-  const sha256 = entry.sha256.trim().toLowerCase()
-  if (!/^[0-9a-f]{64}$/.test(sha256)) {
+  rejectUnknownKeys(entry, ARTIFACT_ENTRY_KEYS, `Artifact metadata for "${expectedTarget}"`)
+  const kind = requireString(entry, "kind", `Artifact metadata for "${expectedTarget}"`)
+  if (kind !== "pe-executable") {
     throw new PolicyError({
-      title: "Missing artifact SHA-256 checksum",
-      detail: `Artifact metadata for "${expected.target}" does not include a valid 64-character SHA-256 digest.`,
-      retry: "Refusing unverified download. Use a release manifest with valid SHA-256 checksums.",
+      title: "Invalid artifact kind in update manifest",
+      detail: `Artifact kind for "${expectedTarget}" must be "pe-executable" (got "${kind}").`,
+      retry: "Refusing non-executable artifact payload. Use a valid JoCode v1 update manifest.",
     })
   }
-  if (entry.size !== undefined && (!Number.isInteger(entry.size) || entry.size <= 0)) {
+  const filename = requireString(entry, "filename", `Artifact metadata for "${expectedTarget}"`)
+  validateSafeFilename(filename, JOCODE_WINDOWS_BINARY, `Artifact filename for "${expectedTarget}"`)
+  const requiredArch = expectedPeArchForTarget(expectedTarget)
+  const arch = requireString(entry, "arch", `Artifact metadata for "${expectedTarget}"`)
+  if (arch !== requiredArch) {
     throw new PolicyError({
-      title: "Invalid artifact byte size",
-      detail: `Artifact size for "${expected.target}" must be a positive integer.`,
-      retry: "Use a valid JoCode release manifest.",
+      title: "Update architecture mismatch",
+      detail: `Artifact arch "${arch}" does not match expected "${requiredArch}" for "${expectedTarget}".`,
+      retry: `Download a ${expectedTarget} release artifact instead.`,
     })
   }
-  const artifactUrl = validateUpdateUrl(entry.url, {
+  const sha256 = requireSha256(entry, `Artifact metadata for "${expectedTarget}"`)
+  const size = requireArtifactSize(entry.size, `Artifact size for "${expectedTarget}"`)
+  const artifactUrl = validateUpdateUrl(requireString(entry, "url", `Artifact metadata for "${expectedTarget}"`), {
     allowLoopbackHttp: expected.allowLoopbackHttp,
     label: "JoCode artifact URL",
   })
+  const signing = parseSigningEntry(entry.signing)
+  const archive = entry.archive === undefined ? undefined : parseArchiveEntry(entry.archive, expected.allowLoopbackHttp)
   return {
+    schemaVersion: UPDATE_MANIFEST_SCHEMA_VERSION,
     product: JOCODE_PRODUCT,
-    repository: manifest.repository.trim(),
+    repository: repository.trim(),
     channel,
     version,
+    ...(commitSha !== undefined ? { commitSha } : {}),
     artifact: {
-      target: expected.target,
+      target: expectedTarget,
+      kind: "pe-executable",
+      filename: JOCODE_WINDOWS_BINARY,
       url: artifactUrl,
       sha256,
-      ...(entry.size !== undefined ? { size: entry.size } : {}),
+      size,
+      arch: requiredArch,
+      signing,
+      ...(archive !== undefined ? { archive } : {}),
     },
   }
+}
+
+export type JoCodeUpdateManifestPayload = {
+  readonly schemaVersion: typeof UPDATE_MANIFEST_SCHEMA_VERSION
+  readonly product: typeof JOCODE_PRODUCT
+  readonly repository: typeof JOCODE_REPOSITORY_URL
+  readonly channel: ValidUpdateChannel
+  readonly version: string
+  readonly commitSha: string
+  readonly artifacts: Readonly<Record<WindowsTarget, Omit<JoCodeUpdateArtifact, "target">>>
+}
+
+/**
+ * Builds a canonical unsigned JoCode v1 `update-manifest.json` payload (distinct from `release-metadata.json`)
+ * and verifies the serialized output against `parseJoCodeUpdateManifest()` before returning it.
+ */
+export function buildJoCodeUpdateManifest(input: {
+  readonly channel: string
+  readonly target?: string
+  readonly version: string
+  readonly commitSha: string
+  readonly executableUrl: string
+  readonly executableSha256: string
+  readonly executableSize: number
+  readonly archive?: {
+    readonly url: string
+    readonly sha256: string
+    readonly size: number
+  }
+  readonly allowLoopbackHttp?: boolean
+}): JoCodeUpdateManifestPayload {
+  const channel = validateUpdateChannel(input.channel)
+  const target = validateWindowsTarget(input.target ?? "windows-x64", "windows-x64")
+  if (!GIT_COMMIT_SHA_PATTERN.test(input.commitSha)) {
+    throw new PolicyError({
+      title: "Invalid commit SHA in update manifest",
+      detail: `Manifest commitSha "${input.commitSha}" must be a 40-character lowercase hex digest.`,
+      retry: "Provide the full 40-character lowercase Git commit SHA for the built artifact.",
+    })
+  }
+  const arch = expectedPeArchForTarget(target)
+  const artifact: Omit<JoCodeUpdateArtifact, "target"> = {
+    kind: "pe-executable",
+    filename: JOCODE_WINDOWS_BINARY,
+    url: input.executableUrl,
+    sha256: input.executableSha256,
+    size: input.executableSize,
+    arch,
+    signing: { status: "unsigned" },
+    ...(input.archive !== undefined
+      ? {
+          archive: {
+            filename: JOCODE_PORTABLE_ZIP_NAME,
+            url: input.archive.url,
+            sha256: input.archive.sha256,
+            size: input.archive.size,
+          },
+        }
+      : {}),
+  }
+  const payload: JoCodeUpdateManifestPayload = {
+    schemaVersion: UPDATE_MANIFEST_SCHEMA_VERSION,
+    product: JOCODE_PRODUCT,
+    repository: JOCODE_REPOSITORY_URL,
+    channel,
+    version: input.version,
+    commitSha: input.commitSha,
+    artifacts: { [target]: artifact },
+  }
+  // Round-trip through the strict runtime parser so emitted manifests can never violate Batch 1/1.1 rules.
+  parseJoCodeUpdateManifest(JSON.stringify(payload), {
+    channel,
+    target,
+    allowLoopbackHttp: input.allowLoopbackHttp,
+  })
+  return payload
 }
 
 export function computeSha256Hex(bytes: Uint8Array): string {

@@ -202,5 +202,5 @@ By default, **both reinstalling and uninstalling preserve all user data**:
 
 ## 9. Known Limitations (Unsigned Binary / SmartScreen)
 
-- **Windows SmartScreen warning:** Locally built or community `jocode.exe` executables are currently **unsigned** (no Authenticode certificate). Running a downloaded archive executable on Windows 11 may display *"Windows protected your PC"* until you review **More info -> Run anyway** or verify checksums manually against `SHA256SUMS`.
+- **Windows SmartScreen warning:** `jocode.exe` executables are currently **unsigned** (no Authenticode certificate) and may trigger Microsoft Defender SmartScreen warnings (*"Windows protected your PC"*) when downloaded and executed on Windows 10/11. Always verify the downloaded archive's SHA-256 hash using built-in PowerShell before running it (`Get-FileHash .\JoCode-windows-x64-portable.zip -Algorithm SHA256` compared against `SHA256SUMS` or `JoCode-windows-x64-portable.zip.sha256`). Checksum verification only checks file integrity against the published hash; it does **not** prove publisher identity, replace Authenticode code signing, or suppress SmartScreen warnings.
 - **Windows x64 scope only:** Portable archives and `install.ps1` target `windows-x64` in this phase (`windows-arm64` native dependencies remain unsupported; MSI/MSIX/WinGet/Chocolatey packages are out of scope).
