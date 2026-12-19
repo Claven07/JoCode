@@ -83,19 +83,11 @@ export function nodePtyPackage(target?: string) {
   return `@lydell/node-pty-${cli.os}-${cli.cpu}`
 }
 
-export async function downloadCliToResources(version = CLI_VERSION, dest = windowsify("resources/opencode-cli")) {
-  const { $ } = await import("bun")
+export async function downloadCliToResources(version = CLI_VERSION, _dest = windowsify("resources/opencode-cli")) {
   const cli = getCurrentCli()
-  const directory = await mkdtemp(join(tmpdir(), "opencode-cli-"))
-
-  try {
-    await $`bun install --no-save --cwd ${directory} ${`${cli.package}@${version}`} ${`--os=${cli.os}`} ${`--cpu=${cli.cpu}`}`
-    await copyCliToResources(join(directory, "node_modules", cli.package), dest)
-  } finally {
-    await rm(directory, { recursive: true, force: true })
-  }
-
-  console.log(`Copied ${cli.package}@${version} to ${dest}`)
+  throw new Error(
+    `Refusing to download upstream package "${cli.package}@${version}". Build the JoCode CLI locally into packages/cli/dist before packaging Desktop (no JoCode npm package is published).`,
+  )
 }
 
 export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/opencode-cli")) {
