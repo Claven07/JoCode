@@ -52,6 +52,7 @@ const grandchildID = Session.ID.make("ses_push_grandchild")
 const messageID = SessionMessage.ID.create()
 
 const idleID = Session.ID.make("ses_push_idle")
+const untitledID = Session.ID.make("ses_push_untitled")
 const running = Location.Ref.make({ directory: AbsolutePath.make("/tmp/push") })
 const idle = Location.Ref.make({ directory: AbsolutePath.make("/tmp/push-idle") })
 
@@ -72,6 +73,7 @@ const sessions = new Map([
   [childID, session(childID, "Look for the cause", parentID, idle)],
   [grandchildID, session(grandchildID, "Read the logs", childID)],
   [idleID, session(idleID, "Tidy the docs", undefined, idle)],
+  [untitledID, session(untitledID, "", undefined, idle)],
 ])
 
 const nodes = LayerNode.group([
@@ -676,6 +678,23 @@ describe("PushWatcher", () => {
 
       expect(open(key, boxes[0]!)).toMatchObject({ title: "Tidy the docs", body: "Needs permission: bash" })
       expect(yield* locations.has(idle)).toBe(false)
+    }),
+  )
+
+  it.live("uses JoCode as the default notification title when session title is empty", () =>
+    Effect.gen(function* () {
+      const bus = yield* Bus.Service
+      const key = yield* phone()
+
+      yield* bus.publish(Permission.Event.Asked, {
+        id: Permission.ID.make("per_untitled"),
+        sessionID: untitledID,
+        action: "bash",
+        resources: ["git push"],
+      })
+      yield* waitUntil(Effect.sync(() => boxes.length === 1))
+
+      expect(open(key, boxes[0]!)).toMatchObject({ title: "JoCode", body: "Needs permission: bash" })
     }),
   )
 })

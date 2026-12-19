@@ -15,6 +15,7 @@ import { webUpdates } from "./web"
 import {
   initWhatsNew,
   transitionWhatsNew,
+  WHATS_NEW_FEED_ENABLED,
   whatsNewLoading,
   type WhatsNewContent,
   type WhatsNewEffect,
@@ -130,6 +131,8 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
  * and a disabled What's New only remember the version.
  */
 function whatsNew(ctx: SetupContext<typeof definition>) {
+  // No JoCode changelog feed is configured yet; skip automatic fetches on both Web UI and Desktop.
+  if (!WHATS_NEW_FEED_ENABLED) return
   const seen = ctx.stores.seen
   const controller = new AbortController()
 

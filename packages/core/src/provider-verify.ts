@@ -29,7 +29,7 @@ type ProbeSpec = {
 }
 
 const DEFAULT_ANTHROPIC_VERSION = "2023-06-01"
-const OPENROUTER_REFERER = { "HTTP-Referer": "https://opencode.ai/", "X-Title": "opencode" }
+const OPENROUTER_REFERER = { "HTTP-Referer": "https://github.com/Claven07/JoCode", "X-Title": "JoCode" }
 const NON_PROBE_INTEGRATIONS = new Set(["amazon-bedrock", "google-vertex", "azure"])
 
 /**

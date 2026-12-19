@@ -1,17 +1,16 @@
 <p align="center">
-  <a href="https://opencode.ai">
+  <a href="https://github.com/Claven07/JoCode">
     <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
+      <source srcset=".github/assets/jocode-logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/jocode-logo-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/jocode-logo-light.svg" alt="JoCode logo">
     </picture>
   </a>
 </p>
-<p align="center">OpenCode je open source AI agent za programiranje.</p>
+<p align="center">JoCode je open source AI agent za programiranje.</p>
 <p align="center">
   <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
   <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
 </p>
 
 <p align="center">
@@ -39,52 +38,52 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
 
 ---
 
-### Instalacija
+### Instalacija i izgradnja iz izvornog koda
+
+#### Web aplikacija
+
+Pokrenite JoCode web aplikaciju lokalno iz korijenskog direktorija repozitorija:
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package manageri
-npm i -g @opencode/cli@latest      # ili bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS i Linux (preporučeno, uvijek ažurno)
-brew install opencode              # macOS i Linux (zvanična brew formula, rjeđe se ažurira)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Bilo koji OS
-nix run github:anomalyco/opencode  # Nix
+bun install
+bun --cwd packages/app dev
 ```
 
-> [!TIP]
-> Ukloni verzije starije od 0.1.x prije instalacije.
-
-### Desktop aplikacija (BETA)
-
-OpenCode je dostupan i kao desktop aplikacija. Preuzmi je sa [opencode.ai/download](https://opencode.ai/download).
-
-| Platforma             | Preuzimanje                        |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, ili AppImage       |
+Izgradite web aplikaciju:
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+bun --cwd packages/app build
 ```
 
-#### Instalacijski direktorij
+#### Windows x64 CLI
 
-Instalacijska skripta instalira OpenCode u `$HOME/.opencode/bin`.
+Izgradite samostalni Windows x64 CLI izvršni fajl i prenosivu ZIP arhivu (pogledajte [docs/release/WINDOWS_INSTALLATION_GUIDE.md](./docs/release/WINDOWS_INSTALLATION_GUIDE.md) i [docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md](./docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md) za instalaciju, preduslove i provjeru):
+
+```powershell
+$env:NODE_OPTIONS = "--max-old-space-size=4096"
+bun --cwd packages/cli run build:windows
+bun --cwd packages/cli run package:windows
+```
+
+Korisnička instalacija na Windows sistemu iz raspakovane prenosive izgradnje (`%LOCALAPPDATA%\Programs\JoCode`, bez administratorskih prava i bez Bun-a):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
+```
+
+#### Provjere
+
+```bash
+bun run check
+```
 
 ### Agenti
 
-OpenCode uključuje dva ugrađena agenta između kojih možeš prebacivati tasterom `Tab`.
+JoCode uključuje dva ugrađena agenta između kojih možeš prebacivati tasterom `Tab`.
 
 - **build** - Podrazumijevani agent sa punim pristupom za razvoj
 - **plan** - Agent samo za čitanje za analizu i istraživanje koda
@@ -99,15 +98,15 @@ Saznaj više o [agentima](https://opencode.ai/docs/agents).
 
 ### Dokumentacija
 
-Za više informacija o konfiguraciji OpenCode-a, [**pogledaj dokumentaciju**](https://opencode.ai/docs).
+Za više informacija o konfiguraciji JoCode-a, [**pogledaj dokumentaciju**](https://opencode.ai/docs).
 
 ### Doprinosi
 
-Ako želiš doprinositi OpenCode-u, pročitaj [upute za doprinošenje](./CONTRIBUTING.md) prije slanja pull requesta.
+Ako želiš doprinositi JoCode-u, pročitaj [upute za doprinošenje](./CONTRIBUTING.md) prije slanja pull requesta.
 
-### Gradnja na OpenCode-u
+### Gradnja na JoCode-u
 
-Ako radiš na projektu koji je povezan s OpenCode-om i koristi "opencode" kao dio naziva, npr. "opencode-dashboard" ili "opencode-mobile", dodaj napomenu u svoj README da projekat nije napravio OpenCode tim i da nije povezan s nama.
+Ako radiš na projektu koji je povezan s JoCode-om i koristi "jocode" kao dio naziva, npr. "jocode-dashboard" ili "jocode-mobile", dodaj napomenu u svoj README da projekat nije napravio JoCode tim i da nije povezan s nama.
 
 ---
 

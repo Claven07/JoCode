@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://opencode.ai">
+  <a href="https://github.com/Claven07/JoCode">
     <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
+      <source srcset=".github/assets/jocode-logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/jocode-logo-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/jocode-logo-light.svg" alt="JoCode logo">
     </picture>
   </a>
 </p>
@@ -11,7 +11,6 @@
 <p align="center">
   <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
   <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
 </p>
 
 <p align="center">
@@ -39,52 +38,52 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
 
 ---
 
-### Installation
+### Installation und Build aus dem Quellcode
+
+#### Webanwendung
+
+Starte die JoCode-Webanwendung lokal aus dem Repository-Stammverzeichnis:
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Paketmanager
-npm i -g @opencode/cli@latest      # oder bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS und Linux (empfohlen, immer aktuell)
-brew install opencode              # macOS und Linux (offizielle Brew-Formula, seltener aktualisiert)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # jedes Betriebssystem
-nix run github:anomalyco/opencode  # Nix
+bun install
+bun --cwd packages/app dev
 ```
 
-> [!TIP]
-> Entferne Versionen älter als 0.1.x vor der Installation.
-
-### Desktop-App (BETA)
-
-OpenCode ist auch als Desktop-Anwendung verfügbar. Lade sie von [opencode.ai/download](https://opencode.ai/download) herunter.
-
-| Plattform             | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm` oder AppImage       |
+Erstelle die Webanwendung:
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+bun --cwd packages/app build
 ```
 
-#### Installationsverzeichnis
+#### Windows x64 CLI
 
-Das Installationsskript installiert OpenCode in `$HOME/.opencode/bin`.
+Erstelle die eigenständige Windows-x64-CLI-Datei und das portable ZIP-Archiv (siehe [docs/release/WINDOWS_INSTALLATION_GUIDE.md](./docs/release/WINDOWS_INSTALLATION_GUIDE.md) und [docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md](./docs/release/WINDOWS_STANDALONE_DISTRIBUTION.md) für Installation, Voraussetzungen und Überprüfung):
+
+```powershell
+$env:NODE_OPTIONS = "--max-old-space-size=4096"
+bun --cwd packages/cli run build:windows
+bun --cwd packages/cli run package:windows
+```
+
+Benutzerinstallation unter Windows aus einem entpackten portablen Build (`%LOCALAPPDATA%\Programs\JoCode`, ohne Administratorrechte oder Bun):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
+```
+
+#### Prüfungen
+
+```bash
+bun run check
+```
 
 ### Agents
 
-OpenCode enthält zwei eingebaute Agents, zwischen denen du mit der `Tab`-Taste wechseln kannst.
+JoCode enthält zwei eingebaute Agents, zwischen denen du mit der `Tab`-Taste wechseln kannst.
 
 - **build** - Standard-Agent mit vollem Zugriff für Entwicklungsarbeit
 - **plan** - Nur-Lese-Agent für Analyse und Code-Exploration
@@ -99,15 +98,15 @@ Mehr dazu unter [Agents](https://opencode.ai/docs/agents).
 
 ### Dokumentation
 
-Mehr Infos zur Konfiguration von OpenCode findest du in unseren [**Docs**](https://opencode.ai/docs).
+Mehr Infos zur Konfiguration von JoCode findest du in unseren [**Docs**](https://opencode.ai/docs).
 
 ### Beitragen
 
-Wenn du zu OpenCode beitragen möchtest, lies bitte unsere [Contributing Docs](./CONTRIBUTING.md), bevor du einen Pull Request einreichst.
+Wenn du zu JoCode beitragen möchtest, lies bitte unsere [Contributing Docs](./CONTRIBUTING.md), bevor du einen Pull Request einreichst.
 
-### Auf OpenCode aufbauen
+### Auf JoCode aufbauen
 
-Wenn du an einem Projekt arbeitest, das mit OpenCode zusammenhängt und "opencode" als Teil seines Namens verwendet (z.B. "opencode-dashboard" oder "opencode-mobile"), füge bitte einen Hinweis in deine README ein, dass es nicht vom OpenCode-Team gebaut wird und nicht in irgendeiner Weise mit uns verbunden ist.
+Wenn du an einem Projekt arbeitest, das mit JoCode zusammenhängt und "jocode" als Teil seines Namens verwendet (z.B. "jocode-dashboard" oder "jocode-mobile"), füge bitte einen Hinweis in deine README ein, dass es nicht vom JoCode-Team gebaut wird und nicht in irgendeiner Weise mit uns verbunden ist.
 
 ---
 

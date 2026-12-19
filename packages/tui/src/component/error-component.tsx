@@ -224,7 +224,7 @@ function buildIssueURL(message: string, stack: string, version: string) {
   // the contributing-guidelines compliance check, which pushes for system info.
   const url = new URL("https://github.com/Claven07/JoCode/issues/new?template=bug-report.yml")
   url.searchParams.set("title", `TUI crash: ${message}`)
-  url.searchParams.set("opencode-version", version)
+  url.searchParams.set("jocode-version", version)
   url.searchParams.set("os", describeOS())
   url.searchParams.set("terminal", describeTerminal())
   url.searchParams.set(

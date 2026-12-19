@@ -12,8 +12,6 @@ const SEEN = "opencode.global.dat:plugin.updater.seen"
 
 const RELEASE_NOTES = "opencode.global.dat:plugin.updater.releaseNotes"
 
-const cors = { "access-control-allow-origin": "*" }
-
 const splitPanes = {
   title: "Split panes",
   description: "Work side by side.",
@@ -154,24 +152,25 @@ test("What's New opened after the attachment mounts waits for the routes, then k
   }
 })
 
-test("a failed changelog request leaves What's New for the next start", async ({ page }) => {
-  const failed = Promise.withResolvers<void>()
+test("upgrading does not request the upstream changelog or open What's New", async ({ page }) => {
   const requests: string[] = []
 
   await page.route("https://opencode.ai/changelog.json", async (route) => {
     requests.push(route.request().url())
-
-    if (requests.length > 1) return route.fulfill({ headers: cors, json: changelog })
-
-    await route.fulfill({ status: 503, headers: cors })
-    failed.resolve()
+    await route.abort()
   })
 
   await start(page, upgraded)
-  await failed.promise
+  // Wait briefly past the dialog's 500ms presentation delay to confirm nothing opens asynchronously.
+  await page.waitForTimeout(700)
+  expect(requests).toHaveLength(0)
   expect(await stored(page, SEEN)).toEqual({ version: "1.9.1" })
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole("dialog").getByRole("heading", { level: 1 })).toHaveText("Split panes")
+  await expectAppVisible(page.getByRole("button", { name: "Settings", exact: true }))
+  await page.waitForTimeout(700)
+  expect(requests).toHaveLength(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
 })
 
 // Each start ends with the current version seen and no dialog; only a release in range is worth a changelog request.
@@ -203,15 +202,15 @@ for (const row of [
   })
 }
 
-/** Serves this changelog and records each request for it. */
-async function serveChangelog(page: Page, body: typeof changelog | typeof cliOnly = changelog, held?: Promise<void>) {
+/** Blocks upstream changelog requests and records any unexpected attempt to fetch them. */
+async function serveChangelog(page: Page, _body: typeof changelog | typeof cliOnly = changelog, held?: Promise<void>) {
   const requests: string[] = []
 
   await page.route("https://opencode.ai/changelog.json", async (route) => {
     requests.push(route.request().url())
     await held
 
-    return route.fulfill({ headers: cors, json: body })
+    return route.abort()
   })
 
   return requests

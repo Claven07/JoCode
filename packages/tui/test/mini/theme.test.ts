@@ -152,10 +152,12 @@ test.each(["light", "dark"] as const)("preserves %s monochrome terminal defaults
 
 test.each(["light", "dark"] as const)("uses shared %s defaults and named built-in themes", async (mode) => {
   const colors = terminalColors({}, mode)
-  for (const name of [undefined, "opencode", "tokyonight"] as const) {
+  for (const name of [undefined, "jocode", "opencode", "tokyonight"] as const) {
     const theme = await resolveRunTheme(renderer({ colors }), { name, mode })
     const expected = resolveThemeDocument(
-      name === undefined || name === "opencode" ? getOpenCodeTheme() : parseTheme(DEFAULT_THEMES[name]),
+      name === undefined || name === "jocode" || name === "opencode"
+        ? getOpenCodeTheme()
+        : parseTheme(DEFAULT_THEMES[name]),
       mode,
     )
     try {

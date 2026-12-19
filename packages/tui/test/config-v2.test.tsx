@@ -293,6 +293,7 @@ test("uses ctrl+z for input undo when terminal suspend is unavailable", () => {
 })
 
 test("keeps turn token usage inside developer tools", () => {
+  expect(settings.find((setting) => setting.path.join(".") === "theme.name")?.default).toBe("jocode")
   expect(settings.find((setting) => setting.path.join(".") === "debug.devtools")?.title).toBe("Developer tools")
   expect(settings.some((setting) => setting.path.join(".") === "debug.turn_tokens")).toBe(false)
 })

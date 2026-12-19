@@ -219,4 +219,30 @@ describe("ProviderVerify.verifyKey", () => {
       expect(outcome).toEqual({ ok: true, result: { status: "skipped", reason: "unsupported-endpoint" } })
     }),
   )
+
+  it.effect("sends JoCode referer and title headers when verifying OpenRouter credentials", () =>
+    Effect.gen(function* () {
+      let capturedHeaders: Record<string, string> = {}
+      const outcome = yield* runVerify(
+        { integrationID: "openrouter", key: "sk-or-test-key" },
+        {
+          providers: [
+            {
+              id: Provider.ID.make("openrouter"),
+              package: "@opencode/ai/providers/openrouter",
+              settings: { baseURL: "https://openrouter.ai/api/v1" },
+            },
+          ],
+          respond: (_url, headers) => {
+            capturedHeaders = headers
+            return new Response("{}", { status: 200 })
+          },
+        },
+      )
+
+      expect(outcome).toEqual({ ok: true, result: { status: "verified" } })
+      expect(capturedHeaders["http-referer"]).toBe("https://github.com/Claven07/JoCode")
+      expect(capturedHeaders["x-title"]).toBe("JoCode")
+    }),
+  )
 })

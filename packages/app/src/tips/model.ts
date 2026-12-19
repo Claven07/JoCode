@@ -1,4 +1,3 @@
-import { createMediaQuery } from "@solid-primitives/media"
 import { showToast, toaster } from "@opencode/ui/toast"
 import { Schema } from "effect"
 import { createEffect, createMemo, createSignal, onCleanup } from "solid-js"
@@ -25,7 +24,6 @@ export function createTipToasts() {
   const servers = useServers()
   const language = useLanguage()
   const platform = usePlatform()
-  const touch = createMediaQuery("(hover: none)")
 
   const server = createMemo(() => {
     const conn = servers.visible.find(servers.current) ?? servers.visible[0]
@@ -35,13 +33,12 @@ export function createTipToasts() {
 
   const location = () => server()?.data.location
   const [awake, setAwake] = createSignal(false)
-  const [hexInstalled, setHexInstalled] = createSignal<boolean>()
 
   const startup = setTimeout(() => {
     setAwake(true)
 
-    if (!platform.checkAppExists) return setHexInstalled(false)
-    void platform.checkAppExists("hex").then(setHexInstalled, () => setHexInstalled(false))
+    if (!platform.checkAppExists) return
+    void platform.checkAppExists("hex").catch(() => undefined)
   }, STARTUP_DELAY)
 
   onCleanup(() => clearTimeout(startup))
@@ -56,35 +53,8 @@ export function createTipToasts() {
       .catch(() => undefined)
   })
 
-  const tips: Tip[] = [
-    {
-      id: "browse",
-      title: "tips.browse.title",
-      description: "tips.browse.description",
-      when: () =>
-        !location()
-          ?.mcp.server.list()
-          ?.some((item) => item.name === "browse"),
-      action: {
-        label: "tips.browse.install",
-        run: () => platform.openExternal(
-            "https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg?utm_source=opencode-desktop&utm_campaign=tip-browse",
-          ),
-      },
-    },
-    {
-      id: "hex",
-      title: "tips.hex.title",
-      description: "tips.hex.description",
-      when: () => !touch() && hexInstalled() === false,
-      action: {
-        label: "tips.hex.install",
-        // anoma.ly/hex 404s with a query string; the trailing slash is required.
-        run: () =>
-          platform.openExternal("https://anoma.ly/hex/?utm_source=opencode-desktop&utm_campaign=tip-hex"),
-      },
-    },
-  ]
+  // Inherited Browse/Hex promotional tips are disabled because JoCode does not ship or endorse those external products.
+  const tips: Tip[] = []
 
   const [history, setHistory, , loaded] = persisted({ ...Persist.global("tips.queue"), sync: true }, History, {
     current: "",

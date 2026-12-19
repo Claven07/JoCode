@@ -1,5 +1,8 @@
 import type { Highlight } from "./whats-new"
 
+/** Disabled until a JoCode-owned changelog feed exists; never fetch upstream `opencode.ai/changelog.json`. */
+export const WHATS_NEW_FEED_ENABLED = false
+
 /** Bounds the dialog's chunk and the changelog request, so a stalled connection never opens a dialog mid-session. */
 export const WHATS_NEW_TIMEOUT_MS = 15_000
 
