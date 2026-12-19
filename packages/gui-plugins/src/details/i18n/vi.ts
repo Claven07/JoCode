@@ -37,13 +37,13 @@ export default {
   timedOut: "Máy chủ phản hồi quá lâu",
   "setup.mcp": "Thêm máy chủ với JoCode",
   "setup.mcp.prompt":
-    "Giúp tôi thêm một máy chủ MCP vào cấu hình OpenCode toàn cục của tôi. Hãy hỏi tôi muốn kết nối dịch vụ nào, sau đó thiết lập và kiểm tra xem nó có kết nối được không.",
+    "Giúp tôi thêm một máy chủ MCP vào cấu hình JoCode toàn cục của tôi. Hãy hỏi tôi muốn kết nối dịch vụ nào, sau đó thiết lập và kiểm tra xem nó có kết nối được không.",
   "setup.plugins": "Thêm plugin với JoCode",
   "setup.plugins.prompt":
-    "Giúp tôi thêm một plugin vào cấu hình OpenCode toàn cục của tôi. Hãy hỏi tôi muốn plugin làm gì, đề xuất một plugin, sau đó thêm nó.",
+    "Giúp tôi thêm một plugin vào cấu hình JoCode toàn cục của tôi. Hãy hỏi tôi muốn plugin làm gì, đề xuất một plugin, sau đó thêm nó.",
   "setup.skills": "Kỹ năng mới với JoCode",
   "setup.skills.prompt":
-    "Giúp tôi viết một kỹ năng OpenCode mới trong cấu hình toàn cục của tôi. Hãy hỏi tôi kỹ năng đó nên dạy bạn điều gì, sau đó viết tệp SKILL.md của nó.",
+    "Giúp tôi viết một kỹ năng JoCode mới trong cấu hình toàn cục của tôi. Hãy hỏi tôi kỹ năng đó nên dạy bạn điều gì, sau đó viết tệp SKILL.md của nó.",
   changesFailed: "Không thể tải thay đổi",
   changesOffline: "Không thể kết nối tới máy chủ này",
   "mcp.signIn": "Đăng nhập",

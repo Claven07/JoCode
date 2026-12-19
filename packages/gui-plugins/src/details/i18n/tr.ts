@@ -37,13 +37,13 @@ export default {
   timedOut: "Sunucunun yanıt vermesi çok uzun sürdü",
   "setup.mcp": "JoCode ile sunucu ekle",
   "setup.mcp.prompt":
-    "Genel OpenCode yapılandırmama bir MCP sunucusu eklememe yardım et. Hangi hizmeti bağlamak istediğimi sor, ardından kur ve bağlandığını kontrol et.",
+    "Genel JoCode yapılandırmama bir MCP sunucusu eklememe yardım et. Hangi hizmeti bağlamak istediğimi sor, ardından kur ve bağlandığını kontrol et.",
   "setup.plugins": "JoCode ile eklenti ekle",
   "setup.plugins.prompt":
-    "Genel OpenCode yapılandırmama bir eklenti eklememe yardım et. Ne yapmasını istediğimi sor, bir eklenti öner, ardından ekle.",
+    "Genel JoCode yapılandırmama bir eklenti eklememe yardım et. Ne yapmasını istediğimi sor, bir eklenti öner, ardından ekle.",
   "setup.skills": "JoCode ile yeni beceri",
   "setup.skills.prompt":
-    "Genel yapılandırmamda yeni bir OpenCode becerisi yazmama yardım et. Sana ne öğretmesi gerektiğini sor, ardından SKILL.md dosyasını yaz.",
+    "Genel yapılandırmamda yeni bir JoCode becerisi yazmama yardım et. Sana ne öğretmesi gerektiğini sor, ardından SKILL.md dosyasını yaz.",
   changesFailed: "Değişiklikler yüklenemedi",
   changesOffline: "Bu sunucuya ulaşılamıyor",
   "mcp.signIn": "Oturum aç",

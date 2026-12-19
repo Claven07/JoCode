@@ -37,13 +37,13 @@ export default {
   timedOut: "A szerver túl sokáig nem válaszolt",
   "setup.mcp": "Szerver hozzáadása az JoCode-dal",
   "setup.mcp.prompt":
-    "Segíts hozzáadni egy MCP-szervert a globális OpenCode-konfigurációmhoz. Kérdezd meg, melyik szolgáltatást szeretném csatlakoztatni, majd állítsd be, és ellenőrizd, hogy csatlakozik-e.",
+    "Segíts hozzáadni egy MCP-szervert a globális JoCode-konfigurációmhoz. Kérdezd meg, melyik szolgáltatást szeretném csatlakoztatni, majd állítsd be, és ellenőrizd, hogy csatlakozik-e.",
   "setup.plugins": "Beépülő modul hozzáadása az JoCode-dal",
   "setup.plugins.prompt":
-    "Segíts hozzáadni egy beépülő modult a globális OpenCode-konfigurációmhoz. Kérdezd meg, mit szeretnék, hogy csináljon, javasolj egy beépülő modult, majd add hozzá.",
+    "Segíts hozzáadni egy beépülő modult a globális JoCode-konfigurációmhoz. Kérdezd meg, mit szeretnék, hogy csináljon, javasolj egy beépülő modult, majd add hozzá.",
   "setup.skills": "Új készség az JoCode-dal",
   "setup.skills.prompt":
-    "Segíts megírni egy új OpenCode-készséget a globális konfigurációmban. Kérdezd meg, mit tanítson neked, majd írd meg a SKILL.md fájlját.",
+    "Segíts megírni egy új JoCode-készséget a globális konfigurációmban. Kérdezd meg, mit tanítson neked, majd írd meg a SKILL.md fájlját.",
   changesFailed: "Nem sikerült betölteni a módosításokat",
   changesOffline: "A szerver nem érhető el",
   "mcp.signIn": "Bejelentkezés",

@@ -37,13 +37,13 @@ export default {
   timedOut: "Server terlalu lama merespons",
   "setup.mcp": "Tambah server dengan JoCode",
   "setup.mcp.prompt":
-    "Bantu saya menambahkan server MCP ke konfigurasi OpenCode global saya. Tanyakan layanan mana yang ingin saya hubungkan, lalu siapkan dan periksa apakah koneksinya berhasil.",
+    "Bantu saya menambahkan server MCP ke konfigurasi JoCode global saya. Tanyakan layanan mana yang ingin saya hubungkan, lalu siapkan dan periksa apakah koneksinya berhasil.",
   "setup.plugins": "Tambah plugin dengan JoCode",
   "setup.plugins.prompt":
-    "Bantu saya menambahkan plugin ke konfigurasi OpenCode global saya. Tanyakan apa yang ingin saya lakukan dengannya, sarankan plugin, lalu tambahkan.",
+    "Bantu saya menambahkan plugin ke konfigurasi JoCode global saya. Tanyakan apa yang ingin saya lakukan dengannya, sarankan plugin, lalu tambahkan.",
   "setup.skills": "Keahlian baru dengan JoCode",
   "setup.skills.prompt":
-    "Bantu saya menulis keahlian OpenCode baru di konfigurasi global saya. Tanyakan apa yang harus diajarkannya kepada Anda, lalu tulis SKILL.md-nya.",
+    "Bantu saya menulis keahlian JoCode baru di konfigurasi global saya. Tanyakan apa yang harus diajarkannya kepada Anda, lalu tulis SKILL.md-nya.",
   changesFailed: "Tidak dapat memuat perubahan",
   changesOffline: "Tidak dapat menjangkau server ini",
   "mcp.signIn": "Masuk",

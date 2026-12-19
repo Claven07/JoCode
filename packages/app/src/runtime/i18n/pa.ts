@@ -737,9 +737,9 @@ export const dict = {
   "server.connect.address.invalid": "ایک درست HTTP یا HTTPS سرور دا پتہ درج کرو۔",
   "server.connect.failed": "رابطہ نئیں ہو سکا۔ سرور دا پتہ اور پاس ورڈ چیک کرو، پھر دوبارہ کوشش کرو۔",
   "server.connect.scan": "QR کوڈ اسکین کرو۔",
-  "server.connect.scan.description": "اپنے کیمرے کو اوپن کوڈ پیئر دے ذریعے دکھائے گئے QR کوڈ دی طرف پوائنٹ کرو۔",
+  "server.connect.scan.description": "اپنے کیمرے کو jocode pair دے ذریعے دکھائے گئے QR کوڈ دی طرف پوائنٹ کرو۔",
   "server.connect.scan.invalid":
-    "یہ JoCode جوڑا بنانے والا کوڈ نئیں اے۔ اوپن کوڈ جوڑی دے ذریعہ دکھائے گئے کوڈ کو اسکین کرو۔",
+    "یہ JoCode جوڑا بنانے والا کوڈ نئیں اے۔ jocode pair دے ذریعہ دکھائے گئے کوڈ کو اسکین کرو۔",
   "server.connect.camera": "کیمرہ جوڑنا",
   "server.connect.camera.starting": "کیمرہ کھل رہا ہے…",
   "server.connect.mixedContent":

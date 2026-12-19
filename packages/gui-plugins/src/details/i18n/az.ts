@@ -37,13 +37,13 @@ export default {
   timedOut: "Server çox gec cavab verdi",
   "setup.mcp": "JoCode ilə server əlavə et",
   "setup.mcp.prompt":
-    "Qlobal OpenCode konfiqurasiyama MCP server əlavə etməyimə kömək et. Hansı xidməti qoşmaq istədiyimi soruş, sonra onu quraşdır və qoşulduğunu yoxla.",
+    "Qlobal JoCode konfiqurasiyama MCP server əlavə etməyimə kömək et. Hansı xidməti qoşmaq istədiyimi soruş, sonra onu quraşdır və qoşulduğunu yoxla.",
   "setup.plugins": "JoCode ilə plagin əlavə et",
   "setup.plugins.prompt":
-    "Qlobal OpenCode konfiqurasiyama plagin əlavə etməyimə kömək et. Nə etməsini istədiyimi soruş, plagin təklif et, sonra onu əlavə et.",
+    "Qlobal JoCode konfiqurasiyama plagin əlavə etməyimə kömək et. Nə etməsini istədiyimi soruş, plagin təklif et, sonra onu əlavə et.",
   "setup.skills": "JoCode ilə yeni bacarıq",
   "setup.skills.prompt":
-    "Qlobal konfiqurasiyamda yeni OpenCode bacarığı yazmağıma kömək et. Sənə nəyi öyrətməli olduğunu soruş, sonra onun SKILL.md faylını yaz.",
+    "Qlobal konfiqurasiyamda yeni JoCode bacarığı yazmağıma kömək et. Sənə nəyi öyrətməli olduğunu soruş, sonra onun SKILL.md faylını yaz.",
   changesFailed: "Dəyişiklikləri yükləmək mümkün olmadı",
   changesOffline: "Bu serverə çatmaq mümkün deyil",
   "mcp.signIn": "Daxil ol",

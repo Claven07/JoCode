@@ -38,13 +38,13 @@ export default {
   timedOut: "El servidor ha trigat massa a respondre",
   "setup.mcp": "Afegeix un servidor amb JoCode",
   "setup.mcp.prompt":
-    "Ajuda'm a afegir un servidor MCP a la meva configuració global d'OpenCode. Pregunta'm quin servei vull connectar, configura'l i comprova que es connecta.",
+    "Ajuda'm a afegir un servidor MCP a la meva configuració global de JoCode. Pregunta'm quin servei vull connectar, configura'l i comprova que es connecta.",
   "setup.plugins": "Afegeix un connector amb JoCode",
   "setup.plugins.prompt":
-    "Ajuda'm a afegir un connector a la meva configuració global d'OpenCode. Pregunta'm què vull que faci, suggereix-me un connector i afegeix-lo.",
+    "Ajuda'm a afegir un connector a la meva configuració global de JoCode. Pregunta'm què vull que faci, suggereix-me un connector i afegeix-lo.",
   "setup.skills": "Habilitat nova amb JoCode",
   "setup.skills.prompt":
-    "Ajuda'm a escriure una habilitat nova d'OpenCode a la meva configuració global. Pregunta'm què t'ha d'ensenyar i escriu-ne el SKILL.md.",
+    "Ajuda'm a escriure una habilitat nova de JoCode a la meva configuració global. Pregunta'm què t'ha d'ensenyar i escriu-ne el SKILL.md.",
   changesFailed: "No s'han pogut carregar els canvis",
   changesOffline: "No es pot accedir a aquest servidor",
   "mcp.signIn": "Inicia la sessió",

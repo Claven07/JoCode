@@ -37,13 +37,13 @@ export default {
   timedOut: "Serveren var for længe om at svare",
   "setup.mcp": "Tilføj en server med JoCode",
   "setup.mcp.prompt":
-    "Hjælp mig med at tilføje en MCP-server til min globale OpenCode-konfiguration. Spørg mig, hvilken tjeneste jeg vil forbinde, og sæt den derefter op og tjek, at den kan forbinde.",
+    "Hjælp mig med at tilføje en MCP-server til min globale JoCode-konfiguration. Spørg mig, hvilken tjeneste jeg vil forbinde, og sæt den derefter op og tjek, at den kan forbinde.",
   "setup.plugins": "Tilføj et plugin med JoCode",
   "setup.plugins.prompt":
-    "Hjælp mig med at tilføje et plugin til min globale OpenCode-konfiguration. Spørg mig, hvad det skal gøre, foreslå et plugin, og tilføj det derefter.",
+    "Hjælp mig med at tilføje et plugin til min globale JoCode-konfiguration. Spørg mig, hvad det skal gøre, foreslå et plugin, og tilføj det derefter.",
   "setup.skills": "Ny færdighed med JoCode",
   "setup.skills.prompt":
-    "Hjælp mig med at skrive en ny OpenCode-færdighed i min globale konfiguration. Spørg mig, hvad den skal lære dig, og skriv derefter dens SKILL.md.",
+    "Hjælp mig med at skrive en ny JoCode-færdighed i min globale konfiguration. Spørg mig, hvad den skal lære dig, og skriv derefter dens SKILL.md.",
   changesFailed: "Kunne ikke indlæse ændringer",
   changesOffline: "Kan ikke nå denne server",
   "mcp.signIn": "Log ind",

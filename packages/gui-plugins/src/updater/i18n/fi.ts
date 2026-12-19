@@ -4,10 +4,10 @@ export default {
   "action.checking": "Tarkistetaan…",
   "action.downloading": "Ladataan…",
   "action.installRestart": "Asenna ja käynnistä uudelleen",
-  "action.download": "Lataa OpenCode",
+  "action.download": "Lataa JoCode",
   "action.installing": "Asennetaan…",
   "toast.latest.title": "Olet ajan tasalla",
-  "toast.latest.description": "Käytät OpenCoden uusinta versiota.",
+  "toast.latest.description": "Käytät JoCoden uusinta versiota.",
   "migration.title": "Siirry Betasta vakaaseen versioon",
   "migration.description":
     "OpenCode Beta siirtyy toistaiseksi OpenCode Stableen. Lataa versio {{version}} ja asenna sitten OpenCode levykuvasta, jotta saat jatkossakin päivityksiä.",

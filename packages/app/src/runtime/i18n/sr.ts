@@ -578,7 +578,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "МЦПс",
   "settings.extensions.tab.skills": "Вештине",
   "settings.extensions.availableAll": "Доступан за све пројекте",
-  "settings.extensions.manageConfig": "Управљајте у опенцоде.јсон",
+  "settings.extensions.manageConfig": "Управљајте у opencode.json",
   "settings.extensions.addSkills": "Како додати вештине",
   "project.settings.extensions.description": "Погледајте проширења доступна за овај пројекат",
   "project.settings.extensions.tab.lsps": "ЛСПс",

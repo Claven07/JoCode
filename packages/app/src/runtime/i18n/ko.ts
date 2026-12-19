@@ -739,7 +739,7 @@ export const dict = {
   "server.connect.scan": "QR 코드 스캔",
   "server.connect.scan.description": "jocode pair에서 표시된 QR 코드를 카메라로 가리키세요.",
   "server.connect.scan.invalid":
-    "이것은 JoCode 페어링 코드가 아닙니다. opencode 페어링에서 표시된 코드를 스캔하세요.",
+    "이것은 JoCode 페어링 코드가 아닙니다. jocode pair에서 표시된 코드를 스캔하세요.",
   "server.connect.camera": "카메라 페어링",
   "server.connect.camera.starting": "카메라 열기…",
   "server.connect.mixedContent":

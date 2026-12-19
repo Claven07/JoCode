@@ -37,13 +37,13 @@ export default {
   timedOut: "Server neodpověděl včas",
   "setup.mcp": "Přidat server pomocí JoCode",
   "setup.mcp.prompt":
-    "Pomoz mi přidat server MCP do mé globální konfigurace OpenCode. Zeptej se mě, kterou službu chci připojit, pak ji nastav a ověř, že se připojí.",
+    "Pomoz mi přidat server MCP do mé globální konfigurace JoCode. Zeptej se mě, kterou službu chci připojit, pak ji nastav a ověř, že se připojí.",
   "setup.plugins": "Přidat plugin pomocí JoCode",
   "setup.plugins.prompt":
-    "Pomoz mi přidat plugin do mé globální konfigurace OpenCode. Zeptej se mě, co má dělat, navrhni plugin a pak ho přidej.",
+    "Pomoz mi přidat plugin do mé globální konfigurace JoCode. Zeptej se mě, co má dělat, navrhni plugin a pak ho přidej.",
   "setup.skills": "Nová dovednost pomocí JoCode",
   "setup.skills.prompt":
-    "Pomoz mi napsat novou dovednost OpenCode v mé globální konfiguraci. Zeptej se mě, co tě má naučit, a pak napiš její SKILL.md.",
+    "Pomoz mi napsat novou dovednost JoCode v mé globální konfiguraci. Zeptej se mě, co tě má naučit, a pak napiš její SKILL.md.",
   changesFailed: "Změny se nepodařilo načíst",
   changesOffline: "Tento server není dostupný",
   "mcp.signIn": "Přihlásit se",

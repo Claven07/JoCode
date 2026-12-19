@@ -37,13 +37,13 @@ export default {
   timedOut: "Server ei vastanud piisavalt kiiresti",
   "setup.mcp": "Lisa server JoCode'iga",
   "setup.mcp.prompt":
-    "Aita mul lisada MCP-server minu globaalsesse OpenCode'i konfiguratsiooni. Küsi, millist teenust tahan ühendada, seejärel seadista see ja kontrolli, et ühendus töötab.",
+    "Aita mul lisada MCP-server minu globaalsesse JoCode'i konfiguratsiooni. Küsi, millist teenust tahan ühendada, seejärel seadista see ja kontrolli, et ühendus töötab.",
   "setup.plugins": "Lisa plugin JoCode'iga",
   "setup.plugins.prompt":
-    "Aita mul lisada plugin minu globaalsesse OpenCode'i konfiguratsiooni. Küsi, mida see peaks tegema, soovita pluginat ja lisa see.",
+    "Aita mul lisada plugin minu globaalsesse JoCode'i konfiguratsiooni. Küsi, mida see peaks tegema, soovita pluginat ja lisa see.",
   "setup.skills": "Uus oskus JoCode'iga",
   "setup.skills.prompt":
-    "Aita mul kirjutada uus OpenCode'i oskus minu globaalsesse konfiguratsiooni. Küsi, mida see peaks sulle õpetama, ja kirjuta selle SKILL.md.",
+    "Aita mul kirjutada uus JoCode'i oskus minu globaalsesse konfiguratsiooni. Küsi, mida see peaks sulle õpetama, ja kirjuta selle SKILL.md.",
   changesFailed: "Muudatusi ei õnnestunud laadida",
   changesOffline: "Serverini ei pääse",
   "mcp.signIn": "Logi sisse",

@@ -38,13 +38,13 @@ export default {
   timedOut: "Strežnik se je predolgo odzival",
   "setup.mcp": "Dodaj strežnik z JoCode",
   "setup.mcp.prompt":
-    "Pomagaj mi dodati MCP strežnik v mojo globalno konfiguracijo OpenCode. Vprašaj me, katero storitev želim povezati, nato jo nastavi in preveri, ali se poveže.",
+    "Pomagaj mi dodati MCP strežnik v mojo globalno konfiguracijo JoCode. Vprašaj me, katero storitev želim povezati, nato jo nastavi in preveri, ali se poveže.",
   "setup.plugins": "Dodaj vtičnik z JoCode",
   "setup.plugins.prompt":
-    "Pomagaj mi dodati vtičnik v mojo globalno konfiguracijo OpenCode. Vprašaj me, kaj naj počne, predlagaj vtičnik in ga nato dodaj.",
+    "Pomagaj mi dodati vtičnik v mojo globalno konfiguracijo JoCode. Vprašaj me, kaj naj počne, predlagaj vtičnik in ga nato dodaj.",
   "setup.skills": "Nova veščina z JoCode",
   "setup.skills.prompt":
-    "Pomagaj mi napisati novo veščino OpenCode v moji globalni konfiguraciji. Vprašaj me, česa naj te nauči, nato napiši njen SKILL.md.",
+    "Pomagaj mi napisati novo veščino JoCode v moji globalni konfiguraciji. Vprašaj me, česa naj te nauči, nato napiši njen SKILL.md.",
   changesFailed: "Sprememb ni bilo mogoče naložiti",
   changesOffline: "Strežnik ni dosegljiv",
   "mcp.signIn": "Prijava",

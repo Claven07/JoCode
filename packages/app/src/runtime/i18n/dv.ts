@@ -746,8 +746,8 @@ export const dict = {
   "server.connect.failed":
     "ގުޅެވޭ ގޮތެއް ނުވިއެވެ. ސަރވަރ އެޑްރެހާއި ޕާސްވޯޑް ޗެކްކޮށްލުމަށްފަހު އަލުން މަސައްކަތް ކުރާށެވެ.",
   "server.connect.scan": "QR ކޯޑް ސްކޭން ކުރާށެވެ",
-  "server.connect.scan.description": "އޮޕަންކޯޑް ޖޯޑުން ދައްކާ QR ކޯޑަށް ކެމެރާ އިޝާރާތް ކުރާށެވެ.",
-  "server.connect.scan.invalid": "މިއީ JoCode ޖޯޑު ކޯޑެއް ނޫނެވެ. އޮޕަންކޯޑް ޕެއާ އިން ދައްކާ ކޯޑް ސްކޭން ކުރާށެވެ.",
+  "server.connect.scan.description": "jocode pair އިން ދައްކާ QR ކޯޑަށް ކެމެރާ އިޝާރާތް ކުރާށެވެ.",
+  "server.connect.scan.invalid": "މިއީ JoCode ޖޯޑު ކޯޑެއް ނޫނެވެ. jocode pair އިން ދައްކާ ކޯޑް ސްކޭން ކުރާށެވެ.",
   "server.connect.camera": "ޕެއަރިންގ ކެމެރާ",
   "server.connect.camera.starting": "ކެމެރާ ހުޅުވަނީ...",
   "server.connect.mixedContent":

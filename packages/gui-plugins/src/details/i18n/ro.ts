@@ -38,13 +38,13 @@ export default {
   timedOut: "Serverul nu a răspuns suficient de rapid",
   "setup.mcp": "Adaugă un server cu JoCode",
   "setup.mcp.prompt":
-    "Ajută-mă să adaug un server MCP în configurația mea globală OpenCode. Întreabă-mă ce serviciu vreau să conectez, apoi configurează-l și verifică dacă se conectează.",
+    "Ajută-mă să adaug un server MCP în configurația mea globală JoCode. Întreabă-mă ce serviciu vreau să conectez, apoi configurează-l și verifică dacă se conectează.",
   "setup.plugins": "Adaugă un plugin cu JoCode",
   "setup.plugins.prompt":
-    "Ajută-mă să adaug un plugin în configurația mea globală OpenCode. Întreabă-mă ce vreau să facă, sugerează un plugin, apoi adaugă-l.",
+    "Ajută-mă să adaug un plugin în configurația mea globală JoCode. Întreabă-mă ce vreau să facă, sugerează un plugin, apoi adaugă-l.",
   "setup.skills": "Abilitate nouă cu JoCode",
   "setup.skills.prompt":
-    "Ajută-mă să scriu o abilitate OpenCode nouă în configurația mea globală. Întreabă-mă ce ar trebui să te învețe, apoi scrie fișierul SKILL.md.",
+    "Ajută-mă să scriu o abilitate JoCode nouă în configurația mea globală. Întreabă-mă ce ar trebui să te învețe, apoi scrie fișierul SKILL.md.",
   changesFailed: "Nu s-au putut încărca modificările",
   changesOffline: "Serverul nu poate fi accesat",
   "mcp.signIn": "Autentifică-te",

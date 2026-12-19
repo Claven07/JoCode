@@ -37,13 +37,13 @@ export default {
   timedOut: "Pelayan mengambil masa terlalu lama untuk memberi respons",
   "setup.mcp": "Tambah pelayan dengan JoCode",
   "setup.mcp.prompt":
-    "Bantu saya menambah pelayan MCP pada konfigurasi OpenCode global saya. Tanya saya perkhidmatan mana yang ingin saya sambungkan, kemudian sediakannya dan pastikan ia bersambung.",
+    "Bantu saya menambah pelayan MCP pada konfigurasi JoCode global saya. Tanya saya perkhidmatan mana yang ingin saya sambungkan, kemudian sediakannya dan pastikan ia bersambung.",
   "setup.plugins": "Tambah plugin dengan JoCode",
   "setup.plugins.prompt":
-    "Bantu saya menambah plugin pada konfigurasi OpenCode global saya. Tanya saya apa yang saya mahu ia lakukan, cadangkan satu plugin, kemudian tambahkannya.",
+    "Bantu saya menambah plugin pada konfigurasi JoCode global saya. Tanya saya apa yang saya mahu ia lakukan, cadangkan satu plugin, kemudian tambahkannya.",
   "setup.skills": "Kemahiran baharu dengan JoCode",
   "setup.skills.prompt":
-    "Bantu saya menulis kemahiran OpenCode baharu dalam konfigurasi global saya. Tanya saya apa yang patut ia ajarkan kepada anda, kemudian tulis SKILL.md-nya.",
+    "Bantu saya menulis kemahiran JoCode baharu dalam konfigurasi global saya. Tanya saya apa yang patut ia ajarkan kepada anda, kemudian tulis SKILL.md-nya.",
   changesFailed: "Tidak dapat memuatkan perubahan",
   changesOffline: "Tidak dapat mencapai pelayan ini",
   "mcp.signIn": "Log masuk",

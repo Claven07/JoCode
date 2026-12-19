@@ -731,8 +731,8 @@ export const dict = {
   "server.connect.address.invalid": "एक वैध HTTP या HTTPS सर्वर पता दर्ज करें।",
   "server.connect.failed": "कनेक्ट नहीं हो सका। सर्वर पता और पासवर्ड जांचें, फिर पुनः प्रयास करें।",
   "server.connect.scan": "QR कोड स्कैन करें",
-  "server.connect.scan.description": "अपने कैमरे को ओपनकोड जोड़ी द्वारा दिखाए गए QR कोड पर इंगित करें।",
-  "server.connect.scan.invalid": "यह कोई JoCode युग्मन कोड नहीं है. ओपनकोड जोड़ी द्वारा दिखाए गए कोड को स्कैन करें।",
+  "server.connect.scan.description": "अपने कैमरे को jocode pair द्वारा दिखाए गए QR कोड पर इंगित करें।",
+  "server.connect.scan.invalid": "यह कोई JoCode युग्मन कोड नहीं है. jocode pair द्वारा दिखाए गए कोड को स्कैन करें।",
   "server.connect.camera": "कैमरा युग्मित करना",
   "server.connect.camera.starting": "कैमरा खुल रहा है...",
   "server.connect.mixedContent":

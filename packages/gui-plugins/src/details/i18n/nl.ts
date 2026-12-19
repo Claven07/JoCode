@@ -37,13 +37,13 @@ export default {
   timedOut: "De server deed er te lang over om te reageren",
   "setup.mcp": "Server toevoegen met JoCode",
   "setup.mcp.prompt":
-    "Help me een MCP-server toe te voegen aan mijn globale OpenCode-configuratie. Vraag me welke service ik wil verbinden, stel die in en controleer of de verbinding werkt.",
+    "Help me een MCP-server toe te voegen aan mijn globale JoCode-configuratie. Vraag me welke service ik wil verbinden, stel die in en controleer of de verbinding werkt.",
   "setup.plugins": "Plug-in toevoegen met JoCode",
   "setup.plugins.prompt":
-    "Help me een plug-in toe te voegen aan mijn globale OpenCode-configuratie. Vraag me wat die moet doen, stel een plug-in voor en voeg die toe.",
+    "Help me een plug-in toe te voegen aan mijn globale JoCode-configuratie. Vraag me wat die moet doen, stel een plug-in voor en voeg die toe.",
   "setup.skills": "Nieuwe vaardigheid met JoCode",
   "setup.skills.prompt":
-    "Help me een nieuwe OpenCode-vaardigheid te schrijven in mijn globale configuratie. Vraag me wat die je moet leren en schrijf daarna de SKILL.md.",
+    "Help me een nieuwe JoCode-vaardigheid te schrijven in mijn globale configuratie. Vraag me wat die je moet leren en schrijf daarna de SKILL.md.",
   changesFailed: "Kan wijzigingen niet laden",
   changesOffline: "Kan deze server niet bereiken",
   "mcp.signIn": "Aanmelden",

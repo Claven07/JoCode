@@ -37,13 +37,13 @@ export default {
   timedOut: "Poslužitelj predugo nije odgovarao",
   "setup.mcp": "Dodaj poslužitelj uz JoCode",
   "setup.mcp.prompt":
-    "Pomozi mi dodati MCP poslužitelj u moju globalnu OpenCode konfiguraciju. Pitaj me koju uslugu želim povezati, zatim je postavi i provjeri povezuje li se.",
+    "Pomozi mi dodati MCP poslužitelj u moju globalnu JoCode konfiguraciju. Pitaj me koju uslugu želim povezati, zatim je postavi i provjeri povezuje li se.",
   "setup.plugins": "Dodaj dodatak uz JoCode",
   "setup.plugins.prompt":
-    "Pomozi mi dodati dodatak u moju globalnu OpenCode konfiguraciju. Pitaj me što želim da radi, predloži dodatak, a zatim ga dodaj.",
+    "Pomozi mi dodati dodatak u moju globalnu JoCode konfiguraciju. Pitaj me što želim da radi, predloži dodatak, a zatim ga dodaj.",
   "setup.skills": "Nova vještina uz JoCode",
   "setup.skills.prompt":
-    "Pomozi mi napisati novu OpenCode vještinu u mojoj globalnoj konfiguraciji. Pitaj me što bi te trebala naučiti, a zatim napiši njezin SKILL.md.",
+    "Pomozi mi napisati novu JoCode vještinu u mojoj globalnoj konfiguraciji. Pitaj me što bi te trebala naučiti, a zatim napiši njezin SKILL.md.",
   changesFailed: "Učitavanje promjena nije uspjelo",
   changesOffline: "Poslužitelj nije dostupan",
   "mcp.signIn": "Prijava",

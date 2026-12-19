@@ -37,13 +37,13 @@ export default {
   timedOut: "Serveris pārāk ilgi neatbildēja",
   "setup.mcp": "Pievienot serveri ar JoCode",
   "setup.mcp.prompt":
-    "Palīdzi man pievienot MCP serveri manai globālajai OpenCode konfigurācijai. Pajautā, kuru pakalpojumu vēlos savienot, tad iestati to un pārbaudi, vai tas savienojas.",
+    "Palīdzi man pievienot MCP serveri manai globālajai JoCode konfigurācijai. Pajautā, kuru pakalpojumu vēlos savienot, tad iestati to un pārbaudi, vai tas savienojas.",
   "setup.plugins": "Pievienot spraudni ar JoCode",
   "setup.plugins.prompt":
-    "Palīdzi man pievienot spraudni manai globālajai OpenCode konfigurācijai. Pajautā, ko tam vajadzētu darīt, iesaki spraudni un tad pievieno to.",
+    "Palīdzi man pievienot spraudni manai globālajai JoCode konfigurācijai. Pajautā, ko tam vajadzētu darīt, iesaki spraudni un tad pievieno to.",
   "setup.skills": "Jauna prasme ar JoCode",
   "setup.skills.prompt":
-    "Palīdzi man uzrakstīt jaunu OpenCode prasmi manā globālajā konfigurācijā. Pajautā, ko tai vajadzētu tev iemācīt, tad uzraksti tās SKILL.md.",
+    "Palīdzi man uzrakstīt jaunu JoCode prasmi manā globālajā konfigurācijā. Pajautā, ko tai vajadzētu tev iemācīt, tad uzraksti tās SKILL.md.",
   changesFailed: "Neizdevās ielādēt izmaiņas",
   changesOffline: "Nevar sasniegt šo serveri",
   "mcp.signIn": "Pierakstīties",

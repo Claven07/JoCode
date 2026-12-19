@@ -37,13 +37,13 @@ export default {
   timedOut: "Serveri vonoi shumë të përgjigjej",
   "setup.mcp": "Shto një server me JoCode",
   "setup.mcp.prompt":
-    "Më ndihmo të shtoj një server MCP në konfigurimin tim global të OpenCode. Më pyet cilin shërbim dua të lidh, pastaj konfiguroje dhe kontrollo që lidhet.",
+    "Më ndihmo të shtoj një server MCP në konfigurimin tim global të JoCode. Më pyet cilin shërbim dua të lidh, pastaj konfiguroje dhe kontrollo që lidhet.",
   "setup.plugins": "Shto një shtojcë me JoCode",
   "setup.plugins.prompt":
-    "Më ndihmo të shtoj një shtojcë në konfigurimin tim global të OpenCode. Më pyet çfarë dua të bëjë, sugjero një shtojcë, pastaj shtoje.",
+    "Më ndihmo të shtoj një shtojcë në konfigurimin tim global të JoCode. Më pyet çfarë dua të bëjë, sugjero një shtojcë, pastaj shtoje.",
   "setup.skills": "Aftësi e re me JoCode",
   "setup.skills.prompt":
-    "Më ndihmo të shkruaj një aftësi të re OpenCode në konfigurimin tim global. Më pyet çfarë duhet të të mësojë, pastaj shkruaj SKILL.md-në e saj.",
+    "Më ndihmo të shkruaj një aftësi të re JoCode në konfigurimin tim global. Më pyet çfarë duhet të të mësojë, pastaj shkruaj SKILL.md-në e saj.",
   changesFailed: "Ndryshimet nuk mund të ngarkoheshin",
   changesOffline: "Ky server nuk arrihet",
   "mcp.signIn": "Hyr",
