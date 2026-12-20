@@ -116,8 +116,7 @@ mod tests {
 
     impl Root {
         fn new() -> Self {
-            let root =
-                std::env::temp_dir().join(format!("jocode-pty-sweep-test-{}", random_id()));
+            let root = std::env::temp_dir().join(format!("jocode-pty-sweep-test-{}", random_id()));
             fs::create_dir_all(&root).unwrap();
             Self(root)
         }

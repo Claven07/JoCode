@@ -356,10 +356,7 @@ mod tests {
         fs::create_dir_all(&abandoned).unwrap();
         fs::write(abandoned.join(LOCK_FILE), b"").unwrap();
         // macOS temp directories are too long for sun_path.
-        let socket = PathBuf::from(format!(
-            "/tmp/jocode-pty-test-{}.sock",
-            &random_id()[..16]
-        ));
+        let socket = PathBuf::from(format!("/tmp/jocode-pty-test-{}.sock", &random_id()[..16]));
         drop(UnixListener::bind(&socket).unwrap());
         let registration = Registration {
             instance_id: random_id(),

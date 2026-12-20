@@ -10,9 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use jocode_pty::daemon::Registration;
-use jocode_pty::protocol::{
-    AttachmentRole, Envelope, Request, Response, read_frame, write_frame,
-};
+use jocode_pty::protocol::{AttachmentRole, Envelope, Request, Response, read_frame, write_frame};
 use jocode_pty::service::{ProcessInfo, ProcessMode};
 
 struct Daemon {

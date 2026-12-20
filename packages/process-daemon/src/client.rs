@@ -876,10 +876,8 @@ mod tests {
 
     #[test]
     fn discover_rejects_another_protocol_version() {
-        let directory = env::temp_dir().join(format!(
-            "jocode-pty-client-{:032x}",
-            rand::random::<u128>()
-        ));
+        let directory =
+            env::temp_dir().join(format!("jocode-pty-client-{:032x}", rand::random::<u128>()));
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             directory.join(crate::daemon::REGISTRATION_FILE),

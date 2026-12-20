@@ -199,10 +199,7 @@ fn registration(child: &mut Child, directory: &Path) -> Registration {
             assert_eq!(registration.protocol, 9);
             assert_eq!(
                 registration.socket,
-                PathBuf::from(format!(
-                    r"\\.\pipe\jocode-pty-{}",
-                    registration.instance_id
-                ))
+                PathBuf::from(format!(r"\\.\pipe\jocode-pty-{}", registration.instance_id))
             );
             return registration;
         }
