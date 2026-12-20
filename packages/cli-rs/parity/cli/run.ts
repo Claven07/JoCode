@@ -1,10 +1,10 @@
-// P-CLI: runs one command with the TS CLI and with `opencode-native`, each against its own fake
+// P-CLI: runs one command with the TS CLI and with `jocode-native`, each against its own fake
 // server, and compares exit code, stdout, stderr, and the requests after normalization.
 //
 //   bun run parity/cli/run.ts [--sides ts,rs] [scenario.cli.ts ...]
 //
 // Without files it runs every `parity/scenarios/**/*.cli.ts`. `--sides ts,ts` checks that a case is
-// deterministic. Each side's record goes to `$TMPDIR/opencode-parity/cli/<name>.<n>-<side>.json`. Cases run
+// deterministic. Each side's record goes to `$TMPDIR/jocode-parity/cli/<name>.<n>-<side>.json`. Cases run
 // one per core at a time; PARITY_CLI_JOBS changes that number.
 
 import { parseArgs } from "node:util"
@@ -171,7 +171,7 @@ if (import.meta.main) {
     await Promise.all(
       records.map((record, index) =>
         Bun.write(
-          path.join(tmpdir(), "opencode-parity/cli", `${name}.${index}-${sides[index]}.json`),
+          path.join(tmpdir(), "jocode-parity/cli", `${name}.${index}-${sides[index]}.json`),
           JSON.stringify(record, null, 2) + "\n",
         ),
       ),

@@ -1,12 +1,12 @@
 ---
 title: Créer des plugins TUI
-description: Construisez la partie TUI d’un plugin OpenCode pour l’interface terminal avec @opencode/plugin/tui.
+description: Construisez la partie TUI d’un plugin OpenCode pour l’interface terminal avec @jocode/plugin/tui.
 ---
 
 Les plugins TUI étendent l’interface terminal avec des commandes, des routes, des slots, des moteurs de rendu Markdown, des notifications et un état local. Un plugin TUI est la partie `./tui` d’un [paquet de plugin](/build/plugins), généralement à côté d’une [partie serveur](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -16,7 +16,7 @@ export default Plugin.define({
 })
 ```
 
-Importez `@opencode/plugin/tui` directement. OpenCode résout cet import à l’exécution : les plugins TUI locaux n’ont donc pas besoin d’un chemin absolu vers un checkout d’OpenCode.
+Importez `@jocode/plugin/tui` directement. OpenCode résout cet import à l’exécution : les plugins TUI locaux n’ont donc pas besoin d’un chemin absolu vers un checkout d’OpenCode.
 
 ## Contexte
 
@@ -109,7 +109,7 @@ context.data.session.permission.invalidate(sessionID)
 Vous pouvez lister, actualiser, remplir ou annuler les formulaires d’une Location donnée.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -233,7 +233,7 @@ Pour lire le style de mise en page d’un élément rendu, appelez la méthode p
 OpenCode exécute les plugins avec son propre OpenTUI. Depuis OpenTUI 0.6 :
 
 - `SyntaxStyle.create()`, `SyntaxStyle.fromStyles()`, `SyntaxStyle.fromTheme()`, `TextBuffer.create()` et `EditBuffer.create()` prennent un propriétaire comme dernier argument. `OptimizedBuffer.create()` le prend dans l’option `owner`. Passez `context.renderer.nativeScene`. OpenTUI 0.5 ignore l’argument supplémentaire, le plugin fonctionne donc toujours sur les versions plus anciennes d’OpenCode.
-- `generateSyntax()` de `@opencode/theme/tui` prend le propriétaire comme deuxième argument : `generateSyntax(context.theme, context.renderer.nativeScene)`. Les anciennes versions de `@opencode/theme` construisent le style sans propriétaire : mettez aussi le paquet à jour.
+- `generateSyntax()` de `@jocode/theme/tui` prend le propriétaire comme deuxième argument : `generateSyntax(context.theme, context.renderer.nativeScene)`. Les anciennes versions de `@jocode/theme` construisent le style sans propriétaire : mettez aussi le paquet à jour.
 - `getLayoutNode()` est retiré. Remplacez `getLayoutNode().getMaxWidth()` et les autres getters de style par la méthode de l’élément rendu du même nom, sur OpenTUI 0.6.5 ou ultérieur. Remplacez `getComputedLayout()` et les autres getters de position et de taille calculées par `getLayout()`, et `markDirty()` par `invalidateIntrinsicSize()`. Le padding, la marge et la bordure calculés n’ont pas de remplacement, et `getPadding(edge)` ne lit que le padding défini pour ce bord. Pour restaurer un style qu’un getter signale comme non défini (`Unit.Undefined`), affectez `undefined` à la propriété, sur OpenTUI 0.6.6 ou ultérieur.
 
 Les [notes de version OpenTUI 0.6.0](https://opentui.com/docs/releases/0.6.0) listent chaque changement.
@@ -243,7 +243,7 @@ Les [notes de version OpenTUI 0.6.0](https://opentui.com/docs/releases/0.6.0) li
 Utilisez `usePlugin` pour accéder au contexte actuel dans le JSX rendu par une route, une boîte de dialogue ou un slot.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -568,8 +568,8 @@ context.ui.slot({
 Le slot reçoit les propriétés réactives `name`, `sessionID`, `width`, `presentation` et `focused`, ainsi que les actions `focus`, `close` et `toggleFullscreen`. L’hôte garde les terminaux étroits en plein écran ; `toggleFullscreen` n’a aucun effet tant qu’il n’y a pas assez de place pour un panneau latéral.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -615,7 +615,7 @@ Exposez le plugin TUI via `./tui` ; déclarez les dépendances homologues d’O
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -628,7 +628,7 @@ Exposez le plugin TUI via `./tui` ; déclarez les dépendances homologues d’O
 Exportez `./tui` à côté d’une [partie serveur](/build/plugins/server) ou d’une [partie GUI](/build/plugins/gui) pour un chargement automatique.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

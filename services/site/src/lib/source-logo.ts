@@ -1,10 +1,7 @@
-import { installs, sdkInstalls } from "./install-commands"
+import { installs } from "./install-commands"
 import { forHumansRows } from "./source-logo-nav"
 
-// The comment at the top of every page's source: the wordmark with a drop shadow (▓ open, █ code,
-// ░ shadow), then pointers for people and agents, each section's rows on a ├── / └── tree under its
-// title. Concept 1 "Manifest", option 13, list style 2, from
-// /Users/davidhill/.local/share/opencode/worktree/012780/source-concepts. It must not contain "--".
+// The comment at the top of every page's source: JoCode's name, then pointers for people and agents.
 // The build line under the tagline, from src/lib/build-stamp.json (script/build-stamp.ts, run by the
 // build and dev scripts). A glob, so a checkout that never ran the script still renders. FOR HUMANS
 // starts with the main nav, from the nav data (source-logo-nav.ts), so it follows the header.
@@ -12,10 +9,7 @@ const forHumans = forHumansRows()
 
 // INSTALL lists the site's install commands and the SDK's. Bun's needs --trust, which an HTML
 // comment can't hold, so it is left out here.
-const installRows = [
-  ...installs.filter((item) => !item.command.includes("--")),
-  { name: "SDK", command: sdkInstalls[0].command },
-]
+const installRows = installs.filter((item) => !item.command.includes("--"))
   .map((item, index, rows) => `  ${index === rows.length - 1 ? "└──" : "├──"} ${item.name.padEnd(15)}${item.command}`)
   .join("\n")
 
@@ -31,16 +25,9 @@ const buildStamp = stamp
 export const sourceLogo = `<!--
 
                                                                     ██
-  ▓▓▓▓▓▓▓▓  ▓▓▓▓▓▓▓▓  ▓▓▓▓▓▓▓▓  ▓▓▓▓▓▓    ████████  ████████  ████████░░████████
-  ▓▓░░░░▓▓░░▓▓░░░░▓▓░░▓▓░░░░▓▓░░▓▓░░░░▓▓  ██░░░░░░░░██░░░░██░░██░░░░██░░██░░░░██░░
-  ▓▓░░  ▓▓░░▓▓░░  ▓▓░░▓▓▓▓▓▓▓▓░░▓▓░░  ▓▓░░██░░      ██░░  ██░░██░░  ██░░████████░░
-  ▓▓░░  ▓▓░░▓▓░░  ▓▓░░▓▓░░░░░░░░▓▓░░  ▓▓░░██░░      ██░░  ██░░██░░  ██░░██░░░░░░░░
-  ▓▓▓▓▓▓▓▓░░▓▓▓▓▓▓▓▓░░▓▓▓▓▓▓▓▓  ▓▓░░  ▓▓░░████████  ████████░░████████░░████████
-    ░░░░░░░░▓▓░░░░░░░░  ░░░░░░░░  ░░    ░░  ░░░░░░░░  ░░░░░░░░  ░░░░░░░░  ░░░░░░░░
-              ░░
+  JoCode
 
-  The open source coding agent
-  A product of Anomaly
+  An independent open-source coding agent
   ${buildStamp}
 
   FOR HUMANS
@@ -59,14 +46,11 @@ ${installRows}
 
   DEVTOOLS
   ├── Open           Cmd+Opt+J or Ctrl+Shift+J in Chrome
-  ├── Run            opencode.help() in the DevTools console
-  └── Try            opencode.try() for OpenCode Lite, nothing to install
+  └── Inspect        the JoCode source repository
 
   BUGS
-  ├── Report         github.com/anomalyco/opencode/issues/new
+  ├── Report         github.com/Claven07/JoCode/issues/new
   ├── Include        what you saw, the steps, your OS and terminal
-  ├── Version        opencode -v
-  ├── Logs           opencode debug paths log
   └── Security       /.well-known/security.txt for vulnerabilities
 
 -->`

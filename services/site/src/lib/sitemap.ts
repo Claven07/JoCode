@@ -12,10 +12,6 @@ import { legalDocuments } from "~/lib/legal-documents"
 export const sitemapFiles = [
   "/sitemap-pages.xml", // this app's pages, built below
   "/docs/sitemap.xml", // the V2 docs (src/docs)
-  "/data/sitemap.xml", // the Data pages, from the stats app
-  "/console/sitemap.xml", // the Console pages, from the Console app, in English
-  // The same pages from the Console app in the site's other languages.
-  ...LOCALES.filter((locale) => locale !== "en").map((locale) => `/${locale}/console/sitemap.xml`),
 ]
 
 /** The sitemaps as a sitemaps.org `sitemapindex`. */
@@ -37,6 +33,17 @@ export const sitemapExclusions: Record<string, string> = {
   "/*404": "the not-found page",
   "/devices": "a device preview tool, noindex",
   "/video-editor": "a development-only tool",
+  "/desktop": "JoCode has not published a desktop installer",
+  "/mobile": "JoCode has not published a mobile app",
+  "/terminal": "JoCode release artifacts are not published",
+  "/sdk": "the SDK product page is inherited and retired",
+  "/mini": "the Mini product page is inherited and retired",
+  "/product/browse": "the inherited Browse product page is retired",
+  "/brand": "JoCode has not published brand materials",
+  "/press": "JoCode has not published press materials",
+  "/font": "the inherited OpenCode font page is retired",
+  "/changelog/*": "JoCode release notes are not published",
+  "/legal/*": "JoCode legal notices have not been published",
 }
 
 /** Routes with parameters, listed once per value from the data the page itself reads. */

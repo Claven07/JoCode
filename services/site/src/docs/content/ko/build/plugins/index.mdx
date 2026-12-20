@@ -6,7 +6,7 @@ description: "서버 파트, TUI 파트, GUI 파트 또는 이들의 조합을 �
 플러그인은 OpenCode의 동작을 바꾸고 새 기능을 추가합니다. 플러그인은 서버 파트, TUI 파트, GUI 파트 또는 이들의 조합을 담은 하나의 패키지입니다.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -20,7 +20,7 @@ export default Plugin.define({
 
 ## 파트
 
-패키지는 각 파트를 별도로 내보냅니다. 모든 파트의 SDK는 하나의 `@opencode/plugin` 의존성을 공유합니다.
+패키지는 각 파트를 별도로 내보냅니다. 모든 파트의 SDK는 하나의 `@jocode/plugin` 의존성을 공유합니다.
 
 ```json title="package.json"
 {
@@ -35,17 +35,17 @@ export default Plugin.define({
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **서버**(`.` 또는 `./server`)는 `@opencode/plugin`으로 OpenCode 서버에서 실행됩니다. 도구, 훅,
+- **서버**(`.` 또는 `./server`)는 `@jocode/plugin`으로 OpenCode 서버에서 실행됩니다. 도구, 훅,
   통합 기능, 명령어, 에이전트를 추가합니다. [서버](/build/plugins/server)를 참고하세요. Effect API는
   [Effect 플러그인](/build/plugins/effect)을 참고하세요.
-- **TUI**(`./tui`)는 `@opencode/plugin/tui`로 터미널 UI에서 실행됩니다. [TUI](/build/plugins/cli)를 참고하세요.
+- **TUI**(`./tui`)는 `@jocode/plugin/tui`로 터미널 UI에서 실행됩니다. [TUI](/build/plugins/cli)를 참고하세요.
 - **GUI**(`./gui-experimental`)는 모든 OpenCode Desktop 창에서 `setup`을, 데스크톱 앱의 메인 프로세스에서
-  `main`을 `@opencode/plugin/gui`로 실행합니다. [GUI](/build/plugins/gui)를 참고하세요.
+  `main`을 `@jocode/plugin/gui`로 실행합니다. [GUI](/build/plugins/gui)를 참고하세요.
 - **RPC**(`./rpc`)는 서버 파트가 구현하고 다른 파트와 클라이언트가 호출하는 타입 지정 계약입니다.
   [RPC](/build/plugins/rpc)를 참고하세요.
 

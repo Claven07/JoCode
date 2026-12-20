@@ -1,10 +1,10 @@
 //! Show the most recent completed todo list before the revert boundary.
 
-use opencode_api::generated::{SessionMessageAssistantContentItem, SessionMessageAssistantToolState};
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Changed, Command, Layout, Placement, Span};
-use opencode_plugin::slot;
-use opencode_ui::tool_info::{Todo, TodoStatus, parse_todos, todo_marker};
+use jocode_api::generated::{SessionMessageAssistantContentItem, SessionMessageAssistantToolState};
+use jocode_plugin::abi::v2::{Node, Place, Surface};
+use jocode_plugin::abi::{self, Changed, Command, Layout, Placement, Span};
+use jocode_plugin::slot;
+use jocode_ui::tool_info::{Todo, TodoStatus, parse_todos, todo_marker};
 
 use super::sidebar_mcp::{section, unfolded};
 use super::{hidden, kept};

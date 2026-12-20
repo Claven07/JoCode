@@ -7,7 +7,7 @@ description: "สร้างปลั๊กอิน OpenCode: แพ็กเ�
 ส่วน GUI หรือผสมกัน
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 
 ## ส่วนต่างๆ
 
-แพ็กเกจส่งออกแต่ละส่วนแยกกัน แต่ SDK ของทุกส่วนมาจากแพ็กเกจ `@opencode/plugin` เดียวกัน
+แพ็กเกจส่งออกแต่ละส่วนแยกกัน แต่ SDK ของทุกส่วนมาจากแพ็กเกจ `@jocode/plugin` เดียวกัน
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ export default Plugin.define({
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **เซิร์ฟเวอร์** (`.` หรือ `./server`) ทำงานในเซิร์ฟเวอร์ OpenCode ด้วย `@opencode/plugin` เพิ่มเครื่องมือ ฮุก
+- **เซิร์ฟเวอร์** (`.` หรือ `./server`) ทำงานในเซิร์ฟเวอร์ OpenCode ด้วย `@jocode/plugin` เพิ่มเครื่องมือ ฮุก
   การเชื่อมต่อ คำสั่ง และเอเจนต์ ดู[เซิร์ฟเวอร์](/build/plugins/server) หรือ[ปลั๊กอิน Effect](/build/plugins/effect)
   สำหรับ API ของ Effect
-- **TUI** (`./tui`) ทำงานใน UI เทอร์มินัลด้วย `@opencode/plugin/tui` ดู [TUI](/build/plugins/cli)
+- **TUI** (`./tui`) ทำงานใน UI เทอร์มินัลด้วย `@jocode/plugin/tui` ดู [TUI](/build/plugins/cli)
 - **GUI** (`./gui-experimental`) รัน `setup` ในทุกหน้าต่างของ OpenCode Desktop และรัน `main` ในโปรเซสหลักของ
-  แอปเดสก์ท็อปด้วย `@opencode/plugin/gui` ดู [GUI](/build/plugins/gui)
+  แอปเดสก์ท็อปด้วย `@jocode/plugin/gui` ดู [GUI](/build/plugins/gui)
 - **RPC** (`./rpc`) เป็นสัญญาที่มีชนิดซึ่งส่วนเซิร์ฟเวอร์ใช้งาน และส่วนอื่นกับไคลเอนต์เรียก ดู
   [RPC](/build/plugins/rpc)
 

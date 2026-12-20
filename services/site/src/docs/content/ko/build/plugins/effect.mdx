@@ -3,21 +3,21 @@ title: "Effect 플러그인"
 description: "Effect 네이티브 플러그인 API로 서버 플러그인을 작성하세요."
 ---
 
-`@opencode/plugin/effect`는 OpenCode 플러그인 API의 Effect 네이티브 버전입니다. 컨텍스트 작업은 Effect나 Stream을
+`@jocode/plugin/effect`는 OpenCode 플러그인 API의 Effect 네이티브 버전입니다. 컨텍스트 작업은 Effect나 Stream을
 반환하고, 콜백은 Effect를 반환하며, 플러그인 수명은 `Scope`로 표현됩니다.
 
-OpenCode는 `effect`(export된 `effect/*` 하위 경로 포함)와 `@opencode/plugin`을 런타임에 제공하며,
+OpenCode는 `effect`(export된 `effect/*` 하위 경로 포함)와 `@jocode/plugin`을 런타임에 제공하며,
 플러그인과 그 `node_modules` 의존성을 로드할 때 적용됩니다. 플러그인에 번들하지 말고 로컬 타입 검사와 테스트를 위해 피어/개발
 의존성으로 설치하세요.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 `.opencode/plugins/`에서 Effect 플러그인을 export하면 자동으로 로드됩니다.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -51,7 +51,7 @@ export default Plugin.define({
 활성화, 패키지 확인, 구성 우선순위는 [플러그인 구성](/plugins)을 참고하세요.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -69,7 +69,7 @@ export default Plugin.define({
 파이버, 종료자가 함께 해제됩니다.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -167,7 +167,7 @@ interface Plugin<R = Scope.Scope> {
 옵션은 `ctx.options`에서 읽으세요. 타입을 알 수 없는 값은 사용 전에 타입을 좁히세요.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -185,7 +185,7 @@ export default Plugin.define({
 변환은 편집기를 통해 상태를 동기적으로 수정합니다. OpenCode는 도메인마다 등록 순서대로 변환을 적용합니다. 소스가 제공자와 불변 모델 정의를 먼저 추가한 뒤, 모델 변환이 활성 제공자의 모델 후보를 편집합니다. 등록을 yield하면 플러그인 Scope에 연결된 상태로 유지됩니다.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -200,7 +200,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1212,12 +1212,12 @@ effect: (ctx) =>
 스키마: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1491,7 +1491,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 ## 게시
 
-패키지 플러그인은 로컬 Effect 플러그인과 같은 기본 export를 사용합니다. Effect 구현을 메인 진입점에서 export하고 `effect`를 `peerDependency`로 선언하세요. `devDependencies`에서는 `@opencode/plugin`이 사용하는 버전을 고정해 개발 설치가 복사본 하나만 갖게 하세요.
+패키지 플러그인은 로컬 Effect 플러그인과 같은 기본 export를 사용합니다. Effect 구현을 메인 진입점에서 export하고 `effect`를 `peerDependency`로 선언하세요. `devDependencies`에서는 `@jocode/plugin`이 사용하는 버전을 고정해 개발 설치가 복사본 하나만 갖게 하세요.
 
 ```json title="package.json"
 {
@@ -1502,7 +1502,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1513,7 +1513,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode는 `effect`, export된 `effect/*` 하위 경로, `@opencode/plugin`(플러그인 `node_modules`의 의존성 import 포함)의 import를 호스트 런타임 인스턴스로 리디렉션해 파이버, 로거, `Schema` 파서가 런타임 복사본 하나를 공유하게 합니다.
+OpenCode는 `effect`, export된 `effect/*` 하위 경로, `@jocode/plugin`(플러그인 `node_modules`의 의존성 import 포함)의 import를 호스트 런타임 인스턴스로 리디렉션해 파이버, 로거, `Schema` 파서가 런타임 복사본 하나를 공유하게 합니다.
 
 - `effect`를 게시된 플러그인 아티팩트에 번들하지 마세요. 번들러로 빌드하면 `effect`와 `effect/*`를 외부로 표시하세요.
 - 플러그인과 그 `node_modules` 의존성은 항상 호스트 OpenCode 릴리스의 `effect` 인스턴스로 실행됩니다. 대상 OpenCode 릴리스와 호환되는 `effect` API와 모듈 경로를 사용하세요. 다른 `effect` 메이저(예: Effect 3)로 빌드된 의존성도 호스트의 `effect`를 받으며 지원되지 않습니다.
@@ -1523,7 +1523,7 @@ OpenCode는 `effect`, export된 `effect/*` 하위 경로, `@opencode/plugin`(플
 패키지 진입점은 `Plugin.define`을 export하며 `effect` 함수가 있습니다.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

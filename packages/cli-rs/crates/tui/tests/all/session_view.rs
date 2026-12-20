@@ -7,11 +7,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use opencode_api::generated::V2Event;
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_plugin::abi;
-use opencode_tui::{Deps, Tui};
+use jocode_api::generated::V2Event;
+use jocode_api::memory::{Memory, Route as MemoryRoute};
+use jocode_api::transport::{BoxFuture, Request, Response, Transport};
+use jocode_plugin::abi;
+use jocode_tui::{Deps, Tui};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -379,7 +379,7 @@ fn a_catalog_read_inside_the_messages_visitor_loads_after_the_render() {
 
 #[test]
 fn the_sidebar_limit_follows_the_selected_model() {
-    use opencode_local::model_pref::Model;
+    use jocode_local::model_pref::Model;
     let model = |id: &str, name: &str| {
         json!({
             "id": id, "modelID": id, "providerID": "opencode", "name": name, "status": "active",
@@ -588,7 +588,7 @@ fn a_session_view_lets_go_of_its_settings_listeners() {
     h.wait_for("Answer 30 three.");
     let mounted = h.tui.settings.listener_count();
     for _ in 0..5 {
-        h.tui.navigate(opencode_tui::Route::Home);
+        h.tui.navigate(jocode_tui::Route::Home);
         h.tui.navigate(support::session_route("ses_a"));
         h.settle();
     }

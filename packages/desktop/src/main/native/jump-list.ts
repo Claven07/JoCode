@@ -4,8 +4,18 @@ import { nativeT } from "./translations"
 // The taskbar button's right-click tasks. Each runs the app again with its flag, which the running app gets on
 // `second-instance`, so a task does what the File menu item of the same name does.
 const TASKS = [
-  { id: "new-session", flag: "--opencode-task=new-session", labelKey: "desktop.menu.newSession" },
-  { id: "new-window", flag: "--opencode-task=new-window", labelKey: "desktop.menu.newWindow" },
+  {
+    id: "new-session",
+    flag: "--jocode-task=new-session",
+    legacyFlag: "--opencode-task=new-session",
+    labelKey: "desktop.menu.newSession",
+  },
+  {
+    id: "new-window",
+    flag: "--jocode-task=new-window",
+    legacyFlag: "--opencode-task=new-window",
+    labelKey: "desktop.menu.newWindow",
+  },
 ] as const
 
 export function jumpList(program: string): JumpListCategory[] {
@@ -27,5 +37,5 @@ export function jumpList(program: string): JumpListCategory[] {
 
 /** The task a second instance was started for, if any. */
 export function jumpTask(argv: readonly string[]) {
-  return TASKS.find((task) => argv.includes(task.flag))?.id
+  return TASKS.find((task) => argv.includes(task.flag) || argv.includes(task.legacyFlag))?.id
 }

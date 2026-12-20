@@ -2,7 +2,6 @@ import "./open-source-proof.css"
 import { createEffect, createUniqueId, For, on, onMount, Show } from "solid-js"
 import { config } from "~/config"
 import { useI18n } from "~/context/i18n"
-import { rich } from "~/i18n/rich"
 import type { Contributor, RepoStats } from "~/lib/github"
 import { ExternalArrow, NewTab } from "./icons"
 import { revealMotion, washItem, washStep } from "./reveal"
@@ -15,14 +14,13 @@ const links = {
   contributing: `${repo}/blob/HEAD/CONTRIBUTING.md`,
   contributors: `${repo}/graphs/contributors`,
   fork: `${repo}/fork`,
-  anomaly: "https://anoma.ly",
 }
 
 /**
  * Open source proof (Settings › Open source proof): a wall of contributor avatars, the licence and
  * the GitHub actions. "stats" sits under the open source stats, which already show the stars and
  * contributors; "section" is the body of a section of its own, led by the licence line and the
- * star count. Numbers GitHub didn't return fall back to the site config.
+ * star count. Numbers render only when the current repository snapshot includes them.
  */
 export function OpenSourceProof(props: {
   stats?: RepoStats
@@ -33,29 +31,21 @@ export function OpenSourceProof(props: {
 }) {
   const i18n = useI18n()
   const format = (value: number) => new Intl.NumberFormat("en-US").format(value)
-  const stars = () => (props.stats?.stars ? format(props.stats.stars) : config.github.starsFormatted.full)
-  const contributors = () => (props.stats?.contributors ? format(props.stats.contributors) : config.stats.contributors)
+  const stars = () => (props.stats?.stars ? format(props.stats.stars) : undefined)
   const compactStars = () =>
-    props.stats?.stars
-      ? new Intl.NumberFormat("en-US", { notation: "compact" }).format(props.stats.stars)
-      : config.github.starsFormatted.compact
+    props.stats?.stars ? new Intl.NumberFormat("en-US", { notation: "compact" }).format(props.stats.stars) : undefined
 
   const licence = (
     <p data-slot={props.layout === "section" ? "lead" : "licence"}>
-      <For each={rich(i18n.t("home.openSource.licence", { count: contributors() }), links)}>
-        {(part) =>
-          typeof part === "string" ? (
-            part
-          ) : "code" in part ? (
-            part.code
-          ) : (
-            <a href={part.href} target="_blank" rel="noopener">
-              {part.text}
-              <NewTab />
-            </a>
-          )
-        }
-      </For>
+      <a href={links.license} target="_blank" rel="noopener">
+        MIT license
+        <NewTab />
+      </a>
+      {" · "}
+      <a href={repo} target="_blank" rel="noopener">
+        JoCode source repository
+        <NewTab />
+      </a>
     </p>
   )
 
@@ -63,17 +53,14 @@ export function OpenSourceProof(props: {
     <div data-component="oss-proof" data-layout={props.layout}>
       <Show when={props.layout === "section"}>
         {licence}
-        <p data-slot="stars">
-          <span data-slot="value">{stars()}</span>
-          <span data-slot="label">{i18n.t("home.growth.githubStars")}</span>
-        </p>
-      </Show>
-      {/* While the numbers stream in, an empty wall keeps its place. */}
-      <Show when={props.pending || props.stats?.people?.length}>
-        <AvatarWall
-          people={props.stats?.people ?? []}
-          after={props.layout === "stats" ? () => props.start : undefined}
-        />
+        <Show when={stars()}>
+          {(value) => (
+            <p data-slot="stars">
+              <span data-slot="value">{value()}</span>
+              <span data-slot="label">{i18n.t("home.growth.githubStars")}</span>
+            </p>
+          )}
+        </Show>
       </Show>
       <Show when={props.layout === "stats"}>{licence}</Show>
       <div data-slot="actions">
@@ -82,10 +69,14 @@ export function OpenSourceProof(props: {
             <path d="M8 .75l2.2 4.6 5.05.65-3.7 3.5.95 5L8 12.05 3.5 14.5l.95-5-3.7-3.5 5.05-.65z" />
           </svg>
           {i18n.t("home.openSource.star")}
-          <span data-slot="count" aria-hidden="true">
-            {compactStars()}
-          </span>
-          <span data-slot="sr-only">{i18n.t("home.openSource.starCount", { count: stars() })}</span>
+          <Show when={compactStars()}>
+            {(count) => (
+              <>
+                <span data-slot="count" aria-hidden="true">{count()}</span>
+                <span data-slot="sr-only">{i18n.t("home.openSource.starCount", { count: stars() ?? "" })}</span>
+              </>
+            )}
+          </Show>
           <NewTab />
         </a>
         {/* Shown only in Settings › Open source variant "fork" (open-source-fork.css), like the fork

@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node"
-import { EffectFlock } from "@opencode/util/effect-flock"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { EffectFlock } from "@jocode/util/effect-flock"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { Global } from "@jocode/util/global"
 import { describe, expect, test } from "bun:test"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
@@ -147,9 +147,9 @@ describe("Windows update safety policy", () => {
     }
   })
 
-  test("blocks upstream @opencode/cli and Anomaly.OpenCode package identifiers", () => {
-    expect(isBlockedUpstreamPackage("@opencode/cli")).toBe(true)
-    expect(isBlockedUpstreamPackage("@opencode/cli-node")).toBe(true)
+  test("blocks upstream @jocode/cli and Anomaly.OpenCode package identifiers", () => {
+    expect(isBlockedUpstreamPackage("@jocode/cli")).toBe(true)
+    expect(isBlockedUpstreamPackage("@jocode/cli-node")).toBe(true)
     expect(isBlockedUpstreamPackage("@opencode-ai/cli")).toBe(true)
     expect(isBlockedUpstreamPackage("Anomaly.OpenCode")).toBe(true)
     expect(isBlockedUpstreamPackage("opencode")).toBe(true)

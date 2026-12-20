@@ -1,8 +1,9 @@
 export * as FlagResolve from "./resolve.js"
 
 import { Context, Record } from "effect"
-import { ConfigFlag } from "@opencode/schema/config/flag"
-import type { Document, Entry } from "@opencode/schema/config"
+import { ConfigFlag } from "@jocode/schema/config/flag"
+import { Global } from "@jocode/util/global"
+import type { Document, Entry } from "@jocode/schema/config"
 
 export interface State {
   readonly enabled: boolean
@@ -11,24 +12,24 @@ export interface State {
 }
 
 /**
- * `OPENCODE_FLAGS`, a comma-separated list such as `artifacts,-media_blob`; a leading `-` turns a flag off, and
+ * `JOCODE_FLAGS` (with `OPENCODE_FLAGS` as a legacy fallback), a comma-separated list such as `artifacts,-media_blob`; a leading `-` turns a flag off, and
  * `all` enables all flags except opt-in-only flags and any disabled in the same list, as in `all,-media_blob`.
  */
-export const Overrides = Context.Reference<string | undefined>("@opencode/Flag/Overrides", {
-  defaultValue: () => process.env.OPENCODE_FLAGS,
+export const Overrides = Context.Reference<string | undefined>("@jocode/Flag/Overrides", {
+  defaultValue: () => Global.env("FLAGS"),
 })
 
 // Any other channel, such as a release or a branch preview build, keeps flags off so none turns on by accident.
 const onByDefault = (channel: string) => channel === "local" || channel === "dev"
 
 /**
- * Resolves every flag: `OPENCODE_FLAGS` (`key` or `-key`, then `all`), then `experimental.<key>` from the highest-priority
+ * Resolves every flag: `JOCODE_FLAGS` (`key` or `-key`, then `all`; `OPENCODE_FLAGS` is a legacy fallback), then `experimental.<key>` from the highest-priority
  * document that sets `experimental` (the same document every other `experimental` setting reads), then `all_flags: true`
  * from the highest-priority document that sets `all_flags`, so a global switch survives a project's own `experimental`
  * block, then on for local and dev builds. `all_flags: false` falls through rather than turning flags off.
  * Opt-in-only flags skip both wildcards and default to off on every channel. Local-only flags are off outside local and
  * dev builds, whatever the environment or config say.
- * A remote kill switch belongs above `OPENCODE_FLAGS` here.
+ * A remote kill switch belongs above `JOCODE_FLAGS` here.
  */
 export function resolve(input: {
   readonly entries: readonly Entry[]
@@ -51,10 +52,14 @@ export function resolve(input: {
       (entry): entry is Document => entry.type === "document" && entry.info.experimental?.all_flags !== undefined,
     )?.info.experimental?.all_flags === true
   return Record.map(ConfigFlag.registry, (_, key): State => {
+    const legacyKey = key === "jocode_api" ? "opencode_api" : undefined
     if (ConfigFlag.localOnly.has(key) && !onByDefault(input.channel)) return { enabled: false, source: "default" }
     const optInOnly = ConfigFlag.optInOnly.has(key)
-    const override = env.get(key) ?? (all && !optInOnly ? true : undefined)
-    const configured = experimental?.[key] ?? (allFlags && !optInOnly ? true : undefined)
+    const override = env.get(key) ?? (legacyKey ? env.get(legacyKey) : undefined) ?? (all && !optInOnly ? true : undefined)
+    const configured =
+      experimental?.[key] ??
+      (legacyKey ? experimental?.opencode_api : undefined) ??
+      (allFlags && !optInOnly ? true : undefined)
     const [enabled, source]: [boolean, State["source"]] =
       override !== undefined
         ? [override, "env"]

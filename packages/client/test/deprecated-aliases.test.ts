@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { compile } from "@opencode/httpapi-codegen"
+import { compile } from "@jocode/httpapi-codegen"
 import {
   ClientApi,
   clientNamespace,
@@ -7,11 +7,10 @@ import {
   effectOmitEndpoints,
   groupNames,
   promiseOmitEndpoints,
-} from "@opencode/protocol/client"
+} from "@jocode/protocol/client"
 import { Effect } from "effect"
 import { HttpClient } from "effect/http"
-import { OpenCode as EffectOpenCode } from "../src/effect/index"
-import { OpenCode as PromiseOpenCode } from "../src/promise/index"
+import { JoCode } from "../src/promise/index"
 
 // The pre-experimental paths stay until the next minor.
 const aliases = (omitEndpoints: ReadonlySet<string>) =>
@@ -31,11 +30,12 @@ const expectSameFunctions = (client: unknown, list: ReturnType<typeof aliases>) 
 }
 
 test("every Promise client alias is the same function as its client.experimental path", () => {
-  expectSameFunctions(PromiseOpenCode.make({ baseUrl: "http://localhost:3000" }), aliases(promiseOmitEndpoints))
+  expectSameFunctions(JoCode.make({ baseUrl: "http://localhost:3000" }), aliases(promiseOmitEndpoints))
 })
 
 test("every Effect client alias is the same function as its client.experimental path", async () => {
-  const client = await EffectOpenCode.make({ baseUrl: "http://localhost:3000" }).pipe(
+  const effect = await import("../src/effect/index")
+  const client = await effect.JoCode.make({ baseUrl: "http://localhost:3000" }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.make(() => Effect.die("unused")),

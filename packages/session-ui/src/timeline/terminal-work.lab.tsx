@@ -1,4 +1,4 @@
-import type { SessionMessageAssistant, SessionMessageShell } from "@opencode/client/promise"
+import type { SessionMessageAssistant, SessionMessageShell } from "@jocode/client/promise"
 import { Match } from "effect"
 import { createEffect, createMemo, createSignal, Show } from "solid-js"
 import { createStore } from "solid-js/store"
@@ -22,7 +22,7 @@ import { labDocument, labTool } from "../lab/current-session-scenarios"
 import { SessionTimeline } from "./session-timeline"
 
 export default {
-  title: "OpenCode/Work/Terminal",
+  title: "JoCode/Work/Terminal",
   id: "current-session-terminal-work",
   component: SessionTimeline,
   parameters: {

@@ -1,10 +1,10 @@
 ---
 title: "GUI"
-description: "ابنِ جزء GUI من ملحق OpenCode لتطبيق OpenCode Desktop باستخدام @opencode/plugin/gui."
+description: "ابنِ جزء GUI من ملحق OpenCode لتطبيق OpenCode Desktop باستخدام @jocode/plugin/gui."
 ---
 
 يضيف ملحق GUI اللوحات والأوامر وصفحات الإعدادات والتكاملات الأصلية إلى OpenCode Desktop عبر SDK ملحقات GUI،
-`@opencode/plugin/gui`. وهو جزء `./gui-experimental` من [حزمة ملحق](/build/plugins)، وحده أو إلى جانب
+`@jocode/plugin/gui`. وهو جزء `./gui-experimental` من [حزمة ملحق](/build/plugins)، وحده أو إلى جانب
 [جزء خادم](/build/plugins/server) و[جزء TUI](/build/plugins/cli).
 
 <Callout type="note">
@@ -14,7 +14,7 @@ description: "ابنِ جزء GUI من ملحق OpenCode لتطبيق OpenCode D
 يصدّر ملف `./gui-experimental` افتراضيًا `Plugin.define`، مثل جزأي الخادم وTUI:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -54,7 +54,7 @@ export default Plugin.define({
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "devDependencies": {
     "solid-js": "^1.9.0",
@@ -82,7 +82,7 @@ export default Plugin.define({
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -105,17 +105,17 @@ export default Plugin.define({
 يتلقّى عناصر نائبة بدل القيم الفعلية.
 
 يأتي `Plugin.define` ودوال العقود المساعدة من SDK واحد في كلتا العمليتين. ففي العملية الرئيسية،
-يشير `@opencode/plugin/gui` إلى SDK الخاص بتلك العملية، الذي يصدّر `Plugin` و`Store` و`Ipc` و`Contract` و
+يشير `@jocode/plugin/gui` إلى SDK الخاص بتلك العملية، الذي يصدّر `Plugin` و`Store` و`Ipc` و`Contract` و
 `Registry` نفسها. وهكذا يكفي تعريف واحد للعمليتين. أمّا التصديرات الخاصة بالنوافذ، مثل `Command` و`bindPlugin` و
 `createKeyed`، فهي `undefined` في العملية الرئيسية، لذا استخدمها داخل `setup` فقط.
 
 ## بناء الحزمة
 
-يجب أن يكون `./gui-experimental` ملف CommonJS واحدًا مسبق البناء. ابنِه بإعداد Vite المسبق من `@opencode/plugin/gui/vite`:
+يجب أن يكون `./gui-experimental` ملف CommonJS واحدًا مسبق البناء. ابنِه بإعداد Vite المسبق من `@jocode/plugin/gui/vite`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@jocode/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -134,7 +134,7 @@ vite build
   فلن تستخدم النسخة المضمّنة المثيل نفسه الذي يستخدمه التطبيق.
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @jocode/plugin/gui, …
 ```
 
 استورد من المدخل المشترك بدلًا من ذلك، مثل `import { Schema } from "effect"`.
@@ -163,8 +163,8 @@ interface GuiOptions {
 
 ### التبعيات
 
-أضف أدوات البناء إلى devDependencies. فالتطبيق يوفر `@opencode/plugin/gui` وقت التشغيل، لذا تحتاج الحزمة إلى
-أنواعه فقط من تبعية `@opencode/plugin`.
+أضف أدوات البناء إلى devDependencies. فالتطبيق يوفر `@jocode/plugin/gui` وقت التشغيل، لذا تحتاج الحزمة إلى
+أنواعه فقط من تبعية `@jocode/plugin`.
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -187,10 +187,10 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **كلتا العمليتين:** `effect` و`@opencode/plugin/gui` و`@opencode/plugin/gui/main` و`@opencode/plugin/rpc` و
-  `@opencode/schema/rpc` و`@opencode/client` و`@opencode/client/effect`.
-- **النوافذ فقط:** `solid-js` و`solid-js/web` و`solid-js/store` و`@opencode/client/solid` و
-  `@opencode/plugin/gui/{file,review,browser}`. وتحصل العملية الرئيسية على عناصر نائبة خاملة.
+- **كلتا العمليتين:** `effect` و`@jocode/plugin/gui` و`@jocode/plugin/gui/main` و`@jocode/plugin/rpc` و
+  `@jocode/schema/rpc` و`@jocode/client` و`@jocode/client/effect`.
+- **النوافذ فقط:** `solid-js` و`solid-js/web` و`solid-js/store` و`@jocode/client/solid` و
+  `@jocode/plugin/gui/{file,review,browser}`. وتحصل العملية الرئيسية على عناصر نائبة خاملة.
 - **العملية الرئيسية فقط:** `electron` ووحدات Node المدمجة مثل `node:fs`. وتحصل النوافذ على عناصر نائبة خاملة.
 
 ## من أين تُحمَّل نقاط دخول GUI
@@ -241,7 +241,7 @@ vite build --watch
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -298,7 +298,7 @@ type Cleanup = () => void | Promise<void>
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @jocode/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -318,7 +318,7 @@ src/
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -326,7 +326,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -336,7 +336,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -344,7 +344,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -356,8 +356,8 @@ export default Plugin.define({ ...definition, setup, main })
   `ctx.icons` من الأيقونات المعلنة.
 - `Plugin.MainSetup` هو نوع إعداد main، و`Plugin.Cleanup` نوع دالة التنظيف التي قد يعيدها أي إعداد.
 - استورد السجلات والرموز والمساعدات مثل `Command` و`SettingsPage` و`Panel` و`Slot` و`Contract` و`Ipc` و
-  `Registry` و`Store` و`createKeyed` و`usePlugin` و`bindPlugin` من `@opencode/plugin/gui`.
-- واستورد السجلات الخاصة بـmain فقط مثل `MenubarItem` من `@opencode/plugin/gui/main`.
+  `Registry` و`Store` و`createKeyed` و`usePlugin` و`bindPlugin` من `@jocode/plugin/gui`.
+- واستورد السجلات الخاصة بـmain فقط مثل `MenubarItem` من `@jocode/plugin/gui/main`.
 
 ## السياق المشترك
 
@@ -387,7 +387,7 @@ setup(ctx) {
 جزء خادمك عبر [RPC](/build/plugins/rpc) الخاص به.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -456,7 +456,7 @@ Contract.define<AcmeBadge, "badge">("badge") // ctx.provide throws in plugin acm
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@jocode/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -470,7 +470,7 @@ export const AcmeBadge = Contract.define<AcmeBadge, "acme.badge">("acme.badge")
 أثناء الإعداد. عندئذٍ يقرأ `usePlugin()` داخله سياق المزوّد، لا سياق المستهلك.
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@jocode/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -500,7 +500,7 @@ export default Plugin.define({
 العقد بـ`ctx.use(token)`. وتتغير قيمة دالة الوصول مع بدء المزوّد وتوقفه وإعادة تشغيله، لذا اقرأها حيث تستخدمها.
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
+import { Plugin, Slot } from "@jocode/plugin/gui"
 import { AcmeBadge } from "opencode-acme-plugin/contract"
 
 export default Plugin.define({
@@ -529,7 +529,7 @@ export default Plugin.define({
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -555,7 +555,7 @@ await awake.setScreenActive(true)
 بـ`ctx.list`.
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@jocode/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -576,12 +576,12 @@ const exporters = () => ctx.list(Exporter)
 
 ## النافذة
 
-يعمل `setup` الخاص بالملحق في كل نافذة من نوافذ تطبيق سطح المكتب. مرّره إلى `Plugin.define` من `@opencode/plugin/gui` في
+يعمل `setup` الخاص بالملحق في كل نافذة من نوافذ تطبيق سطح المكتب. مرّره إلى `Plugin.define` من `@jocode/plugin/gui` في
 [ملف `./gui-experimental`](#define-the-gui-plugin) الخاص بالملحق. و`setup` دالة متزامنة قد تعيد
 دالة تنظيف؛ راجع [دورات الحياة والتنظيف](#lifetimes-and-cleanup).
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -602,7 +602,7 @@ export default Plugin.define({
 المكوّن والتعريف أحدهما الآخر.
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -634,7 +634,7 @@ ctx.add(TitlebarItem, () => ({ id: "sync", label: ctx.t("sync"), icon: "server",
 `icons`. استورد الملف بـ`?raw`، وهو ما يحزمه الإعداد المسبق `gui()` كنص.
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -645,7 +645,7 @@ export const definition = Plugin.define({
 ثم مرّر اسم الأيقونة من `ctx.icons` حيثما تُطلب `IconName`.
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -766,7 +766,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 المضيف الأمر باسم `<plugin id>.<command id>`.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 
 ctx.add(
   Command,
@@ -855,7 +855,7 @@ interface Command {
 الخط الزمني.
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@jocode/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1048,7 +1048,7 @@ interface ClosedPanelTab {
 صفوفًا إلى قسم General لدى المضيف (`page: "general", section: "general"`).
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@jocode/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1120,7 +1120,7 @@ interface SettingEntry {
 يعرض `Slot` واجهة UI في أحد مواضع الإدراج الأربعة في النافذة.
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@jocode/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1177,7 +1177,7 @@ interface SlotMap {
 أو قائمة صف كل خادم في Settings (`"server.row"`).
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@jocode/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1255,7 +1255,7 @@ interface ServerRowMenuItem {
 يعرض `TitlebarItem` زرًا كبسوليًا في شريط عنوان النافذة أو تذييل التبويبات. وتظهر تسميته عند المرور عليه.
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@jocode/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1293,7 +1293,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@jocode/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1385,7 +1385,7 @@ type ComposerPillTone = "success" | "warning" | "danger"
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1449,7 +1449,7 @@ ctx.add(CodeBlock, {
 نفسها التي يتلقاها عرض `CodeBlock`:
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1497,7 +1497,7 @@ interface CodeBlockProps {
 الأعلى `priority` الذي يعيد `match` فيه true يفتح الرابط.
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@jocode/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1539,7 +1539,7 @@ interface Link {
 يسهم `Server` بقائمة اتصالات خوادم، مثل خوادم يشغّلها ملحقك على أجهزة أخرى.
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@jocode/plugin/gui"
 
 ctx.add(
   Server,
@@ -1612,7 +1612,7 @@ interface ServerHealth {
 يحقن `Style` نص CSS في المستند ما دام الإسهام نشطًا.
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@jocode/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1624,7 +1624,7 @@ ctx.add(Style, css)
 ملف السمة كما هو.
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@jocode/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1704,7 +1704,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2102,7 +2102,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2134,7 +2134,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: JoCodeClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2249,12 +2249,12 @@ interface SelectOptions<T> {
 
 ### مكوّنات التطبيق
 
-لا تستطيع حزمة ملحق استيراد `@opencode/ui`، لذا يمنحها `ctx.ui` مكوّنات التطبيق نفسها. وهي تُعرض بسمة
+لا تستطيع حزمة ملحق استيراد `@jocode/ui`، لذا يمنحها `ctx.ui` مكوّنات التطبيق نفسها. وهي تُعرض بسمة
 المستخدم وخطوطه ولغته، فتطابق واجهة UI لملحقك واجهة التطبيق في الشكل والسلوك.
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@jocode/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2721,7 +2721,7 @@ interface NotifyResult {
 القيمة «28k · $0.28» في الترويسة. اقرأها من هناك لا من قاعدة بيانات opencode.
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@jocode/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2743,7 +2743,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2987,7 +2987,7 @@ interface Persisted<T, V = T | undefined> {
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3041,8 +3041,8 @@ type StorageScope = "global" | { server: string; directory?: string } | { sessio
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3165,11 +3165,11 @@ interface DrawerView {
 
 ### الملفات
 
-يصدّر `@opencode/plugin/gui/file` شجرة ملفات التطبيق وزر **Open in**، وسجل `FileViewer`.
+يصدّر `@jocode/plugin/gui/file` شجرة ملفات التطبيق وزر **Open in**، وسجل `FileViewer`.
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@jocode/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@jocode/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3232,11 +3232,11 @@ interface FileViewerProps {
 
 ### مراجعة التغييرات
 
-يصدّر `@opencode/plugin/gui/review` قيمة `Changes`، عرض التطبيق لتغييرات الجلسة، و`ChangeKind`
+يصدّر `@jocode/plugin/gui/review` قيمة `Changes`، عرض التطبيق لتغييرات الجلسة، و`ChangeKind`
 (`"add"` أو `"del"` أو `"mix"`).
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@jocode/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3279,10 +3279,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### المتصفح
 
-يصدّر `@opencode/plugin/gui/browser` قيمة `Browser`، لوحة متصفح سطح المكتب لجلسة.
+يصدّر `@jocode/plugin/gui/browser` قيمة `Browser`، لوحة متصفح سطح المكتب لجلسة.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3316,7 +3316,7 @@ interface Browser {
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3378,13 +3378,13 @@ main(ctx) {
 
 #### المرجع
 
-يصدّر `@opencode/plugin/gui/main` القيمتين `MainStorage` و`MainEmbeds` أدناه باسمي `Storage` و`Embeds`.
+يصدّر `@jocode/plugin/gui/main` القيمتين `MainStorage` و`MainEmbeds` أدناه باسمي `Storage` و`Embeds`.
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3429,7 +3429,7 @@ interface ServerEndpoint {
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3469,7 +3469,7 @@ interface IpcSpec {
 حدث.
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3526,7 +3526,7 @@ interface IpcProvider<S extends IpcSpec> {
 لا تأخذ إلا خيارات استدعاء اختيارية `{ signal }`. ولا تمرّر `undefined` كوسيطها الأول.
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3595,10 +3595,10 @@ const count = () => {
 ## قائمة التطبيق الأصلية
 
 يضيف `main` عناصر إلى القوائم الأصلية (قائمة تطبيق macOS، وFile وEdit وView وGo وWindow وHelp) وإلى القائمة داخل التطبيق
-على Windows وLinux بـ`MenubarItem` من `@opencode/plugin/gui/main`:
+على Windows وLinux بـ`MenubarItem` من `@jocode/plugin/gui/main`:
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@jocode/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3641,7 +3641,7 @@ interface MenubarItem {
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3715,7 +3715,7 @@ interface EmbedProps {
 ولا تترك مؤشر تحميل يدور بلا نهاية.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3773,8 +3773,8 @@ type Live<T> =
 يجب أن يكون `setup` الخاص بالنافذة متزامنًا. ابدأ العمل غير المتزامن داخل `createKeyed` أو `createLatest`.
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

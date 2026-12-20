@@ -104,7 +104,7 @@ test("a bare @ lists sessions, and a multi-word title matches while file search 
         id: "ses_0123456789otherprojecthome",
         title: "HOME elsewhere",
         projectID: "proj_other",
-        directory: "C:/OpenCode/Other",
+        directory: "C:/JoCode/Other",
         created: T0 + 3,
       },
     ],
@@ -716,7 +716,7 @@ test("a send pressed while the Location's plugins activate waits, Esc cancels it
 test("an opened session in another Location names its model from a loaded catalog before its agents load", async ({
   page,
 }) => {
-  const other = "C:/OpenCode/WarmOther"
+  const other = "C:/JoCode/WarmOther"
   await mockWorkspace(page, {
     name: "WarmOpen",
     sessions: [
@@ -1219,7 +1219,7 @@ test("shows the dropzone and attaches a dropped file", async ({ page }) => {
     .toEqual([
       {
         path: expect.stringMatching(/\/uploads\/[0-9a-f-]{36}\/dropzone\.txt$/),
-        directory: "C:/OpenCode/ComposerDraft",
+        directory: "C:/JoCode/ComposerDraft",
         body: "Dropzone fixture",
       },
     ])

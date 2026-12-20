@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { mockOpenCodeServer } from "../../e2e/utils/mock-server"
+import { mockJoCodeServer } from "../../e2e/utils/mock-server"
 import { fixture as stress } from "../../e2e/utils/session-fixture"
 
 // Home shows the newest 64 root sessions.
@@ -237,7 +237,7 @@ function hex(random: () => number, length: number) {
 export async function mockHome(page: Page, input: { server: string; count: number }) {
   const home = createHomeIndexFixture({ count: input.count, now: Date.now() })
   const primary = home.directories[0]
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server: input.server,
     directory: primary.directory,
     project: {

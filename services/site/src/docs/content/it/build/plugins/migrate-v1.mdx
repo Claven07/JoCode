@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Ogni plugin V2 ha bisogno di un `id` stabile. L'archiviazione del plugin è limitata a questo ID, e l'ID identifica anche il plugin
-nello stato e nella diagnostica. I plugin pubblicati dovrebbero dipendere da una versione di `@opencode/plugin` compatibile con la release di OpenCode
+nello stato e nella diagnostica. I plugin pubblicati dovrebbero dipendere da una versione di `@jocode/plugin` compatibile con la release di OpenCode
 a cui mirano.
 
 ## Migrare il contesto
@@ -145,7 +145,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -225,7 +225,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -269,7 +269,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -323,7 +323,7 @@ Il callback `event` di V1 diventa una sottoscrizione asincrona al flusso pubblic
 restituita da `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -361,7 +361,7 @@ Un pacchetto può esporre temporaneamente entrambe le implementazioni da un unic
 `setup()`. Le API restano separate; questa forma non traduce automaticamente gli hook.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

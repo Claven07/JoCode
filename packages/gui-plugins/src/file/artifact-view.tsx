@@ -13,19 +13,19 @@ import {
 import { createStore } from "solid-js/store"
 import { Dynamic } from "solid-js/web"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
-import { PreviewControls } from "@opencode/ui/preview-controls"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { FileIcon } from "@opencode/ui/file-icon"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { ImagePreview } from "@opencode/ui/image-preview"
-import { Loader } from "@opencode/ui/loader"
-import { showToast } from "@opencode/ui/toast"
-import { Markdown } from "@opencode/session-ui/markdown"
-import { MarkdownProvider, useMarkdown } from "@opencode/session-ui/context/markdown"
-import { artifactKind } from "@opencode/util/artifact"
-import { getDirectory, getFilename } from "@opencode/util/path"
-import { createKeyed, usePlugin, type FileContent, type MountedSession, type SessionScreen } from "@opencode/plugin/gui"
+import { PreviewControls } from "@jocode/ui/preview-controls"
+import { useDialog } from "@jocode/ui/context/dialog"
+import { FileIcon } from "@jocode/ui/file-icon"
+import { Icon } from "@jocode/ui/icon"
+import { IconButton } from "@jocode/ui/icon-button"
+import { ImagePreview } from "@jocode/ui/image-preview"
+import { Loader } from "@jocode/ui/loader"
+import { showToast } from "@jocode/ui/toast"
+import { Markdown } from "@jocode/session-ui/markdown"
+import { MarkdownProvider, useMarkdown } from "@jocode/session-ui/context/markdown"
+import { artifactKind } from "@jocode/util/artifact"
+import { getDirectory, getFilename } from "@jocode/util/path"
+import { createKeyed, usePlugin, type FileContent, type MountedSession, type SessionScreen } from "@jocode/plugin/gui"
 import {
   blobUrlFromContent,
   bytesFromContent,
@@ -35,8 +35,8 @@ import {
   splitFrontmatter,
   type FrontmatterProperty,
 } from "./artifact"
-import { FileViewer } from "@opencode/plugin/gui/file"
-import { uuid } from "@opencode/util/uuid"
+import { FileViewer } from "@jocode/plugin/gui/file"
+import { uuid } from "@jocode/util/uuid"
 import { ArtifactToolbar } from "./artifact-toolbar"
 import { findableHtml } from "./find"
 import {

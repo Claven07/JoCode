@@ -9,14 +9,14 @@ const MINIMUM_PROVIDERS = 100
 export const committedSnapshot = new URL("../src/models-dev/snapshot.txt", import.meta.url)
 
 export async function fetchModelsSnapshot() {
-  const source = process.env.OPENCODE_MODELS_URL || "https://models.opencode.ai"
+  const source = process.env.JOCODE_MODELS_URL ?? process.env.OPENCODE_MODELS_URL ?? "https://models.opencode.ai"
   const url = `${source}${ModelsDev.catalogPath}`
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
   if (!response.ok) throw new Error(`${url} returned ${response.status} ${response.statusText}`)
   return validateModelsSnapshot(trim(await response.text()))
 }
 
-// Model fields opencode never reads. Dropping them keeps the bundled copy small; every
+// Model fields JoCode never reads. Dropping them keeps the bundled copy small; every
 // other field, including ones models.dev adds later, is kept as published.
 const UNUSED_MODEL_FIELDS = new Set([
   "description",
@@ -92,7 +92,7 @@ export function compiledModelsSnapshotModule(compiled: ModelsDev.CompiledSnapsho
 }
 
 export async function bundledModelsSnapshot() {
-  const file = process.env.OPENCODE_MODELS_SNAPSHOT
+  const file = process.env.JOCODE_MODELS_SNAPSHOT ?? process.env.OPENCODE_MODELS_SNAPSHOT
   const { compiled, providers } = await compile(await Bun.file(file ?? committedSnapshot).text())
   if (file) {
     if (providers < MINIMUM_PROVIDERS)

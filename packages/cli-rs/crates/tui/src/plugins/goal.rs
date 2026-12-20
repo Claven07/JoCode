@@ -1,8 +1,8 @@
 //! Session goal status, commands, and progress panel.
 
-use opencode_api::client::Client;
-use opencode_api::generated::{LocationQueryInput, RpcCallInput, RpcCallOutput, SessionCommandInput, V2Event};
-use opencode_plugin::abi::{
+use jocode_api::client::Client;
+use jocode_api::generated::{LocationQueryInput, RpcCallInput, RpcCallOutput, SessionCommandInput, V2Event};
+use jocode_plugin::abi::{
     self, Action, Click, Command, Dialog, Host, Layout, Node, Panel, PanelAction, PanelBind, PanelSize, RequestId,
     Span, Toast, Variant, Wrap,
 };

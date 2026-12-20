@@ -1,38 +1,40 @@
 import { expect, test } from "bun:test"
-import { EnvironmentDriver } from "@opencode/core/environment/driver"
-import { EnvironmentFiles } from "@opencode/core/environment/files"
-import { Location as CoreLocation } from "@opencode/core/location"
-import { Identity } from "@opencode/core/machine/identity"
-import { WorkerClient } from "@opencode/core/machine/worker-client"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
-import { SessionInbox as CoreSessionInbox } from "@opencode/core/session/inbox"
-import { SessionMessage as CoreSessionMessage } from "@opencode/core/session/message"
-import { Agent } from "@opencode/schema/agent"
-import { Config } from "@opencode/schema/config"
-import { Event } from "@opencode/schema/event"
-import { Location } from "@opencode/schema/location"
-import { Model } from "@opencode/schema/model"
-import { Project } from "@opencode/schema/project"
-import { Provider } from "@opencode/schema/provider"
-import { WebSearch } from "@opencode/schema/websearch"
-import { Session } from "@opencode/schema/session"
-import { SessionInbox } from "@opencode/schema/session-inbox"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { Workspace } from "@opencode/schema/workspace"
-import { Worktree } from "@opencode/schema/worktree"
-import { Api } from "@opencode/server/api"
-import { ClientApi, clientNamespace, groupNames, promiseOmitEndpoints } from "@opencode/protocol/client"
-import { compile, emitPromise } from "@opencode/httpapi-codegen"
+import { EnvironmentDriver } from "@jocode/core/environment/driver"
+import { EnvironmentFiles } from "@jocode/core/environment/files"
+import { Location as CoreLocation } from "@jocode/core/location"
+import { Identity } from "@jocode/core/machine/identity"
+import { WorkerClient } from "@jocode/core/machine/worker-client"
+import { WorkspaceDriver } from "@jocode/core/workspace/driver"
+import { SessionInbox as CoreSessionInbox } from "@jocode/core/session/inbox"
+import { SessionMessage as CoreSessionMessage } from "@jocode/core/session/message"
+import { Agent } from "@jocode/schema/agent"
+import { Config } from "@jocode/schema/config"
+import { Event } from "@jocode/schema/event"
+import { Location } from "@jocode/schema/location"
+import { Model } from "@jocode/schema/model"
+import { Project } from "@jocode/schema/project"
+import { Provider } from "@jocode/schema/provider"
+import { WebSearch } from "@jocode/schema/websearch"
+import { Session } from "@jocode/schema/session"
+import { SessionInbox } from "@jocode/schema/session-inbox"
+import { SessionMessage } from "@jocode/schema/session-message"
+import { Workspace } from "@jocode/schema/workspace"
+import { Worktree } from "@jocode/schema/worktree"
+import { Api } from "@jocode/server/api"
+import { ClientApi, clientNamespace, groupNames, promiseOmitEndpoints } from "@jocode/protocol/client"
+import { compile, emitPromise } from "@jocode/httpapi-codegen"
 
 const SDK = await import("../src/index")
 const SDKEffect = await import("../src/effect")
-const CoreAgent = await import("@opencode/core/agent")
-const CoreModel = await import("@opencode/core/model")
-const CoreProject = await import("@opencode/core/project")
-const CoreSession = await import("@opencode/core/session")
-const CoreWorktree = await import("@opencode/core/worktree")
+const CoreAgent = await import("@jocode/core/agent")
+const CoreModel = await import("@jocode/core/model")
+const CoreProject = await import("@jocode/core/project")
+const CoreSession = await import("@jocode/core/session")
+const CoreWorktree = await import("@jocode/core/worktree")
 
 test("re-exports canonical contracts directly from Schema", () => {
+  expect(SDK.OpenCode).toBe(SDK.JoCode)
+  expect(SDKEffect.OpenCode).toBe(SDKEffect.JoCode)
   expect(SDK.Agent).toBe(Agent)
   expect(SDK.Config).toBe(Config)
   expect(SDK.Event).toBe(Event)
@@ -53,6 +55,7 @@ test("re-exports canonical contracts directly from Schema", () => {
     "Integration",
     "Location",
     "Model",
+    "JoCode",
     "OpenCode",
     "Permission",
     "PermissionSaved",
@@ -105,7 +108,7 @@ test("client and Server contracts generate identically", () => {
   expect(emitPromise(client)).toEqual(emitPromise(server))
 })
 
-test("re-exports workspace and environment driver contracts from @opencode/sdk/effect", () => {
+test("re-exports workspace and environment driver contracts from @jocode/sdk/effect", () => {
   expect(SDKEffect.WorkspaceDriver).toBe(WorkspaceDriver)
   expect(SDKEffect.EnvironmentDriver).toBe(EnvironmentDriver)
   expect(SDKEffect.EnvironmentFiles).toBe(EnvironmentFiles)

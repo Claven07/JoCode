@@ -9,8 +9,6 @@
 </p>
 <p align="center">El agente de programación con IA de código abierto.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ Si te interesa contribuir a JoCode, lee nuestras [docs de contribución](./CONTR
 Si estás trabajando en un proyecto basado en JoCode y usas "jocode" como parte del nombre, por ejemplo, "jocode-dashboard" u "jocode-mobile", agrega una nota en tu README para aclarar que no está hecho por el equipo de JoCode y que no está afiliado con nosotros de ninguna manera.
 
 ---
-
-**Únete a nuestra comunidad** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

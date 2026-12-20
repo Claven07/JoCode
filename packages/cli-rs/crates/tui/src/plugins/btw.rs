@@ -1,13 +1,13 @@
 //! `/btw` asks a side question with session context and shows the answer without interrupting the session.
 
-use opencode_api::client::Client;
-use opencode_api::generated::{SessionGenerateInput, SessionGenerateOutput};
-use opencode_plugin::abi::v2::{self, Place, Surface};
-use opencode_plugin::abi::{
+use jocode_api::client::Client;
+use jocode_api::generated::{SessionGenerateInput, SessionGenerateOutput};
+use jocode_plugin::abi::v2::{self, Place, Surface};
+use jocode_plugin::abi::{
     self, Action, Command, Dialog, Host, Layout, Node, Panel, PanelAction, PanelBind, PanelSize, Placement, Prompt,
     RequestId, Span, Toast, Variant,
 };
-use opencode_plugin::slot;
+use jocode_plugin::slot;
 
 use super::fetch::{data, fetch_of};
 use super::kept;

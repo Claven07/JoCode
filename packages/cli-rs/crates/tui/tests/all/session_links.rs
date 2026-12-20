@@ -4,9 +4,9 @@ use crate::support::{self, DIRECTORY, Harness, Seen};
 
 use std::sync::Arc;
 
-use opencode_api::generated::V2Event;
-use opencode_local::cli_config::{Info, Markdown, Session};
-use opencode_tui::Deps;
+use jocode_api::generated::V2Event;
+use jocode_local::cli_config::{Info, Markdown, Session};
+use jocode_tui::Deps;
 use opentui::prelude::Attributes;
 use serde_json::json;
 
@@ -177,24 +177,24 @@ fn only_the_btw_answer_links_sessions_among_plugin_markdown() {
     let (h, log) = open(100, 30, "Done.", Info::default());
     h.wait_for("Done.");
     let panel = |key: &str| {
-        opencode_plugin::abi::Dialog::Panel(
-            opencode_plugin::abi::Panel::new(
+        jocode_plugin::abi::Dialog::Panel(
+            jocode_plugin::abi::Panel::new(
                 key.to_owned(),
-                vec![opencode_plugin::abi::Span::new("Panel")],
-                opencode_plugin::abi::Node::Markdown { text: format!("See {known} here") },
+                vec![jocode_plugin::abi::Span::new("Panel")],
+                jocode_plugin::abi::Node::Markdown { text: format!("See {known} here") },
             )
-            .size(opencode_plugin::abi::PanelSize::Large)
+            .size(jocode_plugin::abi::PanelSize::Large)
             .bleed()
             .centered(),
         )
     };
-    opencode_tui::plugins::panel::show(&h.tui, "test.other", 0, panel("other"));
+    jocode_tui::plugins::panel::show(&h.tui, "test.other", 0, panel("other"));
     h.wait_for(&format!("See {known} here"));
     h.app.advance(std::time::Duration::from_millis(50));
     assert_eq!(linked(&h), Vec::<String>::new());
     assert_eq!(lookups(&log, &known), 0, "{:?}", support::lines(&log));
 
-    opencode_tui::plugins::panel::show(&h.tui, opencode_tui::plugins::btw::ID, 0, panel("answer"));
+    jocode_tui::plugins::panel::show(&h.tui, jocode_tui::plugins::btw::ID, 0, panel("answer"));
     h.wait_for("See @Fix the flaky reconnect test on Windows here");
     assert_eq!(linked(&h), ["@Fix the flaky reconnect test on Windows"]);
 }

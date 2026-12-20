@@ -4,10 +4,10 @@
 use std::io;
 use std::path::Path;
 
-use opencode_api_types::js::truthy;
+use jocode_api_types::js::truthy;
 use serde_json::{Map, Value};
 
-use crate::cli_config::{self, Cursor, Decode, PositiveInt, SCHEMA_URL, section};
+use crate::cli_config::{self, Cursor, Decode, PositiveInt, section};
 use crate::generated::config::{KEYBIND_NAMES, V1_COMMAND_MAP, V1_KEYBIND_NAMES};
 use crate::jsonc::{self, Scanner, Segment, Tree};
 
@@ -20,21 +20,28 @@ pub struct Migration {
 }
 
 /// `ConfigMigration.run`. `Ok(None)` when there is nothing to migrate.
-pub fn run(file: &Path, config: &Path, state: &Path) -> io::Result<Option<Migration>> {
+pub fn run(file: &Path, config: &Path, state: &Path, legacy_config: &Path, legacy_state: &Path) -> io::Result<Option<Migration>> {
     if file.exists() {
         let text = crate::read_text(file)?;
         let Some(updated) = rewrite(&text) else { return Ok(None) };
         let Some(info) = cli_config::decode_text(&updated) else { return Ok(None) };
         return Ok(Some(persist(file, &updated, info.to_value())));
     }
-    let legacy = read_json(&config.join("tui.json")).and_then(|value| V1::decode(&Value::Object(value)));
-    let kv = read_json(&state.join("kv.json")).unwrap_or_default();
+    if let Ok(text) = crate::read_text(&legacy_config.join("cli.json")) {
+        let updated = rewrite(&text).unwrap_or(text);
+        if let Some(info) = cli_config::decode_text(&updated) {
+            return Ok(Some(persist(file, &updated, info.to_value())));
+        }
+    }
+    let legacy = read_json(&config.join("tui.json"))
+        .or_else(|| read_json(&legacy_config.join("tui.json")))
+        .and_then(|value| V1::decode(&Value::Object(value)));
+    let kv = read_json(&state.join("kv.json")).or_else(|| read_json(&legacy_state.join("kv.json"))).unwrap_or_default();
     let values = migrate_v1(legacy.as_ref(), &kv);
     if values.is_empty() {
         return Ok(None);
     }
     let mut migrated = Map::new();
-    migrated.insert("$schema".into(), Value::String(SCHEMA_URL.into()));
     migrated.extend(values);
     let migrated = Value::Object(migrated);
     let text = jsonc::stringify_pretty(&migrated) + "\n";

@@ -27,7 +27,7 @@ fn reopen_terminal() -> Result<(), String> {
 /// renderer look up.
 #[cfg(windows)]
 fn reopen_terminal() -> Result<(), String> {
-    opencode_util::win::set_stdin_console().map_err(|_| INTERACTIVE_INPUT_ERROR.to_owned())
+    jocode_util::win::set_stdin_console().map_err(|_| INTERACTIVE_INPUT_ERROR.to_owned())
 }
 
 /// `mergeInput`: the piped text, then `--prompt` on its own line; either alone; `None` when both are empty.

@@ -67,7 +67,7 @@ export const dict = {
   "project.settings.color.description":
     "Se utiliza para el icono del proyecto cuando no se establece ninguna imagen personalizada.",
   "project.settings.worktree.startup.description": "Se ejecuta una vez después de crear un nuevo espacio de trabajo.",
-  "project.settings.worktree.startup.hint.base": "Utilice $OPENCODE_WORKTREE_BASE para el espacio de trabajo base.",
+  "project.settings.worktree.startup.hint.base": "Utilice $JOCODE_WORKTREE_BASE para el espacio de trabajo base.",
   "project.settings.worktree.startup.hint.new": "Utilice $OPENCODE_WORKTREE_PATH para el nuevo espacio de trabajo.",
   "project.settings.extensions.empty.mcps.title": "Aún no hay MCPs",
   "project.settings.extensions.empty.mcps.description": "MCPs disponible para JoCode aparecerá aquí",

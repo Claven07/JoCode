@@ -2,7 +2,7 @@ import { createBrowserDraftStore } from "@/runtime/persistence/drafts"
 import { basePath } from "./base-path"
 import type { Platform } from "./platform"
 
-const SETTINGS_WINDOW_NAME = "opencode-settings"
+const SETTINGS_WINDOW_NAME = "jocode-settings"
 
 export function createWebPlatform(version: string) {
   const platform: Platform = {
@@ -38,7 +38,7 @@ export function createWebPlatform(version: string) {
 
       if (document.visibilityState === "visible" && document.hasFocus()) return
 
-      const channel = import.meta.env.VITE_OPENCODE_CHANNEL
+      const channel = import.meta.env.VITE_JOCODE_CHANNEL ?? import.meta.env.VITE_OPENCODE_CHANNEL
       const iconChannel = channel === "beta" || channel === "prod" ? channel : "dev"
 
       const notification = new Notification(title, {
@@ -61,15 +61,15 @@ export function createWebPlatform(version: string) {
 }
 
 function getCurrentServerUrl() {
-  if (import.meta.env.VITE_OPENCODE_SERVER_MODE === "none") return undefined
+  if ((import.meta.env.VITE_JOCODE_SERVER_MODE ?? import.meta.env.VITE_OPENCODE_SERVER_MODE) === "none") return undefined
 
   if (import.meta.env.DEV) {
     const loopback =
       location.hostname === "localhost" || location.hostname === "[::1]" || location.hostname.startsWith("127.")
 
-    const host = import.meta.env.VITE_OPENCODE_SERVER_HOST ?? (loopback ? location.hostname : "localhost")
+    const host = import.meta.env.VITE_JOCODE_SERVER_HOST ?? import.meta.env.VITE_OPENCODE_SERVER_HOST ?? (loopback ? location.hostname : "localhost")
 
-    return `http://${host}:${import.meta.env.VITE_OPENCODE_SERVER_PORT ?? "4096"}`
+    return `http://${host}:${import.meta.env.VITE_JOCODE_SERVER_PORT ?? import.meta.env.VITE_OPENCODE_SERVER_PORT ?? "4096"}`
   }
 
   // A build under a base path reaches the server through the same prefix.

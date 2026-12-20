@@ -1,5 +1,4 @@
-import { consoleRoute, type Locale } from "~/lib/language"
-import { desktopAssets, updateApi } from "~/lib/download"
+import type { Locale } from "~/lib/language"
 
 // LEGACY REDIRECTS, every one to be removed later. Old URLs that outside links, bookmarks, scripts
 // and older app versions still request, answered here so they keep working. Nothing in this repo may
@@ -13,52 +12,69 @@ type Legacy = { path: string; search: string; method: string; locale: Locale | n
 export function legacyRedirect(request: Legacy): Response | undefined {
   const read = request.method === "GET" || request.method === "HEAD"
 
-  // Desktop downloads. External bookmarks, other sites and curl/wget scripts, about 45k requests a
-  // week (Oct 2026); the site links the update API directly (lib/download.ts). A static redirect
-  // with no fetch: the update API answers with a 302 to the file in the files bucket. HEAD gets the
-  // redirect here too, because the update API answers HEAD with a 405. `stable` is the old `latest`.
+  // Historical download URLs must not route a JoCode visitor to upstream OpenCode artifacts.
   const download = request.path.match(/^\/download\/([^/]+)\/([^/]+)$/)
-  if (download && read) {
-    const platform = download[2]
-    if (!Object.hasOwn(desktopAssets, platform)) return new Response(null, { status: 404 })
-    const channel = download[1] === "stable" ? "latest" : download[1]
-    return redirect(
-      302,
-      `${updateApi}/${channel}/desktop/opencode/${desktopAssets[platform as keyof typeof desktopAssets]}`,
-    )
-  }
+  if (download && read) return new Response("JoCode release artifacts are not published yet.", { status: 410 })
 
-  // The Go, Zen, pricing, models, teams and enterprise pages moved to the Console. V1 and V2 app
-  // links (`/go` about 75k requests a day, `/zen` 46k). Exact paths only: /zen/v1/* and /zen/go/v1/*
-  // are the inference API, which a prefix match here would break.
-  const moved = (request.locale ? localizedMoves : moves).get(request.path.replace(/(.)\/$/, "$1"))
-  if (moved && read) return redirect(301, `${request.locale ? consoleRoute(request.locale, moved) : moved}${request.search}`)
+  // These inherited product pages and services belong to upstream OpenCode infrastructure. The
+  // `/zen/v1/*` and `/zen/go/v1/*` inference routes remain an external API compatibility contract.
+  const path = request.path.replace(/\/$/, "") || "/"
+  if (["/go", "/zen", "/zen/go", "/pricing", "/models", "/teams", "/enterprise", "/black"].includes(path))
+    return new Response("JoCode does not provide these hosted services.", { status: 410 })
 
-  // The legacy dashboard and its sign-in, now the Console. The V1 CLI's "create a key at /auth" and
-  // V1's usage-limit link /workspace/<id>/go (about 50k requests a day).
+  // These inherited hosted applications and sitemaps are not JoCode services.
+  if (/^\/(console|data)(\/|$)/.test(path))
+    return new Response("JoCode does not provide this hosted service.", { status: 410 })
+
+  // These inherited app pages and release notes describe products or releases JoCode has not published.
+  if (/^\/(desktop|mobile|terminal|extensions)(\/|$)/.test(path) || /^\/product\//.test(path))
+    return new Response("JoCode has not published these product downloads or release notes.", { status: 410 })
+  if (/^\/changelog(?:\/|\.|$)/.test(path))
+    return new Response("JoCode release notes have not been published.", { status: 410 })
+
+  // JoCode does not operate the inherited OpenCode Console or login service.
   if (/^\/(auth|workspace)(\/|$)/.test(request.path))
-    return redirect(302, "https://opencode.ai/console/login", "no-store")
+    return new Response("JoCode does not provide a hosted Console or account service.", { status: 410 })
 
-  // OpenCode Black was discontinued; its subscriptions moved to Go. Old links, about 100 a day.
-  if (/^\/black(\/|$)/.test(request.path)) return redirect(301, "/console/go")
+  if (request.path === "/font" || request.path === "/product/browse")
+    return new Response("This legacy product page is not part of JoCode.", { status: 410 })
 
-  // The stats site's old name: it lives at /data (the Stats Worker). Old links, about 130 a day.
+  // The inherited press and brand pages contain upstream company claims and assets.
+  if (["/brand", "/press"].includes(path))
+    return new Response("JoCode has not published brand or press materials yet.", { status: 410 })
+
+  // Static assets for inherited apps, the font product, and the upstream brand kit are no longer served.
+  if (
+    request.path === "/opencode-brand-assets.zip" ||
+    request.path === "/product-videos.json" ||
+    /^\/(apps|press-media|product-videos|font)(\/|$)/.test(path) ||
+    /^\/arcade404\//.test(path) ||
+    path.startsWith("/brand/") ||
+    /^\/web-app-manifest-(?:192x192|512x512)\.png$/.test(path)
+  )
+    return new Response("This inherited product asset is not part of JoCode.", { status: 410 })
+
+  if (request.path === "/brand.md" || request.path === "/press.md")
+    return new Response("JoCode has not published these materials in Markdown.", { status: 410 })
+
+  // The inherited legal policies name Anomaly and describe upstream hosted services. JoCode has
+  // not published its own legal notices yet, so these paths must not present upstream terms as ours.
+  if (/^\/legal(?:\/|$)/.test(request.path))
+    return new Response("JoCode legal notices have not been published.", { status: 410 })
+
+  // The inherited usage dashboard is not a JoCode service.
   if (/^\/stats(\/|$)/.test(request.path))
-    return redirect(308, `/data${request.path.slice("/stats".length)}${request.search}`)
+    return new Response("JoCode does not provide a usage dashboard.", { status: 410 })
 
-  // V1 share links. Sharing is discontinued: opncd.ai/share/<id> explains that (410). Hundreds a day.
+  // V1 share URLs are owned by the upstream service.
   const share = request.path.match(/^\/s\/([^/]+)\/?$/)
-  if (share) return redirect(301, `https://opncd.ai/share/${share[1]}`)
+  if (share) return new Response("This legacy share link is not served by JoCode.", { status: 410 })
 
   // The IDE extensions page, removed in Nov 2026: its V1 docs page covers the extensions. Old links and
   // search results.
   if (/^\/ide\/?$/.test(request.path) && read) return redirect(301, `/v1/docs/ide/${request.search}`)
 
-  // The V2 docs' first address, before they moved to /docs in Nov 2026. Apps up to v2.2.5 (Help menu,
-  // settings links, the opencode skill), the READMEs and install script of those releases, search
-  // engines and outside links. Pages, Markdown twins and the docs' files (llms.txt, the sitemap,
-  // openapi.json) keep their path under /docs. The install script and the V2 config schema
-  // (/v2/install, /v2/cli.json) are not docs and stay at /v2.
+  // Historical V2 documentation URLs still resolve under /docs for existing users and search links.
   const v2 = v2DocsPath(request.path)
   if (v2 && read) return redirect(301, `${v2}${request.search}`)
 }
@@ -72,24 +88,6 @@ function v2DocsPath(path: string) {
   if (rest === "/docs.md") return "/docs/index.md"
   return `/docs${rest.replace(/^\/docs(?=$|\/)/, "") || "/"}`
 }
-
-const moves = new Map([
-  ["/go", "/console/go"],
-  ["/zen", "/console/models"],
-  ["/zen/go", "/console/go"],
-  ["/pricing", "/console/go"],
-  ["/models", "/console/models"],
-  ["/teams", "/console/teams"],
-  ["/enterprise", "/console/enterprise"],
-])
-
-// The old site rendered these three pages in every language; their localized URLs follow them, and a
-// non-English URL keeps its language in the Console page it redirects to.
-const localizedMoves = new Map([
-  ["/go", "/console/go"],
-  ["/zen", "/console/models"],
-  ["/enterprise", "/console/enterprise"],
-])
 
 function redirect(status: number, location: string, cache?: string) {
   return new Response(null, {

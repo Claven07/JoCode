@@ -12,7 +12,8 @@ export { devicePreviewFrame, devicePreviewOpenEvent, inDevicePreview }
 export const devicePreviewAvailable = () => !inDevicePreview()
 
 // Open state for this tab, so a reload (or a hot update of the site) keeps the preview open.
-const openKey = "opencode-site-device-preview-open"
+const openKey = "jocode-site-device-preview-open"
+const legacyOpenKey = "opencode-site-device-preview-open"
 
 const DevicePreviewPanel = lazy(() => import("./device-preview-panel"))
 
@@ -25,16 +26,18 @@ export default function DevicePreview() {
     if (document.activeElement instanceof HTMLElement) opener = document.activeElement
     setOpen(true)
     sessionStorage.setItem(openKey, "1")
+    sessionStorage.removeItem(legacyOpenKey)
   }
   const close = () => {
     setOpen(false)
     sessionStorage.removeItem(openKey)
+    sessionStorage.removeItem(legacyOpenKey)
     opener?.focus({ preventScroll: true })
   }
 
   onMount(() => {
     if (inDevicePreview()) return
-    if (sessionStorage.getItem(openKey) === "1") setOpen(true)
+    if (sessionStorage.getItem(openKey) === "1" || sessionStorage.getItem(legacyOpenKey) === "1") setOpen(true)
     const key = (event: KeyboardEvent) => {
       if (event.key !== "P" || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
       if ((event.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return

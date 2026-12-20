@@ -102,6 +102,19 @@ export function productDownloads(slug: PageSlug, route: (path: string) => string
   return result
 }
 
+/** Shape retained for locale content validation; JoCode mobile release instructions are unavailable. */
+export function pairContent() {
+  return {
+    title: "Connect your phone",
+    cardTitle: "JoCode mobile releases are not published yet",
+    intro: "Mobile downloads and pairing instructions will be added once JoCode publishes its own mobile app.",
+    command: "",
+    steps: [] as { title: string; body: string; command?: string }[],
+    note: "",
+    facts: [] as string[],
+  }
+}
+
 /** A product page's Download section (Install on the Terminal page) as Markdown. */
 export function productDownloadMarkdown(slug: PageSlug, context: MarkdownContext) {
   const content = downloadContent(context.t, context.route)
@@ -145,60 +158,7 @@ function downloadAppsMarkdown(context: MarkdownContext) {
   ).trimEnd()
 }
 
-/**
- * Pairing a phone with OpenCode on a computer, for the Mobile page (pair-panel.tsx) and its Markdown.
- * From `opencode pair` (packages/cli/src/commands/handlers/pair.ts: one-time links that expire in 5
- * minutes, and a QR code of the reachable addresses; --remote pairs through the OpenTunnel address,
- * turning remote access on if needed) and the iOS app (scan the code or paste the link; Pair From
- * Anywhere; after pairing, the computer's recent sessions open).
- */
-export function pairContent() {
-  const command = "opencode pair --remote"
-  return {
-    title: "Connect your phone",
-    cardTitle: "Pair your phone with one command",
-    intro:
-      "OpenCode Mobile is a remote for OpenCode on your computer. Your sessions keep running there; the app shows them and lets you steer them.",
-    command,
-    steps: [
-      {
-        title: "Get the app",
-        body: androidSoon
-          ? "Install OpenCode on your iPhone from the App Store. The Android app is coming soon."
-          : "Install OpenCode on your iPhone from the App Store, or on your Android phone from Google Play.",
-      },
-      {
-        title: "Run this on your computer",
-        body: "It prints a one-time link and a QR code. They work once and expire in 5 minutes.",
-        command,
-      },
-      {
-        title: "Scan the code",
-        body: "Scan the QR code with the app, or paste the link. Your computer's recent sessions open on your phone.",
-      },
-    ],
-    note: "--remote connects through an OpenTunnel address, so it works from any network. On the same Wi-Fi, run opencode service set hostname 0.0.0.0 once, then opencode pair.",
-    facts: [
-      "Pairing works from any network, because --remote connects through an OpenTunnel address.",
-      "The link and code work once and expire in 5 minutes.",
-      "Keep the computer on, because the agent runs there and not on the phone.",
-      "On the same Wi-Fi, run opencode service set hostname 0.0.0.0 once, then opencode pair.",
-    ],
-  }
-}
-
 /** "Connect your phone" as Markdown. */
 function pairMarkdown() {
-  const pair = pairContent()
-  return blocks(
-    `### ${pair.title}`,
-    pair.intro,
-    pair.steps
-      .map(
-        (step, index) =>
-          `${index + 1}. **${step.title}:** ${step.body}${step.command ? ` Run \`${step.command}\`.` : ""}`,
-      )
-      .join("\n"),
-    pair.note,
-  ).trimEnd()
+  return "JoCode mobile downloads and pairing instructions are not published yet."
 }

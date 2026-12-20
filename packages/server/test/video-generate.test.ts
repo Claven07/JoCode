@@ -1,8 +1,8 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { Generate } from "@opencode/core/generate"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { Global } from "@opencode/util/global"
+import { Generate } from "@jocode/core/generate"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
+import { Global } from "@jocode/util/global"
 import { Effect, Layer, Stream } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -53,7 +53,7 @@ const serve = (dir: string) =>
     },
   )
 
-const base = "http://opencode.local/api/experimental"
+const base = "http://jocode.local/api/experimental"
 const unknown = `video_${"0".repeat(12)}${"A".repeat(14)}`
 
 it.live("generates a video in the background and serves its blob with Range and ETag support", () =>
@@ -133,7 +133,7 @@ it.live("uploads a blob, labels it with a session and edits its metadata", () =>
     const call = (url: string, init?: RequestInit) => Effect.promise(() => handler(new Request(url, init)))
     const json = (response: Response) =>
       Effect.promise(() => response.json() as Promise<{ data: any; cursor: { next?: string } }>)
-    const session = yield* call("http://opencode.local/api/session", {
+    const session = yield* call("http://jocode.local/api/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ location: { directory: dir } }),

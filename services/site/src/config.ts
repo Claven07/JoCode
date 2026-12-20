@@ -1,32 +1,26 @@
 /**
  * Application-wide constants and configuration
  */
+const configuredBaseUrl = import.meta.env.VITE_JOCODE_SITE_URL
+
+if (import.meta.env.PROD && !configuredBaseUrl)
+  throw new Error("Set VITE_JOCODE_SITE_URL to the JoCode website origin before building for production")
+
+const baseUrl = configuredBaseUrl ?? "http://localhost:3000"
+const base = new URL(baseUrl)
+if (base.pathname !== "/" || base.search || base.hash) throw new Error("VITE_JOCODE_SITE_URL must be a site origin")
+if (/(^|\.)opencode\.ai$/i.test(base.hostname) || /(^|\.)opncd\.ai$/i.test(base.hostname))
+  throw new Error("VITE_JOCODE_SITE_URL cannot use an upstream OpenCode host")
+
 export const config = {
-  consoleMarketingEnabled: import.meta.env.VITE_CONSOLE_MARKETING_ENABLED === "true",
-
-  // Base URL
-  baseUrl: "https://opencode.ai",
-
-  // GitHub
+  consoleMarketingEnabled: false,
+  productMarketingEnabled: false,
+  baseUrl: base.origin,
   github: {
-    repoUrl: "https://github.com/anomalyco/opencode",
-    starsFormatted: {
-      compact: "220K",
-      full: "220,000",
-    },
+    repoUrl: "https://github.com/Claven07/JoCode",
   },
-
-  // Social links
   social: {
-    twitter: "https://x.com/opencode",
-    discord: "https://discord.gg/opencode",
-  },
-
-  // Static stats (used on landing page)
-  stats: {
-    contributors: "1,000+",
-    contributorsCompact: "1K+",
-    commits: "20,000",
-    monthlyUsers: "22M",
+    twitter: import.meta.env.VITE_JOCODE_X_URL,
+    discord: import.meta.env.VITE_JOCODE_DISCORD_URL,
   },
 } as const

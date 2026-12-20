@@ -1,8 +1,8 @@
-import { Space } from "@opencode/schema/space"
-import { Event } from "@opencode/schema/event"
-import { EventManifest } from "@opencode/schema/event-manifest"
-import { Location } from "@opencode/schema/location"
-import type { Definition } from "@opencode/schema/event"
+import { Space } from "@jocode/schema/space"
+import { Event } from "@jocode/schema/event"
+import { EventManifest } from "@jocode/schema/event-manifest"
+import { Location } from "@jocode/schema/location"
+import type { Definition } from "@jocode/schema/event"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api"
 
@@ -87,8 +87,17 @@ export const makeEventGroup = <const Definitions extends ReadonlyArray<Definitio
 
 const event = make(EventManifest.ServerDefinitions)
 export const EventGroup = event.group
-export const OpenCodeEvent = event.schema
-export type OpenCodeEvent = typeof OpenCodeEvent.Type
-export type OpenCodeEventEncoded = typeof OpenCodeEvent.Encoded
-export const isOpenCodeEvent = (event: { readonly type: string }): event is OpenCodeEvent =>
+export const JoCodeEvent = event.schema
+export type JoCodeEvent = typeof JoCodeEvent.Type
+export type JoCodeEventEncoded = typeof JoCodeEvent.Encoded
+export const isJoCodeEvent = (event: { readonly type: string }): event is JoCodeEvent =>
   event.type === "server.connected" || EventManifest.isServer(event) || event.type.startsWith("rpc.")
+
+/** @deprecated Use JoCodeEvent. Removed in the next minor. */
+export const OpenCodeEvent = JoCodeEvent
+/** @deprecated Use JoCodeEvent. Removed in the next minor. */
+export type OpenCodeEvent = JoCodeEvent
+/** @deprecated Use JoCodeEventEncoded. Removed in the next minor. */
+export type OpenCodeEventEncoded = JoCodeEventEncoded
+/** @deprecated Use isJoCodeEvent. Removed in the next minor. */
+export const isOpenCodeEvent = isJoCodeEvent

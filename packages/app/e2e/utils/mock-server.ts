@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test"
-import type { OpenCodeEvent, AutomationInfo, SessionMessageInfo } from "@opencode/client/promise"
-import { Permission } from "@opencode/schema/permission"
-import { artifactKind, artifactMime } from "@opencode/util/artifact"
-import { Model } from "@opencode/schema/model"
-import { Worktree } from "@opencode/schema/worktree"
+import type { JoCodeEvent, AutomationInfo, SessionMessageInfo } from "@jocode/client/promise"
+import { Permission } from "@jocode/schema/permission"
+import { artifactKind, artifactMime } from "@jocode/util/artifact"
+import { Model } from "@jocode/schema/model"
+import { Worktree } from "@jocode/schema/worktree"
 import { Effect, Layer, Option, Predicate, Schema } from "effect"
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
@@ -101,7 +101,7 @@ export interface MockServerConfig {
   onMessage?: (input: { sessionID: string; messageID: string }) => void
   onRevertStage?: (input: { sessionID: string; messageID: string }) => void
   onSession?: (sessionID: string) => void
-  events?: () => OpenCodeEvent[]
+  events?: () => JoCodeEvent[]
   eventRetry?: number
   // Idle event streams send a comment every 15 s like the real server. Set false only to test the client's stall watchdog.
   keepalive?: boolean
@@ -202,7 +202,7 @@ type MockStreamWindow = Window & {
   __mockServerStreams?: Record<string, MockStream>
 }
 
-export async function mockOpenCodeServer(page: Page, config: MockServerConfig) {
+export async function mockJoCodeServer(page: Page, config: MockServerConfig) {
   const server = config.server ?? SERVER
 
   mockedOrigins(page).add(server)
@@ -324,7 +324,7 @@ export async function mockOpenCodeServer(page: Page, config: MockServerConfig) {
 
   if (config.events) {
     // Batches stay queued until the page accepts them; failures other than a missing document fail the test.
-    const pending: OpenCodeEvent[] = []
+    const pending: JoCodeEvent[] = []
     const pump = { busy: false, pending }
 
     const timer = setInterval(() => {
@@ -500,7 +500,7 @@ export async function mockServers(page: Page, servers: Record<string, Omit<MockS
           keepalive: config.keepalive,
         })
 
-        const mock = await mockOpenCodeServer(page, { ...config, server: origin })
+        const mock = await mockJoCodeServer(page, { ...config, server: origin })
 
         return [origin, { transport, persistentPty: mock.persistentPty }] as const
       }),
@@ -632,7 +632,7 @@ function mockHandlers(
   const persistentPtyEnabled = Effect.suspend(() =>
     state.persistentPty.capability !== false
       ? Effect.void
-      : Effect.fail(new MockServiceUnavailable({ message: "opencode-pty is not available", service: "opencode-pty" })),
+      : Effect.fail(new MockServiceUnavailable({ message: "jocode-pty is not available", service: "jocode-pty" })),
   )
 
   const findPersistentPty = (id: string) =>

@@ -10,7 +10,7 @@ Plugins kan stille brugerdefinerede metoder og hændelser til rådighed på serv
 Brug `Rpc.define` til at angive RPC'ens metoder, fejl og hændelser.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@jocode/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -137,7 +137,7 @@ Skalarer, arrays, `null` og `undefined` er ikke gyldige hændelsesdata.
 Registrér implementeringen inde i `setup`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -177,10 +177,10 @@ Opret en OpenCode-klient, og brug derefter `client.rpc` til at oprette en underk
 RPC'en:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -194,7 +194,7 @@ Plugins har allerede en OpenCode-klient. F.eks. kan et TUI-plugin oprette
 samme RPC-underklient fra `context.client`:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({
@@ -210,7 +210,7 @@ export default Plugin.define({
 Et [GUI-plugin](/build/plugins/gui) læser klienten for desktopappens egen server fra `ctx.client`:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({

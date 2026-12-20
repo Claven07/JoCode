@@ -1,9 +1,9 @@
 ---
 title: "SDK-oversikt"
-description: "Kjør OpenCode inne i applikasjonen din med @opencode/sdk, som serverer API-et i minnet uten HTTP-lytter."
+description: "Kjør OpenCode inne i applikasjonen din med @jocode/sdk, som serverer API-et i minnet uten HTTP-lytter."
 ---
 
-`@opencode/sdk` kjører OpenCode direkte inne i applikasjonen din. I motsetning til
+`@jocode/sdk` kjører OpenCode direkte inne i applikasjonen din. I motsetning til
 [nettverksklienten](/build/client) setter SDK-et sammen OpenCode-serveren og ruter API-kallene gjennom HTTP-ruteren i minnet.
 SDK-et åpner ingen HTTP-lytter, og kallene mellom klienten og serveren går ikke over nettverket.
 
@@ -12,7 +12,7 @@ Hvis du bruker Cloudflare Durable Objects, kan du følge [Cloudflare-veiledninge
 Installer SDK-et:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Lag en vert
@@ -21,7 +21,7 @@ bun add @opencode/sdk
 frigjøre ruteren, Location-tjenestene, fiberne og de avgrensede plugin-registreringene:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -37,7 +37,7 @@ await opencode.sessions.prompt({
 Kall `await opencode.close()` selv hvis eksplisitt ressursstyring ikke er tilgjengelig.
 
 Den innebygde verten bruker samme Promise-verdier, deklarerte feil, forespørsels-
-alternativer og `AsyncIterable`-strømmer som `@opencode/client`. Verten gir tilgang
+alternativer og `AsyncIterable`-strømmer som `@jocode/client`. Verten gir tilgang
 til hele den genererte klienten og tilbyr `sessions` og `events` som snarveier til henholdsvis økt- og hendelsesgruppen.
 
 ## Worktrees
@@ -74,8 +74,8 @@ Tilpass OpenCode-forekomsten din ved å registrere plugins. Send plugins til
 den innebygde verten starter:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

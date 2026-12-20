@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
-use opencode_plugin::node::Fences;
-use opencode_ui::markdown::CodeBlockRenderers;
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
+use jocode_plugin::node::Fences;
+use jocode_ui::markdown::CodeBlockRenderers;
+use jocode_ui::theme::{Catalog, Theme, ThemeMode};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::Value;
@@ -107,18 +107,18 @@ fn app(width: u16, height: u16) -> (TestApp, Theme) {
 
 struct Dark;
 
-impl opencode_plugin_abi::Read for Dark {
-    fn theme_mode(&self) -> opencode_plugin_abi::ThemeMode {
-        opencode_plugin_abi::ThemeMode::Dark
+impl jocode_plugin_abi::Read for Dark {
+    fn theme_mode(&self) -> jocode_plugin_abi::ThemeMode {
+        jocode_plugin_abi::ThemeMode::Dark
     }
 
-    fn color(&self, _: &str) -> Option<opencode_plugin_abi::Rgba> {
+    fn color(&self, _: &str) -> Option<jocode_plugin_abi::Rgba> {
         None
     }
 }
 
 fn markdown(app: &TestApp, theme: &Theme, streaming: bool) -> Markdown {
-    let mut setup = opencode_plugin_abi::Registered::new("opencode.latex", None);
+    let mut setup = jocode_plugin_abi::Registered::new("jocode.latex", None);
     (crate::plugin().setup)(&mut setup.setup()).unwrap();
     let mut renderers = CodeBlockRenderers::default();
     for (language, render) in setup.fences() {
@@ -131,11 +131,11 @@ fn markdown(app: &TestApp, theme: &Theme, streaming: bool) -> Markdown {
     for render in setup.inline_math() {
         let (render, theme) = (render.clone(), theme.clone());
         renderers.register_math(Rc::new(move |tex| {
-            Some(render(&Dark, tex)?.iter().map(|span| opencode_plugin::node::styled(&theme, span, None)).collect())
+            Some(render(&Dark, tex)?.iter().map(|span| jocode_plugin::node::styled(&theme, span, None)).collect())
         }));
     }
-    let syntax = opencode_ui::code::syntax_theme(theme);
-    opencode_ui::markdown::view(app, theme, &syntax, &renderers, true, streaming)
+    let syntax = jocode_ui::code::syntax_theme(theme);
+    jocode_ui::markdown::view(app, theme, &syntax, &renderers, true, streaming)
 }
 
 /// The radical and matrix layouts have known differences, and TS draws two blank rows above a formula after a block
@@ -151,12 +151,12 @@ fn transcript_fences_match_typescript() {
         app.root().add(&View::new(&app).padding_edge(Edge::Left, 3).shrink(0.0).child(&text));
         let capture = app.render();
         if differ == 0 {
-            opencode_parity::assert_fixture(&capture, &format!("P.2/{name}"));
+            jocode_parity::assert_fixture(&capture, &format!("P.2/{name}"));
             continue;
         }
-        let path = opencode_parity::fixtures_dir().join(format!("P.2/{name}.json"));
-        let expected = opencode_parity::Fixture::load(path).unwrap();
-        let comparison = opencode_parity::compare(&expected, &opencode_parity::Fixture::from_capture(&capture));
+        let path = jocode_parity::fixtures_dir().join(format!("P.2/{name}.json"));
+        let expected = jocode_parity::Fixture::load(path).unwrap();
+        let comparison = jocode_parity::compare(&expected, &jocode_parity::Fixture::from_capture(&capture));
         assert_eq!(comparison.differences.len(), differ, "P-COMP P.2/{name}: {comparison}");
     }
 }
@@ -297,10 +297,10 @@ fn wide_formulas_scroll_sideways() {
 fn removed_streaming_fences_leave_nothing_kept() {
     let (app, theme) = app(40, 10);
     let shown: crate::Shown = Rc::default();
-    let mut registered = opencode_plugin_abi::Registered::new("opencode.latex", None);
+    let mut registered = jocode_plugin_abi::Registered::new("jocode.latex", None);
     crate::register(&mut registered.setup(), shown.clone());
     let registered = Rc::new(registered);
-    let gone: opencode_plugin::node::Gone = {
+    let gone: jocode_plugin::node::Gone = {
         let registered = registered.clone();
         Rc::new(move |key| registered.fence_gone().iter().for_each(|run| run(key)))
     };
@@ -312,9 +312,9 @@ fn removed_streaming_fences_leave_nothing_kept() {
             Rc::new(move |block| fences.render(block, &theme, |fence| render(&Dark, &fence))),
         );
     }
-    let syntax = opencode_ui::code::syntax_theme(&theme);
+    let syntax = jocode_ui::code::syntax_theme(&theme);
     for _ in 0..5 {
-        let view = opencode_ui::markdown::view(&app, &theme, &syntax, &renderers, true, true);
+        let view = jocode_ui::markdown::view(&app, &theme, &syntax, &renderers, true, true);
         app.root().add(&view);
         view.append("```latex\nx^2");
         app.render();

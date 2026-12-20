@@ -1,14 +1,14 @@
 import { expect, setDefaultTimeout } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { Bus } from "@opencode/core/bus"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { SessionMessage } from "@opencode/core/session/message"
-import { Money } from "@opencode/schema/money"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Agent } from "@jocode/core/agent"
+import { Bus } from "@jocode/core/bus"
+import { Model } from "@jocode/core/model"
+import { Provider } from "@jocode/core/provider"
+import { Session } from "@jocode/core/session"
+import { SessionEvent } from "@jocode/core/session/event"
+import { SessionExecution } from "@jocode/core/session/execution"
+import { SessionMessage } from "@jocode/core/session/message"
+import { Money } from "@jocode/schema/money"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
 import { Effect, Layer } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -71,7 +71,7 @@ it.live("serves turn diffs by user message with range validation", () =>
     const request = (path: string, body?: unknown) =>
       Effect.promise(async () => {
         const response = await handler(
-          new Request(`http://opencode.local${path}`, {
+          new Request(`http://jocode.local${path}`, {
             method: body === undefined ? "GET" : "POST",
             headers: body === undefined ? undefined : { "content-type": "application/json" },
             body: body === undefined ? undefined : JSON.stringify(body),

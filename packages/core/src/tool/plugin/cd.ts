@@ -1,8 +1,8 @@
 export * as CdTool from "./cd.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { FSUtil } from "@opencode/util/fs-util"
+import { ToolFailure } from "@jocode/ai/effect"
+import type { Context } from "@jocode/plugin/effect/plugin"
+import { FSUtil } from "@jocode/util/fs-util"
 import { Effect, Schema } from "effect"
 import { Environment } from "../../environment/index.js"
 import { FileAccess } from "../../file-access.js"
@@ -23,7 +23,7 @@ const Output = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tool.cd",
+  id: "jocode.tool.cd",
   effect: Effect.fn("CdTool.Plugin")(function* (ctx: Context) {
     if (!(yield* Flag.enabled("machines"))) return
     const access = yield* FileAccess.Service

@@ -2,7 +2,7 @@
 
 mod prompt;
 
-use opencode_util::{err, error};
+use jocode_util::{err, error};
 use std::ffi::OsString;
 
 use crate::args::{Count, Kind, Param, Spec};
@@ -32,7 +32,7 @@ pub fn run(path: &[&'static Spec], argv: &[OsString]) -> error::Result<()> {
     // exit with its code.
     #[cfg(windows)]
     {
-        let _ = opencode_util::win::ignore_interrupts();
+        let _ = jocode_util::win::ignore_interrupts();
         std::process::exit(process.status()?.code().unwrap_or(1))
     }
 }
@@ -143,7 +143,7 @@ struct Prompted {
     inline: bool,
 }
 
-/// The params of `node` the wizard asks for: the TypeScript CLI's, without opencode-native's own flags (`Flag::own`),
+/// The params of `node` the wizard asks for: the TypeScript CLI's, without jocode-native's own flags (`Flag::own`),
 /// so the wizard asks what TypeScript's does.
 fn asked(node: &'static Spec) -> impl Iterator<Item = &'static Param> {
     node.params.iter().filter(|param| !matches!(param, Param::Flag(flag) if flag.own))

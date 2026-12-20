@@ -9,19 +9,19 @@ import {
   type VideoAspectRatio,
   type VideoModel,
   type VideoStatus,
-} from "@opencode/ai/effect"
+} from "@jocode/ai/effect"
 import type {
   DecisionRequest,
   DecisionResult,
   ImageRequest,
   ImageResult,
   VideoRequest,
-} from "@opencode/schema/generate"
-import { Money } from "@opencode/schema/money"
-import { SessionID } from "@opencode/schema/session-id"
+} from "@jocode/schema/generate"
+import { Money } from "@jocode/schema/money"
+import { SessionID } from "@jocode/schema/session-id"
 import { absurd, Context, Effect, Layer, Schema, Stream } from "effect"
-import { RequestExecutor } from "@opencode/ai/internal"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { RequestExecutor } from "@jocode/ai/internal"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { aiClient, requestExecutor } from "./effect/app-node-platform.js"
 import { Integration } from "./integration.js"
 import { ModelResolver } from "./model-resolver.js"
@@ -132,7 +132,7 @@ export interface Interface {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Generate") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/Generate") {}
 
 export const layer = Layer.effect(
   Service,

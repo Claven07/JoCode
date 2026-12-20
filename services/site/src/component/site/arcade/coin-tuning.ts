@@ -94,7 +94,8 @@ const defaults = () =>
     ]),
   ) as CoinValues
 
-const storageKey = "opencode-arcade-coin-v1"
+const storageKey = "jocode-arcade-coin-v1"
+const legacyStorageKey = "opencode-arcade-coin-v1"
 
 export const [coinValues, setCoinValues] = createStore<CoinValues>(defaults())
 /** Settings › Coin › Preview: the token held still over the cabinet, in its held pose. */
@@ -107,9 +108,12 @@ export function loadCoinValues() {
   // Values are saved from Settings, a development tool, so production keeps the defaults, and its
   // bundle leaves zod out.
   if (import.meta.env.PROD) return
+  const current = localStorage.getItem(storageKey)
+  const legacy = localStorage.getItem(legacyStorageKey)
+  if (current === null && legacy !== null) localStorage.setItem(storageKey, legacy)
   const parsed = z
     .record(z.string(), z.record(z.string(), z.number()))
-    .safeParse(readJson(localStorage.getItem(storageKey)))
+    .safeParse(readJson(current ?? legacy))
   if (!parsed.success) return
   const next = defaults()
   for (const [group, entry] of Object.entries(coinControls) as [CoinGroup, Controls[CoinGroup]][])
@@ -124,11 +128,13 @@ export function loadCoinValues() {
 export function setCoinValue(group: CoinGroup, key: string, value: number) {
   setCoinValues(group, key as never, value as never)
   localStorage.setItem(storageKey, JSON.stringify(unwrap(coinValues)))
+  localStorage.removeItem(legacyStorageKey)
 }
 
 export function resetCoinValues() {
   setCoinValues(reconcile(defaults()))
   localStorage.removeItem(storageKey)
+  localStorage.removeItem(legacyStorageKey)
 }
 
 export const coinValuesJson = () => JSON.stringify(unwrap(coinValues), null, 2)

@@ -28,7 +28,7 @@ fn every_command() -> Vec<Vec<&'static Spec>> {
     out
 }
 
-/// `help` without the lines of opencode-native's own flags (`Flag::own`) and subcommands (`Spec::own`), which the
+/// `help` without the lines of jocode-native's own flags (`Flag::own`) and subcommands (`Spec::own`), which the
 /// TypeScript CLI does not have (`D01-no-plugins`). Each is no wider than its siblings, so the other lines keep their
 /// columns.
 fn typescript_view(help: &str) -> String {

@@ -1,6 +1,6 @@
-# OpenCode Desktop
+# JoCode Desktop
 
-The OpenCode Desktop app, built with Electron.
+The JoCode Desktop app, built with Electron.
 
 ## Development
 
@@ -23,29 +23,32 @@ Both read the same environment as every other release package:
 
 | Variable           | Meaning                                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `OPENCODE_CHANNEL` | `dev` (default), `beta`, or `latest`/`prod`. Picks the app identity, icons and bundled CLI.                     |
-| `OPENCODE_VERSION` | Version stamped into the app and its packages.                                                                  |
-| `OPENCODE_TARGET`  | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host. |
+| `JOCODE_CHANNEL`   | `dev` (default), `beta`, or `latest`/`prod`. Picks the app identity, icons and bundled CLI.                     |
+| `JOCODE_VERSION`   | Version stamped into the app and its packages.                                                                  |
+| `JOCODE_TARGET`    | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host. `OPENCODE_TARGET` remains a legacy alias. |
+
+`OPENCODE_CHANNEL` and `OPENCODE_VERSION` remain accepted as legacy environment aliases.
 
 The CLI is placed outside `app.asar` in the application's resources directory, and packaging fails if it is missing.
-`bun run build` uses `packages/cli/dist` when that holds the target's CLI. Otherwise `dev` (and `local`, unset or unrecognized)
-downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`latest` fail.
+Build the matching JoCode CLI into `packages/cli/dist` before packaging Desktop. JoCode platform packages and update feeds
+are not published; the download path fails closed instead of fetching OpenCode artifacts.
 
 `bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
-default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
+default. `bun dev --download-server <version>` requires JoCode release artifacts and currently fails until those artifacts
+are published.
 
-## Beta channel
+## Release status
 
-Every push to the `beta` branch publishes OpenCode Beta (`ai.opencode.desktop.beta`) as version `0.0.0-beta-<run>` to
-the `beta` update channel. Beta publishes only the desktop app; the CLI and SDK packages ship
-from `dev`. Install it from `https://opencode.ai/update/api/beta/desktop/opencode/<asset>`, for example
-`opencode-desktop-mac-arm64.dmg` or `opencode-desktop-win-x64.exe`. Installed builds update in place on every platform.
+JoCode's desktop signing, distribution, and update infrastructure is not configured in this repository. Desktop package
+metadata disables publishing until JoCode-owned release feeds and signing identities are available. The existing desktop
+application IDs remain in place for compatibility with installed settings and notification registration. JoCode uses the
+`jocode://` deep-link scheme and continues to accept the legacy `opencode://` scheme.
 
 ## Startup benchmark
 
 `perf/startup.bench.ts` times a launch with [strobe](https://github.com/anomalyco/strobe), from process spawn to what a
 person waits for, in pairs of launches of two builds with an interval per case. Every launch runs in a private home
-(its own `%APPDATA%`, XDG folders, database, config and service registration, the developer's `OPENCODE_*`, `OTEL_*`
+(its own `%APPDATA%`, XDG folders, database, config and service registration, the developer's `JOCODE_*`, `OPENCODE_*`, `OTEL_*`
 and `SENTRY_*` environment removed), so it never touches the developer's app, profile or live service.
 
 | Case                            | Launch                                                                              | Ends on      |
@@ -57,13 +60,13 @@ and `SENTRY_*` environment removed), so it never touches the developer's app, pr
 | dev start to Home               | `bun dev:desktop` with Vite's caches and `out` deleted.                             | Home         |
 
 ```bash
-# A returning user's launches of two packaged builds (pack each with OPENCODE_CHANNEL=beta or prod), or two installed
+# A returning user's launches of two packaged builds (pack each with JOCODE_CHANNEL=beta or prod), or two installed
 # channels.
-strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/OpenCode.exe --head exe:<new>/OpenCode.exe
-strobe bench perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
+strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/JoCode.exe --head exe:<new>/JoCode.exe
+strobe bench perf/startup.bench.ts --target desktop --base app:jocode --head app:jocode-beta
 
 # The first launch after an install.
-strobe bench perf/startup.bench.ts --target install --base app:opencode --head app:opencode-beta
+strobe bench perf/startup.bench.ts --target install --base app:jocode --head app:jocode-beta
 
 # The dev loop's cold start, dev against this checkout.
 strobe bench perf/startup.bench.ts --target dev --base origin/dev --head .

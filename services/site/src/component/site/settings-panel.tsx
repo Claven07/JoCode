@@ -815,18 +815,21 @@ function MonoFontSetting() {
   )
 }
 
-const settingsSectionsKey = "opencode-site-settings-sections"
+const settingsSectionsKey = "jocode-site-settings-sections"
+const legacySettingsSectionsKey = "opencode-site-settings-sections"
 
 /** A collapsible section of the settings panel. Its open state persists; sections with no rows hide. */
 function SettingsSection(props: { id: SettingsSectionID; title: string; children: JSX.Element }) {
-  const stored = () => JSON.parse(localStorage.getItem(settingsSectionsKey) ?? "{}") as Record<string, boolean>
+  const stored = () =>
+    JSON.parse(localStorage.getItem(settingsSectionsKey) ?? localStorage.getItem(legacySettingsSectionsKey) ?? "{}") as Record<string, boolean>
   return (
     <details
       data-slot="section"
       open={stored()[props.id] ?? false}
-      onToggle={(event) =>
+      onToggle={(event) => {
         localStorage.setItem(settingsSectionsKey, JSON.stringify({ ...stored(), [props.id]: event.currentTarget.open }))
-      }
+        localStorage.removeItem(legacySettingsSectionsKey)
+      }}
     >
       <summary>
         {props.title}

@@ -1,7 +1,7 @@
 export * as McpEventTools from "./mcp-events.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
+import { ToolFailure } from "@jocode/ai/effect"
+import type { Context } from "@jocode/plugin/effect/plugin"
 import { Effect, Schema } from "effect"
 import { Mcp } from "../../mcp/index.js"
 import { Permission } from "../../permission.js"
@@ -22,7 +22,7 @@ const EventType = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tools.mcp-events",
+  id: "jocode.tools.mcp-events",
   effect: Effect.fn("McpEventTools.Plugin")(function* (ctx: Context) {
     const mcp = yield* Mcp.Service
     const permission = yield* Permission.Service

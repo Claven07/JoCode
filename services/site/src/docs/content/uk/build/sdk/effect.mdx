@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "Розмістіть OpenCode в Effect-програмі за допомогою @opencode/sdk/effect — вбудованого SDK, нативного для Effect."
+description: "Розмістіть OpenCode в Effect-програмі за допомогою @jocode/sdk/effect — вбудованого SDK, нативного для Effect."
 ---
 
-`@opencode/sdk/effect` — це вбудований SDK, нативний для Effect. Операції повертають типізовані Effect і Stream, а закриття
+`@jocode/sdk/effect` — це вбудований SDK, нативний для Effect. Операції повертають типізовані Effect і Stream, а закриття
 відповідного Scope звільняє маршрутизатор, служби Location, файбери й реєстрації плагінів.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Створення хоста
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 Створіть хост усередині `Effect.scoped`, а потім використовуйте його згенеровані групи API або псевдонім `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -36,7 +36,7 @@ const session = await Effect.runPromise(program)
 ```
 
 Вбудований хост використовує ті самі значення схем, оголошені помилки, параметри запитів і Stream, що й
-`@opencode/client/effect`.
+`@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -63,7 +63,7 @@ yield* opencode.events.subscribe().pipe(
 хост, щоб налаштувати агентів, моделі, інструменти та іншу поведінку:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -90,7 +90,7 @@ yield* opencode.plugin(plugin)
 Використовуйте `OpenCode.layer()`, коли вбудований хост має бути службою застосунку.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

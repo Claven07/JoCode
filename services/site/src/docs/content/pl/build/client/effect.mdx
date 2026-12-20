@@ -1,13 +1,13 @@
 ---
 title: "Klient Effect"
-description: "Wywołuj API HTTP OpenCode z Effect przez @opencode/client/effect, który zwraca typowane Effecty i strumienie."
+description: "Wywołuj API HTTP OpenCode z Effect przez @jocode/client/effect, który zwraca typowane Effecty i strumienie."
 ---
 
-`@opencode/client/effect` to natywny dla Effect klient API HTTP OpenCode. Zwraca typowane Effecty i strumienie oraz
+`@jocode/client/effect` to natywny dla Effect klient API HTTP OpenCode. Zwraca typowane Effecty i strumienie oraz
 dekoduje odpowiedzi na wartości schematów OpenCode.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @jocode/client effect@4.0.1
 ```
 
 ## Tworzenie klienta
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 Utwórz klienta z adresem URL serwera, a następnie wywołuj metody pogrupowane według zasobów API.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, JoCode } from "@jocode/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* JoCode.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -44,7 +44,7 @@ przerwania w Effect. W metodach RPC możesz dodatkowo ustawić lokalizację, nag
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* JoCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
@@ -108,7 +108,7 @@ na żywo.
 
 ## Lokalna usługa w tle
 
-Punkt wejścia `@opencode/client/effect/service`, dostępny tylko w Node, odkrywa, uruchamia, uwierzytelnia i zatrzymuje
+Punkt wejścia `@jocode/client/effect/service`, dostępny tylko w Node, odkrywa, uruchamia, uwierzytelnia i zatrzymuje
 lokalną usługę w tle jako Effecty.
 
 ```sh
@@ -119,15 +119,15 @@ Utwórz uwierzytelnionego klienta dla usługi, której działanie właśnie zape
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { JoCode } from "@jocode/client/effect"
+import { Service } from "@jocode/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* JoCode.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

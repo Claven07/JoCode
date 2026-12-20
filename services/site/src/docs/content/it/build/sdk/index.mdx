@@ -1,9 +1,9 @@
 ---
 title: "Panoramica dell'SDK"
-description: "Ospita OpenCode nella tua applicazione con @opencode/sdk, che rende disponibile l'API in memoria senza un listener HTTP."
+description: "Ospita OpenCode nella tua applicazione con @jocode/sdk, che rende disponibile l'API in memoria senza un listener HTTP."
 ---
 
-`@opencode/sdk` ospita OpenCode direttamente dentro la tua applicazione. A differenza del
+`@jocode/sdk` ospita OpenCode direttamente dentro la tua applicazione. A differenza del
 [client di rete](/build/client), assembla il server OpenCode e instrada le chiamate API
 attraverso il suo router HTTP in memoria. Non apre listener HTTP e le chiamate
 tra client e server non passano dalla rete.
@@ -13,7 +13,7 @@ Per Cloudflare Durable Objects, vedi la [guida a Cloudflare](/build/sdk/cloudfla
 Installa l'SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Creare un host
@@ -23,7 +23,7 @@ Usa `await using` per liberare il router, i servizi Location, i fiber e le regis
 plugin associate allo scope:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -40,7 +40,7 @@ Chiama `await opencode.close()` esplicitamente quando la gestione esplicita dell
 disponibile.
 
 L'host integrato usa gli stessi valori Promise, errori dichiarati, opzioni di richiesta
-e stream `AsyncIterable` di `@opencode/client`. Espone il
+e stream `AsyncIterable` di `@jocode/client`. Espone il
 client generato completo e aggiunge gli alias `sessions` ed `events` per un accesso diretto
 per i gruppi sessioni ed eventi.
 
@@ -78,8 +78,8 @@ Personalizza la tua istanza di OpenCode registrando plugin. Passa i plugin a
 l'host integrato si avvia:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

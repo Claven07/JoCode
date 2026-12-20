@@ -1,24 +1,24 @@
-import type { OpenCodeEvent } from "@opencode/client"
+import type { JoCodeEvent } from "@jocode/client"
 import { useClient } from "./client"
 
 type EventMetadata = {
   directory: string | undefined
 }
-type OpenCodeEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
+type JoCodeEventMap = { [Type in JoCodeEvent["type"]]: Extract<JoCodeEvent, { type: Type }> }
 
 export function useEvent() {
   const client = useClient()
 
-  function subscribe(handler: (event: OpenCodeEvent, metadata: EventMetadata) => void) {
+  function subscribe(handler: (event: JoCodeEvent, metadata: EventMetadata) => void) {
     return client.event.listen(({ details }) => {
       if (details.type === "server.connected") return
       handler(details, { directory: details.location?.directory })
     })
   }
 
-  function on<T extends OpenCodeEvent["type"]>(
+  function on<T extends JoCodeEvent["type"]>(
     type: T,
-    handler: (event: OpenCodeEventMap[T], metadata: EventMetadata) => void,
+    handler: (event: JoCodeEventMap[T], metadata: EventMetadata) => void,
   ) {
     return client.event.on(type, (event) => {
       handler(event, { directory: event.location?.directory })

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import type { MainStoreFrom } from "@opencode/plugin/gui/builtin"
+import type { MainStoreFrom } from "@jocode/plugin/gui/builtin"
 import { Schema } from "effect"
 import { openDatabase, type Database } from "../storage/database"
 import { createStateStore, type StateStore } from "../storage/state"
@@ -43,11 +43,14 @@ const directory = async () => {
 const settingsIn = (root: string): SettingsFiles => {
   const files = new Map<string, SettingsStore>()
 
-  return (file = "opencode.settings") => {
+  return (file = "jocode.settings") => {
     const existing = files.get(file)
 
     if (existing) return existing
-    const created = createSettingsStore(path.join(root, file))
+    const created = createSettingsStore(
+      path.join(root, file),
+      file === "jocode.settings" ? path.join(root, "opencode.settings") : undefined,
+    )
     files.set(file, created)
 
     return created

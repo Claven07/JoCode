@@ -23,7 +23,7 @@ export function resolveValidationExpectations(
   readonly expectedWorkflowRunId: string
   readonly expectedCommitSha: string | undefined
 } {
-  const expectedVersion = env.OPENCODE_VERSION?.trim().replace(/^v/, "") || undefined
+  const expectedVersion = env.JOCODE_VERSION?.trim().replace(/^v/, "") || undefined
   if (env.GITHUB_ACTIONS === "true") {
     const provenance = resolveReleaseProvenance(cwd, env)
     return {

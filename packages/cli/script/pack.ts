@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 import { $ } from "bun"
 import pkg from "../package.json"
-import { Script } from "@opencode/script"
-import { archiveDir, npmDir } from "@opencode/script/pack"
+import { Script } from "@jocode/script"
+import { archiveDir, npmDir } from "@jocode/script/pack"
 import { existsSync } from "fs"
 import { chmod, mkdir, rm, utimes } from "node:fs/promises"
 import path from "node:path"
@@ -18,19 +18,20 @@ await mkdir(archiveDir, { recursive: true })
 await packDistribution({
   root,
   name: pkg.name,
-  command: "opencode",
-  legacyCommand: "opencode2",
-  binary: "opencode",
-  packagePrefix: "@opencode/cli-",
+  command: "jocode",
+  legacyCommands: ["opencode", "opencode2"],
+  binary: "jocode",
+  packagePrefix: "@jocode/cli-",
   archive: (target) => target.startsWith("linux-"),
 })
 if (existsSync(path.join(root, "node"))) {
   await packDistribution({
     root: path.join(root, "node"),
-    name: "@opencode/cli-node",
-    command: "opencode2-node",
-    binary: "opencode2-node",
-    packagePrefix: "@opencode/cli-node-",
+    name: "@jocode/cli-node",
+    command: "jocode-node",
+    legacyCommands: ["opencode2-node"],
+    binary: "jocode-node",
+    packagePrefix: "@jocode/cli-node-",
     archive: () => true,
   })
 }
@@ -39,7 +40,7 @@ async function packDistribution(input: {
   root: string
   name: string
   command: string
-  legacyCommand?: string
+  legacyCommands?: string[]
   binary: string
   packagePrefix: string
   archive: (target: string) => boolean
@@ -75,9 +76,9 @@ async function packDistribution(input: {
         name: input.name,
         bin: {
           [input.command]: `./bin/${input.command}.exe`,
-          ...(input.legacyCommand ? { [input.legacyCommand]: `./bin/${input.command}.exe` } : {}),
+          ...Object.fromEntries((input.legacyCommands ?? []).map((name) => [name, `./bin/${input.command}.exe`])),
         },
-        ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
+        ...(input.command !== input.binary ? { jocodeSourceBinary: input.binary } : {}),
         scripts: { postinstall: "node ./postinstall.mjs" },
         version,
         license: pkg.license,
@@ -91,7 +92,7 @@ async function packDistribution(input: {
     ),
   )
 
-  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@opencode/", "")}`)))
+  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@jocode/", "")}`)))
   await pack(`${input.root}/${input.name}`)
   await Promise.all(
     Object.keys(binaries)
@@ -99,7 +100,7 @@ async function packDistribution(input: {
       .filter(input.archive)
       .map((target) =>
         archive(
-          path.join(input.root, `${input.packagePrefix.replace("@opencode/", "")}${target}`, "bin"),
+          path.join(input.root, `${input.packagePrefix.replace("@jocode/", "")}${target}`, "bin"),
           target,
           input.binary,
         ),

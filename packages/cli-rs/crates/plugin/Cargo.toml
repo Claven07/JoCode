@@ -1,5 +1,5 @@
 [package]
-name = "opencode-plugin"
+name = "jocode-plugin"
 description = "Plugin loaders and host runtime for the native TUI."
 version.workspace = true
 edition.workspace = true
@@ -11,15 +11,15 @@ workspace = true
 
 [dependencies]
 opentui.workspace = true
-opencode-ui.workspace = true
+jocode-ui.workspace = true
 log.workspace = true
-opencode-plugin-abi.workspace = true
-opencode-util.workspace = true
+jocode-plugin-abi.workspace = true
+jocode-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 unicode-segmentation = "1"
 unicode-width.workspace = true
-opencode-api-types.workspace = true
+jocode-api-types.workspace = true
 url.workspace = true
 ring.workspace = true
 psychoscript = { workspace = true, optional = true }
@@ -36,6 +36,6 @@ script = ["dep:psychoscript"]
 libc.workspace = true
 
 [dev-dependencies]
-opencode-util.workspace = true
+jocode-util.workspace = true
 # The operations table test's Rust column (`client::probe`).
-opencode-api-types = { workspace = true, features = ["probe"] }
+jocode-api-types = { workspace = true, features = ["probe"] }

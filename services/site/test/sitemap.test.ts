@@ -6,7 +6,6 @@ import { SolidStartServerFileRouter } from "../node_modules/@solidjs/start/dist/
 import { config } from "~/config"
 import type { ChangelogRelease } from "~/lib/changelog"
 import { LOCALES, strip } from "~/lib/language"
-import { legalDocuments } from "~/lib/legal-documents"
 import {
   sitemapExclusion,
   sitemapExclusions,
@@ -30,7 +29,7 @@ const release = (index: number): ChangelogRelease => ({
   name: `v2.0.${index}`,
   // One release a day, so none merge.
   date: new Date(Date.UTC(2026, 0, 1) + index * 86_400_000).toISOString(),
-  url: `https://github.com/anomalyco/opencode/releases/tag/v2.0.${index}`,
+  url: `https://github.com/Claven07/JoCode/releases/tag/v2.0.${index}`,
   highlights: [],
   sections: [],
   notes: {
@@ -46,17 +45,14 @@ const xml = sitemapXml(sitemapPages(routes, { releases }))
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 
 describe("sitemap", () => {
-  test("/sitemap.xml is an index of this site's sitemaps, with the pages and the V2 docs at /docs", () => {
+  test("/sitemap.xml is an index of this site's active pages and docs sitemaps", () => {
     const index = sitemapIndexXml(sitemapFiles)
     const files = [...index.matchAll(/<sitemap><loc>([^<]+)<\/loc><\/sitemap>/g)].map((match) => match[1])
     expect(index).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(files).toEqual(sitemapFiles.map((file) => `${config.baseUrl}${file}`))
     expect(files).toContain(`${config.baseUrl}/sitemap-pages.xml`)
     expect(files).toContain(`${config.baseUrl}/docs/sitemap.xml`)
-    expect(files).toContain(`${config.baseUrl}/console/sitemap.xml`)
-    for (const locale of LOCALES.filter((locale) => locale !== "en"))
-      expect(files).toContain(`${config.baseUrl}/${locale}/console/sitemap.xml`)
-    expect(files).not.toContain(`${config.baseUrl}/en/console/sitemap.xml`)
+    expect(files).not.toContain(`${config.baseUrl}/console/sitemap.xml`)
     expect(files.some((file) => file === `${config.baseUrl}/sitemap.xml`)).toBe(false)
   })
 
@@ -104,40 +100,21 @@ describe("sitemap", () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
-  test("lists localized pages in every locale with hreflang alternates, and legal pages once", () => {
+  test("lists localized JoCode source pages and leaves retired product pages out", () => {
     expect(urls.filter((url) => strip(new URL(url).pathname) === "/")).toHaveLength(LOCALES.length)
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="zh-Hans" href="${config.baseUrl}/zh/product"/>`)
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${config.baseUrl}/product"/>`)
-    legalDocuments.forEach((document) => {
-      expect(urls.filter((url) => url.endsWith(document.path))).toEqual([`${config.baseUrl}${document.path}`])
-    })
-    expect(xml).toContain(`<loc>${config.baseUrl}/changelog/v2.0.3</loc><lastmod>2026-01-04</lastmod>`)
-    expect(urls.some((url) => /\/(dev|workspace|legal\/subprocessors)(\/|$)/.test(url))).toBe(false)
+    expect(urls.some((url) => /\/(brand|press|desktop|mobile|terminal|sdk|mini|font|changelog|legal)(\/|$)/.test(url))).toBe(false)
+    expect(urls.some((url) => /\/(dev|workspace|console|data)(\/|$)/.test(url))).toBe(false)
   })
 
-  test("lists the changelog once, in English, with only en and x-default alternates", () => {
-    const changelog = urls.filter((url) => /\/changelog(\/|$)/.test(new URL(url).pathname))
-    expect(changelog).toEqual([
-      `${config.baseUrl}/changelog`,
-      ...releases.map((item) => `${config.baseUrl}/changelog/${item.tag}`),
-    ])
-    const entry = xml.split("\n").find((line) => line.includes(`<loc>${config.baseUrl}/changelog/v2.0.3</loc>`))
-    expect(
-      [...(entry ?? "").matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [match[1], match[2]]),
-    ).toEqual([
-      ["en", `${config.baseUrl}/changelog/v2.0.3`],
-      ["x-default", `${config.baseUrl}/changelog/v2.0.3`],
-    ])
+  test("does not advertise unpublished releases or inherited font materials", () => {
+    expect(urls.some((url) => /\/changelog(\/|$)/.test(new URL(url).pathname))).toBe(false)
+    expect(urls.some((url) => new URL(url).pathname.endsWith("/font"))).toBe(false)
+    expect(urls.some((url) => /\/(brand|press)(\/|$)/.test(new URL(url).pathname))).toBe(false)
   })
 
-  test("lists the font once, in English, with only en and x-default alternates", () => {
-    expect(urls.filter((url) => new URL(url).pathname.endsWith("/font"))).toEqual([`${config.baseUrl}/font`])
-    expect(xml).toContain(
-      `<url><loc>${config.baseUrl}/font</loc><xhtml:link rel="alternate" hreflang="en" href="${config.baseUrl}/font"/><xhtml:link rel="alternate" hreflang="x-default" href="${config.baseUrl}/font"/></url>`,
-    )
-  })
-
-  test("leaves out /zen, which redirects to the Console", () => {
+  test("leaves out retired hosted services", () => {
     expect(urls.some((url) => /\/zen(\/|$)/.test(new URL(url).pathname))).toBe(false)
   })
 

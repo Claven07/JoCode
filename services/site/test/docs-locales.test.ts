@@ -50,8 +50,8 @@ describe("latest docs languages", () => {
 })
 
 describe("docs sitemap", () => {
-  const site = new URL("https://opencode.ai")
-  const xml = renderSitemap(site, new Map([["instructions", ["zh"] as const]]))
+  const site = new URL("https://jocode.example")
+  const xml = renderSitemap(site, new Map([["index", ["zh"] as const]]), ["index"])
   const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)].map((match) => ({
     loc: match[1],
     links: [...match[2].matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((link) => ({
@@ -61,20 +61,28 @@ describe("docs sitemap", () => {
   }))
   const at = (path: string) => urls.find((url) => new URL(url.loc).pathname === path)
 
-  test("lists each page in every language that has a translation, with the shared alternates", () => {
-    expect(at("/docs/instructions/")?.links).toEqual([
-      { hreflang: "en", href: "https://opencode.ai/docs/instructions/" },
-      { hreflang: "zh-Hans", href: "https://opencode.ai/zh/docs/instructions/" },
-      { hreflang: "x-default", href: "https://opencode.ai/docs/instructions/" },
+  test("lists the current source guide and its translation with shared alternates", () => {
+    expect(at("/docs/")?.links).toEqual([
+      { hreflang: "en", href: "https://jocode.example/docs/" },
+      { hreflang: "zh-Hans", href: "https://jocode.example/zh/docs/" },
+      { hreflang: "x-default", href: "https://jocode.example/docs/" },
     ])
-    expect(at("/zh/docs/instructions/")?.links).toEqual(at("/docs/instructions/")?.links)
+    expect(at("/zh/docs/")?.links).toEqual(at("/docs/")?.links)
   })
 
   test("leaves fallback pages and untranslated languages out", () => {
-    expect(at("/zh/docs/config/")).toBeUndefined()
-    expect(at("/docs/config/")?.links).toEqual([
-      { hreflang: "en", href: "https://opencode.ai/docs/config/" },
-      { hreflang: "x-default", href: "https://opencode.ai/docs/config/" },
+    const englishOnly = renderSitemap(site, new Map(), ["index"])
+    const englishUrls = [...englishOnly.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)].map((match) => ({
+      loc: match[1],
+      links: [...match[2].matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((link) => ({
+        hreflang: link[1],
+        href: link[2],
+      })),
+    }))
+    expect(englishUrls.some((url) => new URL(url.loc).pathname === "/zh/docs/")).toBe(false)
+    expect(englishUrls[0]?.links).toEqual([
+      { hreflang: "en", href: "https://jocode.example/docs/" },
+      { hreflang: "x-default", href: "https://jocode.example/docs/" },
     ])
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
   })

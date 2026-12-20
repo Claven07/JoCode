@@ -7,9 +7,9 @@
 use std::time::Duration;
 
 use futures_util::StreamExt;
-use opencode_api::client::{Auth, Client};
-use opencode_api::error::Error;
-use opencode_api::generated::*;
+use jocode_api::client::{Auth, Client};
+use jocode_api::error::Error;
+use jocode_api::generated::*;
 
 #[derive(Default)]
 struct Report {

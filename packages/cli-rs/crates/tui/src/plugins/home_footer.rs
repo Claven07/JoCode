@@ -1,8 +1,8 @@
 //! Built-in home footer.
 
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Click, Layout, Placement, Span, Width};
-use opencode_plugin::slot;
+use jocode_plugin::abi::v2::{Node, Place, Surface};
+use jocode_plugin::abi::{self, Click, Layout, Placement, Span, Width};
+use jocode_plugin::slot;
 
 use super::{hidden, kept};
 

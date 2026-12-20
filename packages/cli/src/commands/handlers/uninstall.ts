@@ -1,6 +1,6 @@
 import { confirm, intro, log, outro, spinner } from "@clack/prompts"
-import { Service } from "@opencode/client/effect/service"
-import { Global } from "@opencode/util/global"
+import { Service } from "@jocode/client/effect/service"
+import { Global } from "@jocode/util/global"
 import { Effect, FileSystem, Schedule } from "effect"
 import path from "node:path"
 import { Commands } from "../commands"
@@ -10,7 +10,7 @@ import { RetainedImage } from "../../services/retained-image"
 import { buildWindowsUninstallPlan, detectInstallationKind } from "../../services/windows-uninstall"
 import { handlePromptErrors, prompt, requireInteractive } from "../../ui/prompt"
 import { errorMessage } from "../../util/error"
-import { OPENCODE_LOCAL } from "../../version"
+import { JOCODE_LOCAL } from "../../version"
 
 export default Runtime.handler(
   Commands.commands.uninstall,
@@ -30,7 +30,7 @@ export default Runtime.handler(
       realExecPath,
       argv1: rawArgv1,
       realArgv1,
-      local: OPENCODE_LOCAL,
+      local: JOCODE_LOCAL,
       home: global.home,
       pathEnv: process.env.PATH,
       metadataDir: process.env.JOCODE_INSTALL_METADATA_DIR,
@@ -184,8 +184,11 @@ const shellConfigs = Effect.fnUntraced(function* (home: string, executablePath: 
 function cleanShellConfig(content: string) {
   const lines = content.split("\n")
   const entry = (line: string) =>
-    /^(?:export PATH=|fish_add_path\s)/.test(line.trim()) && line.includes(".opencode/bin")
+    /^(?:export PATH=|fish_add_path\s)/.test(line.trim()) && /\.(?:jocode|opencode)[\\/]bin/.test(line)
   return lines
-    .filter((line, index) => !entry(line) && !(line.trim() === "# opencode" && entry(lines[index + 1] ?? "")))
+    .filter(
+      (line, index) =>
+        !entry(line) && !(["# jocode", "# opencode"].includes(line.trim()) && entry(lines[index + 1] ?? "")),
+    )
     .join("\n")
 }

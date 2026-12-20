@@ -6,7 +6,7 @@ description: "Créez la partie serveur d’un plugin OpenCode : outils, hooks, 
 La partie serveur d’un plugin s’exécute dans le serveur OpenCode. Elle modifie le comportement d’OpenCode et ajoute des fonctionnalités : outils, hooks, intégrations, commandes et agents. Consultez la [présentation](/build/plugins) pour savoir comment structurer, charger et publier un paquet de plugin.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 `setup` s’exécute au chargement du plugin. Il peut renvoyer une fonction de nettoyage exécutée au déchargement du plugin.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -71,7 +71,7 @@ Passez des options de plugin avec la forme objet dans `opencode.json(c)`.
 Lisez ces valeurs depuis `ctx.options` pendant `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -88,7 +88,7 @@ Les transforms sont des modifications synchrones de l’état de domaine d’Ope
 Les sources fournissent les fournisseurs et les définitions de modèles immuables via `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -101,7 +101,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -118,7 +118,7 @@ Tout enregistrement, retrait ou `reload()` marque le registre comme modifié ; 
 Après résolution des transforms de fournisseur et de la disponibilité, OpenCode matérialise les modèles des fournisseurs actifs et rejoue chaque transform de modèle dans l’ordre. Une politique de modèle peut inspecter toute la collection de candidats, y compris les sources qui viennent d’être actualisées.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -138,7 +138,7 @@ export default Plugin.define({
 Les entrées capturées ne sont pas surveillées automatiquement. Chargez les données externes avant le callback synchrone, puis appelez `reload()` après le changement de ces entrées. Ici, `loadFromSource()` renvoie des entrées `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -851,7 +851,7 @@ const skills = await ctx.skill.list()
 Enregistrez un transform pour inspecter, ajouter, mettre à jour ou retirer des skills. `get(id)` renvoie l’entrée actuelle de l’éditeur, ou `undefined` lorsque le skill est absent.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1112,7 +1112,7 @@ interface VcsDefinition {
 Enregistrez une stratégie de worktree locale avec le cycle de vie normal des plugins. Le module d’implémentation de cet exemple gère la validation des options et les opérations `create`, `remove` et `list` du backend.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1168,7 +1168,7 @@ await ctx.worktree.remove({
 ```
 
 Si la stratégie associée est absente, la suppression échoue au lieu d’utiliser Git en repli. Une stratégie peut lever `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, en important `Worktree` depuis `@opencode/plugin`, pour demander à l’utilisateur de confirmer qu’il souhaite forcer l’opération sans dépendre des erreurs Core ou Git.
+message: "Uncommitted changes", forceRequired: true })`, en important `Worktree` depuis `@jocode/plugin`, pour demander à l’utilisateur de confirmer qu’il souhaite forcer l’opération sans dépendre des erreurs Core ou Git.
 
 Le rafraîchissement charge la configuration canonique et demande à toutes les stratégies disponibles de trouver des worktrees dans les racines de checkout connues. Il combine les résultats, conserve les associations aux stratégies enregistrées et retire de l’inventaire les répertoires manquants. Une source de découverte en échec est journalisée pendant que les autres continuent. Les répertoires existants restent enregistrés même si aucune stratégie disponible ne les signale. Observez `worktree.updated` et appelez à nouveau `list` pour lire l’inventaire modifié.
 
@@ -1281,13 +1281,13 @@ return () => controller.abort()
 Schéma : [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1529,7 +1529,7 @@ Les décisions de nouvelle tentative suivent ces règles :
 #### Référence des sessions
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1737,7 +1737,7 @@ interface ToolHookContext {
 Un plugin peut prendre en charge V1 et V2 depuis le même point d’entrée de paquet. Exportez par défaut un objet avec une fonction V1 `server()` et une fonction V2 `setup()` :
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

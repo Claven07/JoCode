@@ -60,7 +60,7 @@ OpenCode читает только файлы `.json`. Тема ближе к т
 [Плагины TUI](/build/plugins/cli) получают значения цветов через `context.theme`, а текущий режим — через `context.themeMode`. Используйте семантические токены, чтобы плагин подстраивался под выбранную тему:
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()

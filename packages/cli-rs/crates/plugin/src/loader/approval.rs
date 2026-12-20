@@ -397,10 +397,10 @@ impl Stored {
 
 /// `path` as a decision keys it: one directory spelled with Windows' verbatim prefix (`\\?\C:\x`) or without it is
 /// one place (win11-runs D3); another letter case is the start directory's to settle, which names the project as the
-/// file system does (`opencode_local::paths::current_dir`).
+/// file system does (`jocode_local::paths::current_dir`).
 fn encode(path: &Path) -> String {
     match path.to_str() {
-        Some(text) => opencode_util::path::strip_verbatim(text).into_owned(),
+        Some(text) => jocode_util::path::strip_verbatim(text).into_owned(),
         None => {
             let bytes = path.as_os_str().as_encoded_bytes();
             format!("hex:{}", bytes.iter().map(|byte| format!("{byte:02x}")).collect::<String>())
@@ -412,7 +412,7 @@ fn encode(path: &Path) -> String {
 pub struct Approvals {
     store: Store,
     /// Where [`Artifact::stage`] copies approved trees when decisions are not saved: a private directory of this client.
-    scratch: RefCell<Option<opencode_util::temp::TempDir>>,
+    scratch: RefCell<Option<jocode_util::temp::TempDir>>,
 }
 
 enum Store {
@@ -451,7 +451,7 @@ impl Approvals {
         }
         let mut scratch = self.scratch.borrow_mut();
         if scratch.is_none() {
-            *scratch = Some(opencode_util::temp::tempdir().map_err(|error| error.to_string())?);
+            *scratch = Some(jocode_util::temp::tempdir().map_err(|error| error.to_string())?);
         }
         Ok(scratch.as_ref().map(|scratch| scratch.path().to_path_buf()).unwrap_or_default())
     }
@@ -580,7 +580,7 @@ fn update(file: &Path, change: impl FnOnce(&mut Vec<Value>) -> Result<(), String
     options.write(true).create_new(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    opencode_util::busy::replace(file, &temp, &options, &text).map_err(|error| format!("{}: {error}", file.display()))
+    jocode_util::busy::replace(file, &temp, &options, &text).map_err(|error| format!("{}: {error}", file.display()))
 }
 
 /// The lock of `file`, a file beside it, held until the result drops. Another client holds it only while it writes,

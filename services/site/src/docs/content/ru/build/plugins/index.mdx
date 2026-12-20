@@ -6,7 +6,7 @@ description: "Создайте плагин OpenCode: один пакет с с�
 Плагины изменяют поведение OpenCode и добавляют новые функции. Плагин — это один пакет с серверной частью, частью TUI, частью GUI или любой их комбинацией.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -20,7 +20,7 @@ export default Plugin.define({
 
 ## Из чего состоит плагин
 
-Каждая часть экспортируется из пакета. Одна зависимость `@opencode/plugin` предоставляет SDK для всех частей.
+Каждая часть экспортируется из пакета. Одна зависимость `@jocode/plugin` предоставляет SDK для всех частей.
 
 ```json title="package.json"
 {
@@ -35,17 +35,17 @@ export default Plugin.define({
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Сервер** (`.` или `./server`) работает в сервере OpenCode с `@opencode/plugin`. Добавляет инструменты, хуки,
+- **Сервер** (`.` или `./server`) работает в сервере OpenCode с `@jocode/plugin`. Добавляет инструменты, хуки,
   интеграции, команды и агентов. См. [Сервер](/build/plugins/server) или [Effect-плагины](/build/plugins/effect)
   для Effect API.
-- **TUI** (`./tui`) работает в терминальном интерфейсе с `@opencode/plugin/tui`. См. [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) работает в терминальном интерфейсе с `@jocode/plugin/tui`. См. [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) запускает `setup` в каждом окне OpenCode Desktop и `main` в главном процессе
-  десктопного приложения с `@opencode/plugin/gui`. См. [GUI](/build/plugins/gui).
+  десктопного приложения с `@jocode/plugin/gui`. См. [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) — типизированный контракт, который реализует серверная часть, а вызывают другие части и клиенты. См.
   [RPC](/build/plugins/rpc).
 

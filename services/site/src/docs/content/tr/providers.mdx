@@ -92,7 +92,7 @@ endpoint'i ve ilk modeli birlikte tanımlar.
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -241,7 +241,7 @@ sıkıştırılmamış JSON gönderilir. WebSocket mesajları etkilenmez.
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -255,29 +255,29 @@ sıkıştırılmamış JSON gönderilir. WebSocket mesajları etkilenmez.
 
 Sağlayıcılara özgü yerleşik paketlerden bazıları şunlardır:
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 `@acme/opencode-provider` gibi bir npm paketi veya yerel bir paket için mutlak bir `file://` URL'si de kullanabilirsiniz.
 
@@ -322,7 +322,7 @@ OpenCode'un kullandığı model kimliğidir. `modelID` ise sağlayıcıya gönde
 | `family` | İlgili modelleri gruplamak için kullanılan model ailesi. |
 | `type` | Modelin çıktı türü: `chat`, `decision`, `image`, `video`, `realtime`, `embedding` veya `transcription`. Varsayılan tür `chat` olarak ayarlanır. Oturumlarda yalnızca sohbet modelleri seçilebilir. Sesli kullanım için konuşarak yanıt veren gerçek zamanlı modeller sunulur. `disabled: true` ayarlanırsa bu modeller gösterilmez. |
 | `releaseDate` | `YYYY-MM-DD` veya `YYYY-MM` biçiminde sürüm tarihi. |
-| `package` | Model için sağlayıcının çalışma zamanı paketinin yerine kullanılacak paket. Transkripsiyon modelinde `@opencode/ai/protocols/openai-transcription` gibi bir transkripsiyon protokolü belirtin. Gerçek zamanlı modellerde bu alan kullanılmaz; sesli oturumlar modelin kendi API'si üzerinden başlatılır. |
+| `package` | Model için sağlayıcının çalışma zamanı paketinin yerine kullanılacak paket. Transkripsiyon modelinde `@jocode/ai/protocols/openai-transcription` gibi bir transkripsiyon protokolü belirtin. Gerçek zamanlı modellerde bu alan kullanılmaz; sesli oturumlar modelin kendi API'si üzerinden başlatılır. |
 | `settings` | Model düzeyinde OpenCode denetimleri ve pakete özgü JSON ayarları. |
 | `headers` | Değerleri dize türünde olan ek istek başlıkları. |
 | `body` | Ek JSON istek gövdesi alanları. |
@@ -650,7 +650,7 @@ Yapılandırma anahtarı sağlayıcı öneki, her `models` anahtarı da seçileb
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

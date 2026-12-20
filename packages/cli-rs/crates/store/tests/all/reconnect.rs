@@ -8,14 +8,14 @@ use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use futures_util::StreamExt;
-use opencode_api::events::{self, Status};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_local::paths::Paths;
-use opencode_local::registration;
-use opencode_service::connect::{self, Env};
-use opencode_service::follow;
-use opencode_service::ts_command::write_script;
-use opencode_store::connection::Events;
+use jocode_api::events::{self, Status};
+use jocode_api::transport::{BoxFuture, Request, Response, Transport};
+use jocode_local::paths::Paths;
+use jocode_local::registration;
+use jocode_service::connect::{self, Env};
+use jocode_service::follow;
+use jocode_service::ts_command::write_script;
+use jocode_store::connection::Events;
 use tokio::sync::watch;
 
 const OLD: u16 = 4096;
@@ -88,7 +88,7 @@ fn reply(
 
 #[tokio::test(flavor = "multi_thread")]
 async fn the_event_stream_follows_a_service_that_crashed_and_was_replaced() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let paths = Paths::from_vars(|name| match name {
         "HOME" => Some(OsString::from(dir.path())),
         "XDG_STATE_HOME" => Some(dir.path().join("state").into()),

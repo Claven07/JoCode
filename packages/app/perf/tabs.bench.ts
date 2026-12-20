@@ -3,12 +3,12 @@
 //
 // Set OPENCODE_PERF_SESSION to a session export (`opencode export <id>`) to add two cases on your own session.
 import { readFileSync } from "node:fs"
-import type { SessionMessageInfo } from "@opencode/client/promise"
+import type { SessionMessageInfo } from "@jocode/client/promise"
 import type { Page } from "@playwright/test"
 import { bench, web, type Case } from "@hona/strobe"
 import { pageMessagesFrom, sessionHref } from "../e2e/utils/app"
 import { expected, messages } from "../e2e/utils/markdown-sessions"
-import { mockOpenCodeServer, type MockSession } from "../e2e/utils/mock-server"
+import { mockJoCodeServer, type MockSession } from "../e2e/utils/mock-server"
 import { fixture, installTimelineSettings } from "../e2e/utils/session-fixture"
 import { reviewDiffs } from "./fixtures/diffs"
 import { openReview, review } from "./fixtures/review"
@@ -118,7 +118,7 @@ export default bench({
         const page = cached(ctx)
 
         if (exported && setup.export) return mockExport(page, server, exported)
-        await mockOpenCodeServer(page, {
+        await mockJoCodeServer(page, {
           server,
           sessions: fixture.sessions,
           provider: setup.catalog ? catalog(1_200) : fixture.provider,
@@ -200,7 +200,7 @@ async function mockExport(page: Page, server: string, session: NonNullable<typeo
       message.type === "assistant" && message.content.some((part) => part.type === "text" && part.text.trim()),
   )
 
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server,
     directory,
     project: {

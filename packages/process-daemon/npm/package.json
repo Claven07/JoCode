@@ -1,7 +1,7 @@
 {
-  "name": "@opencode/pty",
+  "name": "@jocode/pty",
   "version": "0.6.0",
-  "description": "Persistent PTY service for OpenCode",
+  "description": "Persistent PTY service for JoCode",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "jocode-pty": "./bin/jocode-pty.js",
     "opencode-pty": "./bin/opencode-pty.js"
   },
   "files": [
@@ -25,14 +26,14 @@
     "index.js"
   ],
   "optionalDependencies": {
-    "@opencode/pty-darwin-arm64": "0.6.0",
-    "@opencode/pty-darwin-x64": "0.6.0",
-    "@opencode/pty-linux-arm64-gnu": "0.6.0",
-    "@opencode/pty-linux-arm64-musl": "0.6.0",
-    "@opencode/pty-linux-x64-gnu": "0.6.0",
-    "@opencode/pty-linux-x64-musl": "0.6.0",
-    "@opencode/pty-win32-arm64": "0.6.0",
-    "@opencode/pty-win32-x64": "0.6.0"
+    "@jocode/pty-darwin-arm64": "0.6.0",
+    "@jocode/pty-darwin-x64": "0.6.0",
+    "@jocode/pty-linux-arm64-gnu": "0.6.0",
+    "@jocode/pty-linux-arm64-musl": "0.6.0",
+    "@jocode/pty-linux-x64-gnu": "0.6.0",
+    "@jocode/pty-linux-x64-musl": "0.6.0",
+    "@jocode/pty-win32-arm64": "0.6.0",
+    "@jocode/pty-win32-x64": "0.6.0"
   },
   "publishConfig": {
     "access": "public"

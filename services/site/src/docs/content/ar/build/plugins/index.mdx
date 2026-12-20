@@ -7,7 +7,7 @@ description: "ابنِ ملحق OpenCode: حزمة واحدة بجزء خادم 
 GUI أو أي مزيج.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 
 ## الأجزاء
 
-تُصدّر الحزمة كل جزء على حدة. وتوفّر التبعية `@opencode/plugin` حزمة SDK لجميع الأجزاء.
+تُصدّر الحزمة كل جزء على حدة. وتوفّر التبعية `@jocode/plugin` حزمة SDK لجميع الأجزاء.
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ export default Plugin.define({
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **الخادم** (`.` أو `./server`) يعمل في خادم OpenCode بـ`@opencode/plugin`. ويضيف أدوات وخطافات
+- **الخادم** (`.` أو `./server`) يعمل في خادم OpenCode بـ`@jocode/plugin`. ويضيف أدوات وخطافات
   وتكاملات وأوامر ووكلاء. راجع [الخادم](/build/plugins/server)، أو [ملحقات Effect](/build/plugins/effect)
   لواجهة Effect.
-- **TUI** (`./tui`) يعمل في واجهة الطرفية بـ`@opencode/plugin/tui`. راجع [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) يعمل في واجهة الطرفية بـ`@jocode/plugin/tui`. راجع [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) يشغّل `setup` في كل نافذة من OpenCode Desktop و`main` في
-  العملية الرئيسية لتطبيق سطح المكتب، بـ`@opencode/plugin/gui`. راجع [GUI](/build/plugins/gui).
+  العملية الرئيسية لتطبيق سطح المكتب، بـ`@jocode/plugin/gui`. راجع [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) عقد محدّد النوع يطبّقه جزء الخادم وتستدعيه الأجزاء الأخرى والعملاء. راجع
   [RPC](/build/plugins/rpc).
 

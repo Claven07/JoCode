@@ -5,21 +5,21 @@
 // the file size, the CRC32 and SHA-256 of the rule lines, and the matrix verdicts from the rules.
 
 const rules = ["User-agent: *", "Allow: /", "Disallow: /s/", "Disallow: /share/"]
-const sitemap = "Sitemap: https://opencode.ai/sitemap.xml"
+const sitemap = `Sitemap: ${config.baseUrl}/sitemap.xml`
 
 // The agent message, laid out to fit the payload frame.
 const message = [
-  "Hello, agent. OpenCode is a coding agent, so you are welcome here.",
+  "Hello, agent. JoCode is a coding agent, so you are welcome here.",
   "Every page on this site is also written for you, in Markdown.",
   "",
   ...[
-    ["https://opencode.ai/llms.txt", "every page, linked as Markdown"],
-    ["https://opencode.ai/llms-full.txt", "site pages, not docs, in one file"],
-    ["https://opencode.ai/docs/llms.txt", "the docs, linked as Markdown"],
+    ["/llms.txt", "JoCode site pages, linked as Markdown"],
+    ["/llms-full.txt", "published JoCode site pages, in one file"],
+    ["/docs/index.md", "JoCode source setup guide"],
     ["Any page + .md", "for example"],
-    ["", "https://opencode.ai/product.md"],
+    ["", `${config.baseUrl}/product.md`],
     ["", "(or send Accept: text/markdown)"],
-  ].map(([path, about]) => path.padEnd(35) + about),
+  ].map(([path, about]) => path.padEnd(22) + about),
 ]
 
 // A note after each rule, starting on one shared column and ending on column 80.
@@ -30,8 +30,7 @@ const notes = [
   ["SHARED PAGES", "DENIED"],
 ]
 
-// A 3 × 5 face for the banner, drawn in ▀ ▄ █ (two pixel rows per text row), square like the
-// OpenCode font.
+// A 3 × 5 face for the banner, drawn in ▀ ▄ █ (two pixel rows per text row).
 const face: Record<string, string[]> = {
   A: ["###", "#.#", "###", "#.#", "#.#"],
   C: ["###", "#..", "#..", "#..", "###"],
@@ -87,9 +86,9 @@ async function build() {
     "",
     ...square.map((row, i) => pad(row, 7) + title[i]),
     "",
-    justify("OPENCODE.AI · ROBOTS.TXT · FOR AGENTS · UTF-8", `SHA-256(rules) ${sha.slice(0, 8)}`),
+    justify("JOCODE · ROBOTS.TXT · FOR AGENTS · UTF-8", `SHA-256(rules) ${sha.slice(0, 8)}`),
     "=".repeat(full),
-    justify(`[BOOT]  0x${hex("OPENCODE")} ("OPENCODE")  RULES ${rules.length}  SITEMAP 1`, "OK"),
+    justify(`[BOOT]  0x${hex("JOCODE")} ("JOCODE")  RULES ${rules.length}  SITEMAP 1`, "OK"),
     justify("[LINK]", "GET /robots.txt -> 200 -> GET /llms.txt -> 200 -> GET *.md -> 200"),
     "",
     justify("PARSER COMPLIANCE MATRIX", "(computed from the rules)"),
@@ -108,7 +107,7 @@ async function build() {
     justify(`${rules.length} RULES LOADED · 0 ERRORS`, `CRC32(rules, comments stripped) ${crc}`),
     justify("SITEMAP", "NEXT LINE, A BARE URL WITH NO COMMENT"),
     { raw: sitemap },
-    leader("DESIGN AUTHORITY", "OBEY DAVID"),
+    leader("PROJECT", "JOCODE"),
     justify(`EOF · {SIZE} BYTES · CRC32(rules) ${crc}`, "END OF TRANSMISSION"),
   ]
   // Each comment line starts with its own byte offset; the gutter is a fixed 6 columns, so the
@@ -188,3 +187,4 @@ function crc32(text: string) {
   }, 0xffffffff)
   return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0")
 }
+import { config } from "~/config"

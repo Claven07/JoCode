@@ -2,10 +2,10 @@ import { Effect, FileSystem, Option, Scope } from "effect"
 import { Command } from "effect/cli"
 import { PrintLogs, WorkingDirectory } from "../commands/commands"
 import { Spec } from "./spec"
-import { Global } from "@opencode/util/global"
+import { Global } from "@jocode/util/global"
 import { Updater } from "../services/updater"
 import { Config } from "../config"
-import { Npm } from "@opencode/util/npm"
+import { Npm } from "@jocode/util/npm"
 import { enterDirectory } from "../util/directory"
 
 export type Input<Value> =
@@ -96,7 +96,10 @@ function provide(node: Spec.Any, handlers: ReadonlyArray<LazyHandler>): Provided
     ? node.spec.pipe(
         Command.withHandler((input) =>
           Effect.gen(function* () {
-            if (yield* PrintLogs) process.env.OPENCODE_PRINT_LOGS = "1"
+            if (yield* PrintLogs) {
+              process.env.JOCODE_PRINT_LOGS = "1"
+              process.env.OPENCODE_PRINT_LOGS = "1"
+            }
             const cwd = yield* WorkingDirectory
             if (Option.isSome(cwd)) yield* enterDirectory(cwd.value, { commandPath: [node.name] })
             const module = yield* Effect.promise(handler.load)

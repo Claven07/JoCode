@@ -1,7 +1,7 @@
 use indexmap::IndexMap;
-use opencode_parity::{Fixture, compare, fixtures_dir};
-use opencode_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, from_hex, generate_system};
-use opencode_ui::{code, diff, markdown};
+use jocode_parity::{Fixture, compare, fixtures_dir};
+use jocode_ui::theme::{Catalog, TerminalColors, Theme, ThemeMode, from_hex, generate_system};
+use jocode_ui::{code, diff, markdown};
 use opentui::native::Capture;
 use opentui::prelude::*;
 use opentui::style::Attributes;
@@ -102,7 +102,7 @@ fn assert_parity(capture: &Capture, name: &str) {
     let actual = Fixture::from_capture(capture);
     let comparison = compare(&expected, &actual);
     if !comparison.is_equal() {
-        let path = std::env::temp_dir().join("opencode-parity").join(format!("{name}.json"));
+        let path = std::env::temp_dir().join("jocode-parity").join(format!("{name}.json"));
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, actual.to_json()).unwrap();
         panic!("P-COMP {name}: {comparison}\nactual cells: {}", path.display());

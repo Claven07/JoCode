@@ -9,10 +9,8 @@ import { docsHref, docsLocaleHref, docsMarkdownHref } from "./lib/navigation"
  * prefixed address redirects there. The V1 docs never take one: their slugs carry their own
  * languages (/v1/docs/ja/config/).
  *
- * Any /docs path that isn't a page here was a V1 docs page, which may have had another language
- * (/docs/ja/...), so it goes to the same path on the V1 docs, temporarily, because V2 may add the
- * page later. Under a locale prefix the V1 address uses that language too (`/zh/docs/old` →
- * /v1/docs/zh-cn/old). Undefined outside the docs.
+ * The JoCode source guide is the only current docs page. Historical V1 docs remain under /v1/docs.
+ * Other current-doc URLs return 410 rather than presenting inherited material as JoCode guidance.
  */
 export function docsRoute(url: URL, accept: string, slugs: Record<DocsSet["id"], readonly string[]>) {
   const locale = fromPathname(url.pathname)
@@ -36,11 +34,10 @@ export function docsRoute(url: URL, accept: string, slugs: Record<DocsSet["id"],
   const file = path.endsWith(".md")
   const page = file ? path.slice(0, -3) : path
   const slug = page.replace(/^\/|\/$/g, "") || "index"
+  if (set.id === "latest" && slug !== "index") return { type: "gone" as const }
   if (set.id === "v1" && !slugs.v1.includes(slug)) return v1Fallback(slug, file, url.search)
-  const target = moved.get(slug)
-  if (target) return redirect(docsLocaleHref(target, latestDocs, pageLocale), 301)
   if (!slugs[set.id].includes(slug))
-    return redirect(v1Address(pageLocale, slug, file, path.endsWith("/"), url.search), 302)
+    return { type: "missing" as const }
   const canonical = docsLocaleHref(slug, set, pageLocale)
   if (!file && path.endsWith("/") && !canonical.endsWith("/")) return redirect(canonical, 307)
   // The API reference has no Markdown twin.
@@ -53,40 +50,12 @@ export function docsRoute(url: URL, accept: string, slugs: Record<DocsSet["id"],
 // The latest docs' languages in the V1 docs' folders, where their names differ.
 const v1Locales: Partial<Record<Locale, string>> = { zh: "zh-cn", zht: "zh-tw", br: "pt-br", no: "nb" }
 
-/** A missing page's address on the V1 docs, in the same language when they have it. */
-function v1Address(locale: Locale, slug: string, file: boolean, slash: boolean, search: string) {
-  const language = v1Locales[locale] ?? (v1Docs.locales!.includes(locale) ? locale : undefined)
-  const path = `${v1Docs.base}${language ? `${language}/` : ""}${slug}`
-  return `${path}${file ? ".md" : slash ? "/" : ""}${search}`
-}
-
-/**
- * docs.opencode.ai (and docs.dev.opencode.ai) served the V1 docs from their own app, under /docs and
- * at its root: every address there is the same path under /docs here, permanently, which takes it to
- * its V2 page or on to the V1 docs as for any other /docs path.
- */
+/** A docs subdomain uses the same path on its parent site. */
 export function docsHostRedirect(url: URL) {
   if (!url.hostname.startsWith("docs.")) return
   const path = url.pathname.replace(/^\/docs(?=\/|$)/, "") || "/"
   return `https://${url.hostname.slice("docs.".length)}${latestDocs.base.slice(0, -1)}${path}${url.search}`
 }
-
-// Pages that moved, by slug: V2's own move, V1's Go and Zen pages, which became Console pages, and
-// V1 pages whose V2 page has another address.
-const moved = new Map([
-  ["console/inference", "console/api/inference"],
-  ["go", "console/go"],
-  ["zen", "console/models"],
-  ["rules", "instructions"],
-  ["sdk", "build/sdk"],
-  ["server", "api"],
-  ["keybinds", "cli/keybinds"],
-  ["tui", "cli/tui"],
-  ["web", "cli/web"],
-  ["acp", "cli/acp"],
-  ["modes", "agents"],
-  ["custom-tools", "build/plugins/server"],
-])
 
 // The V1 docs app's other names for its languages (its middleware), and English's.
 const aliases: Record<string, string> = {
@@ -109,10 +78,8 @@ function v1Fallback(slug: string, file: boolean, search: string) {
   const page = locale === undefined ? slug : rest.join("/") || "index"
   const href = (slug: string) => `${file ? docsMarkdownHref(slug, v1Docs) : docsHref(slug, v1Docs)}${search}`
   if (locale !== undefined && locale !== first) return redirect(href(locale ? `${locale}/${page}` : page), 301)
-  const target = moved.get(page)
-  if (target) return redirect(docsHref(target, latestDocs), 301)
-  // Share links (docs.opencode.ai/s/<id>). Sharing is discontinued; opncd.ai explains it (lib/legacy.ts).
-  if (first === "s" && rest.length === 1) return redirect(`https://opncd.ai/share/${rest[0]}`, 301)
+  // V1 share links belong to an external service JoCode does not operate.
+  if (first === "s" && rest.length === 1) return { type: "missing" as const }
   // The config schemas the V1 app served beside its pages are the site's.
   if (slug === "config.json" || slug === "tui.json") return redirect(`/${slug}`, 301)
   return { type: "missing" as const }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { FileNotFoundError, SessionNotFoundError } from "@opencode/client/promise"
+import type { FileNotFoundError, SessionNotFoundError } from "@jocode/client/promise"
 import type { ConfigInvalidError, ProviderModelNotFoundError } from "./errors"
 import {
   canSkipConnectVerification,

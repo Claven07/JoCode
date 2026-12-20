@@ -55,7 +55,7 @@
   "footerWordmarkAnimation": "draw",
   "footerWordmarkSpeed": 1,
   "footerWordmarkPlay": "drag",
-  "consoleApi": "on",
+  "consoleApi": "off",
   "themeSwitcher": "on",
   "themeSwitcherStyle": "cycle",
   "logoMenu": "fan",

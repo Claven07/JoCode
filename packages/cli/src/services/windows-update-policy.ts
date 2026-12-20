@@ -277,7 +277,7 @@ export function isBlockedUpstreamUrl(raw: string): boolean {
   return full.includes("anomalyco/opencode") || decodedPath.includes("anomalyco/opencode")
 }
 
-/** Rejects upstream OpenCode package names so JoCode never installs `@opencode/cli` or `Anomaly.OpenCode`. */
+/** Rejects upstream OpenCode package names so JoCode never installs `@jocode/cli` or `Anomaly.OpenCode`. */
 export function isBlockedUpstreamPackage(packageName: string): boolean {
   const normalized = packageName.trim().toLowerCase()
   if (!normalized) return false

@@ -1,19 +1,19 @@
 export * as ServerProcess from "./process"
 
 import { NodeHttpServer } from "@effect/platform-node"
-import { BrowserTunnelGateway } from "@opencode/core/experimental/browser-tunnel"
-import { Bus } from "@opencode/core/bus"
-import { SessionRestart } from "@opencode/core/session/execution/restart"
-import { Automation } from "@opencode/core/automation"
-import { SessionSearchBuild } from "@opencode/core/session/search-build"
-import { InstallationEvent } from "@opencode/schema/installation-event"
-import { hasPtyConnectTicketURL } from "@opencode/protocol/groups/pty"
-import { hasPersistentPtyConnectTicketURL } from "@opencode/protocol/groups/persistent-pty"
-import { hasBrowserTunnelUpgrade } from "@opencode/protocol/groups/experimental/browser-tunnel"
-import { hasMcpClientTicketURL } from "@opencode/protocol/groups/mcp"
-import { isMachineLinkUpgrade } from "@opencode/protocol/groups/machine"
-import { isPairingConnectURL } from "@opencode/protocol/groups/server"
-import { Global } from "@opencode/util/global"
+import { BrowserTunnelGateway } from "@jocode/core/experimental/browser-tunnel"
+import { Bus } from "@jocode/core/bus"
+import { SessionRestart } from "@jocode/core/session/execution/restart"
+import { Automation } from "@jocode/core/automation"
+import { SessionSearchBuild } from "@jocode/core/session/search-build"
+import { InstallationEvent } from "@jocode/schema/installation-event"
+import { hasPtyConnectTicketURL } from "@jocode/protocol/groups/pty"
+import { hasPersistentPtyConnectTicketURL } from "@jocode/protocol/groups/persistent-pty"
+import { hasBrowserTunnelUpgrade } from "@jocode/protocol/groups/experimental/browser-tunnel"
+import { hasMcpClientTicketURL } from "@jocode/protocol/groups/mcp"
+import { isMachineLinkUpgrade } from "@jocode/protocol/groups/machine"
+import { isPairingConnectURL } from "@jocode/protocol/groups/server"
+import { Global } from "@jocode/util/global"
 import { Cause, Context, Effect, Exit, Latch, Layer, Option, Ref, Scope } from "effect"
 import { HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { NetAddress } from "effect/net"
@@ -130,7 +130,7 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
         Effect.provideService(Scope.Scope, applicationScope),
       )
     }
-    // Automations run from any server process (`service`, `opencode serve`, or `--standalone`); the table holds all their state.
+    // Automations run from any server process (`service`, `jocode serve`, or `--standalone`); the table holds all their state.
     yield* Effect.forkIn(Context.get(context, Automation.Service).run, applicationScope)
     // Likewise the one-time session search build, once a location has sqlite_fts on.
     yield* Effect.forkIn(Context.get(context, SessionSearchBuild.Service).run, applicationScope)
@@ -212,7 +212,7 @@ function dispatch(
   urls: () => ReadonlyArray<string>,
   tmp: string,
 ): App {
-  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "opencode" })
+  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "jocode" })
   return Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest
     const url = new URL(request.url, "http://localhost")

@@ -2,7 +2,8 @@ import { useLocation } from "@solidjs/router"
 import { createEffect } from "solid-js"
 import { stripBasePath, withBasePath } from "./base-path"
 
-const LAST_ROUTE_KEY = "opencode.pwa.last-route"
+const LAST_ROUTE_KEY = "jocode.pwa.last-route"
+const LEGACY_LAST_ROUTE_KEY = "opencode.pwa.last-route"
 
 export function isStandalone() {
   return (
@@ -15,7 +16,7 @@ export function restorePwaRoute() {
   if (stripBasePath(location.pathname) !== "/" || location.search || location.hash) return
 
   try {
-    const value = localStorage.getItem(LAST_ROUTE_KEY)
+    const value = localStorage.getItem(LAST_ROUTE_KEY) ?? localStorage.getItem(LEGACY_LAST_ROUTE_KEY)
 
     if (!value) return
     const url = new URL(value, location.origin)
@@ -41,6 +42,7 @@ export function PwaRoutePersistence() {
 
     try {
       localStorage.setItem(LAST_ROUTE_KEY, value)
+      localStorage.removeItem(LEGACY_LAST_ROUTE_KEY)
     } catch {
       // Navigation must still work when storage is unavailable or full.
     }

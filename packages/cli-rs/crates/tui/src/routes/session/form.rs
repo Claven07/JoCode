@@ -3,11 +3,11 @@
 use std::collections::HashSet;
 
 use indexmap::IndexMap;
-use opencode_api::generated::{FormField, FormID, FormValue, SessionFormCancelInput, SessionFormReplyInput};
-use opencode_api::js::number_to_string;
-use opencode_store::State;
-use opencode_store::forms::{Form, GLOBAL};
-use opencode_store::location::Location;
+use jocode_api::generated::{FormField, FormID, FormValue, SessionFormCancelInput, SessionFormReplyInput};
+use jocode_api::js::number_to_string;
+use jocode_store::State;
+use jocode_store::forms::{Form, GLOBAL};
+use jocode_store::location::Location;
 use opentui::input::strip_ansi_sequences;
 
 use crate::prelude::*;
@@ -18,7 +18,7 @@ thread_local! {
     static DRAFTS: RefCell<HashMap<FormID, Draft>> = RefCell::default();
 }
 
-pub use opencode_ui::form::*;
+pub use jocode_ui::form::*;
 
 fn truncate(label: &str, max: usize) -> String {
     if label.chars().count() <= max {
@@ -158,7 +158,7 @@ fn first_form(state: &State, owners: &[String], location: Option<&Location>) -> 
         .cloned()
 }
 
-pub(crate) fn quiet(tui: &Tui, task: opencode_store::Task<()>) {
+pub(crate) fn quiet(tui: &Tui, task: jocode_store::Task<()>) {
     tui.app.spawn(task, |_, result| {
         if let Err(error) = result {
             log::debug!("read failed: {error}");
@@ -360,7 +360,7 @@ impl Inner {
     }
 
     fn placeholder(&self) -> String {
-        use opencode_api::generated::FormStringFieldFormat as Format;
+        use jocode_api::generated::FormStringFieldFormat as Format;
         let range = |minimum: Option<f64>, maximum: Option<f64>| match (minimum, maximum) {
             (Some(minimum), Some(maximum)) => {
                 Some(format!("{}-{}", number_to_string(minimum), number_to_string(maximum)))
@@ -1347,7 +1347,7 @@ impl Inner {
             .height(Length::Cells(lines.min(max) as f32))
             .child(&content);
         if let Some(tui) = self.tui.upgrade() {
-            opencode_ui::scroll::apply(&review, crate::dialogs::scroll_config(&tui.settings.info()));
+            jocode_ui::scroll::apply(&review, crate::dialogs::scroll_config(&tui.settings.info()));
         }
         *self.review.borrow_mut() = Some(review.clone());
         self.review_lines.set(lines);

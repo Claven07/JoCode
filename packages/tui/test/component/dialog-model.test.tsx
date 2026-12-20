@@ -248,7 +248,7 @@ test("sets selected model as global default on Ctrl+D", async () => {
       if (url.pathname === "/api/provider") {
         return json({
           location: { directory },
-          data: [{ id: "openai", name: "OpenAI", activation: "enabled", package: "@opencode/ai/providers/openai" }],
+          data: [{ id: "openai", name: "OpenAI", activation: "enabled", package: "@jocode/ai/providers/openai" }],
         })
       }
       if (request.method === "PATCH" && url.pathname === "/api/experimental/config") {

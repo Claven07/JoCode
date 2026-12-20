@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "使用 @opencode/sdk/effect（Effect 原生內嵌 SDK）在 Effect 程式中託管 OpenCode。"
+description: "使用 @jocode/sdk/effect（Effect 原生內嵌 SDK）在 Effect 程式中託管 OpenCode。"
 ---
 
-`@opencode/sdk/effect` 是 Effect 原生的內嵌 SDK。操作會回傳具型別的 Effect 與 Stream。關閉
+`@jocode/sdk/effect` 是 Effect 原生的內嵌 SDK。操作會回傳具型別的 Effect 與 Stream。關閉
 主機所屬的 Scope 時，會釋放路由器、Location 服務、fiber 與外掛註冊。
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## 建立主機
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 在 `Effect.scoped` 內建立主機，然後使用其產生的 API 群組或 `sessions` 別名。
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -35,7 +35,7 @@ const program = Effect.scoped(
 const session = await Effect.runPromise(program)
 ```
 
-內嵌主機會使用與 `@opencode/client/effect` 相同的 schema 值、宣告錯誤、請求選項與 Stream。
+內嵌主機會使用與 `@jocode/client/effect` 相同的 schema 值、宣告錯誤、請求選項與 Stream。
 
 ```ts
 const info = yield* opencode.server.info()
@@ -61,7 +61,7 @@ yield* opencode.events.subscribe().pipe(
 主機自訂 agent、模型、工具與其他行為：
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -87,7 +87,7 @@ yield* opencode.plugin(plugin)
 當內嵌主機應作為應用程式服務時，請使用 `OpenCode.layer()`。
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

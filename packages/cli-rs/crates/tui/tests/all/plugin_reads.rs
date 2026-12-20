@@ -6,10 +6,10 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use opencode_api::generated::SessionID;
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_plugin::abi;
-use opencode_tui::{Deps, Route};
+use jocode_api::generated::SessionID;
+use jocode_api::memory::{Memory, Route as MemoryRoute};
+use jocode_plugin::abi;
+use jocode_tui::{Deps, Route};
 use serde_json::{Value, json};
 
 thread_local! {
@@ -189,12 +189,12 @@ fn reader(setup: &mut abi::Setup) -> Result<(), String> {
 
 /// The TUI's home with `reader` active, on a server of two sessions and a child
 /// `ses_c` of `ses_a`, with `config`; and the server.
-fn home(width: u16, config: Value) -> (Harness, Memory, opencode_util::temp::TempDir) {
+fn home(width: u16, config: Value) -> (Harness, Memory, jocode_util::temp::TempDir) {
     home_on(width, config, Vec::new())
 }
 
-fn home_on(width: u16, config: Value, mut routes: Vec<MemoryRoute>) -> (Harness, Memory, opencode_util::temp::TempDir) {
-    let root = opencode_util::temp::tempdir().unwrap();
+fn home_on(width: u16, config: Value, mut routes: Vec<MemoryRoute>) -> (Harness, Memory, jocode_util::temp::TempDir) {
+    let root = jocode_util::temp::tempdir().unwrap();
     let paths = support::home_paths(root.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     let child = support::merge(support::test_session("ses_c", "A child"), json!({ "parentID": "ses_a" }));
@@ -218,7 +218,7 @@ fn home_on(width: u16, config: Value, mut routes: Vec<MemoryRoute>) -> (Harness,
     let now = std::time::Instant::now();
     h.tui.plugins.monitor().set_clock(move || now);
     let definition = abi::Plugin { id: "p0b", setup: reader }.into();
-    opencode_tui::plugins::host::add(&h.tui, definition);
+    jocode_tui::plugins::host::add(&h.tui, definition);
     (h, memory, root)
 }
 
@@ -228,7 +228,7 @@ fn a_claim_reads_its_width_the_theme_and_the_keymap() {
     let screen = h.wait_for("p0b w100 opencode [] ctrl+p true  0 d: x:-");
     let row = screen.lines().position(|line| line.contains("p0b w100")).unwrap();
     let column = screen.lines().nth(row).unwrap().find("p0b").unwrap();
-    let link = opencode_tui::features::links::link_at(h.app.app(), column as u16, row as u16);
+    let link = jocode_tui::features::links::link_at(h.app.app(), column as u16, row as u16);
     assert_eq!(link.as_deref(), Some("https://opencode.ai/p0b"));
     h.app.resize(90, 30);
     let first = h.app.render().text();
@@ -244,7 +244,7 @@ fn a_link_with_a_control_character_is_dropped() {
     let screen = h.wait_for("p0b w140 ");
     let row = screen.lines().position(|line| line.contains("p0b w140")).unwrap();
     let column = screen.lines().nth(row).unwrap().find("p0b").unwrap() as u16;
-    let link = || opencode_tui::features::links::link_at(h.app.app(), column, row as u16);
+    let link = || jocode_tui::features::links::link_at(h.app.app(), column, row as u16);
     for (url, kept) in [
         ("https://x.test/\x1b]52;c;cHduZWQ=\x07", false),
         ("https://x.test/\u{9c}", false),
@@ -280,7 +280,7 @@ fn tabs_open_move_and_close_as_ts_does() {
     assert!(matches!(&*h.tui.route(), Route::Home), "open showed the tab");
     h.tui.keymap.dispatch("p0b.open", Some("ses_b"));
     h.wait_for("[ses_a,ses_b]");
-    opencode_tui::tabs::reorder(&h.tui, "ses_b", 0);
+    jocode_tui::tabs::reorder(&h.tui, "ses_b", 0);
     h.wait_for("[ses_b,ses_a]");
     h.tui.keymap.dispatch("p0b.move", Some("ses_a"));
     h.wait_for("[ses_a,ses_b]");
@@ -385,7 +385,7 @@ fn installs_land_in_order_and_select_at_once() {
     assert_eq!(h.tui.theme.borrow().selected(), "p0b-new");
     let (h, _memory, root) = home(140, json!({}));
     h.wait_for("p0b w140 opencode");
-    let install = |name: &str, theme: Value| opencode_plugin::Host::install_theme(&*h.tui, name, theme);
+    let install = |name: &str, theme: Value| jocode_plugin::Host::install_theme(&*h.tui, name, theme);
     install("p0b-x", json!({ "theme": { "n": 1 } }));
     install("p0b-x", json!({ "theme": { "n": 2 } }));
     install("p0b-y", json!({ "theme": {} }));
@@ -406,8 +406,8 @@ fn installs_land_in_order_and_select_at_once() {
 
     // Listed and selectable as it is installed, before any scan: here there is none, without config files.
     let h = support::mount(100, 30, Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) });
-    opencode_plugin::Host::install_theme(&*h.tui, "p0b-mem", aura());
-    opencode_plugin::Host::set_theme(&*h.tui, "p0b-mem");
+    jocode_plugin::Host::install_theme(&*h.tui, "p0b-mem", aura());
+    jocode_plugin::Host::set_theme(&*h.tui, "p0b-mem");
     assert!(h.tui.theme.borrow().names().iter().any(|name| name == "p0b-mem"));
     assert_eq!(h.tui.theme.borrow().selected(), "p0b-mem");
     assert!(h.tui.theme.borrow_mut().take_error().is_none(), "the theme does not load");
@@ -457,7 +457,7 @@ fn a_call_reads_one_snapshot() {
     h.tui.keymap.dispatch("p0b.script", Some("open ses_a;open ses_b"));
     let loaded = |id: &str| h.tui.data.read(|state| state.session(&SessionID(id.to_owned())).is_some());
     assert!(h.app.wait_until(WAIT, || loaded("ses_a") && loaded("ses_b")));
-    let usage = |id: &str| -> opencode_api::generated::V2Event {
+    let usage = |id: &str| -> jocode_api::generated::V2Event {
         serde_json::from_value(json!({
             "id": format!("evt_usage_{id}"), "created": 2, "type": "session.usage.updated",
             "durable": { "aggregateID": id, "seq": 100, "version": 1 },
@@ -625,7 +625,7 @@ fn deltas_reach_the_plugin() {
         }));
     }
     h.wait_for("d:hello ");
-    opencode_tui::features::events::deltas(&h.tui);
+    jocode_tui::features::events::deltas(&h.tui);
     h.app.wait_until(std::time::Duration::from_millis(50), || false);
     assert!(h.app.text().contains("d:hello "), "{}", h.app.text());
 }
@@ -634,7 +634,7 @@ fn deltas_reach_the_plugin() {
 fn deltas_reach_the_plugin_once_a_frame() {
     let (h, _memory, _root) = home(120, json!({}));
     h.wait_for("p0b w120 ");
-    let delta = |ordinal: usize, delta: &str| -> opencode_api::generated::V2Event {
+    let delta = |ordinal: usize, delta: &str| -> jocode_api::generated::V2Event {
         serde_json::from_value(json!({
             "id": format!("evt_{ordinal}"), "created": 1, "type": "session.text.delta",
             "location": { "directory": support::DIRECTORY },
@@ -643,9 +643,9 @@ fn deltas_reach_the_plugin_once_a_frame() {
         .unwrap()
     };
     h.tui.data.apply(vec![delta(0, "a")]);
-    opencode_tui::features::events::deltas(&h.tui);
+    jocode_tui::features::events::deltas(&h.tui);
     h.tui.data.apply(vec![delta(1, "b"), delta(2, "c")]);
-    opencode_tui::features::events::deltas(&h.tui);
+    jocode_tui::features::events::deltas(&h.tui);
     let first = h.app.render().text();
     assert!(first.contains("d:abc ") && first.contains(" n:1"), "{first}");
 }
@@ -669,7 +669,7 @@ fn an_xlarge_panel_opens_xlarge() {
     h.wait_for("p0b w140 ");
     h.tui.keymap.dispatch("p0b.wide", None);
     h.wait_for("p0b wide body");
-    assert_eq!(h.tui.dialogs.size(), opencode_ui::dialog::DialogSize::XLarge);
+    assert_eq!(h.tui.dialogs.size(), jocode_ui::dialog::DialogSize::XLarge);
 }
 
 #[cfg(unix)]

@@ -1,8 +1,8 @@
-import { Browser } from "@opencode/plugin-browser/rpc"
-import { uuid } from "@opencode/util/uuid"
+import { Browser } from "@jocode/plugin-browser/rpc"
+import { uuid } from "@jocode/util/uuid"
 import { Schema } from "effect"
-import { DialogProvider } from "@opencode/ui/context/dialog"
-import { ResizeHandle } from "@opencode/ui/resize-handle"
+import { DialogProvider } from "@jocode/ui/context/dialog"
+import { ResizeHandle } from "@jocode/ui/resize-handle"
 import {
   batch,
   createSignal,
@@ -23,7 +23,7 @@ import {
   type Bridge,
   type BridgeLayout,
   type Entry,
-} from "@opencode/plugin/gui/host"
+} from "@jocode/plugin/gui/host"
 import {
   type Appearance,
   type App,
@@ -47,7 +47,7 @@ import {
   type SetupContext,
   type Storage,
   type Workspaces,
-} from "@opencode/plugin/gui"
+} from "@jocode/plugin/gui"
 import barStyles from "./bar.css?inline"
 import { BrowserHistory } from "./history/ipc"
 import { pageKey, type PageVisit } from "./history/page"
@@ -61,7 +61,7 @@ import { BrowserPane, PluginTabHandle, type PaneEvent, type PromptAnswer, type P
 import { pageShortcut } from "./keys"
 import { normalizeURL, refusal } from "./policy"
 import { navigationNotice } from "./refusal-notice"
-import { type BuiltinLayout } from "@opencode/plugin/gui/builtin"
+import { type BuiltinLayout } from "@jocode/plugin/gui/builtin"
 
 /** The renderer host pieces the pane runs on, passed in by `packages/app/component-tests/browser-pane.spec.ts`. */
 type PaneHost = {
@@ -735,7 +735,7 @@ export function browserPaneFixture(input: PaneHost | LabHost) {
 
     const fake = {
       ...base,
-      app: { name: "opencode", version: "", channel: "dev", platform: "desktop", packaged: false },
+      app: { name: "jocode", version: "", channel: "dev", platform: "desktop", packaged: false },
       use: (token: { readonly id: string }) => (token.id === BrowserHistory.id ? historyLive : live),
       // The plugin instance's lifetime, which the model's calls to main's history end with.
       signal: new AbortController().signal,
@@ -1544,7 +1544,7 @@ export function mountBrowserRegion(input: RegionHost) {
       remove() {},
     })
 
-    const about: App = { name: "opencode", version: "", channel: "dev", platform: "desktop", packaged: false }
+    const about: App = { name: "jocode", version: "", channel: "dev", platform: "desktop", packaged: false }
     const locale: Locale = { locale: () => "en", direction: () => "ltr" }
     const appearance: Appearance = { font: () => "monospace", mode: () => "light" }
     const router: Router = { routing: () => false, path: () => "/" }
@@ -1668,7 +1668,7 @@ export function mountBrowserRegion(input: RegionHost) {
     const [apiResult, setApiResult] = createSignal("")
 
     const consumer: Entry = { id: "fixture-tabs", windowEntry: async () => {
-      const contract = await import("@opencode/plugin/gui/browser")
+      const contract = await import("@jocode/plugin/gui/browser")
 
       return { default(ctx: Context) {
         const read = ctx.use(contract.Browser)

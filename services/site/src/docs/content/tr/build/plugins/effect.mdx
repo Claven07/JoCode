@@ -3,21 +3,21 @@ title: "Effect eklentileri"
 description: "Sunucu eklentilerini Effect'e özgü eklenti API'siyle yazın."
 ---
 
-`@opencode/plugin/effect`, OpenCode eklenti API'sinin Effect'e özgü sürümüdür. Bağlam işlemleri Effect'ler veya Stream'ler
+`@jocode/plugin/effect`, OpenCode eklenti API'sinin Effect'e özgü sürümüdür. Bağlam işlemleri Effect'ler veya Stream'ler
 döndürür, geri çağırmalar Effect döndürür ve eklenti ömrü `Scope` ile temsil edilir.
 
 OpenCode, eklentileri ve `node_modules` bağımlılıklarını yüklerken `effect` (dışa aktarılan `effect/*` alt yolları dahil)
-ve `@opencode/plugin` paketlerini çalışma zamanında sağlar. Eklentinize paketlemek yerine yerel tür denetimi ve test için
+ve `@jocode/plugin` paketlerini çalışma zamanında sağlar. Eklentinize paketlemek yerine yerel tür denetimi ve test için
 bunları eş/geleştirme bağımlılığı olarak kurun.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 Otomatik yüklemek için `.opencode/plugins/` içinden bir Effect eklentisi dışa aktarın.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -52,7 +52,7 @@ yapılandırmasını kullanır.
 Etkinleştirme, paket çözümleme ve yapılandırma önceliği için [Eklentileri yapılandırma](/plugins) sayfasına bakın.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -69,7 +69,7 @@ export default Plugin.define({
 `effect`, eklenti yüklendiğinde çalışır. Eklenti yeniden yüklendiğinde veya devreden çıkarıldığında kapsamı kapanır; kayıtlar, kapsama bağlı fiber'lar ve sonlandırıcılar birlikte serbest bırakılır.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -168,7 +168,7 @@ Seçenekleri `opencode.json(c)` içinde nesne biçimiyle iletin.
 Seçenekleri `ctx.options` üzerinden okuyun. Bilinmeyen değerleri kullanmadan önce daraltın.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -188,7 +188,7 @@ uygular. Kaynaklar önce sağlayıcıları ve değişmez model tanımlarını ka
 sağlayıcıların adaylarını düzenler. Kaydı yield etmek onu eklenti kapsamında tutar.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -203,7 +203,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1249,12 +1249,12 @@ effect: (ctx) =>
 Şema: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1551,7 +1551,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 Bir paket eklentisi yerel bir Effect eklentisiyle aynı varsayılan dışa aktarımı kullanır. Effect uygulamasını ana giriş
 noktasından dışa aktarın ve `effect` paketini `peerDependency` olarak bildirin. `devDependencies` altında
-`@opencode/plugin` paketinin kullandığı sürümü sabitleyin; böylece geliştirme kurulumları tek bir kopya kurar.
+`@jocode/plugin` paketinin kullandığı sürümü sabitleyin; böylece geliştirme kurulumları tek bir kopya kurar.
 
 ```json title="package.json"
 {
@@ -1562,7 +1562,7 @@ noktasından dışa aktarın ve `effect` paketini `peerDependency` olarak bildir
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1573,7 +1573,7 @@ noktasından dışa aktarın ve `effect` paketini `peerDependency` olarak bildir
 }
 ```
 
-OpenCode, `effect`, dışa aktarılan `effect/*` alt yolları ve `@opencode/plugin` (eklentinin `node_modules` içindeki
+OpenCode, `effect`, dışa aktarılan `effect/*` alt yolları ve `@jocode/plugin` (eklentinin `node_modules` içindeki
 bağımlılıklardan gelen içe aktarmalar dahil) içe aktarmalarını ana bilgisayarın çalışma zamanı örneklerine yönlendirir;
 böylece fiber'lar, günlükleyiciler ve `Schema` ayrıştırıcıları tek bir çalışma zamanı kopyasını paylaşır.
 
@@ -1590,7 +1590,7 @@ böylece fiber'lar, günlükleyiciler ve `Schema` ayrıştırıcıları tek bir 
 Paket giriş noktası, bir `effect` işleviyle `Plugin.define` dışa aktarır.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

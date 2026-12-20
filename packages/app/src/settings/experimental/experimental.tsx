@@ -1,6 +1,6 @@
 import { Show, type Component } from "solid-js"
-import { Switch } from "@opencode/ui/switch"
-import { Select } from "@opencode/ui/select"
+import { Switch } from "@jocode/ui/switch"
+import { Select } from "@jocode/ui/select"
 import { useLanguage } from "@/runtime/i18n/language"
 import { SettingsList } from "@/settings/list"
 import { useSettings } from "@/settings/model"

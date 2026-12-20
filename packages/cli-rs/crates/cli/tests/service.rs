@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
-use opencode_service::ts_command::write_script;
+use jocode_service::ts_command::write_script;
 
 const SERVICE: &str = r#"
 import { appendFile, rename, writeFile } from "node:fs/promises"
@@ -32,7 +32,7 @@ await rename(registration + ".tmp", registration)
 "#;
 
 struct Sandbox {
-    root: opencode_util::temp::TempDir,
+    root: jocode_util::temp::TempDir,
 }
 
 impl Sandbox {
@@ -45,7 +45,7 @@ impl Sandbox {
             eprintln!("skipped: bun is not on PATH");
             return None;
         }
-        let sandbox = Self { root: opencode_util::temp::tempdir().unwrap() };
+        let sandbox = Self { root: jocode_util::temp::tempdir().unwrap() };
         for dir in ["home", "state/opencode", "config/opencode", "data", "cache", "work"] {
             std::fs::create_dir_all(sandbox.path(dir)).unwrap();
         }
@@ -83,7 +83,7 @@ esac
     }
 
     fn run(&self, args: &[&str], env: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_opencode-native"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_jocode-native"));
         command
             .args(args)
             .env_clear()
@@ -101,7 +101,7 @@ esac
         for (name, value) in env {
             command.env(name, value);
         }
-        command.output().unwrap_or_else(|error| panic!("opencode-native {args:?}: {error}"))
+        command.output().unwrap_or_else(|error| panic!("jocode-native {args:?}: {error}"))
     }
 
     fn log(&self) -> String {
@@ -305,7 +305,7 @@ fn pair_remote_enables_remote_access_and_waits_for_the_tunnel() {
     assert!(pair.status.success(), "{}", text(&pair.stderr));
     let stdout = text(&pair.stdout);
     // `--yes` still shows the warning, then the tunnel link with its QR code.
-    assert!(stdout.contains("This will expose your OpenCode server to the internet."), "{stdout}");
+    assert!(stdout.contains("This will expose your JoCode server to the internet."), "{stdout}");
     assert!(stdout.contains("expire in 5 minutes."), "{stdout}");
     assert!(stdout.contains("  https://r0ute.t1.tunnel.test/auth/connect/CODE7\n\n  ██"), "{stdout}");
     assert!(!stdout.contains("127.0.0.1"), "{stdout}");

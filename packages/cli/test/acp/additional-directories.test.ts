@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import path from "node:path"
-import type { Permission } from "@opencode/schema/permission"
+import type { Permission } from "@jocode/schema/permission"
 import { makeSession, rpcError, startWire, type Wire } from "./wire-fixture"
 
-const key = "opencode.acp.additionalDirectories"
+const key = "jocode.acp.additionalDirectories"
+const legacyKey = "opencode.acp.additionalDirectories"
 
 const grant = (directory: string): Permission.Rule => ({
   action: "external_directory",
@@ -49,7 +50,7 @@ describe("acp additional directories over the wire", () => {
     await using acp = await startWire()
     acp.server.sessions.set("ses_saved", {
       ...makeSession("ses_saved"),
-      metadata: { host: "tui", [key]: [old] },
+      metadata: { host: "tui", [legacyKey]: [old] },
       permissions: [grant(old), userGrant, ...other],
     })
     await acp.initialize()

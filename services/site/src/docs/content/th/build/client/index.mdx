@@ -1,9 +1,9 @@
 ---
 title: "JavaScript"
-description: "เชื่อมต่อแอปของคุณกับเซิร์ฟเวอร์ OpenCode ด้วย @opencode/client ซึ่งเป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP API"
+description: "เชื่อมต่อแอปของคุณกับเซิร์ฟเวอร์ OpenCode ด้วย @jocode/client ซึ่งเป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP API"
 ---
 
-`@opencode/client` เป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP
+`@jocode/client` เป็นไคลเอนต์ TypeScript สำหรับ OpenCode HTTP
 API ใช้เมื่อแอปของคุณเชื่อมต่อกับเซิร์ฟเวอร์ OpenCode ผ่าน
 เครือข่าย ชนิดและเมธอดเนทีฟสร้างจากสัญญาเดียวกับ
 [เอกสารอ้างอิง API](/api) ชนิด RPC ของปลั๊กอินมาจากคำจำกัดความ RPC ที่นำเข้า
@@ -11,7 +11,7 @@ API ใช้เมื่อแอปของคุณเชื่อมต่�
 ## การติดตั้ง
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## สร้างไคลเอนต์
@@ -19,9 +19,9 @@ bun add @opencode/client
 สร้างไคลเอนต์ด้วย URL ของเซิร์ฟเวอร์ แล้วเรียกเมธอดที่จัดกลุ่มตามทรัพยากร API
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,14 +37,14 @@ await client.session.prompt({
 
 ## เฮดเดอร์และคำขอ
 
-ส่งเฮดเดอร์การตรวจสอบสิทธิ์หรือเฮดเดอร์แอปพลิเคชันเริ่มต้นให้ `OpenCode.make` ด้วย
+ส่งเฮดเดอร์การตรวจสอบสิทธิ์หรือเฮดเดอร์แอปพลิเคชันเริ่มต้นให้ `JoCode.make` ด้วย
 `headers` คุณยังให้การใช้งาน `fetch` กำหนดเองได้ แต่ละการดำเนินการ
 รับตัวเลือกคำขอเป็นอาร์กิวเมนต์สุดท้ายสำหรับ `AbortSignal` หรือ
 เฮดเดอร์ต่อคำขอ การสมัครรับอีเวนต์เป็นข้อยกเว้น: รับเฉพาะ
 การยกเลิกภายในของผู้สมัครและใช้เฮดเดอร์ของไคลเอนต์ฐาน
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -88,7 +88,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 นำเข้าสัญญาที่ใช้ร่วมกันของปลั๊กอินและส่งให้ `client.rpc`
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -142,7 +142,7 @@ callback แบบ async จะถูก await ตามลำดับ คว�
 ## บริการเบื้องหลังในเครื่อง
 
 จุดนำเข้าหลักของไคลเอนต์รองรับเบราว์เซอร์ แต่ไม่มีฟังก์ชันจัดการโปรเซสในเครื่อง
-ในแอป Node ให้นำเข้า API บริการ Promise เนทีฟจาก `@opencode/client/service`
+ในแอป Node ให้นำเข้า API บริการ Promise เนทีฟจาก `@jocode/client/service`
 
 - `Service.discover()` คืนเอนด์พอยต์ที่ลงทะเบียนไว้และทำงานได้ตามปกติ โดยไม่เริ่มโปรเซส
 - `Service.ensure()` คืนบริการที่เข้ากันได้ โดยเริ่มเมื่อจำเป็น
@@ -150,11 +150,11 @@ callback แบบ async จะถูก await ตามลำดับ คว�
 - `Service.headers(endpoint)` สร้างเฮดเดอร์การตรวจสอบสิทธิ์สำหรับไคลเอนต์
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

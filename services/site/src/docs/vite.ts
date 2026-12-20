@@ -42,7 +42,7 @@ const v1ConfigValues = {
  */
 export function docs(): Plugin {
   return {
-    name: "opencode-docs",
+    name: "jocode-docs",
     enforce: "pre",
     resolveId(id, importer) {
       if (id === pages) return `\0${pages}`
@@ -96,7 +96,7 @@ function slugsOf(set: DocsSet) {
     ...readdirSync(path.join(repository, set.content), { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".mdx"))
       .map((file) => file.replaceAll("\\", "/"))
-      .filter((file) => set.id !== "latest" || !docsTranslation(file))
+      .filter((file) => set.id !== "latest" || file === "index.mdx")
       .map((file) => docsSlug(file)),
     ...(set.id === "latest" ? ["api"] : []),
   ].toSorted()

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/plugin-browser",
+  "name": "@jocode/plugin-browser",
   "version": "2.4.4",
-  "description": "OpenCode's desktop browser plugin",
+  "description": "JoCode's desktop browser plugin",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -33,9 +33,9 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/schema": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@jocode/plugin": "workspace:*",
+    "@jocode/schema": "workspace:*",
+    "@jocode/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

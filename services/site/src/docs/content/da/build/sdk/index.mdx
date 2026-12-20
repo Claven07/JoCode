@@ -1,16 +1,16 @@
 ---
 title: "SDK-oversigt"
-description: "Kør OpenCode i din app med @opencode/sdk, som stiller API'et til rådighed i hukommelsen uden at lytte efter HTTP-trafik."
+description: "Kør OpenCode i din app med @jocode/sdk, som stiller API'et til rådighed i hukommelsen uden at lytte efter HTTP-trafik."
 ---
 
-`@opencode/sdk` kører OpenCode direkte i din app. I modsætning til [netværksklienten](/build/client) samler SDK'et OpenCode-serveren og leder API-kald gennem dens HTTP-router i hukommelsen. Det lytter ikke efter HTTP-trafik, og der er ingen ekstra netværksforbindelse mellem klienten og serveren.
+`@jocode/sdk` kører OpenCode direkte i din app. I modsætning til [netværksklienten](/build/client) samler SDK'et OpenCode-serveren og leder API-kald gennem dens HTTP-router i hukommelsen. Det lytter ikke efter HTTP-trafik, og der er ingen ekstra netværksforbindelse mellem klienten og serveren.
 
 Se [Cloudflare-guiden](/build/sdk/cloudflare), hvis du bruger Cloudflare Durable Objects.
 
 Installér SDK'et:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Opret en vært
@@ -18,7 +18,7 @@ bun add @opencode/sdk
 `OpenCode.create()` returnerer en vært, som dit program selv er ansvarligt for. Brug `await using` til at frigive værtens router, Location-tjenester, fibers og pluginregistreringer, der er knyttet til et scope:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -34,7 +34,7 @@ await opencode.sessions.prompt({
 Kald `await opencode.close()` eksplicit, når eksplicit ressourcehåndtering ikke er
 tilgængelig.
 
-Den indlejrede vært bruger de samme Promise-værdier, deklarerede fejl, indstillinger for anmodninger og `AsyncIterable`-streams som `@opencode/client`. Den stiller hele den genererede klient til rådighed og tilføjer aliaserne `sessions` og `events` som genveje til grupperne for sessioner og hændelser.
+Den indlejrede vært bruger de samme Promise-værdier, deklarerede fejl, indstillinger for anmodninger og `AsyncIterable`-streams som `@jocode/client`. Den stiller hele den genererede klient til rådighed og tilføjer aliaserne `sessions` og `events` som genveje til grupperne for sessioner og hændelser.
 
 ## Worktrees
 
@@ -66,8 +66,8 @@ Tilpas din OpenCode-instans ved at registrere plugins. Send plugins til
 den indlejrede vært starter:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

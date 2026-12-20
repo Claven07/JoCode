@@ -1,9 +1,9 @@
 ---
 title: "GUI"
-description: "使用 @opencode/plugin/gui 為 OpenCode Desktop 建置 OpenCode 外掛的 GUI 部分。"
+description: "使用 @jocode/plugin/gui 為 OpenCode Desktop 建置 OpenCode 外掛的 GUI 部分。"
 ---
 
-GUI 外掛會透過 GUI 外掛 SDK `@opencode/plugin/gui`，為 OpenCode Desktop 新增面板、指令、設定頁面與原生整合。
+GUI 外掛會透過 GUI 外掛 SDK `@jocode/plugin/gui`，為 OpenCode Desktop 新增面板、指令、設定頁面與原生整合。
 它是[外掛套件](/build/plugins)的 `./gui-experimental` 部分，可單獨存在，或與
 [伺服器部分](/build/plugins/server)及 [TUI 部分](/build/plugins/cli)並存。
 
@@ -14,7 +14,7 @@ GUI 外掛會透過 GUI 外掛 SDK `@opencode/plugin/gui`，為 OpenCode Desktop
 `./gui-experimental` 檔案會預設匯出 `Plugin.define`，與伺服器及 TUI 部分相同：
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -54,7 +54,7 @@ GUI 外掛可以在兩個處理程序中執行：
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "devDependencies": {
     "solid-js": "^1.9.0",
@@ -82,7 +82,7 @@ GUI 不宣告 id：它會採用外掛的 id、伺服器部分的 `id`，或對�
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -105,18 +105,18 @@ export default Plugin.define({
 會取得替代品，而不是可運作的值。
 
 `Plugin.define` 與契約輔助函式在兩個處理程序中來自同一個 SDK。在主處理程序中，
-`@opencode/plugin/gui` 會解析到主 SDK，它匯出相同的 `Plugin`、`Store`、`Ipc`、`Contract` 與
+`@jocode/plugin/gui` 會解析到主 SDK，它匯出相同的 `Plugin`、`Store`、`Ipc`、`Contract` 與
 `Registry`。一個定義可服務兩個處理程序。其僅限視窗的匯出（例如 `Command`、`bindPlugin` 與
 `createKeyed`）在主處理程序中是 `undefined`，因此請只在 `setup` 內使用它們。
 
 ## 建置 bundle
 
 `./gui-experimental` 必須是單一預先建置的 CommonJS 檔案。請使用
-`@opencode/plugin/gui/vite` 的 Vite 預設集建置它：
+`@jocode/plugin/gui/vite` 的 Vite 預設集建置它：
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@jocode/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -135,7 +135,7 @@ vite build
   自行打包也無法與應用程式共用同一個執行個體。
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @jocode/plugin/gui, …
 ```
 
 請改從共用進入點匯入，例如 `import { Schema } from "effect"`。
@@ -164,8 +164,8 @@ interface GuiOptions {
 
 ### 相依性
 
-將建置工具加入 devDependencies。應用程式會在執行階段提供 `@opencode/plugin/gui`，因此 bundle 只需要從
-`@opencode/plugin` 相依性取得其型別。
+將建置工具加入 devDependencies。應用程式會在執行階段提供 `@jocode/plugin/gui`，因此 bundle 只需要從
+`@jocode/plugin` 相依性取得其型別。
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -188,10 +188,10 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **兩個處理程序：** `effect`、`@opencode/plugin/gui`、`@opencode/plugin/gui/main`、`@opencode/plugin/rpc`、
-  `@opencode/schema/rpc`、`@opencode/client` 與 `@opencode/client/effect`。
-- **僅限視窗：** `solid-js`、`solid-js/web`、`solid-js/store`、`@opencode/client/solid` 與
-  `@opencode/plugin/gui/{file,review,browser}`。主處理程序會取得無作用的替代品。
+- **兩個處理程序：** `effect`、`@jocode/plugin/gui`、`@jocode/plugin/gui/main`、`@jocode/plugin/rpc`、
+  `@jocode/schema/rpc`、`@jocode/client` 與 `@jocode/client/effect`。
+- **僅限視窗：** `solid-js`、`solid-js/web`、`solid-js/store`、`@jocode/client/solid` 與
+  `@jocode/plugin/gui/{file,review,browser}`。主處理程序會取得無作用的替代品。
 - **僅限主處理程序：** `electron` 與 `node:fs` 等 Node 內建模組。視窗會取得無作用的替代品。
 
 ## GUI 進入點的載入位置
@@ -242,7 +242,7 @@ vite build --watch
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -299,7 +299,7 @@ type Cleanup = () => void | Promise<void>
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @jocode/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -319,7 +319,7 @@ src/
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -327,7 +327,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -337,7 +337,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -345,7 +345,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -357,9 +357,9 @@ export default Plugin.define({ ...definition, setup, main })
   和圖示推斷。
 - `Plugin.MainSetup` 是主 setup 的型別，`Plugin.Cleanup` 則是任一 setup 可傳回之清理函式的
   型別。
-- 從 `@opencode/plugin/gui` 匯入登錄、權杖與輔助函式，例如 `Command`、`SettingsPage`、`Panel`、`Slot`、`Contract`、`Ipc`、
+- 從 `@jocode/plugin/gui` 匯入登錄、權杖與輔助函式，例如 `Command`、`SettingsPage`、`Panel`、`Slot`、`Contract`、`Ipc`、
   `Registry`、`Store`、`createKeyed`、`usePlugin` 與 `bindPlugin`。
-- 從 `@opencode/plugin/gui/main` 匯入僅限主處理程序的登錄，例如 `MenubarItem`。
+- 從 `@jocode/plugin/gui/main` 匯入僅限主處理程序的登錄，例如 `MenubarItem`。
 
 ## 共用上下文
 
@@ -391,7 +391,7 @@ setup(ctx) {
 [外掛 RPC](/build/plugins/rpc)呼叫你的伺服器部分。
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -460,7 +460,7 @@ Contract.define<AcmeBadge, "badge">("badge") // ctx.provide throws in plugin acm
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@jocode/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -474,7 +474,7 @@ export const AcmeBadge = Contract.define<AcmeBadge, "acme.badge">("acme.badge")
 包裝它。如此一來，其中的 `usePlugin()` 會讀取提供者的上下文，而不是取用者的。
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@jocode/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -505,7 +505,7 @@ export default Plugin.define({
 重新啟動而變更，因此請在使用它的位置讀取。
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
+import { Plugin, Slot } from "@jocode/plugin/gui"
 import { AcmeBadge } from "opencode-acme-plugin/contract"
 
 export default Plugin.define({
@@ -534,7 +534,7 @@ export default Plugin.define({
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -560,7 +560,7 @@ await awake.setScreenActive(true)
 `ctx.list` 讀取清單。
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@jocode/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -582,11 +582,11 @@ const exporters = () => ctx.list(Exporter)
 ## 視窗
 
 外掛的 `setup` 會在每個桌面應用程式視窗中執行。請在外掛的 [`./gui-experimental` 檔案](#define-the-gui-plugin)中，
-將它傳給 `@opencode/plugin/gui` 提供的 `Plugin.define`。`setup` 是同步的，可以回傳
+將它傳給 `@jocode/plugin/gui` 提供的 `Plugin.define`。`setup` 是同步的，可以回傳
 清理函式；請參閱[生命週期與清理](#lifetimes-and-cleanup)。
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -606,7 +606,7 @@ export default Plugin.define({
 指定它的型別（見[拆分成多個檔案](#split-across-files)），避免元件與定義彼此匯入。
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -638,7 +638,7 @@ ctx.add(TitlebarItem, () => ({ id: "sync", label: ctx.t("sync"), icon: "server",
 `icons` 中宣告它。使用 `?raw` 匯入檔案，`gui()` 預設集會將其打包為文字。
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -649,7 +649,7 @@ export const definition = Plugin.define({
 接著在需要 `IconName` 的地方傳入 `ctx.icons` 的圖示名稱。
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -770,7 +770,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 主機會將指令發布為 `<plugin id>.<command id>`。
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 
 ctx.add(
   Command,
@@ -859,7 +859,7 @@ interface Command {
 底部窗格。
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@jocode/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1053,7 +1053,7 @@ interface ClosedPanelTab {
 主機的 General 區段新增設定項目（`page: "general", section: "general"`）。
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@jocode/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1124,7 +1124,7 @@ interface SettingEntry {
 `Slot` 可在四個視窗插槽中的任一個呈現 UI。
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@jocode/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1180,7 +1180,7 @@ interface SlotMap {
 或設定中每個伺服器的資料列選單（`"server.row"`）。
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@jocode/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1258,7 +1258,7 @@ interface ServerRowMenuItem {
 `TitlebarItem` 會在視窗標題列或分頁頁尾顯示膠囊按鈕。滑鼠指標停在按鈕上方時，就會顯示標籤。
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@jocode/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1296,7 +1296,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@jocode/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1389,7 +1389,7 @@ type ComposerPillTone = "success" | "warning" | "danger"
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1451,7 +1451,7 @@ ctx.add(CodeBlock, {
 `CodeBlock` 算繪函式相同的區塊：
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1499,7 +1499,7 @@ interface CodeBlockProps {
 `priority` 最高的處理常式會開啟該連結。
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@jocode/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1541,7 +1541,7 @@ interface Link {
 `Server` 可提供一份伺服器連線清單，例如你的外掛在其他機器上啟動的伺服器。
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@jocode/plugin/gui"
 
 ctx.add(
   Server,
@@ -1615,7 +1615,7 @@ interface ServerHealth {
 外掛提供的這項樣式生效時，`Style` 會將 CSS 字串注入文件。
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@jocode/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1627,7 +1627,7 @@ ctx.add(Style, css)
 主題檔案可以原樣匯入。
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@jocode/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1707,7 +1707,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2107,7 +2107,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2137,7 +2137,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: JoCodeClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2252,12 +2252,12 @@ interface SelectOptions<T> {
 
 ### 應用程式元件
 
-外掛 bundle 無法匯入 `@opencode/ui`，因此 `ctx.ui` 會提供應用程式自己的元件。它們會以
+外掛 bundle 無法匯入 `@jocode/ui`，因此 `ctx.ui` 會提供應用程式自己的元件。它們會以
 使用者選擇的主題、字型與語言呈現，讓外掛 UI 的外觀與操作方式都和應用程式一致。
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@jocode/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2722,7 +2722,7 @@ interface NotifyResult {
 「28k · $0.28」讀取的相同反應式 store。請從該處讀取，而不是從 opencode 的資料庫。
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@jocode/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2745,7 +2745,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2989,7 +2989,7 @@ interface Persisted<T, V = T | undefined> {
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3043,8 +3043,8 @@ type StorageScope = "global" | { server: string; directory?: string } | { sessio
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3167,11 +3167,11 @@ interface DrawerView {
 
 ### 檔案
 
-`@opencode/plugin/gui/file` 會匯出應用程式的檔案樹與 **Open in** 按鈕，以及 `FileViewer` 登錄。
+`@jocode/plugin/gui/file` 會匯出應用程式的檔案樹與 **Open in** 按鈕，以及 `FileViewer` 登錄。
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@jocode/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@jocode/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3234,11 +3234,11 @@ interface FileViewerProps {
 
 ### 審查變更
 
-`@opencode/plugin/gui/review` 會匯出 `Changes`（應用程式對工作階段變更的檢視）與 `ChangeKind`
+`@jocode/plugin/gui/review` 會匯出 `Changes`（應用程式對工作階段變更的檢視）與 `ChangeKind`
 （`"add"`、`"del"` 或 `"mix"`）。
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@jocode/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3281,10 +3281,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### 瀏覽器
 
-`@opencode/plugin/gui/browser` 會匯出 `Browser`，即工作階段的桌面瀏覽器窗格。
+`@jocode/plugin/gui/browser` 會匯出 `Browser`，即工作階段的桌面瀏覽器窗格。
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3318,7 +3318,7 @@ interface Browser {
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3381,13 +3381,13 @@ main(ctx) {
 
 #### 參考
 
-`@opencode/plugin/gui/main` 會將下列 `MainStorage` 與 `MainEmbeds` 匯出為 `Storage` 與 `Embeds`。
+`@jocode/plugin/gui/main` 會將下列 `MainStorage` 與 `MainEmbeds` 匯出為 `Storage` 與 `Embeds`。
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3433,7 +3433,7 @@ interface ServerEndpoint {
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3473,7 +3473,7 @@ interface IpcSpec {
 事件。
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3530,7 +3530,7 @@ interface IpcProvider<S extends IpcSpec> {
 schema 的方法只接受選用的 `{ signal }` 呼叫選項。請勿將 `undefined` 作為其第一個引數。
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3598,11 +3598,11 @@ const count = () => {
 
 ## 原生應用程式選單
 
-`main` 會使用 `@opencode/plugin/gui/main` 的 `MenubarItem`，將項目加入原生選單（macOS 應用程式選單、File、Edit、View、Go、Window 與 Help），
+`main` 會使用 `@jocode/plugin/gui/main` 的 `MenubarItem`，將項目加入原生選單（macOS 應用程式選單、File、Edit、View、Go、Window 與 Help），
 以及 Windows 與 Linux 上的應用程式內選單：
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@jocode/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3645,7 +3645,7 @@ interface MenubarItem {
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3719,7 +3719,7 @@ interface EmbedProps {
 也不應有任何載入動畫永遠執行。
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3779,8 +3779,8 @@ type Live<T> =
 視窗 `setup` 必須是同步的。請在 `createKeyed` 或 `createLatest` 內啟動非同步工作。
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

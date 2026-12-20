@@ -1,7 +1,7 @@
 import { Duration, Effect, Equal, FiberHandle, Option, Random, Schema, Scope, Semaphore, Stream } from "effect"
-import type { IntegrationOAuthMethodRegistration } from "@opencode/plugin/effect/integration"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { SessionHttpResponse } from "@opencode/plugin/effect/session"
+import type { IntegrationOAuthMethodRegistration } from "@jocode/plugin/effect/integration"
+import { define } from "@jocode/plugin/effect/plugin"
+import type { SessionHttpResponse } from "@jocode/plugin/effect/session"
 import {
   FetchHttpClient,
   HttpBody,
@@ -190,9 +190,11 @@ export const OpencodePlugin = define<
   | Skill.Service
   | Scope.Scope
 >({
-  id: "opencode.provider.opencode",
+  id: "jocode.provider.opencode",
   effect: Effect.fn(function* (ctx) {
-    const disableFree = ["1", "true"].includes(process.env.OPENCODE_DISABLE_FREE_MODELS?.toLowerCase() ?? "")
+    const disableFree = ["1", "true"].includes(
+      (process.env.JOCODE_DISABLE_FREE_MODELS ?? process.env.OPENCODE_DISABLE_FREE_MODELS)?.toLowerCase() ?? "",
+    )
     const client = yield* HttpClient.HttpClient
     // Every request here goes to the Console, which reads the User-Agent to tell which OpenCode a member runs
     // and whether it evaluates the policies it is being sent.

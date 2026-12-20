@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { siteLinks } from "~/component/site/links"
 import { translator } from "~/i18n"
-import { getStarted } from "~/lib/get-started"
-import { homeContent } from "~/lib/home-content"
 import { consoleRoute, localized, route } from "~/lib/language"
 
 const t = translator("en")
@@ -50,33 +48,14 @@ describe("consoleRoute", () => {
   })
 })
 
-describe("localized Console links", () => {
-  test("the sidebar and footer use the page's language for Console marketing pages", () => {
-    const links = siteLinks(t, (path) => route("de", path), de)
-    const nav = Object.fromEntries(links.nav.map((item) => [item.id, item.href]))
-    expect(nav.console).toBe("/de/console")
-    expect(nav.models).toBe("/de/console/models")
-    expect(nav.subscriptions).toBe("/de/console/go")
-    expect(nav.enterprise).toBe("/de/console/enterprise")
-    expect(nav.docs).toBe("/de/docs")
-    const anomaly = links.columns.find((column) => column.title === "Anomaly")
-    expect(anomaly?.links.filter((item) => item.href.startsWith("/de/console")).map((item) => item.href)).toEqual([
-      "/de/console",
-      "/de/console/models",
-      "/de/console/go",
-      "/de/console/enterprise",
-    ])
-  })
-
-  test("the home Console and Get started CTAs follow the page's language", () => {
-    const content = homeContent(t, (path) => route("de", path), de)
-    expect(content.console.cta.href).toBe("/de/console")
-    expect(content.console.sales.href).toBe("/de/console/enterprise")
-    const start = getStarted((path) => route("de", path), de)
-    expect(start.links.go).toBe("/de/console/go")
-    expect(start.plans.map((plan) => plan.href)).toEqual([
-      "/de/console/go#console-go-plan-go",
-      "/de/console/go#console-go-plan-go-plus",
-    ])
+describe("JoCode website links", () => {
+  test("only links to active JoCode site pages and the JoCode repository", () => {
+    const links = siteLinks(t, (path) => route("de", path))
+    expect(links.nav.map((item) => item.id)).toEqual(["docs", "products", "github"])
+    expect(links.columns.some((column) => column.title === "Anomaly")).toBe(false)
+    expect(links.secondary.some((item) => /\/(?:console|changelog|press|brand|legal)(?:\/|$)/.test(item.href))).toBe(false)
+    expect(
+      links.columns.some((column) => column.links.some((item) => /\/(?:console|changelog|press|brand|legal)(?:\/|$)/.test(item.href))),
+    ).toBe(false)
   })
 })

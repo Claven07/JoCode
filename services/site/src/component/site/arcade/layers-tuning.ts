@@ -67,7 +67,8 @@ const defaults = () =>
     ]),
   ) as LayerValues
 
-const storageKey = "opencode-arcade-layers-v1"
+const storageKey = "jocode-arcade-layers-v1"
+const legacyStorageKey = "opencode-arcade-layers-v1"
 
 export const [layerValues, setLayerValues] = createStore<LayerValues>(defaults())
 
@@ -76,9 +77,12 @@ export function loadLayerValues() {
   // Values are saved from Settings, a development tool, so production keeps the defaults, and its
   // bundle leaves zod out.
   if (import.meta.env.PROD) return
+  const current = localStorage.getItem(storageKey)
+  const legacy = localStorage.getItem(legacyStorageKey)
+  if (current === null && legacy !== null) localStorage.setItem(storageKey, legacy)
   const parsed = z
     .record(z.string(), z.record(z.string(), z.number()))
-    .safeParse(readJson(localStorage.getItem(storageKey)))
+    .safeParse(readJson(current ?? legacy))
   if (!parsed.success) return
   const next = defaults()
   for (const [group, entry] of Object.entries(layerControls) as [keyof Controls, Controls[keyof Controls]][])
@@ -93,11 +97,13 @@ export function loadLayerValues() {
 export function setLayerValue(group: keyof Controls, key: string, value: number) {
   setLayerValues(group, key as never, value as never)
   localStorage.setItem(storageKey, JSON.stringify(unwrap(layerValues)))
+  localStorage.removeItem(legacyStorageKey)
 }
 
 export function resetLayerValues() {
   setLayerValues(reconcile(defaults()))
   localStorage.removeItem(storageKey)
+  localStorage.removeItem(legacyStorageKey)
 }
 
 export const layerValuesJson = () => JSON.stringify(unwrap(layerValues), null, 2)

@@ -15,12 +15,12 @@ pub fn install() {
             backtrace = backtrace.as_str();
             "panic {info}"
         );
-        if thread.id() != ui || opencode_plugin::contain::catching() {
+        if thread.id() != ui || jocode_plugin::contain::catching() {
             return;
         }
         match crate::telemetry::file() {
-            Some(path) => eprintln!("opencode-native {info}\nThe backtrace is in {}", path.display()),
-            None => eprintln!("opencode-native {info}\n{backtrace}"),
+            Some(path) => eprintln!("jocode-native {info}\nThe backtrace is in {}", path.display()),
+            None => eprintln!("jocode-native {info}\n{backtrace}"),
         }
         crate::telemetry::flush();
         std::process::exit(101);
@@ -41,9 +41,9 @@ mod tests {
                 eprintln!("restored");
                 previous(info);
             }));
-            opencode_plugin::contain::filter_panics();
+            jocode_plugin::contain::filter_panics();
             if mode == "plugin" {
-                assert!(opencode_plugin::contain::catch(|| panic!("a built-in's bug")).is_err());
+                assert!(jocode_plugin::contain::catch(|| panic!("a built-in's bug")).is_err());
                 println!("alive");
                 std::process::exit(0);
             }

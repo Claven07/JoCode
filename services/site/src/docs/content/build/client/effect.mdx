@@ -1,13 +1,13 @@
 ---
 title: "Effect client"
-description: "Call the OpenCode HTTP API from Effect with @opencode/client/effect, which returns typed Effects and Streams."
+description: "Call the OpenCode HTTP API from Effect with @jocode/client/effect, which returns typed Effects and Streams."
 ---
 
-`@opencode/client/effect` is the Effect-native client for the OpenCode HTTP API. It returns typed Effects and Streams
+`@jocode/client/effect` is the Effect-native client for the OpenCode HTTP API. It returns typed Effects and Streams
 and decodes responses into OpenCode schema values.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @jocode/client effect@4.0.1
 ```
 
 ## Create a client
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 Create a client with the server URL, then call methods grouped by API resource.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, JoCode } from "@jocode/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* JoCode.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -45,7 +45,7 @@ per-call location, header, and signal options.
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* JoCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
@@ -111,7 +111,7 @@ definitions, schemas, registration, and live subscription semantics.
 
 ## Local background service
 
-The Node-only `@opencode/client/effect/service` entrypoint discovers, starts, authenticates, and stops the local
+The Node-only `@jocode/client/effect/service` entrypoint discovers, starts, authenticates, and stops the local
 background service as Effects.
 
 ```sh
@@ -122,15 +122,15 @@ Create an authenticated client for the ensured service.
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { JoCode } from "@jocode/client/effect"
+import { Service } from "@jocode/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* JoCode.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

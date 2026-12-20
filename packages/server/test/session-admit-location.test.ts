@@ -1,17 +1,17 @@
 import fs from "fs/promises"
 import { expect } from "bun:test"
-import { App } from "@opencode/core/app"
-import { Bus } from "@opencode/core/bus"
-import { Database } from "@opencode/core/database/database"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { ModelsDev } from "@opencode/core/models-dev"
-import { Session } from "@opencode/core/session"
-import { SessionExecution } from "@opencode/core/session/execution"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { App } from "@jocode/core/app"
+import { Bus } from "@jocode/core/bus"
+import { Database } from "@jocode/core/database/database"
+import { Watcher } from "@jocode/core/filesystem/watcher"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { ModelsDev } from "@jocode/core/models-dev"
+import { Session } from "@jocode/core/session"
+import { SessionExecution } from "@jocode/core/session/execution"
+import { Location } from "@jocode/schema/location"
+import { AbsolutePath } from "@jocode/schema/schema"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { Global } from "@jocode/util/global"
 import { Context, Effect, Layer } from "effect"
 import { HttpEffect, HttpRouter, HttpServer } from "effect/http"
 import { tempGlobalLayer } from "../../core/test/fixture/global"
@@ -52,7 +52,7 @@ it.live("admits synthetic messages and compaction requests without booting or re
     const post = (route: string, body: unknown) =>
       Effect.promise(() =>
         handler(
-          new Request(`http://opencode.local${route}`, {
+          new Request(`http://jocode.local${route}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),

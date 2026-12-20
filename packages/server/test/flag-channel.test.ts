@@ -1,20 +1,20 @@
 import { TestAI } from "../../ai/src/testing"
 import { expect } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { App } from "@opencode/core/app"
-import { Database } from "@opencode/core/database/database"
-import { aiClient } from "@opencode/core/effect/app-node-platform"
-import { Flag } from "@opencode/core/flag"
-import { Image } from "@opencode/core/image"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Session } from "@opencode/core/session"
-import { SessionBlob } from "@opencode/core/session/blob"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
-import { BlobTable, SessionMessageTable } from "@opencode/core/session/sql"
-import { SessionStored } from "@opencode/core/session/stored"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
-import { Global } from "@opencode/util/global"
+import { Agent } from "@jocode/core/agent"
+import { App } from "@jocode/core/app"
+import { Database } from "@jocode/core/database/database"
+import { aiClient } from "@jocode/core/effect/app-node-platform"
+import { Flag } from "@jocode/core/flag"
+import { Image } from "@jocode/core/image"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Session } from "@jocode/core/session"
+import { SessionBlob } from "@jocode/core/session/blob"
+import { SessionRunnerModel } from "@jocode/core/session/runner/model"
+import { BlobTable, SessionMessageTable } from "@jocode/core/session/sql"
+import { SessionStored } from "@jocode/core/session/stored"
+import { Location } from "@jocode/schema/location"
+import { AbsolutePath } from "@jocode/schema/schema"
+import { Global } from "@jocode/util/global"
 import { Context, Effect, Layer } from "effect"
 import { HttpServer } from "effect/http"
 import { LanguageModel } from "../../ai/src/effect"
@@ -73,7 +73,7 @@ const runChannel = (channel: "dev" | "latest") =>
     const sessions = Context.get(context, Session.Service)
     const locations = Context.get(context, LocationServiceMap.Service)
     const { db } = Context.get(context, Database.Service)
-    expect(Context.get(context, App.Service)).toEqual({ name: "opencode", version: "test", channel })
+    expect(Context.get(context, App.Service)).toEqual({ name: "jocode", version: "test", channel })
 
     const session = yield* sessions.create({
       title: `channel-${channel}`,
@@ -83,7 +83,7 @@ const runChannel = (channel: "dev" | "latest") =>
     })
 
     expect(yield* App.Service.pipe(Effect.provide(locations.get(session.location)))).toEqual({
-      name: "opencode",
+      name: "jocode",
       version: "test",
       channel,
     })

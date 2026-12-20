@@ -5,10 +5,10 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::abi::{self, Command};
-use opencode_tui::plugins::host::host;
-use opencode_tui::plugins::manager::ID;
-use opencode_tui::{Deps, Route};
+use jocode_plugin::abi::{self, Command};
+use jocode_tui::plugins::host::host;
+use jocode_tui::plugins::manager::ID;
+use jocode_tui::{Deps, Route};
 
 use crate::support::{self, Fake, Harness, Log};
 
@@ -17,7 +17,7 @@ fn open(plugins: &[&str]) -> (Harness, Log) {
 }
 
 /// Home with `config` beside `animations: false` and the built-ins with `extra`.
-fn open_with(config: serde_json::Value, extra: Vec<opencode_plugin::Builtin>) -> (Harness, Log) {
+fn open_with(config: serde_json::Value, extra: Vec<jocode_plugin::Builtin>) -> (Harness, Log) {
     let fake = Fake::new(|seen| match seen.path.as_str() {
         "/api/plugin" => (200, serde_json::json!({ "location": support::location("/tmp/app"), "data": [] })),
         _ => support::base(seen, "/tmp/app"),
@@ -103,19 +103,19 @@ fn a_disabled_manager_holds_nothing_and_matches_one_never_enabled() {
 /// opened.
 #[test]
 fn a_native_library_is_listed_as_skipped() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let library = root.path().join(format!("probe.{}", std::env::consts::DLL_EXTENSION));
     std::fs::write(&library, b"never opened").unwrap();
     let target = library.to_string_lossy().into_owned();
     let (harness, _) = open(&[&target]);
-    let external = opencode_tui::plugins::host::External {
+    let external = jocode_tui::plugins::host::External {
         config_dir: root.path().join("config"),
         cwd: root.path().to_path_buf(),
     };
-    opencode_tui::plugins::host::external(&harness.tui, external);
+    jocode_tui::plugins::host::external(&harness.tui, external);
     settle(&harness);
     let entry = harness.tui.plugins.entries().into_iter().find(|entry| entry.target.as_deref() == Some(&*target));
-    let skipped = opencode_plugin::Status::Skipped(opencode_plugin::SKIPPED_NATIVE.to_owned());
+    let skipped = jocode_plugin::Status::Skipped(jocode_plugin::SKIPPED_NATIVE.to_owned());
     assert_eq!(entry.map(|entry| entry.status), Some(skipped));
     let toast = harness.wait_for("1 plugin not loaded");
     assert!(!toast.contains("TypeScript"), "{toast}");
@@ -136,7 +136,7 @@ fn the_manager_shows_the_plugins_only_while_its_list_shows() {
     harness.wait_for("skipped, local");
     harness.wait("the manager's read", || reads(&log) == read + 1);
     assert!(!harness.app.text().contains("check for updates"), "{}", harness.app.text());
-    opencode_tui::plugins::host::add(&harness.tui, watcher().into());
+    jocode_tui::plugins::host::add(&harness.tui, watcher().into());
     harness.wait_for("test.watch");
     harness.app.press("enter");
     harness.wait_for("TUI plugin error");
@@ -194,12 +194,12 @@ fn registry(harness: &Harness) -> Vec<String> {
         .iter()
         .map(|entry| {
             let status = match entry.status {
-                opencode_plugin::Status::Active => abi::PluginStatus::Active,
-                opencode_plugin::Status::Inactive => abi::PluginStatus::Inactive,
-                opencode_plugin::Status::Skipped(_) => abi::PluginStatus::Skipped,
-                opencode_plugin::Status::Failed(_) => abi::PluginStatus::Failed,
-                opencode_plugin::Status::Pending => abi::PluginStatus::Pending,
-                opencode_plugin::Status::Declined => abi::PluginStatus::Declined,
+                jocode_plugin::Status::Active => abi::PluginStatus::Active,
+                jocode_plugin::Status::Inactive => abi::PluginStatus::Inactive,
+                jocode_plugin::Status::Skipped(_) => abi::PluginStatus::Skipped,
+                jocode_plugin::Status::Failed(_) => abi::PluginStatus::Failed,
+                jocode_plugin::Status::Pending => abi::PluginStatus::Pending,
+                jocode_plugin::Status::Declined => abi::PluginStatus::Declined,
             };
             format!("{} {status:?} {}{}", entry.id, entry.active, slow(entry.slow.is_some()))
         })
@@ -210,7 +210,7 @@ fn registry(harness: &Harness) -> Vec<String> {
 fn a_plugin_hears_each_change_of_the_plugin_list_once() {
     for seed in 0..6u32 {
         let (harness, _) = open(&[]);
-        opencode_tui::plugins::host::add(&harness.tui, watcher().into());
+        jocode_tui::plugins::host::add(&harness.tui, watcher().into());
         settle(&harness);
         HEARD.take();
         let (mut n, mut added, mut expected) = (seed, false, Vec::new());
@@ -235,7 +235,7 @@ fn a_plugin_hears_each_change_of_the_plugin_list_once() {
                 }
                 2 if !added => {
                     added = true;
-                    opencode_tui::plugins::host::add(&harness.tui, boom().into());
+                    jocode_tui::plugins::host::add(&harness.tui, boom().into());
                 }
                 2 | 3 => harness.dispatch("boom.boom"),
                 4 => {
@@ -244,9 +244,9 @@ fn a_plugin_hears_each_change_of_the_plugin_list_once() {
                     harness.app.press("escape");
                 }
                 _ => {
-                    opencode_tui::plugins::host::tell_plugins(&harness.tui);
+                    jocode_tui::plugins::host::tell_plugins(&harness.tui);
                     settle(&harness);
-                    opencode_tui::plugins::host::tell_plugins(&harness.tui);
+                    jocode_tui::plugins::host::tell_plugins(&harness.tui);
                 }
             }
             settle(&harness);
@@ -265,7 +265,7 @@ thread_local! {
     static SHADOW_FAILS: Cell<bool> = const { Cell::new(false) };
 }
 
-fn status_of(harness: &Harness, key: &str) -> Option<(opencode_plugin::Status, bool)> {
+fn status_of(harness: &Harness, key: &str) -> Option<(jocode_plugin::Status, bool)> {
     let entries = harness.tui.plugins.entries();
     entries.into_iter().find(|entry| entry.key == key).map(|entry| (entry.status, entry.active))
 }
@@ -277,15 +277,15 @@ thread_local! {
 /// A transport that holds each read of the server plugins at `/tmp/other`, where the manager opens, until the test answers
 /// it, and sends the rest to `inner`, the host's own reads of its default location included.
 struct Gated {
-    inner: opencode_api::memory::Memory,
-    held: std::sync::Mutex<Vec<tokio::sync::oneshot::Sender<opencode_api::transport::Response>>>,
+    inner: jocode_api::memory::Memory,
+    held: std::sync::Mutex<Vec<tokio::sync::oneshot::Sender<jocode_api::transport::Response>>>,
 }
 
-impl opencode_api::transport::Transport for Gated {
+impl jocode_api::transport::Transport for Gated {
     fn send(
         &self,
-        request: opencode_api::transport::Request,
-    ) -> opencode_api::transport::BoxFuture<'_, Result<opencode_api::transport::Response, String>> {
+        request: jocode_api::transport::Request,
+    ) -> jocode_api::transport::BoxFuture<'_, Result<jocode_api::transport::Response, String>> {
         let other = request.url.query().is_some_and(|query| query.contains("%2Ftmp%2Fother"));
         if request.method != "GET" || request.url.path() != "/api/plugin" || !other {
             return self.inner.send(request);
@@ -315,7 +315,7 @@ impl Gated {
 
 #[test]
 fn the_newest_server_list_shows_whatever_order_the_replies_come_in() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use jocode_api::memory::{Memory, Route as MemoryRoute};
     let memory = Memory::new(vec![
         MemoryRoute::json("GET", "/api/location", 200, &support::location("/tmp/app")),
         MemoryRoute::json("GET", "/api/session", 200, &serde_json::json!({ "data": [], "cursor": {} })),
@@ -323,7 +323,7 @@ fn the_newest_server_list_shows_whatever_order_the_replies_come_in() {
     let gated = Arc::new(Gated { inner: memory.clone(), held: Default::default() });
     let deps = Deps { route: Route::Home, events: true, ..support::deps(gated.clone()) };
     let harness = support::mount(100, 30, deps);
-    opencode_tui::features::location::navigate_home(&harness.tui, Some(opencode_store::Location::new("/tmp/other")));
+    jocode_tui::features::location::navigate_home(&harness.tui, Some(jocode_store::Location::new("/tmp/other")));
     settle(&harness);
     harness.dispatch("plugins.list");
     harness.wait_for("show internal");
@@ -360,9 +360,9 @@ fn toggles_in_one_filtered_open_reach_the_selected_plugin_alone() {
     let deps = Deps { route: Route::Home, ..support::deps(Arc::new(support::empty())) };
     let harness = support::mount(100, 30, deps);
     for id in ["test.a", "test.b"] {
-        opencode_tui::plugins::host::add(&harness.tui, quiet(id).into());
+        jocode_tui::plugins::host::add(&harness.tui, quiet(id).into());
     }
-    opencode_tui::plugins::host::add(&harness.tui, boom().into());
+    jocode_tui::plugins::host::add(&harness.tui, boom().into());
     settle(&harness);
     harness.dispatch("plugins.list");
     harness.wait_for("show internal");
@@ -372,7 +372,7 @@ fn toggles_in_one_filtered_open_reach_the_selected_plugin_alone() {
         ["test.a", "test.b", "test.boom"]
             .iter()
             .map(|id| {
-                let (status, active) = status_of(harness, &opencode_plugin::Entry::plugin_key(id)).unwrap();
+                let (status, active) = status_of(harness, &jocode_plugin::Entry::plugin_key(id)).unwrap();
                 (format!("{id} {status:?}"), active)
             })
             .collect()
@@ -432,28 +432,28 @@ fn the_slow_manager_cannot_be_disabled_from_its_toast() {
     while harness.tui.toasts.current().is_some() {
         harness.tui.toasts.dismiss();
     }
-    opencode_plugin::Host::slow(&*harness.tui, ID, "2.0 ms a frame");
+    jocode_plugin::Host::slow(&*harness.tui, ID, "2.0 ms a frame");
     assert!(harness.tui.toasts.current().is_some_and(|toast| toast.action.is_none()));
     harness.tui.toasts.dismiss();
-    opencode_plugin::Host::slow(&*harness.tui, "opencode.stats", "2.0 ms a frame");
+    jocode_plugin::Host::slow(&*harness.tui, "opencode.stats", "2.0 ms a frame");
     assert!(harness.tui.toasts.current().is_some_and(|toast| toast.action.is_some()));
 }
 
 #[test]
 fn a_skipped_entry_added_to_the_config_is_heard() {
     let (harness, _) = open(&[]);
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     std::fs::create_dir(root.path().join(".git")).unwrap();
-    let external = opencode_tui::plugins::host::External {
+    let external = jocode_tui::plugins::host::External {
         config_dir: root.path().join("config"),
         cwd: root.path().to_path_buf(),
     };
-    opencode_tui::plugins::host::external(&harness.tui, external);
-    opencode_tui::plugins::host::add(&harness.tui, watcher().into());
+    jocode_tui::plugins::host::external(&harness.tui, external);
+    jocode_tui::plugins::host::add(&harness.tui, watcher().into());
     settle(&harness);
     HEARD.take();
-    opencode_tui::dialogs::settings::update(&harness.tui, |draft| {
-        opencode_tui::dialogs::settings::set_path(draft, &["plugins"], serde_json::json!(["./added.ts"]));
+    jocode_tui::dialogs::settings::update(&harness.tui, |draft| {
+        jocode_tui::dialogs::settings::set_path(draft, &["plugins"], serde_json::json!(["./added.ts"]));
     });
     settle(&harness);
     let heard = HEARD.take();
@@ -480,16 +480,16 @@ fn typescript_plugins_not_loaded_are_told_once_and_listed() {
     };
     let harness = support::mount(120, 30, deps);
     settle(&harness);
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     std::fs::create_dir(root.path().join(".git")).unwrap();
     let pulse = root.path().join("config").join("plugins").join("pulse");
     std::fs::create_dir_all(&pulse).unwrap();
     std::fs::write(pulse.join("package.json"), r#"{ "name": "opencode-pulse-ticker" }"#).unwrap();
-    let external = opencode_tui::plugins::host::External {
+    let external = jocode_tui::plugins::host::External {
         config_dir: root.path().join("config"),
         cwd: root.path().to_path_buf(),
     };
-    opencode_tui::plugins::host::external_with(&harness.tui, external, None);
+    jocode_tui::plugins::host::external_with(&harness.tui, external, None);
     harness.wait("the notice", || {
         settle(&harness);
         harness.tui.toasts.current().is_some()
@@ -497,14 +497,14 @@ fn typescript_plugins_not_loaded_are_told_once_and_listed() {
     let toast = harness.tui.toasts.current().expect("the notice");
     assert_eq!(toast.title.as_deref(), Some("3 TypeScript plugins not loaded"));
     // A package named by npm, a directory and a server plugin's TUI part all wait for the JS host (js-npm): one reason.
-    let reason = format!(": {}.", opencode_plugin::SKIPPED_OFF);
+    let reason = format!(": {}.", jocode_plugin::SKIPPED_OFF);
     let line = toast.message.lines().find(|line| line.ends_with(&reason)).unwrap_or_default();
     for name in ["opencode-tokens@0.1.3", "opencode-pulse-ticker", "opencode-energy@1.0.0"] {
         assert!(line.contains(name), "{name} in {:?}", toast.message);
     }
     assert!(toast.message.lines().any(|known| known == "Run /plugins to view details."), "{:?}", toast.message);
     harness.tui.toasts.dismiss();
-    opencode_tui::plugins::host::reconcile(&harness.tui);
+    jocode_tui::plugins::host::reconcile(&harness.tui);
     settle(&harness);
     assert!(harness.tui.toasts.current().is_none(), "told again");
     harness.tui.keymap.dispatch("plugins.list", None);
@@ -621,12 +621,12 @@ fn panicky() -> abi::Plugin {
 #[test]
 fn a_panicking_plugin_list_handler_fails_its_plugin() {
     let (harness, _) = open(&[]);
-    let plugin = opencode_plugin::Builtin::Plugin(panicky());
-    opencode_tui::plugins::host::add(&harness.tui, plugin.into());
-    opencode_tui::plugins::host::add(&harness.tui, quiet("test.a").into());
+    let plugin = jocode_plugin::Builtin::Plugin(panicky());
+    jocode_tui::plugins::host::add(&harness.tui, plugin.into());
+    jocode_tui::plugins::host::add(&harness.tui, quiet("test.a").into());
     settle(&harness);
     let status = status_of(&harness, "plugin:test.panicky").unwrap().0;
-    let opencode_plugin::Status::Failed(error) = status else { panic!("{status:?}") };
+    let jocode_plugin::Status::Failed(error) = status else { panic!("{status:?}") };
     assert!(error.contains("on-plugins"), "{error}");
 }
 
@@ -648,13 +648,13 @@ fn slowly() -> abi::Plugin {
 #[test]
 fn a_plugin_hears_when_a_plugin_becomes_slow_and_stops() {
     let (harness, _) = open(&[]);
-    opencode_tui::plugins::host::add(&harness.tui, watcher().into());
-    opencode_tui::plugins::host::add(&harness.tui, slowly().into());
+    jocode_tui::plugins::host::add(&harness.tui, watcher().into());
+    jocode_tui::plugins::host::add(&harness.tui, slowly().into());
     let monitor = harness.tui.plugins.monitor();
     let base = std::time::Instant::now();
     monitor.set_clock(move || base + CLOCK.get());
     let limits = monitor.limits();
-    monitor.set_limits(opencode_plugin::contain::Limits {
+    monitor.set_limits(jocode_plugin::contain::Limits {
         frame: Duration::from_millis(1),
         window: 4,
         slow: 1,
@@ -677,7 +677,7 @@ fn a_plugin_hears_when_a_plugin_becomes_slow_and_stops() {
     assert!(slowly(), "{:?}", HEARD.with_borrow(Clone::clone));
     let heard = HEARD.with_borrow(Vec::len);
     frames(3000, 2);
-    opencode_tui::plugins::host::tell_plugins(&harness.tui);
+    jocode_tui::plugins::host::tell_plugins(&harness.tui);
     settle(&harness);
     assert_eq!(HEARD.with_borrow(Vec::len), heard, "the cost alone was told");
     frames(0, 6);
@@ -704,7 +704,7 @@ fn titled() -> abi::Plugin {
 #[test]
 fn a_keyed_select_shown_again_takes_its_new_title() {
     let (harness, _) = open(&[]);
-    opencode_tui::plugins::host::add(&harness.tui, titled().into());
+    jocode_tui::plugins::host::add(&harness.tui, titled().into());
     harness.tui.keymap.dispatch("titled.show", Some("First title"));
     harness.wait_for("First title");
     harness.tui.keymap.dispatch("titled.show", Some("Second title"));
@@ -738,7 +738,7 @@ fn presented() -> abi::Plugin {
 fn a_dialog_takes_its_size_and_centering() {
     let (harness, _) = open(&[]);
     let tui = &harness.tui;
-    opencode_tui::plugins::host::add(tui, presented().into());
+    jocode_tui::plugins::host::add(tui, presented().into());
     let row = |text: &str| support::at(&harness.app.render().text(), text).map(|(_, y)| y);
     tui.keymap.dispatch("presented.select", Some("off"));
     harness.wait_for("Presented");
@@ -752,11 +752,11 @@ fn a_dialog_takes_its_size_and_centering() {
     assert!(row("beta").is_some() && row("alpha").is_none(), "the filter went:\n{}", harness.app.text());
     tui.keymap.dispatch("presented.alert", None);
     harness.wait_for("Told");
-    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (opencode_ui::dialog::DialogSize::XLarge, true));
+    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (jocode_ui::dialog::DialogSize::XLarge, true));
     tui.keymap.dispatch("presented.confirm", None);
     harness.wait_for("Asked");
-    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (opencode_ui::dialog::DialogSize::Large, true));
+    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (jocode_ui::dialog::DialogSize::Large, true));
     tui.keymap.dispatch("presented.select", Some("off"));
     harness.wait_for("Presented");
-    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (opencode_ui::dialog::DialogSize::Medium, false));
+    assert_eq!((tui.dialogs.size(), tui.dialogs.centered()), (jocode_ui::dialog::DialogSize::Medium, false));
 }

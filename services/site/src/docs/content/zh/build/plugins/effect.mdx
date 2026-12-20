@@ -3,18 +3,18 @@ title: "Effect 插件"
 description: "使用 Effect 原生的插件 API 编写服务器插件。"
 ---
 
-`@opencode/plugin/effect` 是 OpenCode 插件 API 的 Effect 原生版本。它的上下文操作返回 Effect 或 Stream，回调返回 Effect，插件的生命周期则由 `Scope` 表示。
+`@jocode/plugin/effect` 是 OpenCode 插件 API 的 Effect 原生版本。它的上下文操作返回 Effect 或 Stream，回调返回 Effect，插件的生命周期则由 `Scope` 表示。
 
-OpenCode 在加载插件及其 `node_modules` 依赖时，会在运行时提供 `effect`（包括其导出的 `effect/*` 子路径）和 `@opencode/plugin`。请把它们安装为 peer 依赖或开发依赖，仅用于本地类型检查和测试，不要打包进插件。
+OpenCode 在加载插件及其 `node_modules` 依赖时，会在运行时提供 `effect`（包括其导出的 `effect/*` 子路径）和 `@jocode/plugin`。请把它们安装为 peer 依赖或开发依赖，仅用于本地类型检查和测试，不要打包进插件。
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 从 `.opencode/plugins/` 导出 Effect 插件，OpenCode 就会自动加载它。
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -48,7 +48,7 @@ export default Plugin.define({
 启用方式、包解析和配置优先级请参阅[配置插件](/plugins)。
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -65,7 +65,7 @@ export default Plugin.define({
 插件加载时会运行 `effect`。插件重新加载或卸载时，它的作用域随之关闭，注册项、作用域内的 fiber 和终结器（finalizer）会一并释放。
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -163,7 +163,7 @@ interface Plugin<R = Scope.Scope> {
 从 `ctx.options` 读取选项。选项值的类型未知，使用前请先收窄类型。
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -181,7 +181,7 @@ export default Plugin.define({
 转换（transform）通过编辑器同步修改状态。在每个领域内，OpenCode 按注册顺序应用转换。来源先提供提供商和不可变的模型定义，随后模型转换再编辑活跃提供商的候选模型。像下面这样在 Effect 生成器中执行注册，即可将其保留在插件作用域内。
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -196,7 +196,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1193,12 +1193,12 @@ effect: (ctx) =>
 Schema：[`V2EventEncoded`](/api#schema-V2EventEncoded)。
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1472,7 +1472,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 ## 发布
 
-以包形式发布的插件使用与本地 Effect 插件相同的默认导出。从主入口导出 Effect 实现，并将 `effect` 声明为 `peerDependency`。在 `devDependencies` 中固定 `@opencode/plugin` 所用的版本，让开发环境只安装一份副本。
+以包形式发布的插件使用与本地 Effect 插件相同的默认导出。从主入口导出 Effect 实现，并将 `effect` 声明为 `peerDependency`。在 `devDependencies` 中固定 `@jocode/plugin` 所用的版本，让开发环境只安装一份副本。
 
 ```json title="package.json"
 {
@@ -1483,7 +1483,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1494,7 +1494,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode 会把对 `effect`、其导出的 `effect/*` 子路径以及 `@opencode/plugin` 的导入（包括插件 `node_modules` 中依赖的导入）重定向到宿主的运行时实例，让 fiber、日志记录器和 `Schema` 解析器共享同一份运行时副本。
+OpenCode 会把对 `effect`、其导出的 `effect/*` 子路径以及 `@jocode/plugin` 的导入（包括插件 `node_modules` 中依赖的导入）重定向到宿主的运行时实例，让 fiber、日志记录器和 `Schema` 解析器共享同一份运行时副本。
 
 - 不要把 `effect` 打包进发布的插件产物。如果使用打包工具构建，请将 `effect` 和 `effect/*` 标记为 external。
 - 插件及其 `node_modules` 依赖始终使用宿主 OpenCode 版本的 `effect` 实例运行。请使用与目标 OpenCode 版本兼容的 `effect` API 和模块路径；基于其他 `effect` 主版本（例如 Effect 3）构建的依赖同样会拿到宿主的 `effect`，因此不受支持。
@@ -1504,7 +1504,7 @@ OpenCode 会把对 `effect`、其导出的 `effect/*` 子路径以及 `@opencode
 包入口导出带有 `effect` 函数的 `Plugin.define`。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

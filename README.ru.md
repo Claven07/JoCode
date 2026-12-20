@@ -9,8 +9,6 @@
 </p>
 <p align="center">Открытый AI-агент для программирования.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ bun run check
 Если вы делаете проект, связанный с JoCode, и используете "jocode" как часть имени (например, "jocode-dashboard" или "jocode-mobile"), добавьте примечание в README, чтобы уточнить, что проект не создан командой JoCode и не аффилирован с нами.
 
 ---
-
-**Присоединяйтесь к нашему сообществу** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

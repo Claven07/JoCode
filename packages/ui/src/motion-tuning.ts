@@ -54,7 +54,7 @@ type Meta = {
 }
 
 // Bumped when knobs are merged or renamed, so values saved for the old ones are dropped.
-const key = "opencode.motion.v2"
+const key = "jocode.motion.v2"
 
 const knobs = new Map<string, MotionKnob>()
 
@@ -285,7 +285,7 @@ function load(): Record<string, number> {
   try {
     localStorage.removeItem("opencode.motion.v1")
 
-    return JSON.parse(localStorage.getItem(key) ?? "{}")
+    return JSON.parse(localStorage.getItem(key) ?? localStorage.getItem("opencode.motion.v2") ?? "{}")
   } catch {
     return {}
   }

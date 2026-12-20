@@ -9,8 +9,8 @@ import { cp, mkdir, rm, stat, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import path from "node:path"
 import { Schema } from "effect"
-import { Handshake } from "@opencode/protocol/simulation"
-import { Terminal } from "@opencode/protocol/simulation/terminal"
+import { Handshake } from "@jocode/protocol/simulation"
+import { Terminal } from "@jocode/protocol/simulation/terminal"
 import { applyMasks } from "../lib/app"
 import { writeFixture, type Fixture } from "../lib/cells"
 import { buildRust, command, parseSides, parityRoot, sandbox, type Sandbox, type Side } from "../cli/client"
@@ -40,7 +40,7 @@ const DEFAULT_NOW = Date.UTC(2026, 5, 17, 6)
 const GRAMMAR_CACHE =
   process.env.PARITY_GRAMMAR_CACHE ??
   path.join(process.env.XDG_DATA_HOME ?? path.join(homedir(), ".local/share"), "opentui", "tree-sitter")
-const SANDBOX_MASK = { line: "opencode-parity-[A-Za-z0-9]{6}", reason: "the sandbox name is random" }
+const SANDBOX_MASK = { line: "jocode-parity-[A-Za-z0-9]{6}", reason: "the sandbox name is random" }
 
 const children = new Set<{ kill(signal?: number): void }>()
 const stopAll = () => children.forEach((child) => child.kill(9))
@@ -304,7 +304,7 @@ async function runSide(box: Sandbox, side: Side, label: string, scenario: SimSce
     }
     Schema.decodeUnknownSync(Handshake.Response)(
       await result("simulation.handshake", {
-        client: { name: "opencode-parity", version: "1" },
+        client: { name: "jocode-parity", version: "1" },
         expectedRole: "ui",
         offeredVersions: [1],
         requiredCapabilities: ["ui.type", "ui.press", "ui.enter", "ui.mouse", "ui.matches", "ui.capture"],
@@ -440,7 +440,7 @@ async function createSessions(server: string, directory: string, sessions: NonNu
   return ids
 }
 
-// The simulation provider of `opencode-drive`'s default config: an OpenAI-compatible provider at the default
+// The simulation provider of `jocode-drive`'s default config: an OpenAI-compatible provider at the default
 // OpenAI URL, which the simulated network routes to the backend driver.
 function serverConfig(scenario: SimScenario) {
   return {

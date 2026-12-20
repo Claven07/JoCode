@@ -1,10 +1,10 @@
-use opencode_parity::assert_fixture;
-use opencode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::keymap::{KeymapLayer, TuiCommand};
-use opencode_ui::select::{self, SelectAction, SelectOption, SelectProps};
-use opencode_ui::theme::{Catalog, Theme, ThemeError, ThemeMode};
-use opencode_ui::{alert, confirm, fuzzy, help, palette, path, prompt, toast};
+use jocode_parity::assert_fixture;
+use jocode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
+use jocode_ui::keymap::{Keybinds, Options};
+use jocode_ui::keymap::{KeymapLayer, TuiCommand};
+use jocode_ui::select::{self, SelectAction, SelectOption, SelectProps};
+use jocode_ui::theme::{Catalog, Theme, ThemeError, ThemeMode};
+use jocode_ui::{alert, confirm, fuzzy, help, palette, path, prompt, toast};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use std::cell::RefCell;

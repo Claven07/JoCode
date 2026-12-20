@@ -177,7 +177,9 @@ function ChangelogSubscribe(props: { filter: string[] }) {
             external: true,
           },
           { label: i18n.t("changelog.subscribe.github"), href: `${config.github.repoUrl}/releases`, external: true },
-          { label: i18n.t("changelog.subscribe.x"), href: config.social.twitter, external: true },
+          ...(config.social.twitter
+            ? [{ label: i18n.t("changelog.subscribe.x"), href: config.social.twitter, external: true }]
+            : []),
         ]}
       />
     </div>

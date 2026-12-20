@@ -3,6 +3,7 @@ import { ExternalArrow, NewTab } from "~/component/site/icons"
 import { siteLinks } from "~/component/site/links"
 import { Wordmark } from "~/component/site/marks"
 import { AgentIcon, Bracket, ThemeCycle } from "~/component/site/site-controls"
+import { config } from "~/config"
 import { useI18n } from "~/context/i18n"
 import { route, type Locale } from "~/lib/language"
 import type { DocsSet } from "../config"
@@ -58,31 +59,6 @@ export function DocsFooter(props: {
                 <DocsLanguagePicker set={props.set} slug={props.slug} locale={props.locale} />
               </li>
             </Show>
-            <li>
-              <a
-                href="https://status.opencode.ai"
-                target="_blank"
-                rel="noopener"
-                data-component="status"
-                data-state="unknown"
-                title={i18n.t("site.status.unknownHeadline")}
-              >
-                <span data-slot="bars" aria-hidden="true">
-                  <For each={[0, 1, 2, 3, 4, 5]}>{() => <span data-state="unknown" />}</For>
-                </span>
-                <span data-slot="status-label">
-                  <span data-slot="sr-only">
-                    {i18n.t("site.status.prefix")}
-                    {i18n.t("site.status.unknownHeadline")}
-                  </span>
-                  <span data-slot="status-text" aria-hidden="true">
-                    {i18n.t("site.footer.status")}
-                  </span>
-                </span>
-                <ExternalArrow />
-                <NewTab />
-              </a>
-            </li>
           </ul>
         </nav>
         <div data-slot="footer-controls">
@@ -121,9 +97,8 @@ export function DocsFooter(props: {
         </div>
         <span data-slot="copyright">
           <bdi dir="ltr">
-            ©{new Date().getFullYear()}{" "}
-            <a href="https://anoma.ly" aria-label="Anomaly">
-              Anomaly
+            <a href={config.github.repoUrl} aria-label="JoCode">
+              JoCode
             </a>
           </bdi>
         </span>

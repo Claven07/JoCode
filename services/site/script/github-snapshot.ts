@@ -8,10 +8,10 @@ import { faces } from "../src/lib/contributor-faces"
 import type { GithubSnapshot } from "../src/lib/github-snapshot"
 
 const root = path.resolve(import.meta.dir, "..")
-const api = "https://api.github.com/repos/anomalyco/opencode"
+const api = "https://api.github.com/repos/Claven07/JoCode"
 const headers = {
   Accept: "application/vnd.github+json",
-  "User-Agent": "OpenCode-Console",
+  "User-Agent": "JoCode-site",
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 }
 const get = (url: string) =>

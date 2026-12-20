@@ -1,6 +1,6 @@
-import { Global } from "@opencode/util/global"
-import { EffectFlock } from "@opencode/util/effect-flock"
-import { OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "../version"
+import { Global } from "@jocode/util/global"
+import { EffectFlock } from "@jocode/util/effect-flock"
+import { JOCODE_CHANNEL, JOCODE_LOCAL, JOCODE_VERSION } from "../version"
 import { Context, Duration, Effect, FileSystem, Layer, Ref } from "effect"
 import { parse, type ParseError } from "jsonc-parser"
 import { createHash, timingSafeEqual } from "node:crypto"
@@ -88,7 +88,7 @@ export interface Interface {
   ) => { readonly command: ReadonlyArray<string>; readonly run: Effect.Effect<void, Error> } | undefined
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/cli/Updater") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/cli/Updater") {}
 
 export function decodePolicy(text: string): Policy | undefined {
   // The CLI only projects this host-level preference instead of initializing
@@ -148,7 +148,7 @@ function blockedMethodError(method: Exclude<Method, "curl">): UpgradeError {
   }
   return new UpgradeError({
     title: "Package-manager upgrades are disabled in JoCode",
-    detail: `Updating via ${method} would target upstream "@opencode/cli" rather than JoCode. JoCode never installs "@opencode/cli" as its own update.`,
+    detail: `Updating via ${method} would target upstream "@jocode/cli" rather than JoCode. JoCode never installs "@jocode/cli" as its own update.`,
     command: "git pull && bun install",
     retry: `Download a standalone JoCode release from ${JOCODE_REPOSITORY_URL} or update your local checkout.`,
   })
@@ -158,7 +158,7 @@ function unconfiguredError(executablePath: string): UpgradeError {
   const cmds = manualUpdateCommands({ executablePath })
   return new UpgradeError({
     title: "JoCode self-update is unavailable",
-    detail: `No verified JoCode update feed is configured for this standalone build. JoCode never falls back to opencode.ai, @opencode/cli, or Anomaly.OpenCode. Check ${JOCODE_REPOSITORY_URL} for manual releases.`,
+    detail: `No verified JoCode update feed is configured for this standalone build. JoCode never falls back to opencode.ai, @jocode/cli, or Anomaly.OpenCode. Check ${JOCODE_REPOSITORY_URL} for manual releases.`,
     command: cmds.powershell,
     retry: `Download a verified Windows release from ${JOCODE_REPOSITORY_URL}, check its SHA-256 hash, exit JoCode, and replace jocode.exe manually.`,
   })
@@ -170,9 +170,9 @@ const make = (options: UpdaterOptions = {}) =>
     const global = yield* Global.Service
     const flock = yield* EffectFlock.Service
 
-    const rawVersion = options.version ?? OPENCODE_VERSION
-    const rawChannel = options.channel ?? OPENCODE_CHANNEL
-    const isLocal = options.local ?? OPENCODE_LOCAL
+    const rawVersion = options.version ?? JOCODE_VERSION
+    const rawChannel = options.channel ?? JOCODE_CHANNEL
+    const isLocal = options.local ?? JOCODE_LOCAL
     const envMap = options.env ?? process.env
     const fetchFn = options.fetch ?? fetch
     const installedVersion = yield* Ref.make(rawVersion)
@@ -198,8 +198,18 @@ const make = (options: UpdaterOptions = {}) =>
     })
 
     const readPolicy = Effect.fnUntraced(function* () {
-      const values = yield* Effect.forEach(["config.json", "opencode.json", "opencode.jsonc"], (name) =>
-        fs.readFileString(path.join(global.config, name)).pipe(
+      const files = [
+        ...(global.legacyConfig
+          ? ["config.json", "opencode.json", "opencode.jsonc"].map((name) => path.join(global.legacyConfig!, name))
+          : []),
+        ...["config.json", "opencode.json", "opencode.jsonc", "jocode.json", "jocode.jsonc"].map((name) =>
+          path.join(global.config, name),
+        ),
+      ]
+      const values = yield* Effect.forEach(
+        files,
+        (file) =>
+          fs.readFileString(file).pipe(
           Effect.map(decodePolicy),
           Effect.orElseSucceed(() => undefined),
         ),
@@ -227,7 +237,7 @@ const make = (options: UpdaterOptions = {}) =>
           return yield* Effect.fail(
             new UpgradeError({
               title: "JoCode is running from a development checkout",
-              detail: `Development and bun link installations (${repo}) cannot self-update and never install upstream "@opencode/cli".`,
+              detail: `Development and bun link installations (${repo}) cannot self-update and never install upstream "@jocode/cli".`,
               command: "git pull && bun install",
               retry: "Update from your local repository checkout or run a standalone release build.",
             }),
@@ -463,7 +473,12 @@ const make = (options: UpdaterOptions = {}) =>
     const removal = (_selected: Method) => undefined
 
     const inspect = Effect.fnUntraced(function* () {
-      if (isLocal || ["1", "true"].includes(envMap.OPENCODE_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
+      if (
+        isLocal ||
+        ["1", "true"].includes(
+          (envMap.JOCODE_DISABLE_AUTOUPDATE ?? envMap.OPENCODE_DISABLE_AUTOUPDATE)?.toLowerCase() ?? "",
+        )
+      ) {
         yield* Effect.logInfo("update check skipped", {
           reason: isLocal ? "local-install" : "disabled",
           version: rawVersion,

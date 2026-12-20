@@ -9,8 +9,6 @@
 </p>
 <p align="center">JoCode je open source AI agent za programiranje.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ Ako želiš doprinositi JoCode-u, pročitaj [upute za doprinošenje](./CONTRIBUT
 Ako radiš na projektu koji je povezan s JoCode-om i koristi "jocode" kao dio naziva, npr. "jocode-dashboard" ili "jocode-mobile", dodaj napomenu u svoj README da projekat nije napravio JoCode tim i da nije povezan s nama.
 
 ---
-
-**Pridruži se našoj zajednici** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

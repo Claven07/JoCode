@@ -3,10 +3,10 @@
 // version-mismatched background service before the TUI attaches.
 import { createCliRenderer, RGBA, TextAttributes, type CliRenderer } from "@opentui/core"
 import { render, useTerminalDimensions } from "@opentui/solid"
-import { OPENCODE_VERSION } from "../version"
-import "@opencode/tui/component/spinner-renderable"
-import { SPINNER_FRAMES } from "@opencode/tui/component/spinner"
-import { mark } from "@opencode/tui/logo"
+import { JOCODE_VERSION } from "../version"
+import "@jocode/tui/component/spinner-renderable"
+import { SPINNER_FRAMES } from "@jocode/tui/component/spinner"
+import { mark } from "@jocode/tui/logo"
 import { setTimeout } from "node:timers/promises"
 import {
   batch,
@@ -336,12 +336,12 @@ function UpdateFooter(props: {
           ] as const)
         : []),
       ["to", colors.muted],
-      [OPENCODE_VERSION, colors.accent],
+      [JOCODE_VERSION, colors.accent],
     )
   const completedHeader = phrase(
     ["JoCode", colors.muted, true],
     ["updated to", colors.muted],
-    [OPENCODE_VERSION, colors.accent],
+    [JOCODE_VERSION, colors.accent],
   )
   const pausedHeader = phrase(["JoCode", colors.muted, true], ["update paused", colors.muted])
   const outcomeStatus = () =>

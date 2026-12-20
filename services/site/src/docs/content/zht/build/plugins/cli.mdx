@@ -1,6 +1,6 @@
 ---
 title: "建置 TUI 外掛"
-description: "使用 @opencode/plugin/tui 為終端機介面建置 OpenCode 外掛的 TUI 部分。"
+description: "使用 @jocode/plugin/tui 為終端機介面建置 OpenCode 外掛的 TUI 部分。"
 ---
 
 TUI 外掛會以指令、路由、插槽、Markdown 算繪器、通知與本機狀態擴充終端機介面。
@@ -8,7 +8,7 @@ TUI 外掛是[外掛套件](/build/plugins)的 `./tui` 部分，通常位於[伺
 部分](/build/plugins/server)旁。
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,7 +18,7 @@ export default Plugin.define({
 })
 ```
 
-請直接匯入 `@opencode/plugin/tui`。OpenCode 會在執行階段解析此匯入，因此本機 TUI 外掛不需要
+請直接匯入 `@jocode/plugin/tui`。OpenCode 會在執行階段解析此匯入，因此本機 TUI 外掛不需要
 指向 OpenCode checkout 的絕對路徑。
 
 ## 上下文
@@ -113,7 +113,7 @@ context.data.session.permission.invalidate(sessionID)
 表單可以在某個位置列出、重新整理、回覆或取消。
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -244,8 +244,8 @@ OpenCode 會以其自己的 OpenTUI 執行外掛。自 OpenTUI 0.6 起：
   `EditBuffer.create()` 會將擁有者作為最後一個引數。`OptimizedBuffer.create()` 則在 `owner` 選項中接收。
   請傳入 `context.renderer.nativeScene`。OpenTUI 0.5 會忽略額外的引數，因此外掛仍可在較舊的
   OpenCode 版本上執行。
-- `@opencode/theme/tui` 的 `generateSyntax()` 會將擁有者作為第二個引數：
-  `generateSyntax(context.theme, context.renderer.nativeScene)`。較舊的 `@opencode/theme` 版本會在建構樣式時
+- `@jocode/theme/tui` 的 `generateSyntax()` 會將擁有者作為第二個引數：
+  `generateSyntax(context.theme, context.renderer.nativeScene)`。較舊的 `@jocode/theme` 版本會在建構樣式時
   不帶擁有者，因此也請更新該套件。
 - `getLayoutNode()` 已移除。請在 OpenTUI 0.6.5 或更新版本上，將 `getLayoutNode().getMaxWidth()` 與其他樣式 getter 替換為
   可算繪物件的同名方法。將 `getComputedLayout()` 與其他計算位置與尺寸 getter 替換為
@@ -261,7 +261,7 @@ OpenCode 會以其自己的 OpenTUI 執行外掛。自 OpenTUI 0.6 起：
 在路由、對話框或插槽算繪的 JSX 中，使用 `usePlugin` 存取目前的上下文。
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -593,8 +593,8 @@ context.ui.slot({
 `toggleFullscreen` 沒有作用。
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -641,7 +641,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -654,7 +654,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 將 `./tui` 與[伺服器部分](/build/plugins/server)或 [GUI 部分](/build/plugins/gui)一起匯出，即可自動載入。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

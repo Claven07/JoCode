@@ -3,21 +3,21 @@ title: "ปลั๊กอิน Effect"
 description: "เขียนปลั๊กอินเซิร์ฟเวอร์ด้วย API ปลั๊กอินที่ใช้ Effect โดยตรง"
 ---
 
-`@opencode/plugin/effect` เป็น API ปลั๊กอิน OpenCode เวอร์ชันที่ใช้ Effect โดยตรง การดำเนินการในบริบทคืน
+`@jocode/plugin/effect` เป็น API ปลั๊กอิน OpenCode เวอร์ชันที่ใช้ Effect โดยตรง การดำเนินการในบริบทคืน
 Effect หรือ Stream คอลแบ็กคืน Effect และอายุปลั๊กอินแสดงด้วย `Scope`
 
-OpenCode ให้ `effect` (รวมพาธย่อย `effect/*` ที่ส่งออก) และ `@opencode/plugin` ขณะรันเมื่อโหลด
+OpenCode ให้ `effect` (รวมพาธย่อย `effect/*` ที่ส่งออก) และ `@jocode/plugin` ขณะรันเมื่อโหลด
 ปลั๊กอินและ Dependency ใน `node_modules` ให้ติดตั้งเป็น peer/dev dependency สำหรับการตรวจชนิดและการทดสอบในเครื่อง
 แทนการรวมเข้าในปลั๊กอิน
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 ส่งออกปลั๊กอิน Effect จาก `.opencode/plugins/` เพื่อโหลดอัตโนมัติ
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -52,7 +52,7 @@ export default Plugin.define({
 ดู[การกำหนดค่าปลั๊กอิน](/plugins)สำหรับวิธีเปิดใช้งาน วิธีค้นหาแพ็กเกจ และลำดับความสำคัญของการกำหนดค่า
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 แบบมีขอบเขต และ finalizer จึงถูกปล่อยพร้อมกัน
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -169,7 +169,7 @@ interface Plugin<R = Scope.Scope> {
 อ่านตัวเลือกจาก `ctx.options` จำกัดชนิดค่าที่ไม่รู้จักก่อนใช้
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -189,7 +189,7 @@ export default Plugin.define({
 ตัวเลือกของผู้ให้บริการที่ใช้งาน การ yield การลงทะเบียนจะเก็บไว้ใน Scope ของปลั๊กอิน
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1238,12 +1238,12 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1536,7 +1536,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## การเผยแพร่
 
 ปลั๊กอินแพ็กเกจใช้ default export เดียวกับปลั๊กอิน Effect ในเครื่อง ส่งออกการใช้งาน Effect จากจุดเข้า
-หลักและประกาศ `effect` เป็น `peerDependency` ภายใต้ `devDependencies` ให้ปักหมุดเวอร์ชันที่ `@opencode/plugin` ใช้
+หลักและประกาศ `effect` เป็น `peerDependency` ภายใต้ `devDependencies` ให้ปักหมุดเวอร์ชันที่ `@jocode/plugin` ใช้
 เพื่อให้การติดตั้งสำหรับพัฒนามีเพียงสำเนาเดียว
 
 ```json title="package.json"
@@ -1548,7 +1548,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1559,7 +1559,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode เปลี่ยนเส้นทางการนำเข้า `effect` พาธย่อย `effect/*` ที่ส่งออก และ `@opencode/plugin` (รวมการนำเข้าจาก
+OpenCode เปลี่ยนเส้นทางการนำเข้า `effect` พาธย่อย `effect/*` ที่ส่งออก และ `@jocode/plugin` (รวมการนำเข้าจาก
 แพ็กเกจที่ปลั๊กอินใช้ใน `node_modules`) ไปยังอินสแตนซ์รันไทม์ของโฮสต์ เพื่อให้ Fiber ตัวเขียนบันทึก และตัวแยกวิเคราะห์ `Schema`
 ใช้สำเนารันไทม์เดียว
 
@@ -1576,7 +1576,7 @@ OpenCode เปลี่ยนเส้นทางการนำเข้า `
 จุดเข้าแพ็กเกจส่งออก `Plugin.define` พร้อมฟังก์ชัน `effect`
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

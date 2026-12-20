@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { App } from "@opencode/core/app"
-import { CodeModeSnapshots } from "@opencode/core/codemode/snapshots"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { Agent } from "@opencode/schema/agent"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
+import { App } from "@jocode/core/app"
+import { CodeModeSnapshots } from "@jocode/core/codemode/snapshots"
+import { CodeModeTool } from "@jocode/core/codemode/tool"
+import { Agent } from "@jocode/schema/agent"
+import { Session } from "@jocode/schema/session"
+import { SessionMessage } from "@jocode/schema/session-message"
 import {
   CallID,
   durable as durableExecute,
@@ -12,7 +12,7 @@ import {
   idempotent,
   type Info,
   type Result,
-} from "@opencode/schema/tool"
+} from "@jocode/schema/tool"
 import { Effect, Exit, Fiber, Option, Schema } from "effect"
 import { permissionService } from "../lib/permission"
 import { noToolCalls } from "../lib/tool"

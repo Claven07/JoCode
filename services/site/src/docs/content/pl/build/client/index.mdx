@@ -1,16 +1,16 @@
 ---
 title: "JavaScript"
-description: "Połącz swoją aplikację z serwerem OpenCode przez @opencode/client, klienta TypeScript do API HTTP OpenCode."
+description: "Połącz swoją aplikację z serwerem OpenCode przez @jocode/client, klienta TypeScript do API HTTP OpenCode."
 ---
 
-`@opencode/client` to klient TypeScript do API HTTP OpenCode. Używaj go, gdy Twoja aplikacja łączy się z serwerem
+`@jocode/client` to klient TypeScript do API HTTP OpenCode. Używaj go, gdy Twoja aplikacja łączy się z serwerem
 OpenCode przez sieć. Jego natywne typy i metody są generowane z tego samego kontraktu co [dokumentacja API](/api).
 Typy RPC pluginów pochodzą z importowanych definicji RPC.
 
 ## Instalacja
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## Tworzenie klienta
@@ -18,9 +18,9 @@ bun add @opencode/client
 Utwórz klienta z adresem URL serwera, a następnie wywołuj metody pogrupowane według zasobów API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -36,13 +36,13 @@ await client.session.prompt({
 
 ## Nagłówki i żądania
 
-Przekaż domyślne nagłówki uwierzytelniania lub aplikacji do `OpenCode.make` przez `headers`. Możesz też podać własną
+Przekaż domyślne nagłówki uwierzytelniania lub aplikacji do `JoCode.make` przez `headers`. Możesz też podać własną
 implementację `fetch`. Każda operacja przyjmuje opcje żądania jako ostatni argument dla `AbortSignal` lub nagłówków
 żądania. Wyjątkiem są subskrypcje zdarzeń: przyjmują tylko lokalne anulowanie subskrybenta i używają nagłówków klienta
 bazowego.
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -88,7 +88,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Zaimportuj współdzielony kontrakt pluginu i przekaż go do `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -138,7 +138,7 @@ wejścia/wyjścia oznaczają brak wartości.
 ## Lokalna usługa w tle
 
 Główne punkty wejścia klienta są zgodne z przeglądarką i nie obejmują zarządzania lokalnymi procesami. W aplikacji Node
-zaimportuj natywne API usługi Promise z `@opencode/client/service`.
+zaimportuj natywne API usługi Promise z `@jocode/client/service`.
 
 - `Service.discover()` zwraca działający zarejestrowany endpoint bez uruchamiania procesu.
 - `Service.ensure()` zwraca zgodną usługę, uruchamiając ją w razie potrzeby.
@@ -146,11 +146,11 @@ zaimportuj natywne API usługi Promise z `@opencode/client/service`.
 - `Service.headers(endpoint)` tworzy nagłówki uwierzytelniania dla klienta.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

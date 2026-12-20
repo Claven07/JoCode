@@ -1,14 +1,14 @@
 import path from "node:path"
 import { describe, expect } from "bun:test"
 import BunSqlite from "bun:sqlite"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { Database } from "@opencode/core/database/database"
-import { McpResilience } from "@opencode/core/mcp/resilience"
-import { Integration } from "@opencode/core/integration"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { KV } from "@opencode/core/kv"
-import { KVTable } from "@opencode/core/kv/sql"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { ConfigMCP } from "@jocode/schema/config/mcp"
+import { Database } from "@jocode/core/database/database"
+import { McpResilience } from "@jocode/core/mcp/resilience"
+import { Integration } from "@jocode/core/integration"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { KV } from "@jocode/core/kv"
+import { KVTable } from "@jocode/core/kv/sql"
+import { LayerNode } from "@jocode/util/effect/layer-node"
 import { Clock, Context, Deferred, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
 import { tmpdirScoped } from "../fixture/tmpdir"
@@ -101,7 +101,7 @@ describe("saved MCP tools", () => {
       const first = yield* (yield* worldWith({ database })).open({
         servers: { fixture: config },
         environment: fake.environment,
-        clientInfo: { name: "opencode", version: "1.0.0" },
+        clientInfo: { name: "jocode", version: "1.0.0" },
       })
       yield* first.settled("fixture")
       const listed = yield* first.mcp.tools()
@@ -121,7 +121,7 @@ describe("saved MCP tools", () => {
           }),
         },
         environment: fake.environment,
-        clientInfo: { name: "opencode", version: "2.0.0" },
+        clientInfo: { name: "jocode", version: "2.0.0" },
       })
       expect(yield* upgraded.mcp.tools()).toEqual(listed)
       yield* Deferred.succeed(gate, undefined)

@@ -1,13 +1,13 @@
 export * as Config from "./config"
 
-import { Global } from "@opencode/util/global"
-import { Flock } from "@opencode/util/flock"
+import { Global } from "@jocode/util/global"
+import { Flock } from "@jocode/util/flock"
 import { Context, Effect, FileSystem, Layer, Option, Schema } from "effect"
 import { produce, type Draft } from "immer"
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser"
 import path from "path"
 import { ConfigMigration } from "./migrate"
-import { Info, normalizeLegacyTabs, SchemaURL } from "./schema"
+import { Info, normalizeLegacyTabs } from "./schema"
 
 export * from "./schema"
 
@@ -17,7 +17,7 @@ export interface Interface {
   readonly update: (update: (draft: Draft<Info>) => void) => Effect.Effect<Info, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/cli/config/Config") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/cli/config/Config") {}
 
 const decode = Schema.decodeUnknownOption(Info)
 const decodeRecord = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown))
@@ -29,12 +29,16 @@ export const layer = Layer.effect(
     const fs = yield* FileSystem.FileSystem
     const global = yield* Global.Service
     const file = path.join(global.config, "cli.json")
-    const content = process.env.OPENCODE_CLI_CONFIG_CONTENT
-      ? Option.getOrUndefined(decode(parseRecord(process.env.OPENCODE_CLI_CONFIG_CONTENT)))
+    const legacyFile = global.legacyConfig ? path.join(global.legacyConfig, "cli.json") : undefined
+    const contentValue = Global.env("CLI_CONFIG_CONTENT")
+    const content = contentValue
+      ? Option.getOrUndefined(decode(parseRecord(contentValue)))
       : undefined
 
     const readJson = Effect.fnUntraced(function* () {
-      const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => undefined))
+      const text =
+        (yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => undefined))) ??
+        (legacyFile ? yield* fs.readFileString(legacyFile).pipe(Effect.orElseSucceed(() => undefined)) : undefined)
       if (text === undefined) return undefined
       return parseRecord(text)
     })
@@ -46,7 +50,13 @@ export const layer = Layer.effect(
       yield* fs.rename(temp, file)
     })
 
-    const migrate = ConfigMigration.run({ file, config: global.config, state: global.state }).pipe(
+    const migrate = ConfigMigration.run({
+      file,
+      config: global.config,
+      state: global.state,
+      legacyConfig: global.legacyConfig,
+      legacyState: global.legacyState,
+    }).pipe(
       Effect.provideService(FileSystem.FileSystem, fs),
     )
     const withLock = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
@@ -91,7 +101,7 @@ export const layer = Layer.effect(
           if (!edits.length) return current
           const text = yield* fs
             .readFileString(file)
-            .pipe(Effect.orElseSucceed(() => JSON.stringify({ $schema: SchemaURL }, null, 2)))
+            .pipe(Effect.orElseSucceed(() => JSON.stringify({}, null, 2)))
           const updated = edits.reduce(
             (text, edit) =>
               applyEdits(

@@ -2858,6 +2858,7 @@ export type ConfigEntry =
           portable_shell_scanner?: boolean
           codemode_vm?: boolean
           all_flags?: boolean
+          opencode_api?: boolean
           todo?: boolean
           media_blob?: boolean
           artifacts?: boolean
@@ -2868,7 +2869,7 @@ export type ConfigEntry =
           machines?: boolean
           home_memory?: boolean
           project_overlay?: boolean
-          opencode_api?: boolean
+          jocode_api?: boolean
           mcp_skills?: boolean
           compaction_jobs?: boolean
           sqlite_fts?: boolean

@@ -337,7 +337,7 @@ export function brandContent(t: Translate) {
         title: "Naming your project",
         body: "Lead with your own name, so it is clear that the project is yours.",
         // Names between backticks show as code.
-        rule: "Write `Linear for OpenCode` or name the package `opencode-linear`. Do not write `OpenCode Linear` or `Linear by OpenCode`.",
+        rule: "Write `Linear for JoCode` or name the package `opencode-linear`. Do not write `JoCode Linear` or `Linear by JoCode`.",
       },
     },
     trademarks: {

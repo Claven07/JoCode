@@ -1,12 +1,12 @@
 //! Built-in manager for local and server plugins.
 
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use jocode_api::client::Client;
+use jocode_api::generated::{
     LocationQueryInput, PluginCheckInput, PluginInfo, PluginListInput, PluginSource, PluginSourcePackage, PluginState,
     PluginUpdateInput,
 };
-use opencode_api::js::locale_compare;
-use opencode_plugin::abi::{
+use jocode_api::js::locale_compare;
+use jocode_plugin::abi::{
     self, Action, Command, Dialog, ErrorDetails, Gutter, Host, PanelSize, PluginEntry, PluginOrigin, PluginStatus,
     Read, RequestId, Select, SelectAction, SelectOption, Span, Toast, Variant,
 };
@@ -516,7 +516,7 @@ fn slow_summary(report: &str) -> String {
 fn source(plugin: &PluginInfo, directory: &str) -> String {
     match &plugin.source {
         PluginSource::Package(package) => package.target.clone(),
-        PluginSource::Local(local) => opencode_ui::path::format(
+        PluginSource::Local(local) => jocode_ui::path::format(
             &local.path,
             Some(directory),
             &std::env::current_dir().unwrap_or_default(),

@@ -1,9 +1,9 @@
 export * as PlanPlugin from "./plan.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import { define } from "@opencode/plugin/effect/plugin"
-import { Agent } from "@opencode/schema/agent"
-import { Global } from "@opencode/util/global"
+import { ToolFailure } from "@jocode/ai/effect"
+import { define } from "@jocode/plugin/effect/plugin"
+import { Agent } from "@jocode/schema/agent"
+import { Global } from "@jocode/util/global"
 import { Effect } from "effect"
 import path from "path"
 import { Permission } from "../permission.js"
@@ -20,7 +20,7 @@ You remain in Plan mode until the user switches agents. If the user asks you to 
 const unselected = `You are no longer the Plan agent, so you are NO LONGER in Plan mode. The previous Plan restrictions no longer apply. Any Plan mode instructions from earlier in this conversation are no longer active.`
 
 export const Plugin = define({
-  id: "opencode.plan",
+  id: "jocode.plan",
   effect: Effect.fn(function* (ctx) {
     const global = yield* Global.Service
     const directory = path.join(global.home, ".opencode", "plan")

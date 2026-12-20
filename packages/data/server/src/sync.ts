@@ -1,6 +1,6 @@
-import { R2Sql } from "@opencode/data-core/r2-sql"
-import { layer } from "@opencode/data-core/runtime"
-import { syncData } from "@opencode/data-core/stat-sync"
+import { R2Sql } from "@jocode/data-core/r2-sql"
+import { layer } from "@jocode/data-core/runtime"
+import { syncData } from "@jocode/data-core/stat-sync"
 import { Effect, Layer } from "effect"
 
 // Runs one sync pass in this process, for local use. Deployed stages run the

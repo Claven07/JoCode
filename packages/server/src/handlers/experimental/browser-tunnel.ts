@@ -1,17 +1,17 @@
 import { NodeHttpServerRequest } from "@effect/platform-node"
 import { type WebSocket, WebSocketServer } from "@effect/platform-node-shared/NodeWS"
-import { BrowserTunnelGateway } from "@opencode/core/experimental/browser-tunnel"
-import { LocationLifecycle } from "@opencode/core/location-lifecycle"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
+import { BrowserTunnelGateway } from "@jocode/core/experimental/browser-tunnel"
+import { LocationLifecycle } from "@jocode/core/location-lifecycle"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
 import {
   BROWSER_TUNNEL_CONNECTION_HEADER,
   BROWSER_TUNNEL_PROTOCOL_HEADER,
   BROWSER_TUNNEL_PROTOCOL_VERSION,
   BROWSER_TUNNEL_SESSION_HEADER,
   BROWSER_TUNNEL_TICKET_HEADER,
-} from "@opencode/protocol/groups/experimental/browser-tunnel"
-import { isWebSocketUpgrade } from "@opencode/protocol/groups/machine"
-import { Session } from "@opencode/schema/session"
+} from "@jocode/protocol/groups/experimental/browser-tunnel"
+import { isWebSocketUpgrade } from "@jocode/protocol/groups/machine"
+import { Session } from "@jocode/schema/session"
 import { Effect, Option, Schema, Scope } from "effect"
 import { HttpMiddleware, type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { IncomingMessage } from "node:http"

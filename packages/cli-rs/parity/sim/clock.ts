@@ -2,7 +2,7 @@
 // `Date` starts at that instant and runs on, so dates the screen shows do not follow the day of the run. Both processes
 // of a side also share OPENCODE_DRIVE_SINCE, the run's start on the real clock, so the simulated clock is one timeline:
 // the server's and the client's own start delays do not put their message IDs on different timelines. The Rust client
-// reads the same variables in `opencode_util::time::now_ms`.
+// reads the same variables in `jocode_util::time::now_ms`.
 const start = Number(process.env.OPENCODE_DRIVE_NOW)
 if (start) {
   const real = Date

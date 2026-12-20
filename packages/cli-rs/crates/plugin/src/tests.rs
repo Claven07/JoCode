@@ -1,8 +1,8 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::theme::{Catalog, ThemeMode};
+use jocode_ui::keymap::{Keybinds, Options};
+use jocode_ui::theme::{Catalog, ThemeMode};
 use opentui::testing::TestApp;
 
 use super::slot::{self, Placement};

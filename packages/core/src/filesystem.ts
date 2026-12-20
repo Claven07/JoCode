@@ -1,9 +1,9 @@
 export * as FileSystem from "./filesystem.js"
 
-import { Entry, FileSystem, FindInput, Write } from "@opencode/schema/filesystem"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { Entry, FileSystem, FindInput, Write } from "@jocode/schema/filesystem"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
+import { FSUtil } from "@jocode/util/fs-util"
+import { Global } from "@jocode/util/global"
 import { Context, Effect, Layer, Option, PlatformError, Schema, Stream } from "effect"
 import path from "path"
 import { Environment } from "./environment/index.js"
@@ -12,7 +12,7 @@ import { UnavailableError } from "./filesystem/error.js"
 import { FileSystemSearch } from "./filesystem/search.js"
 import { Location } from "./location.js"
 import { AbsolutePath, PositiveInt, RelativePath } from "./schema.js"
-export { Entry, Match, Submatch } from "@opencode/schema/filesystem"
+export { Entry, Match, Submatch } from "@jocode/schema/filesystem"
 export { UnavailableError } from "./filesystem/error.js"
 
 export interface ReadInput {
@@ -118,7 +118,7 @@ export interface Interface {
   readonly write: (input: WriteInput) => Effect.Effect<Write, WriteForbiddenError | UnavailableError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/FileSystem") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/FileSystem") {}
 
 const UNAVAILABLE_MESSAGE = "Filesystem is not available in this environment (no execution plane)"
 

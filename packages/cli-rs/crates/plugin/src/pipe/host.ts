@@ -696,7 +696,10 @@ function context(plugin: Plugin) {
   const base = {
     id: plugin.id,
     options: plugin.options ?? {},
-    app: { version: process.env.OPENCODE_VERSION ?? "", channel: process.env.OPENCODE_CHANNEL ?? "" },
+    app: {
+      version: process.env.JOCODE_VERSION ?? process.env.OPENCODE_VERSION ?? "",
+      channel: process.env.JOCODE_CHANNEL ?? process.env.OPENCODE_CHANNEL ?? "",
+    },
     get themeMode() {
       return themeMode
     },
@@ -819,7 +822,7 @@ function notInstalled(error: unknown) {
   const name = found?.[1]
   if (!name || name.startsWith(".") || path.isAbsolute(name) || name.startsWith("file:")) return undefined
   const pkg = name.startsWith("@") ? name.split("/").slice(0, 2).join("/") : name.split("/")[0]
-  return `it imports the package '${pkg}', which is not installed with the plugin, and opencode-native installs nothing: install the plugin's dependencies in its directory`
+  return `it imports the package '${pkg}', which is not installed with the plugin, and jocode-native installs nothing: install the plugin's dependencies in its directory`
 }
 
 // An async setup may be waiting for a host effect. Flush the pending effects before waiting for setup to

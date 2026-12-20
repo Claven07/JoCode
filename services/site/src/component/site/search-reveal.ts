@@ -5,7 +5,8 @@ import type { SearchItem } from "./search-index"
 // load (a static page, or any page from one) is handed to that page through session storage.
 
 type Target = SearchItem["target"]
-const key = "opencode-search-reveal"
+const key = "jocode-search-reveal"
+const legacyKey = "opencode-search-reveal"
 
 /** Hands a result's place to the next page, in case it opens with a full page load. */
 export function handOff(path: string, target: Target) {
@@ -18,7 +19,7 @@ export function handOff(path: string, target: Target) {
 /** On a page that just loaded: reveals the place a search result handed to it, if any. */
 export function revealHandedOff() {
   try {
-    const value = sessionStorage.getItem(key)
+    const value = sessionStorage.getItem(key) ?? sessionStorage.getItem(legacyKey)
     if (!value) return
     forget()
     const { path, target, at } = JSON.parse(value) as { path: string; target: Target; at: number }
@@ -82,6 +83,7 @@ function find(target: Target): HTMLElement | undefined {
 function forget() {
   try {
     sessionStorage.removeItem(key)
+    sessionStorage.removeItem(legacyKey)
   } catch {}
 }
 

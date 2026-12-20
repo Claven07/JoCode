@@ -1,12 +1,12 @@
 ---
 title: "Effect-клиент"
-description: "Вызывайте HTTP API OpenCode из Effect с @opencode/client/effect, возвращающим типизированные Effect и Stream."
+description: "Вызывайте HTTP API OpenCode из Effect с @jocode/client/effect, возвращающим типизированные Effect и Stream."
 ---
 
-`@opencode/client/effect` — нативный для Effect клиент HTTP API OpenCode. Он возвращает типизированные Effect и Stream и декодирует ответы в значения схем OpenCode.
+`@jocode/client/effect` — нативный для Effect клиент HTTP API OpenCode. Он возвращает типизированные Effect и Stream и декодирует ответы в значения схем OpenCode.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @jocode/client effect@4.0.1
 ```
 
 ## Создание клиента
@@ -14,12 +14,12 @@ bun add @opencode/client effect@4.0.1
 Создайте клиент с URL сервера, затем вызывайте методы, сгруппированные по ресурсам API.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, JoCode } from "@jocode/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* JoCode.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -42,7 +42,7 @@ const session = await Effect.runPromise(program.pipe(Effect.provide(FetchHttpCli
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* JoCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
@@ -95,7 +95,7 @@ yield* acme.events
 
 ## Локальный фоновый сервис
 
-Точка входа `@opencode/client/effect/service`, доступная только в Node, обнаруживает, запускает, аутентифицирует и останавливает локальный фоновый сервис как Effect.
+Точка входа `@jocode/client/effect/service`, доступная только в Node, обнаруживает, запускает, аутентифицирует и останавливает локальный фоновый сервис как Effect.
 
 ```sh
 bun add @effect/platform-node@4.0.1
@@ -105,15 +105,15 @@ bun add @effect/platform-node@4.0.1
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { JoCode } from "@jocode/client/effect"
+import { Service } from "@jocode/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* JoCode.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

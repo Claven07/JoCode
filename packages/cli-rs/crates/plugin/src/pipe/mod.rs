@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
-use opencode_plugin_abi::{HostRequest, Request};
+use jocode_plugin_abi::{HostRequest, Request};
 use opentui::keymap::Disposer;
 use opentui::prelude::*;
 
@@ -35,7 +35,7 @@ const COMPAT: &str = include_str!("compat.js");
 /// The JS host's own `bunfig.toml`: Bun installs nothing a plugin imports (js-no-install).
 const BUNFIG: &str = "[install]\nauto = \"disable\"\n";
 
-/// The oldest Bun the JS host was run on (1.4.0 to 1.4.4 were): an opencode binary whose own Bun is older is not used.
+/// The oldest Bun the JS host was run on (1.4.0 to 1.4.4 were): a JoCode binary whose own Bun is older is not used.
 pub const OLDEST_BUN: (u64, u64, u64) = (1, 4, 0);
 
 /// Where the server the client talks to runs, which decides the JS host's runtime.
@@ -50,10 +50,10 @@ pub enum Server {
 /// How the JS host runs.
 #[derive(Clone, Debug)]
 pub struct Config {
-    /// The Bun executable, or an opencode binary run as the Bun it embeds.
+    /// The Bun executable, or a JoCode binary run as the Bun it embeds.
     pub bun: PathBuf,
-    /// `bun` is an opencode binary, which runs as Bun with `BUN_BE_BUN=1`.
-    pub opencode: bool,
+    /// `bun` is a JoCode binary, which runs as Bun with `BUN_BE_BUN=1`.
+    pub jocode: bool,
     /// The version `bun` reported as Bun's, when it was asked.
     pub bun_version: Option<String>,
     /// Bun's arguments before the script.
@@ -70,7 +70,7 @@ pub struct Config {
     /// The directory the client works in, a project's perhaps: told to the JS host as data, never where Bun starts.
     pub directory: PathBuf,
     /// Where Bun is found once a plugin needs the JS host, when it was not found yet ([`Config::from_env`]): `bun`,
-    /// `opencode` and `bun_version` are then the ones it finds.
+    /// `jocode` and `bun_version` are then the ones it finds.
     pub find: Option<Find>,
     /// Variables set on the JS host beyond the ones it inherits: for the tests, which point Bun at a registry of their
     /// own to prove it asks none.
@@ -88,14 +88,14 @@ impl std::fmt::Debug for Find {
     }
 }
 
-/// Whether `OPENCODE_PLUGIN_JS` disables script plugins.
+/// Whether `JOCODE_PLUGIN_JS` disables script plugins (`OPENCODE_PLUGIN_JS` remains a legacy alias).
 pub use crate::turned_off;
 
 impl Config {
     pub fn new(bun: PathBuf) -> Self {
         Self {
             bun,
-            opencode: false,
+            jocode: false,
             bun_version: None,
             args: Vec::new(),
             limits: Limits::default(),
@@ -110,38 +110,40 @@ impl Config {
         }
     }
 
-    /// The JS host, unless `OPENCODE_PLUGIN_JS` turns it off ([`turned_off`]). Bun is not looked for yet: that runs a
+    /// The JS host, unless `JOCODE_PLUGIN_JS` turns it off ([`turned_off`]). Bun is not looked for yet: that runs a
     /// binary, so it waits until a plugin needs the JS host ([`Scripts::runtime`]), and [`Config::find`] does it then
     /// for the client's `server`. A client with no TypeScript plugin starts no process.
     pub fn from_env(server: &Server) -> Option<Self> {
-        if turned_off(std::env::var_os("OPENCODE_PLUGIN_JS").as_deref()) {
+        if turned_off(
+            std::env::var_os("JOCODE_PLUGIN_JS").or_else(|| std::env::var_os("OPENCODE_PLUGIN_JS")).as_deref(),
+        ) {
             return None;
         }
         let server = server.clone();
         let find = Find(Rc::new(move || {
-            let bundled = opencode_util::bundle::server();
+            let bundled = jocode_util::bundle::server();
             Self::find(|name| std::env::var_os(name), std::env::current_dir().unwrap_or_default(), &server, bundled)
         }));
         Some(Self { find: Some(find), ..Self::new(PathBuf::new()) })
     }
 
-    /// [`Config::find`], unless `OPENCODE_PLUGIN_JS` in `var` turns the JS host off.
+    /// [`Config::find`], unless `JOCODE_PLUGIN_JS` in `var` turns the JS host off.
     pub fn from_vars(
         var: impl Fn(&str) -> Option<std::ffi::OsString>,
         directory: PathBuf,
         server: &Server,
     ) -> Option<Self> {
-        if turned_off(var("OPENCODE_PLUGIN_JS").as_deref()) {
+        if turned_off(var("JOCODE_PLUGIN_JS").or_else(|| var("OPENCODE_PLUGIN_JS")).as_deref()) {
             return None;
         }
-        Self::find(var, directory, server, opencode_util::bundle::server())
+        Self::find(var, directory, server, jocode_util::bundle::server())
     }
 
     /// Bun for the JS host, over the environment `var` reads, for a client in `directory`. The runtime is
-    /// `OPENCODE_BUN` (an absolute path only), else the opencode binary of a local server run as its own Bun
-    /// ([`Config::opencode`]; opencode ships with Bun), else `bundled`, the opencode installed beside the client,
+    /// `JOCODE_BUN` (an absolute path only), else the JoCode binary of a local server run as its own Bun
+    /// ([`Config::jocode`]; JoCode ships with Bun), else `bundled`, the JoCode binary installed beside the client,
     /// else `bun` on the path ([`find_in`]). The server's binary is the executable its process runs,
-    /// or, where the client cannot tell, the first `opencode` on the path that answers, after `bundled`.
+    /// or, where the client cannot tell, the first JoCode binary on the path that answers, after `bundled`.
     pub fn find(
         var: impl Fn(&str) -> Option<std::ffi::OsString>,
         directory: PathBuf,
@@ -150,19 +152,24 @@ impl Config {
     ) -> Option<Self> {
         let home = var("HOME").map(PathBuf::from);
         let path = var("PATH").unwrap_or_default();
-        let opencode =
-            |binary: &Path| outside(binary, &directory, home.as_deref()).then(|| Self::opencode(binary)).flatten();
-        let config = match var("OPENCODE_BUN") {
+        let jocode =
+            |binary: &Path| outside(binary, &directory, home.as_deref()).then(|| Self::jocode(binary)).flatten();
+        let config = match var("JOCODE_BUN").or_else(|| var("OPENCODE_BUN")) {
             Some(bun) => Some(PathBuf::from(bun)).filter(|bun| bun.is_absolute()).map(Self::new),
             None => match server {
-                Server::Local(Some(executable)) => opencode(executable),
+                Server::Local(Some(executable)) => jocode(executable),
                 Server::Local(None) | Server::Remote => None,
             }
-            .or_else(|| bundled.as_deref().and_then(opencode))
+            .or_else(|| bundled.as_deref().and_then(jocode))
             .or_else(|| match server {
-                Server::Local(None) => found_in("opencode", &path, &directory, home.as_deref())
+                Server::Local(None) => found_in("jocode", &path, &directory, home.as_deref())
                     .iter()
-                    .find_map(|found| Self::opencode(found)),
+                    .find_map(|found| Self::jocode(found))
+                    .or_else(|| {
+                        found_in("opencode", &path, &directory, home.as_deref())
+                            .iter()
+                            .find_map(|found| Self::jocode(found))
+                    }),
                 Server::Local(Some(_)) | Server::Remote => None,
             })
             .or_else(|| {
@@ -172,27 +179,27 @@ impl Config {
         };
         let Some(config) = config else {
             log::warn!(
-                "neither the server's opencode nor bun on the path runs the JS host: TypeScript plugins are skipped"
+                "neither the server's JoCode binary nor bun on the path runs the JS host: TypeScript plugins are skipped"
             );
             return None;
         };
-        let kind = if config.opencode { "opencode's Bun" } else { "Bun" };
+        let kind = if config.jocode { "JoCode's Bun" } else { "Bun" };
         let version = config.bun_version.as_deref().unwrap_or("unknown");
         log::info!("the JS host runs on {} ({kind} {version})", config.bun.display());
         Some(Self { directory, ..config })
     }
 
-    /// `binary`, an opencode build, run as the Bun it embeds (`BUN_BE_BUN=1`), when that Bun says its version and it is
-    /// [`OLDEST_BUN`] or newer. Its real path is what is asked and run: `opencode` on the path may be a `mise` shim, a
+    /// `binary`, a JoCode build, run as the Bun it embeds (`BUN_BE_BUN=1`), when that Bun says its version and it is
+    /// [`OLDEST_BUN`] or newer. Its real path is what is asked and run: `jocode` on the path may be a `mise` shim, a
     /// link to `mise`, which then answers for itself and is not taken.
-    pub fn opencode(binary: &Path) -> Option<Self> {
+    pub fn jocode(binary: &Path) -> Option<Self> {
         let binary = std::fs::canonicalize(binary).ok()?;
         let version = bun_version(&binary)?;
         if semver(&version)? < OLDEST_BUN {
             log::info!("{} embeds Bun {version}, older than the JS host runs on", binary.display());
             return None;
         }
-        Some(Self { opencode: true, bun_version: Some(version), ..Self::new(binary) })
+        Some(Self { jocode: true, bun_version: Some(version), ..Self::new(binary) })
     }
 }
 
@@ -280,14 +287,20 @@ fn outside(path: &Path, directory: &Path, home: Option<&Path>) -> bool {
 fn command(config: &Config, dir: &Path) -> std::process::Command {
     let mut command = std::process::Command::new(&config.bun);
     command.current_dir(dir).env_clear().envs(std::env::vars_os().filter(|(name, _)| inherited(name)));
-    if config.opencode {
+    if config.jocode {
         command.env("BUN_BE_BUN", "1");
     }
     command.arg("--no-env-file").arg("--no-install").arg(format!("--config={}", dir.join("bunfig.toml").display()));
     command.args(&config.args).arg(dir.join("host.ts"));
     command.envs(config.env.iter().map(|(name, value)| (name, value)));
-    command.env("OPENCODE_VERSION", &config.version).env("OPENCODE_CHANNEL", &config.channel);
-    command.env("OPENCODE_DIRECTORY", &config.directory);
+    command
+        .env("JOCODE_VERSION", &config.version)
+        .env("JOCODE_CHANNEL", &config.channel)
+        .env("OPENCODE_VERSION", &config.version)
+        .env("OPENCODE_CHANNEL", &config.channel);
+    command
+        .env("JOCODE_DIRECTORY", &config.directory)
+        .env("OPENCODE_DIRECTORY", &config.directory);
     command
 }
 
@@ -351,6 +364,7 @@ fn inherited(name: &std::ffi::OsStr) -> bool {
     NAMES.contains(&name.as_str())
         || name.starts_with("LC_")
         || name.starts_with("XDG_")
+        || name.starts_with("JOCODE_")
         || name.starts_with("OPENCODE_")
 }
 
@@ -488,7 +502,7 @@ struct Call {
     export: &'static str,
     /// It answers the user's input.
     user: bool,
-    request: opencode_plugin_abi::Request,
+    request: jocode_plugin_abi::Request,
     /// The input owner of a handler's event: its effects are that mount's, as in process.
     owner: Option<Weak<crate::interact::Owner>>,
     /// The mount the call's requests belong to: a route command's, or the input owner's, which outlives the owner.
@@ -520,7 +534,7 @@ fn settles(message: &Down) -> bool {
 
 /// Large replies, read snapshots and effect results can be split across frames.
 enum Parted<'a> {
-    Reply { activation: u64, request: opencode_plugin_abi::RequestId, result: &'a Result<serde_json::Value, String> },
+    Reply { activation: u64, request: jocode_plugin_abi::RequestId, result: &'a Result<serde_json::Value, String> },
     Snapshot { id: &'a str, activation: u64, key: &'a str, value: &'a serde_json::Value },
     Answered { id: &'a str, activation: u64, key: &'a str, results: &'a [serde_json::Value] },
 }
@@ -699,7 +713,7 @@ pub struct Scripts {
     generation: Cell<u64>,
     ending: Cell<u64>,
     /// The directory of the written script, while the JS host may run.
-    script: RefCell<Option<opencode_util::temp::TempDir>>,
+    script: RefCell<Option<jocode_util::temp::TempDir>>,
     seq: Cell<u64>,
     /// The bytes read from the running JS host, and of them in trees, as last counted.
     read: Cell<(u64, u64)>,
@@ -722,7 +736,7 @@ pub struct Scripts {
     /// When each plugin's registrations changed after setup, within the last [`RELOAD_WINDOW`] ([`Scripts::reloaded`]).
     reloads: RefCell<HashMap<String, VecDeque<Instant>>>,
     /// The theme's mode and the theme the JS host was told last.
-    theme: RefCell<Option<(String, opencode_ui::theme::Theme)>>,
+    theme: RefCell<Option<(String, jocode_ui::theme::Theme)>>,
     /// The plugin whose code the JS host said it runs outside any sequenced work.
     entered: RefCell<Option<String>>,
     reconcile: RefCell<Option<Rc<dyn Fn()>>>,
@@ -1231,7 +1245,7 @@ impl Scripts {
             confined: load.confined,
             options: load.options.clone(),
             seq: 0,
-            manifest: opencode_plugin_abi::Manifest { id: id.clone(), ..Default::default() },
+            manifest: jocode_plugin_abi::Manifest { id: id.clone(), ..Default::default() },
             holds: Vec::new(),
             effects: RefCell::new(None),
             watches: RefCell::default(),
@@ -1513,7 +1527,7 @@ impl Scripts {
         tests::SPLITS.set(tests::SPLITS.get() + 1);
         let json = parted.json()?;
         let mut parts: Vec<Down> =
-            json.chunks(chunk).map(|bytes| parted.part(opencode_plugin_abi::base64::encode(bytes))).collect();
+            json.chunks(chunk).map(|bytes| parted.part(jocode_plugin_abi::base64::encode(bytes))).collect();
         parts.push(parted.closing(message));
         Some(parts)
     }
@@ -1619,7 +1633,7 @@ impl Scripts {
             None => Some(self.config.clone()),
             Some(find) => (find.0)().map(|found| Config {
                 bun: found.bun,
-                opencode: found.opencode,
+                jocode: found.jocode,
                 bun_version: found.bun_version,
                 find: None,
                 ..self.config.clone()
@@ -1673,7 +1687,7 @@ impl Scripts {
             return Err(std::io::Error::new(std::io::ErrorKind::NotFound, crate::SKIPPED_NO_BUN));
         };
         if self.script.borrow().is_none() {
-            let dir = opencode_util::temp::tempdir()?;
+            let dir = jocode_util::temp::tempdir()?;
             std::fs::write(dir.path().join("host.ts"), SOURCE)?;
             std::fs::write(dir.path().join("compat.js"), COMPAT)?;
             std::fs::write(dir.path().join("bunfig.toml"), BUNFIG)?;
@@ -1859,10 +1873,10 @@ impl Scripts {
             }
             Up::Log { id, level, message } => {
                 let level = match level {
-                    opencode_plugin_abi::Level::Debug => log::Level::Debug,
-                    opencode_plugin_abi::Level::Info => log::Level::Info,
-                    opencode_plugin_abi::Level::Warn => log::Level::Warn,
-                    opencode_plugin_abi::Level::Error => log::Level::Error,
+                    jocode_plugin_abi::Level::Debug => log::Level::Debug,
+                    jocode_plugin_abi::Level::Info => log::Level::Info,
+                    jocode_plugin_abi::Level::Warn => log::Level::Warn,
+                    jocode_plugin_abi::Level::Error => log::Level::Error,
                 };
                 log::log!(level, "plugin {}: {message}", id.as_deref().unwrap_or("(js host)"));
             }
@@ -2191,7 +2205,7 @@ impl Scripts {
         self: &Rc<Self>,
         guest: &Rc<Guest>,
         export: &'static str,
-        request: opencode_plugin_abi::Request,
+        request: jocode_plugin_abi::Request,
         hold: bool,
         owner: Owning,
         key: Option<Keyed>,
@@ -2205,7 +2219,7 @@ impl Scripts {
         self: &Rc<Self>,
         guest: &Rc<Guest>,
         export: &'static str,
-        request: opencode_plugin_abi::Request,
+        request: jocode_plugin_abi::Request,
         hold: bool,
         user: bool,
         (owner, mount): Owning,
@@ -2607,8 +2621,8 @@ impl Scripts {
 /// `hue.<name>.<step>` and `categorical.<index>.<step>`, which the context's `theme.hue` and `theme.categorical` are.
 fn palette(host: &dyn Host) -> proto::Palette {
     let theme = host.theme();
-    let steps = |name: String, scale: &opencode_ui::theme::Scale| {
-        let steps = opencode_ui::theme::STEPS.into_iter().zip(scale.0);
+    let steps = |name: String, scale: &jocode_ui::theme::Scale| {
+        let steps = jocode_ui::theme::STEPS.into_iter().zip(scale.0);
         steps.map(move |(step, color)| (format!("{name}.{step}"), color)).collect::<Vec<_>>()
     };
     let hues = theme.hues().iter().flat_map(|(name, scale)| steps(format!("hue.{name}"), scale));
@@ -2618,8 +2632,8 @@ fn palette(host: &dyn Host) -> proto::Palette {
     // which the context's `theme.surface(name)` answers.
     let page = theme.list();
     let raised = [
-        (opencode_ui::theme::Surface::Dialog, "@dialog"),
-        (opencode_ui::theme::Surface::DialogFooter, "@dialog.footer"),
+        (jocode_ui::theme::Surface::Dialog, "@dialog"),
+        (jocode_ui::theme::Surface::DialogFooter, "@dialog.footer"),
     ]
     .into_iter()
     .flat_map(|(surface, prefix)| {
@@ -2702,7 +2716,7 @@ mod tests {
             id: "p".into(),
             activation: 1,
             call: Request::Reply {
-                id: opencode_plugin_abi::RequestId(3),
+                id: jocode_plugin_abi::RequestId(3),
                 result: Ok(serde_json::json!("r".repeat(bytes))),
             },
             route: None,
@@ -2723,7 +2737,7 @@ mod tests {
         let host: Rc<dyn Host> = crate::tests::host();
         let scripts = Scripts::new(Config::new("bun".into()), &host);
         silent(&scripts, &host);
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let _ = scripts.trees.light(dir.path());
         while scripts.walking() {
             std::thread::sleep(Duration::from_millis(1));
@@ -2761,7 +2775,7 @@ mod tests {
             confined: false,
             options: None,
             seq,
-            manifest: opencode_plugin_abi::Manifest { id: "p".into(), ..Default::default() },
+            manifest: jocode_plugin_abi::Manifest { id: "p".into(), ..Default::default() },
             holds: Vec::new(),
             effects: RefCell::new(None),
             watches: RefCell::default(),
@@ -2813,7 +2827,7 @@ mod tests {
             id: "p".into(),
             activation: 1,
             call: Request::Reply {
-                id: opencode_plugin_abi::RequestId(3),
+                id: jocode_plugin_abi::RequestId(3),
                 result: Ok(serde_json::json!("r".repeat(json - 9))),
             },
             route: None,
@@ -2874,7 +2888,7 @@ mod tests {
         let bytes = |message: &Down| serde_json::to_vec(message).unwrap().len();
         let held = Down::Ping { seq: 1 };
         scripts.overflowed(held.clone(), 512);
-        let cancelled = Down::Cancelled { activation: 1, request: opencode_plugin_abi::RequestId(5) };
+        let cancelled = Down::Cancelled { activation: 1, request: jocode_plugin_abi::RequestId(5) };
         let answered = Down::Answered {
             id: "p".into(),
             activation: 1,
@@ -2901,7 +2915,7 @@ mod tests {
             parted: false,
         };
         // A tree's adoption and its refusal settle what the JS host holds in flight.
-        let mount = opencode_plugin_abi::v2::MountId { surface: "s".into(), key: "k".into(), generation: 1 };
+        let mount = jocode_plugin_abi::v2::MountId { surface: "s".into(), key: "k".into(), generation: 1 };
         let adopted = Down::Adopted { id: "p".into(), mount: mount.clone(), rev: 1 };
         let refused = Down::Refused { id: "p".into(), mount, rev: 2, adopted: 1, error: "refused".into() };
         scripts.overflowed(cancelled.clone(), bytes(&cancelled));
@@ -2942,8 +2956,8 @@ mod tests {
 
     /// A JS host that says hello and reads all it gets, answering nothing, for `scripts`; and its file.
     #[cfg(unix)]
-    fn quiet(scripts: &Rc<Scripts>, host: &Rc<crate::tests::TestHost>) -> opencode_util::temp::TempDir {
-        let dir = opencode_util::temp::tempdir().unwrap();
+    fn quiet(scripts: &Rc<Scripts>, host: &Rc<crate::tests::TestHost>) -> jocode_util::temp::TempDir {
+        let dir = jocode_util::temp::tempdir().unwrap();
         let file = dir.path().join("hello");
         let hello = Up::Hello { magic: proto::MAGIC.to_owned(), version: proto::VERSION, pid: 0 };
         std::fs::write(&file, wire::encode(wire::CONTROL, &serde_json::to_vec(&hello).unwrap())).unwrap();
@@ -3077,11 +3091,11 @@ mod tests {
             seq,
             id: "p".into(),
             activation: 1,
-            call: Request::Reply { id: opencode_plugin_abi::RequestId(id), result: Ok(read(bytes)) },
+            call: Request::Reply { id: jocode_plugin_abi::RequestId(id), result: Ok(read(bytes)) },
             route: None,
             parted: false,
         };
-        let cancelled = |id: u64| Down::Cancelled { activation: 1, request: opencode_plugin_abi::RequestId(id) };
+        let cancelled = |id: u64| Down::Cancelled { activation: 1, request: jocode_plugin_abi::RequestId(id) };
         let mut failed = Vec::new();
         for queued in [4 << 10, 1 << 20] {
             let mut config = Config::new("sh".into());
@@ -3089,7 +3103,7 @@ mod tests {
             let host = crate::tests::host();
             let dynamic: Rc<dyn Host> = host.clone();
             let scripts = Scripts::new(config, &dynamic);
-            let dir = opencode_util::temp::tempdir().unwrap();
+            let dir = jocode_util::temp::tempdir().unwrap();
             recorder(&scripts, &host, dir.path());
             // A backlog first, as large as the OS pipe and the queue hold and more; then the stream behind it.
             let mut sent: Vec<Down> = (1..=80).map(|seq| call(seq, 2 << 10)).collect();
@@ -3184,7 +3198,7 @@ mod tests {
             let joined: Vec<u8> = got
                 .iter()
                 .filter_map(|message| match message {
-                    Down::Part { request, data, .. } if request.0 == 8 => opencode_plugin_abi::base64::decode(data),
+                    Down::Part { request, data, .. } if request.0 == 8 => jocode_plugin_abi::base64::decode(data),
                     _ => None,
                 })
                 .flatten()
@@ -3198,7 +3212,7 @@ mod tests {
             let joined: Vec<u8> = got
                 .iter()
                 .filter_map(|message| match message {
-                    Down::SnapshotPart { key, data, .. } if key == "k2" => opencode_plugin_abi::base64::decode(data),
+                    Down::SnapshotPart { key, data, .. } if key == "k2" => jocode_plugin_abi::base64::decode(data),
                     _ => None,
                 })
                 .flatten()
@@ -3226,7 +3240,7 @@ mod tests {
 
     #[test]
     fn bun_is_never_the_projects_own() {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = jocode_util::temp::tempdir().unwrap();
         let (project, tools) = (root.path().join("work"), root.path().join("tools"));
         let file = format!("bun{}", std::env::consts::EXE_SUFFIX);
         for dir in [project.join("bin"), tools.clone()] {
@@ -3295,9 +3309,9 @@ mod tests {
                 .map(ToOwned::to_owned)
         };
         assert_eq!(be_bun(&config), None);
-        let opencode = Config { opencode: true, ..config.clone() };
-        assert_eq!(be_bun(&opencode), Some("1".into()));
-        assert_eq!(super::command(&opencode, dir).get_current_dir(), Some(dir));
+        let jocode = Config { jocode: true, ..config.clone() };
+        assert_eq!(be_bun(&jocode), Some("1".into()));
+        assert_eq!(super::command(&jocode, dir).get_current_dir(), Some(dir));
     }
 
     #[test]
@@ -3314,7 +3328,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn the_js_host_runs_on_the_servers_opencode_else_bun() {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = jocode_util::temp::tempdir().unwrap();
         let root = std::fs::canonicalize(root.path()).unwrap();
         let script = |path: &Path, text: &str| {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -3354,7 +3368,7 @@ mod tests {
                 _ => None,
             };
             Config::find(var, work.clone(), &server, bundled)
-                .map(|config| (config.bun, config.opencode, config.bun_version))
+                .map(|config| (config.bun, config.jocode, config.bun_version))
         };
         let from = |server: Server, entries: &[&Path], bun: Option<&str>| with(server, entries, bun, None);
         let relative = [Path::new("bin"), Path::new("")];
@@ -3462,7 +3476,7 @@ mod tests {
         assert_eq!(scripts.stalled.get(), Some(1));
         // The host begins the handler that stalls it, and says so: its entry, and a log line from it.
         scripts.up(Up::Entered { id: Some("p".into()) });
-        scripts.up(Up::Log { id: Some("p".into()), level: opencode_plugin_abi::Level::Info, message: "x".into() });
+        scripts.up(Up::Log { id: Some("p".into()), level: jocode_plugin_abi::Level::Info, message: "x".into() });
         assert_eq!(scripts.stalled.get(), Some(1), "a message that is not its answer ended the stall");
         // Another call's answer is not its own.
         scripts.up(Up::Done { seq: 2, effects: Vec::new(), mounts: Vec::new(), error: None, declined: false });
@@ -3557,7 +3571,7 @@ mod tests {
         let (host, scripts, seen) = holding();
         let ran = Rc::new(Cell::new(0));
         let (counted, weak) = (ran.clone(), Rc::downgrade(&scripts));
-        let command = opencode_ui::keymap::TuiCommand::new("p.escape", move |_, _| {
+        let command = jocode_ui::keymap::TuiCommand::new("p.escape", move |_, _| {
             let Some(scripts) = weak.upgrade() else { return false };
             if scripts.stepped_aside("p\0escape") {
                 return false;
@@ -3565,8 +3579,8 @@ mod tests {
             counted.set(counted.get() + 1);
             true
         })
-        .bind(opencode_ui::keymap::Bind::Key("escape".into()));
-        let _layer = host.keymap().layer(opencode_ui::keymap::KeymapLayer::global(vec![command])).unwrap();
+        .bind(jocode_ui::keymap::Bind::Key("escape".into()));
+        let _layer = host.keymap().layer(jocode_ui::keymap::KeymapLayer::global(vec![command])).unwrap();
         let key = Keyed::new(stroke("escape"), &scripts, Vec::new(), None, Some("p"));
         scripts.hold_for(1, Some(key));
         scripts.answered(1, true);
@@ -3605,9 +3619,9 @@ mod tests {
         let (host, scripts, seen) = holding();
         let below = Rc::new(Cell::new(0));
         let (ran, weak) = (below.clone(), Rc::downgrade(&scripts));
-        fn command(id: &str, run: impl Fn(Option<&KeyEvent>) -> bool + 'static) -> opencode_ui::keymap::TuiCommand {
-            opencode_ui::keymap::TuiCommand::new(id, move |_, key| run(key))
-                .bind(opencode_ui::keymap::Bind::Key("<leader>n".into()))
+        fn command(id: &str, run: impl Fn(Option<&KeyEvent>) -> bool + 'static) -> jocode_ui::keymap::TuiCommand {
+            jocode_ui::keymap::TuiCommand::new(id, move |_, key| run(key))
+                .bind(jocode_ui::keymap::Bind::Key("<leader>n".into()))
         }
         let taking = command("js.chord", move |key| {
             let Some(scripts) = weak.upgrade() else { return false };
@@ -3622,8 +3636,8 @@ mod tests {
             true
         });
         let keymap = host.keymap();
-        let _lower = keymap.layer(opencode_ui::keymap::KeymapLayer::global(vec![lower])).unwrap();
-        let _taking = keymap.layer(opencode_ui::keymap::KeymapLayer::global(vec![taking]).priority(10)).unwrap();
+        let _lower = keymap.layer(jocode_ui::keymap::KeymapLayer::global(vec![lower])).unwrap();
+        let _taking = keymap.layer(jocode_ui::keymap::KeymapLayer::global(vec![taking]).priority(10)).unwrap();
         host.app.press("ctrl+x");
         host.app.press("n");
         assert_eq!(below.get(), 0, "the chord's command did not take it first");

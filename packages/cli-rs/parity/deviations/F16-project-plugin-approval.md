@@ -37,7 +37,7 @@ Any other is held: a local path for the same approval as a project's plugin dire
 artifact, and a package for one keyed by its files and its install's lockfile (`F16-typescript-plugins-skipped`).
 
 The shared fixture `parity/machines/plugins.json`, machine `project`, has this deviation's two `xfail` rows: TS shows
-the plugin at once (`A/yes/on/-`), where opencode-native lists it pending as the client starts and declined once the
+the plugin at once (`A/yes/on/-`), where jocode-native lists it pending as the client starts and declined once the
 user declines it. The Rust tests check the TypeScript and script plugins' rows
 (`plugin_pipe::a_project_typescript_plugin_waits_for_approval`, `the_manager_asks_before_a_project_typescript_plugin_runs`,
 and the loader's tests of script plugins).

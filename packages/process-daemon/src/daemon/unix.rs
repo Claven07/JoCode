@@ -33,7 +33,7 @@ impl Runtime {
             .write(true)
             .open(directory.join(LOCK_FILE))?;
         lock.try_lock_exclusive()
-            .context("another opencode-pty process already owns the service lock")?;
+            .context("another jocode-pty process already owns the service lock")?;
 
         let socket_path = socket_path(&directory)?;
         if socket_path.exists() {
@@ -140,7 +140,7 @@ pub(super) fn remove_stale_endpoint(
     canonical_directory: &Path,
     registration: Option<&Registration>,
 ) -> Result<()> {
-    // The abandoned daemon may have used a different OPENCODE_PTY_SOCKET_DIR, so
+    // The abandoned daemon may have used a different current or legacy socket directory, so
     // prefer the socket it registered over this daemon's socket root.
     let socket = match registration {
         Some(registration) => registration.socket.clone(),
@@ -166,7 +166,9 @@ fn socket_path(directory: &Path) -> Result<PathBuf> {
 // The default path stays short enough for sun_path; temp cleaners skip sockets.
 fn socket_root() -> Result<PathBuf> {
     resolve_socket_root(
-        std::env::var_os("OPENCODE_PTY_SOCKET_DIR").map(PathBuf::from),
+        std::env::var_os("JOCODE_PTY_SOCKET_DIR")
+            .or_else(|| std::env::var_os("OPENCODE_PTY_SOCKET_DIR"))
+            .map(PathBuf::from),
         nix::unistd::Uid::effective().as_raw(),
     )
 }
@@ -175,14 +177,14 @@ fn resolve_socket_root(directory: Option<PathBuf>, uid: u32) -> Result<PathBuf> 
     let base = match directory {
         None => PathBuf::from("/tmp"),
         Some(directory) if !directory.is_absolute() => {
-            bail!("OPENCODE_PTY_SOCKET_DIR must be an absolute path")
+            bail!("JOCODE_PTY_SOCKET_DIR must be an absolute path")
         }
         Some(directory)
             if directory
                 .components()
                 .any(|part| part == Component::ParentDir) =>
         {
-            bail!("OPENCODE_PTY_SOCKET_DIR must not contain '..'")
+            bail!("JOCODE_PTY_SOCKET_DIR must not contain '..'")
         }
         Some(directory) => directory,
     };
@@ -287,7 +289,7 @@ mod tests {
 
     #[test]
     fn socket_root_leaves_explicit_directory_permissions_alone() {
-        let base = std::env::temp_dir().join(format!("opencode-pty-root-test-{}", random_id()));
+        let base = std::env::temp_dir().join(format!("jocode-pty-root-test-{}", random_id()));
         fs::create_dir_all(&base).unwrap();
         fs::set_permissions(&base, fs::Permissions::from_mode(0o755)).unwrap();
 
@@ -302,7 +304,7 @@ mod tests {
 
     #[test]
     fn socket_root_rejects_symlinked_child() {
-        let base = std::env::temp_dir().join(format!("opencode-pty-root-test-{}", random_id()));
+        let base = std::env::temp_dir().join(format!("jocode-pty-root-test-{}", random_id()));
         fs::create_dir_all(base.join("target")).unwrap();
         let root = resolve_socket_root(Some(base.clone()), 12345).unwrap();
         std::os::unix::fs::symlink(base.join("target"), &root).unwrap();
@@ -312,7 +314,7 @@ mod tests {
 
     #[test]
     fn socket_paths_are_short_and_runtime_specific() {
-        let base = std::env::temp_dir().join(format!("opencode-pty-socket-test-{}", random_id()));
+        let base = std::env::temp_dir().join(format!("jocode-pty-socket-test-{}", random_id()));
         let first = base.join("a".repeat(120)).join("database-a");
         let second = base.join("b".repeat(120)).join("database-b");
         fs::create_dir_all(&first).unwrap();
@@ -330,7 +332,7 @@ mod tests {
 
     #[test]
     fn sweep_removes_abandoned_socket() {
-        let root = std::env::temp_dir().join(format!("opencode-pty-sweep-test-{}", random_id()));
+        let root = std::env::temp_dir().join(format!("jocode-pty-sweep-test-{}", random_id()));
         let abandoned = root.join(random_id());
         fs::create_dir_all(&abandoned).unwrap();
         fs::write(abandoned.join(LOCK_FILE), b"").unwrap();
@@ -349,13 +351,13 @@ mod tests {
 
     #[test]
     fn sweep_removes_socket_recorded_in_registration() {
-        let root = std::env::temp_dir().join(format!("opencode-pty-sweep-test-{}", random_id()));
+        let root = std::env::temp_dir().join(format!("jocode-pty-sweep-test-{}", random_id()));
         let abandoned = root.join(random_id());
         fs::create_dir_all(&abandoned).unwrap();
         fs::write(abandoned.join(LOCK_FILE), b"").unwrap();
         // macOS temp directories are too long for sun_path.
         let socket = PathBuf::from(format!(
-            "/tmp/opencode-pty-test-{}.sock",
+            "/tmp/jocode-pty-test-{}.sock",
             &random_id()[..16]
         ));
         drop(UnixListener::bind(&socket).unwrap());

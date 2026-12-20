@@ -1,9 +1,9 @@
 ---
 title: "SDK 總覽"
-description: "使用 @opencode/sdk 在應用程式內託管 OpenCode，它以記憶體內方式提供 API，不需要 HTTP 監聽器。"
+description: "使用 @jocode/sdk 在應用程式內託管 OpenCode，它以記憶體內方式提供 API，不需要 HTTP 監聽器。"
 ---
 
-`@opencode/sdk` 會在你的應用程式內直接託管 OpenCode。與
+`@jocode/sdk` 會在你的應用程式內直接託管 OpenCode。與
 [網路用戶端](/build/client)不同，它會組裝 OpenCode 伺服器，並在記憶體中透過其 HTTP 路由器路由 API
 呼叫。它不會開啟 HTTP 監聽器，用戶端與伺服器之間也不必經過網路。
 
@@ -12,7 +12,7 @@ Cloudflare Durable Objects 請參閱 [Cloudflare 指南](/build/sdk/cloudflare)�
 安裝 SDK：
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## 建立主機
@@ -20,7 +20,7 @@ bun add @opencode/sdk
 `OpenCode.create()` 會回傳由呼叫端負責管理的主機。使用 `await using` 釋放其路由器、Location 服務、fiber 與該作用域內的外掛註冊：
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -35,7 +35,7 @@ await opencode.sessions.prompt({
 
 無法使用明確資源管理時，請明確呼叫 `await opencode.close()`。
 
-內嵌主機會使用與 `@opencode/client` 相同的 Promise 值、宣告錯誤、請求
+內嵌主機會使用與 `@jocode/client` 相同的 Promise 值、宣告錯誤、請求
 選項與 `AsyncIterable` 串流。它提供完整的自動產生用戶端，並為工作階段與事件群組提供 `sessions` 與 `events` 兩個別名。
 
 ## Worktree
@@ -70,8 +70,8 @@ for await (const event of opencode.events.subscribe()) {
 `OpenCode.create()`，即可在內嵌主機啟動時自訂 agent、模型、工具與其他行為：
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

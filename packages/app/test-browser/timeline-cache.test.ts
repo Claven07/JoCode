@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
-import type { SessionMessageInfo } from "@opencode/client/promise"
-import { DataContext, useData, type TurnDiffSource } from "@opencode/session-ui/context"
-import { MarkdownContext, useMarkdown, type ReadMarkdownImage } from "@opencode/session-ui/context/markdown"
+import type { SessionMessageInfo } from "@jocode/client/promise"
+import { DataContext, useData, type TurnDiffSource } from "@jocode/session-ui/context"
+import { MarkdownContext, useMarkdown, type ReadMarkdownImage } from "@jocode/session-ui/context/markdown"
 import {
   batch,
   createComponent,

@@ -1,7 +1,6 @@
 export * as RemoteCli from "./remote-cli"
 
 import { Effect, Schema } from "effect"
-import { HttpClient, HttpClientResponse } from "effect/http"
 
 export class Failure extends Schema.TaggedError<Failure>()("RemoteCliFailure", {
   code: Schema.Literals(["platform", "version", "install"]),
@@ -19,17 +18,16 @@ export function quote(value: string) {
 export function requireVersion(version: string) {
   if (version !== "local" && !/^[0-9][a-zA-Z0-9.+-]*$/.test(version))
     throw new Failure({ code: "version", detail: version })
-
   return version
 }
 
 export function discoverScript(options: { fromPath?: boolean; cache?: { directory: string; prefix: string } } = {}) {
-  return `cli=${options.fromPath ? "$(command -v opencode || true)" : '""'}
-if [ -z "$cli" ] && [ -x "$HOME/.opencode/bin/opencode" ]; then cli="$HOME/.opencode/bin/opencode"; fi
+  return `cli=${options.fromPath ? "$(command -v jocode || true)" : '""'}
+if [ -z "$cli" ] && [ -x "$HOME/.jocode/bin/jocode" ]; then cli="$HOME/.jocode/bin/jocode"; fi
 ${
   options.cache
     ? `if [ -z "$cli" ]; then
-  for binary in "$HOME"/${quote(options.cache.directory)}/${quote(options.cache.prefix)}*/opencode; do
+  for binary in "$HOME"/${quote(options.cache.directory)}/${quote(options.cache.prefix)}*/jocode; do
     if [ -x "$binary" ]; then cli="$binary"; fi
   done
 fi
@@ -39,7 +37,6 @@ fi
 `
 }
 
-// Adapters supply a quoted shell expression, including remote HOME or wslpath expansion.
 export function versionScript(command: string) {
   return `if [ -x ${command} ]; then ${command} --version 2>/dev/null || true; fi\n`
 }
@@ -49,13 +46,10 @@ export function parseVersion(output: string) {
     .split(/\r?\n/)
     .find((line) => line.trim())
     ?.trim()
-
   if (!line) return null
   const marker = line.lastIndexOf(" v")
   const version = marker === -1 ? line : line.slice(marker + 2)
-
-  if (!version) throw new Error("V2 CLI did not provide a version")
-
+  if (!version) throw new Failure({ code: "version", detail: "JoCode CLI did not provide a version" })
   return version
 }
 
@@ -69,39 +63,33 @@ if [ "$arch" = x64 ]; then target="$target-baseline"; fi
 if [ "$os" = linux ]; then
   if [ -f /etc/alpine-release ] || (ldd --version 2>&1 | grep -qi musl); then target="$target-musl"; fi
 fi
-printf 'OPENCODE_REMOTE_TARGET=%s\\n' "$target"
+printf 'JOCODE_REMOTE_TARGET=%s\\n' "$target"
 `
 
-export function archiveUrl(target: string, version: string) {
+export function archiveUrl(target: string, version: string): never {
   if (!/^(linux|darwin)-(x64-baseline|arm64)(-musl)?$/.test(target))
     throw new Failure({ code: "platform", detail: target })
-
-  return `https://registry.npmjs.org/@opencode/cli-${target}/-/cli-${target}-${requireVersion(version)}.tgz`
+  requireVersion(version)
+  throw new Failure({ code: "install", detail: "JoCode remote release artifacts are not published" })
 }
 
 type Source = { type: "download"; url: string } | { type: "archive" } | { type: "installer"; binary?: string }
 
 export function installScript(input: { version: string; directory?: string; source: Source }) {
   const version = requireVersion(input.version)
-
-  // The managed CLI installer also configures the user's shell PATH. Private
-  // installations use archives so their destination and shell setup stay isolated.
   if (input.source.type === "installer")
-    return `set -eu
-curl -fsSL https://raw.githubusercontent.com/anomalyco/opencode/v2/install | bash -s -- ${input.source.binary ? `--binary ${input.source.binary}` : `--version ${quote(version)}`}
-${verifyScript('"$HOME/.opencode/bin/opencode"', version)}
-`
+    throw new Failure({ code: "install", detail: "JoCode's remote installer is unavailable until release infrastructure is published" })
 
   return `set -eu
 umask 077
-destination="$HOME"/${quote(`${input.directory ?? ".opencode/bin"}/opencode`)}
+destination="$HOME"/${quote(`${input.directory ?? ".jocode/bin"}/jocode`)}
 mkdir -p "$(dirname "$destination")"
 stage=$(mktemp -d "$(dirname "$destination")/.install-XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 ${stageBinary(input.source)}
-chmod 755 "$stage/package/bin/opencode"
-${verifyScript('"$stage/package/bin/opencode"', version)}
-mv "$stage/package/bin/opencode" "$destination"
+chmod 755 "$stage/package/bin/jocode"
+${verifyScript('"$stage/package/bin/jocode"', version)}
+mv "$stage/package/bin/jocode" "$destination"
 `
 }
 
@@ -121,17 +109,6 @@ function verifyScript(command: string, version: string) {
   return `test "$(${command} --version | awk '{print $NF}' | sed 's/^v//')" = ${quote(version)}`
 }
 
-const Beta = Schema.Struct({ version: Schema.String.check(Schema.isPattern(/^0\.0\.0-beta-\d+(?:\.\d+)?$/)) })
-
-export const latestBeta = Effect.fn("RemoteCli.latestBeta")(function* () {
-  const http = yield* HttpClient.HttpClient
-
-  const metadata = yield* http.get("https://registry.npmjs.org/@opencode%2fcli/beta").pipe(
-    Effect.flatMap(HttpClientResponse.filterStatusOk),
-    Effect.flatMap(HttpClientResponse.schemaBodyJson(Beta)),
-    Effect.timeout("30 seconds"),
-    Effect.mapError(() => new Failure({ code: "install", detail: "https://registry.npmjs.org/@opencode%2fcli/beta" })),
-  )
-
-  return metadata.version
-})
+export const latestBeta = Effect.fn("RemoteCli.latestBeta")(() =>
+  Effect.fail(new Failure({ code: "install", detail: "JoCode beta release metadata is not published" })),
+)

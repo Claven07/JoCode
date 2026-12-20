@@ -16,7 +16,7 @@ import {
 import { createStore, produce, reconcile, unwrap } from "solid-js/store"
 import { EventEmitter } from "node:events"
 import { homedir } from "node:os"
-import { OpenCode } from "../../../../../../client/src/promise/generated/index"
+import { JoCode } from "../../../../../../client/src/promise/generated/index"
 import { RGBA, hexToRgb, infoStringToFiletype } from "./core"
 import { eventTypes } from "./events.gen"
 import { rendererMethods, rendererPromises } from "./opentui.gen"
@@ -49,7 +49,7 @@ const EMITTER = new Set<string | symbol>([
   "setMaxListeners",
 ])
 
-// A hue's steps, and an action's states in the order TS's `state` asks them (`@opencode/theme`'s `HueStep`, `ActionState`).
+// A hue's steps, and an action's states in the order TS's `state` asks them (`@jocode/theme`'s `HueStep`, `ActionState`).
 const STEPS = [100, 200, 300, 400, 500, 600, 700, 800, 900]
 const STATES = ["disabled", "pressed", "focused", "selected", "hovered"]
 const FIELDS = new Set(["input", "textarea"])
@@ -117,7 +117,7 @@ export const PluginContext = createContext<unknown>()
 
 export function context(base: Base, carrier: Carrier) {
   const id = base.id
-  const unsupported = (feature: string, message = `${id}: ${feature} is not supported by opencode-native yet`) => {
+  const unsupported = (feature: string, message = `${id}: ${feature} is not supported by jocode-native yet`) => {
     const seen = reported.get(id) ?? new Set()
     reported.set(id, seen)
     if (seen.has(feature)) return
@@ -1144,7 +1144,7 @@ export function context(base: Base, carrier: Carrier) {
         ? value.map(copied)
         : Object.fromEntries(Object.entries(value).map(([field, item]) => [field, copied(item)]))
 
-  const raw = OpenCode.make({
+  const raw = JoCode.make({
     baseUrl: "http://opencode.internal/",
     fetch: (async (url: URL, init?: RequestInit) => {
       const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined

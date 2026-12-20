@@ -3,7 +3,7 @@ import { parseDiffFromFile } from "@pierre/diffs"
 import { CurrentSessionProviders } from "../lab/current-session-lab"
 import { editThenTestDocument, reviewDiffs } from "../lab/current-session-fixtures"
 import { File } from "./file"
-import { Button } from "@opencode/ui/button"
+import { Button } from "@jocode/ui/button"
 import { SessionReview, type SessionReviewComment, type SessionReviewFocus } from "./session-review"
 
 type ReviewArgs = { split: boolean; empty: boolean; disableLineNumbers: boolean; overflow: "wrap" | "scroll" }
@@ -26,7 +26,7 @@ function ReviewLab(props: ReviewArgs) {
 }
 
 export default {
-  title: "OpenCode/Review/Changed files",
+  title: "JoCode/Review/Changed files",
   id: "components-session-review",
   component: SessionReview,
   parameters: {

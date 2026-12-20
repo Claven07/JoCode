@@ -6,7 +6,7 @@ description: "Byg serverdelen af et OpenCode-plugin: værktøjer, hooks, integra
 Serverdelen kører i OpenCode-serveren. Den ændrer OpenCodes adfærd og tilføjer funktioner som værktøjer, hooks, integrationer, kommandoer og agenter. Se [oversigten](/build/plugins) for at læse, hvordan du strukturerer, indlæser og publicerer en pluginpakke.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 `setup` kører, når pluginet indlæses. Funktionen kan returnere en oprydningsfunktion, der kører, når OpenCode fjerner det indlæste plugin.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -75,7 +75,7 @@ Angiv pluginindstillingerne i objektformat i `opencode.json(c)`.
 Læs værdierne fra `ctx.options` under `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -92,7 +92,7 @@ Transforms ændrer OpenCodes tilstand synkront inden for et domæne, og hver tra
 Kilder bidrager med udbydere og uforanderlige modeldefinitioner gennem `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -105,7 +105,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -122,7 +122,7 @@ Hver gang du registrerer eller fjerner en transform eller kalder `reload()`, mar
 Når udbydernes transforms er anvendt, og deres tilgængelighed er afgjort, opretter OpenCode de aktive udbyderes modeller og anvender alle modeltransforms i rækkefølge. En modelpolitik kan undersøge alle modeller, der kan vælges, også dem fra kilder, der netop er opdateret.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -144,7 +144,7 @@ OpenCode overvåger ikke automatisk de input, en transform bruger fra sin omgive
 `{ info: Provider.Info, models: readonly Model.Info[] }`-poster.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -878,7 +878,7 @@ Registrér en transform for at inspicere, tilføje, opdatere eller fjerne skills
 når skillen mangler.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1158,7 +1158,7 @@ Registrér en lokal worktree-strategi med den normale pluginlivscyklus. Implemen
 indstillingvalidering og backendens `create`-, `remove`- og `list`-operationer.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1224,7 +1224,7 @@ await ctx.worktree.remove({
 ```
 
 Hvis den registrerede strategi mangler, mislykkes fjernelsen i stedet for at bruge Git som reserve. En strategi kan kaste `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` med `Worktree` importeret fra `@opencode/plugin` for at bede om bekræftelse på tvungen fjernelse uden at være afhængig af Core- eller Git-fejl.
+message: "Uncommitted changes", forceRequired: true })` med `Worktree` importeret fra `@jocode/plugin` for at bede om bekræftelse på tvungen fjernelse uden at være afhængig af Core- eller Git-fejl.
 
 Refresh indlæser kanonisk konfiguration og beder alle tilgængelige strategier finde worktrees på tværs af kendte checkout-rødder.
 Den kombinerer resultater, bevarer registreret ejerskab og fjerner manglende mapper. En mislykket søgekilde logges,
@@ -1345,13 +1345,13 @@ return () => controller.abort()
 Skema: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1620,7 +1620,7 @@ Genforsøgsbeslutninger følger disse regler:
 #### Sessionsreference
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1828,7 +1828,7 @@ interface ToolHookContext {
 Et plugin kan understøtte V1 og V2 fra samme indgangspunkt i pakken. Brug ét objekt med en V1-funktion `server()` og en V2-funktion `setup()` som standardeksport:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

@@ -258,9 +258,9 @@ function option(args: string[], name: string) {
  */
 function build() {
   const targets = [
-    ["opencode-tui", "--test", "all"],
-    ["opencode-mini", "--lib"],
-    ["opencode-acp", "--lib"],
+    ["jocode-tui", "--test", "all"],
+    ["jocode-mini", "--lib"],
+    ["jocode-acp", "--lib"],
   ]
   return targets.map(([pkg, ...target]) => {
     const command = ["bun", "run", "cargo", "test", "--profile", "perf", "-p", pkg, ...target]

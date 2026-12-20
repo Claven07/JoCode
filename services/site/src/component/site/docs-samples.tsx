@@ -178,7 +178,7 @@ export function DocsSamples(props: {
         <props.Sample variant="tabs">
           <div data-component="code-tabs">
             <div data-slot="tabs" role="tablist" aria-label="Install method">
-              <For each={["curl", "npm", "brew"]}>
+              <For each={["Source"]}>
                 {(label, index) => (
                   <button
                     type="button"
@@ -196,9 +196,7 @@ export function DocsSamples(props: {
               <code>
                 {
                   [
-                    "curl -fsSL https://opencode.ai/v2/install | bash",
-                    "npm install -g @opencode/cli",
-                    "brew install anomalyco/tap/opencode-v2",
+                    "git clone https://github.com/Claven07/JoCode.git && cd JoCode && bun install && bun run dev",
                   ][tab()]
                 }
               </code>
@@ -206,9 +204,7 @@ export function DocsSamples(props: {
                 slot="copy"
                 text={
                   [
-                    "curl -fsSL https://opencode.ai/v2/install | bash",
-                    "npm install -g @opencode/cli",
-                    "brew install anomalyco/tap/opencode-v2",
+                    "git clone https://github.com/Claven07/JoCode.git && cd JoCode && bun install && bun run dev",
                   ][tab()]
                 }
               />

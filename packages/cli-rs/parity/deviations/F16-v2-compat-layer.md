@@ -6,7 +6,7 @@ synchronous. A module under `node_modules` (an installed package) compiles with 
 read once as the component is created; a local module compiles with Solid's compiler, whose props follow their signals
 (`@opentui/solid/scripts/solid-plugin.js`).
 
-**Rust.** The JS host gives the module the same context and the modules TS gives it (`@opencode/plugin/tui`, Solid,
+**Rust.** The JS host gives the module the same context and the modules TS gives it (`@jocode/plugin/tui`, Solid,
 `@opentui/solid`, `@opentui/core`), from the compatibility layer (`crates/plugin/src/pipe/compat`). Its JSX renders with
 Solid's universal renderer into plain nodes, which each view reads into a contract 2.0 tree for the host to draw. The JS host is on unless
 `OPENCODE_PLUGIN_JS` is `0`, `false` or `off`. What differs:
@@ -79,7 +79,7 @@ Solid's universal renderer into plain nodes, which each view reads into a contra
   client names (`EventSubscribeInput`), made with its first listener; a type the client does not name, as a plugin's
   own `rpc.*` events, never comes. The streaming deltas (`session.*.delta`) do not come, as the host's store sends no
   plugin a delta.
-- **Server RPC** (CT-4): `@opencode/plugin/rpc` gives `Rpc.define`, and so does `@opencode/plugin/effect`, whose other
+- **Server RPC** (CT-4): `@jocode/plugin/rpc` gives `Rpc.define`, and so does `@jocode/plugin/effect`, whose other
   names (the server's Effect schemas, `Agent`, `Tool` and the rest) link but are undefined (CT-23:
   opencode-superagent's TUI); and `client.rpc(definition)` calls each method as
   TS's client does (`/api/rpc/<id>/<method>`, the output answered), with its events heard as the host's events of type
@@ -170,7 +170,7 @@ Solid's universal renderer into plain nodes, which each view reads into a contra
   as TS's `<Slot>` is a fragment; OpenTUI's Rust layout has no way back, so the box stays absolute if a later render
   of the claim is in the flow.
 - **Not mapped**, each reported once a plugin in the client's log, by the plugin's name (`plugin <id>: <id>: <feature>
-  is not supported by opencode-native yet`), and doing nothing (a list answers empty). The report is no toast: a toast
+  is not supported by jocode-native yet`), and doing nothing (a list answers empty). The report is no toast: a toast
   covered the plugin's own surface until it timed out, which TS never shows and a checkpoint saw or not by the machine's speed. Not mapped: `data.project.permission`, the location's `mcp.resource` list, `renderer` members other than
   `requestRender`, `width`, `height` and `keyInput` (a method of OpenTUI's `CliRenderer` does nothing, an emitter's
   returns the renderer and an async one a resolved promise),

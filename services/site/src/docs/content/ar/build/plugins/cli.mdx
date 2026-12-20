@@ -1,13 +1,13 @@
 ---
 title: "بناء ملحقات TUI"
-description: "ابنِ جزء TUI من ملحق OpenCode لواجهة الطرفية باستخدام @opencode/plugin/tui."
+description: "ابنِ جزء TUI من ملحق OpenCode لواجهة الطرفية باستخدام @jocode/plugin/tui."
 ---
 
 توسّع ملحقات TUI واجهة الطرفية بإضافة أوامر ومسارات ومواضع إدراج وعارضات Markdown وإشعارات وحالة محلية.
 ملحق TUI هو جزء `./tui` من [حزمة الملحق](/build/plugins)، ويأتي عادةً إلى جانب [جزء الخادم](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -17,7 +17,7 @@ export default Plugin.define({
 })
 ```
 
-واستورد `@opencode/plugin/tui` مباشرةً. ويحل OpenCode هذا الاستيراد وقت التشغيل، فلا تحتاج ملحقات TUI المحلية إلى
+واستورد `@jocode/plugin/tui` مباشرةً. ويحل OpenCode هذا الاستيراد وقت التشغيل، فلا تحتاج ملحقات TUI المحلية إلى
 مسار مطلق لنسخة OpenCode.
 
 ## السياق
@@ -112,7 +112,7 @@ context.data.session.permission.invalidate(sessionID)
 ويمكن سرد النماذج وتحديثها والرد عليها أو إلغاؤها في موقع.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -243,8 +243,8 @@ return () => context.renderer.idle().then(() => style.destroy())
   `EditBuffer.create()` مالكًا كوسيطها الأخير. ويأخذه `OptimizedBuffer.create()` في خيار `owner`.
   فمرّر `context.renderer.nativeScene`. ويتجاهل OpenTUI 0.5 الوسيط الإضافي، فيعمل الملحق على إصدارات
   OpenCode الأقدم.
-- وتأخذ `generateSyntax()` من `@opencode/theme/tui` المالك كوسيطها الثاني:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. وإصدارات `@opencode/theme` الأقدم تبني النمط
+- وتأخذ `generateSyntax()` من `@jocode/theme/tui` المالك كوسيطها الثاني:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. وإصدارات `@jocode/theme` الأقدم تبني النمط
   بلا مالك، فحدّث الحزمة أيضًا.
 - وأُزيلت `getLayoutNode()`. فاستبدل `getLayoutNode().getMaxWidth()` وغيره من أدوات جلب الأنماط بالطريقة
   القابلة للعرض بالاسم نفسه، على OpenTUI 0.6.5 أو أحدث. واستبدل `getComputedLayout()` وغيره من أدوات جلب الموضع
@@ -260,7 +260,7 @@ return () => context.renderer.idle().then(() => style.destroy())
 استخدم `usePlugin` للوصول إلى السياق الحالي داخل JSX يعرضه مسار أو مربع حوار أو موضع إدراج.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -594,8 +594,8 @@ context.ui.slot({
 حتى تتوفر مساحة كافية للوحة جانبية.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -642,7 +642,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -655,7 +655,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 وصدّر `./tui` بجانب [جزء خادم](/build/plugins/server) أو [جزء GUI](/build/plugins/gui) للتحميل التلقائي.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

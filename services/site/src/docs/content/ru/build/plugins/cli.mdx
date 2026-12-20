@@ -1,6 +1,6 @@
 ---
 title: "Создание плагинов TUI"
-description: "Создайте часть TUI плагина OpenCode для терминального интерфейса с @opencode/plugin/tui."
+description: "Создайте часть TUI плагина OpenCode для терминального интерфейса с @jocode/plugin/tui."
 ---
 
 Плагины TUI расширяют терминальный интерфейс командами, маршрутами, слотами, рендерерами Markdown, уведомлениями и локальным состоянием.
@@ -8,7 +8,7 @@ description: "Создайте часть TUI плагина OpenCode для т�
 частью](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,7 +18,7 @@ export default Plugin.define({
 })
 ```
 
-Импортируйте `@opencode/plugin/tui` напрямую. OpenCode разрешает этот импорт во время работы, поэтому локальным плагинам TUI не нужен
+Импортируйте `@jocode/plugin/tui` напрямую. OpenCode разрешает этот импорт во время работы, поэтому локальным плагинам TUI не нужен
 абсолютный путь к рабочей копии OpenCode.
 
 ## Контекст
@@ -113,7 +113,7 @@ context.data.session.permission.invalidate(sessionID)
 Формы можно перечислять, обновлять, на них можно отвечать или отменять их в локации.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -244,8 +244,8 @@ OpenCode запускает плагины со своим OpenTUI. Начина
   `EditBuffer.create()` принимают владельца последним аргументом. `OptimizedBuffer.create()` принимает его в параметре `owner`.
   Передавайте `context.renderer.nativeScene`. OpenTUI 0.5 игнорирует лишний аргумент, поэтому плагин продолжает работать
   на старых релизах OpenCode.
-- `generateSyntax()` из `@opencode/theme/tui` принимает владельца вторым аргументом:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Старые версии `@opencode/theme` строят стиль
+- `generateSyntax()` из `@jocode/theme/tui` принимает владельца вторым аргументом:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Старые версии `@jocode/theme` строят стиль
   без владельца, поэтому обновите и пакет.
 - `getLayoutNode()` удалён. Замените `getLayoutNode().getMaxWidth()` и другие геттеры стилей методом рендерируемого
   элемента с тем же именем в OpenTUI 0.6.5 или новее. Замените `getComputedLayout()` и другие геттеры вычисленных
@@ -261,7 +261,7 @@ OpenCode запускает плагины со своим OpenTUI. Начина
 Используйте `usePlugin`, чтобы получить доступ к текущему контексту внутри JSX, отрисованного маршрутом, диалогом или слотом.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -595,8 +595,8 @@ context.ui.slot({
 пока не хватает места для боковой панели.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -643,7 +643,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -656,7 +656,7 @@ const displayPath = context.ui.format.path(context.location?.directory ?? "/home
 Экспортируйте `./tui` рядом с [серверной частью](/build/plugins/server) или [частью GUI](/build/plugins/gui) для автоматической загрузки.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

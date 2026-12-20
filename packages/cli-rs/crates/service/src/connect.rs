@@ -1,12 +1,12 @@
 //! Resolves an explicit server, standalone process, or shared service. Only the client's own channel is eligible for
 //! version replacement.
 
-use opencode_api::error::Error as ApiError;
-use opencode_api::transport::Transport;
-use opencode_local::channel::Channels;
-use opencode_local::paths::Paths;
-use opencode_local::registration;
-use opencode_local::service_config::{self, ServiceConfig};
+use jocode_api::error::Error as ApiError;
+use jocode_api::transport::Transport;
+use jocode_local::channel::Channels;
+use jocode_local::paths::Paths;
+use jocode_local::registration;
+use jocode_local::service_config::{self, ServiceConfig};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -42,13 +42,13 @@ pub struct Options {
 /// The environment `resolve` reads.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Env {
-    /// Falls back to `OPENCODE_SERVER_PASSWORD` when `OPENCODE_PASSWORD` is unset.
+    /// JoCode password variables take priority, with the former `OPENCODE_*` variables accepted for existing setups.
     pub password: Option<String>,
-    /// `OPENCODE_CHANNEL`.
+    /// `JOCODE_CHANNEL`, with `OPENCODE_CHANNEL` accepted for existing setups.
     pub channel: Option<String>,
-    /// `OPENCODE_PRINT_LOGS=1`, which `--print-logs` sets.
+    /// `JOCODE_PRINT_LOGS=1`, which `--print-logs` sets.
     pub print_logs: bool,
-    /// `OPENCODE_TS_BIN`, the TypeScript binary that serves.
+    /// `JOCODE_TS_BIN`, the TypeScript binary that serves.
     pub ts_bin: Option<String>,
 }
 
@@ -71,18 +71,23 @@ impl Env {
     pub fn from_vars(var: impl Fn(&str) -> Option<String>) -> Self {
         // Effect's `Config.Redacted` takes an empty value as set, so an empty password is sent.
         Self {
-            password: var("OPENCODE_PASSWORD").or_else(|| var("OPENCODE_SERVER_PASSWORD")),
-            channel: var("OPENCODE_CHANNEL").filter(|channel| !channel.is_empty()),
-            print_logs: var("OPENCODE_PRINT_LOGS").as_deref() == Some("1"),
-            ts_bin: var(TsCommand::VAR),
+            password: var("JOCODE_PASSWORD")
+                .or_else(|| var("JOCODE_SERVER_PASSWORD"))
+                .or_else(|| var("OPENCODE_PASSWORD"))
+                .or_else(|| var("OPENCODE_SERVER_PASSWORD")),
+            channel: var("JOCODE_CHANNEL")
+                .or_else(|| var("OPENCODE_CHANNEL"))
+                .filter(|channel| !channel.is_empty()),
+            print_logs: var("JOCODE_PRINT_LOGS").or_else(|| var("OPENCODE_PRINT_LOGS")).as_deref() == Some("1"),
+            ts_bin: var(TsCommand::VAR).or_else(|| var("OPENCODE_TS_BIN")),
         }
     }
 
     fn ts(&self) -> TsCommand {
-        self.ts_with(|name| std::env::var_os(name), cfg!(windows), opencode_util::bundle::server())
+        self.ts_with(|name| std::env::var_os(name), cfg!(windows), jocode_util::bundle::server())
     }
 
-    /// `ts_bin` stands in for `OPENCODE_TS_BIN`; `PATH` and `PATHEXT` come from `var`; `bundled` is the binary
+    /// `ts_bin` stands in for `JOCODE_TS_BIN`; `PATH` and `PATHEXT` come from `var`; `bundled` is the binary
     /// beside this executable.
     fn ts_with(
         &self,
@@ -180,7 +185,7 @@ pub async fn resolve(
         return start_standalone(env).await;
     }
     let channels = Channels::from_vars(|name| match name {
-        "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
+        "JOCODE_CHANNEL" | "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
         _ => None,
     });
     let config = ServiceConfig::new(paths, &channels.channel).read().map_err(Error::config)?;
@@ -240,7 +245,7 @@ pub async fn reconnect(transport: Arc<dyn Transport>, paths: &Paths, env: &Env) 
         Ok(found) => Ok(found),
         Err(missing) => {
             let channel = Channels::from_vars(|name| match name {
-                "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
+                "JOCODE_CHANNEL" | "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
                 _ => None,
             })
             .channel;
@@ -344,7 +349,7 @@ fn connect_error(endpoint: &Endpoint, error: &ApiError) -> Error {
     let url = &endpoint.url;
     if error.reason() == "UnauthorizedError" {
         return Error::new(match endpoint.auth {
-            None => format!("Server at {url} requires a password; set OPENCODE_PASSWORD"),
+            None => format!("Server at {url} requires a password; set JOCODE_PASSWORD"),
             Some(_) => format!("Server at {url} rejected the password"),
         });
     }
@@ -407,7 +412,7 @@ mod tests {
     const HEALTH: &str = r#"{"version":"2.0.0","pid":9,"urls":[],"paths":{"tmp":"/tmp"}}"#;
 
     async fn run(server: Server, env: Env, options: Options) -> (Result<Connection, Error>, Arc<Server>) {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let server = Arc::new(server);
         let result = resolve(server.clone(), &paths, &env, &options).await;
@@ -434,7 +439,7 @@ mod tests {
         );
         assert_eq!(
             server.requests()[0].1.as_deref(),
-            Some(format!("Basic {}", opencode_api::client::Auth::password("pw").token()).as_str())
+            Some(format!("Basic {}", jocode_api::client::Auth::password("pw").token()).as_str())
         );
         assert!(!format!("{connection:?}").contains("pw"));
     }
@@ -444,7 +449,7 @@ mod tests {
         let unauthorized =
             || Server::default().reply(INFO, Reply::json(401, r#"{"_tag":"UnauthorizedError","message":"no"}"#));
         let (result, _) = run(unauthorized(), Env::default(), options(Some(URL))).await;
-        assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set OPENCODE_PASSWORD");
+        assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set JOCODE_PASSWORD");
         let env = Env::from_vars(|name| (name == "OPENCODE_PASSWORD").then(|| "pw".to_owned()));
         let (result, _) = run(unauthorized(), env, options(Some(URL))).await;
         assert_eq!(message(result), "Server at http://127.0.0.1:4096 rejected the password");
@@ -476,7 +481,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_registered_service_is_used_without_flags() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         std::fs::write(
             paths.state.join("service-oc-x.json"),
@@ -515,7 +520,7 @@ mod tests {
     // the `.cmd` when it names none.
     #[test]
     fn without_the_variable_windows_finds_the_npm_shim_on_path() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let prefix = dir.path();
         // The shim's `\` separators become the host's: what `cmd.exe` runs, not a `/` path.
         let exe = prefix.join(["node_modules", "@opencode", "cli", "bin", "opencode.exe"].iter().collect::<PathBuf>());
@@ -523,7 +528,7 @@ mod tests {
         std::fs::write(&exe, "MZ").unwrap();
         std::fs::write(
             prefix.join("opencode"),
-            "#!/bin/sh\nexec \"$basedir/node_modules/@opencode/cli/bin/opencode.exe\" \"$@\"\n",
+            "#!/bin/sh\nexec \"$basedir/node_modules/@jocode/cli/bin/opencode.exe\" \"$@\"\n",
         )
         .unwrap();
         std::fs::write(prefix.join("opencode.cmd"), "@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\"%dp0%\\node_modules\\@opencode\\cli\\bin\\opencode.exe\"   %*\r\n").unwrap();
@@ -555,7 +560,7 @@ mod tests {
 
     // `other_channel` for the process `pid`; also whether the registration is still there afterwards.
     async fn registered(pid: u32, replies: Vec<Reply>) -> (Result<Connection, Error>, bool) {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let file = paths.state.join("service-oc-x.json");
         std::fs::write(&file, format!(r#"{{"url":"http://127.0.0.1:4097","pid":{pid},"password":"p"}}"#)).unwrap();
@@ -623,7 +628,7 @@ mod tests {
 
     #[tokio::test]
     async fn invalid_service_config_fails_resolve_while_server_and_standalone_ignore_it() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         let file = paths.config.join("service.json");
         let raw = r#"{"port":"4096"}"#;

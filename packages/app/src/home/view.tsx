@@ -1,4 +1,4 @@
-import { ScrollView } from "@opencode/ui/scroll-view"
+import { ScrollView } from "@jocode/ui/scroll-view"
 import { createMediaQuery } from "@solid-primitives/media"
 import { createMemo, Show, type JSX } from "solid-js"
 import type { LocalProject } from "@/shell/state/layout"

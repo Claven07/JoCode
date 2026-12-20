@@ -7,13 +7,13 @@ import {
   BROWSER_TUNNEL_PROTOCOL_HEADER,
   BROWSER_TUNNEL_SESSION_HEADER,
   BROWSER_TUNNEL_TICKET_HEADER,
-} from "@opencode/protocol/groups/experimental/browser-tunnel"
-import { AbsolutePath } from "@opencode/schema/schema"
+} from "@jocode/protocol/groups/experimental/browser-tunnel"
+import { AbsolutePath } from "@jocode/schema/schema"
 import { Deferred, Effect, Fiber, Schedule, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpServer } from "effect/http"
 import { once } from "node:events"
 import { connect } from "node:net"
-import { OpenCode } from "../../client/src/effect/index"
+import { JoCode } from "../../client/src/effect/index"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { Browser } from "../../plugin-browser/src/rpc"
@@ -85,7 +85,7 @@ const bootServer = (enabled = true) =>
     })
     const base = HttpServer.formatAddress(server.address)
     const http = yield* HttpClient.HttpClient
-    const client = yield* OpenCode.make({ baseUrl: base }).pipe(
+    const client = yield* JoCode.make({ baseUrl: base }).pipe(
       Effect.provideService(
         HttpClient.HttpClient,
         HttpClient.mapRequest(http, HttpClientRequest.setHeader("authorization", authHeader)),

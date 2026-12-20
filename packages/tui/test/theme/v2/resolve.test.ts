@@ -10,7 +10,7 @@ import {
   type Mode,
   type ResolvedTheme,
   type ThemeDefinition,
-} from "@opencode/theme/tui"
+} from "@jocode/theme/tui"
 import {
   allThemes,
   getOpenCodeTheme,

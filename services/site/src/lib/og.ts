@@ -4,17 +4,12 @@
  */
 export type OgImage = { src: string; alt: string; video?: string; locales?: Record<string, { src: string; alt: string }> }
 
-// script/og.ts writes og-images.json before `vite dev` and `vite build`. A glob, not an import, so
-// typecheck and tests also pass in a fresh checkout where the file does not exist yet.
-const cards: Record<string, OgImage> =
-  Object.values(import.meta.glob<Record<string, OgImage>>("./og-images.json", { eager: true, import: "default" }))[0] ??
-  {}
-const fallback: OgImage = { src: "/social-share.png", alt: "OpenCode" }
+const fallback: OgImage = { src: "/jocode-share.svg", alt: "JoCode, an independent open-source coding agent" }
 
 /**
  * The card for a page, by its English path. ShareMeta picks the locale's image when there is one. script/og.ts
  * renders one for every page that has ShareMeta, and a page it doesn't know gets the home card.
  */
 export function ogImage(path: string): OgImage {
-  return cards[path] ?? cards["/"] ?? fallback
+  return fallback
 }

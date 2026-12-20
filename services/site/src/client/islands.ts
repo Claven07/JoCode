@@ -12,7 +12,6 @@ const islands: {
   once?: boolean
   load: () => Promise<{ default: (root: HTMLElement) => void }>
 }[] = [
-  { selector: '[data-component="wordmark"]', when: "near", load: () => import("./islands/wordmark") },
   { selector: '[data-component="legal-body"]', when: "idle", load: () => import("./islands/legal") },
   {
     // The changelog's, a release's, and a product page's latest releases.
@@ -54,7 +53,6 @@ const islands: {
     when: "near",
     load: () => import("./islands/font"),
   },
-  { selector: '[data-component="arcade-404"]', when: "idle", load: () => import("./islands/arcade") },
 ]
 
 export function startIslands() {

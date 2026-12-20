@@ -4,13 +4,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use opencode_ui::dialog::DialogKeymap;
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
+use jocode_ui::dialog::DialogKeymap;
+use jocode_ui::keymap::{Keybinds, Options};
+use jocode_ui::theme::{Catalog, Theme, ThemeMode};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 
-use opencode_plugin_abi::types::{ModelRef, SessionInfo, SessionMessageInfo};
+use jocode_plugin_abi::types::{ModelRef, SessionInfo, SessionMessageInfo};
 
 use super::*;
 use crate::{Entry, abi};
@@ -374,7 +374,7 @@ fn write(path: &Path, text: &str) {
 
 #[test]
 fn plugin_directories_follow_the_project_root_down_to_cwd() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let config = root.path().join("config");
     let project = root.path().join("repo");
     let cwd = project.join("a/b");
@@ -395,7 +395,7 @@ fn plugin_directories_follow_the_project_root_down_to_cwd() {
 
 #[test]
 fn discover_lists_subdirectories_by_name() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let plugins = root.path().join("plugins");
     for name in ["beta", "Alpha", "gamma"] {
         fs::create_dir_all(plugins.join(name)).unwrap();
@@ -415,7 +415,7 @@ fn local_source_resolves_paths_and_urls_but_not_packages() {
     assert_eq!(local_source("../x.wasm", dir), Some("/home/me/.config/x.wasm".into()));
     assert_eq!(local_source("/abs/x", dir), Some("/abs/x".into()));
     assert_eq!(local_source("file:///abs/y.wasm", dir), Some("/abs/y.wasm".into()));
-    assert_eq!(local_source("@acme/opencode-tui", dir), None);
+    assert_eq!(local_source("@acme/jocode-tui", dir), None);
     // `\` is no separator here: `..\x` names a package, which the cache refuses.
     assert_eq!(local_source(r"..\x", dir), None);
     assert_eq!(local_source("file:///a/My%20Plugin", dir), Some("/a/My Plugin".into()));
@@ -439,7 +439,7 @@ fn local_source_resolves_paths_and_urls_but_not_packages() {
     assert_eq!(local_source(r"D:\abs\x", dir), Some(r"D:\abs\x".into()));
     assert_eq!(local_source("C:x", dir), None);
     assert_eq!(local_source("file:///D:/abs/y.wasm", dir), Some(r"D:\abs\y.wasm".into()));
-    assert_eq!(local_source("@acme/opencode-tui", dir), None);
+    assert_eq!(local_source("@acme/jocode-tui", dir), None);
     assert_eq!(local_source("file:///D:/a/My%20Plugin", dir), Some(r"D:\a\My Plugin".into()));
     assert_eq!(local_source("file:///D:/a/b/../c", dir), Some(r"D:\a\c".into()));
     // Expected (win11-runs D2): a verbatim spelling names the same directory, handed on without its prefix.
@@ -462,7 +462,7 @@ fn a_verbatim_path_is_handed_on_plain() {
 
 #[test]
 fn watch_dirs_cover_a_plugins_directory_made_later() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let config = root.path().join("config");
     let project = root.path().join("repo");
     let cwd = project.join("a");
@@ -505,12 +505,12 @@ pub(crate) fn logged() -> &'static std::sync::Mutex<Vec<String>> {
 
 /// A project `repo` (with `.git`) as the working directory, and the global config directory beside it.
 struct Project {
-    root: opencode_util::temp::TempDir,
+    root: jocode_util::temp::TempDir,
 }
 
 impl Project {
     fn new() -> Self {
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = jocode_util::temp::tempdir().unwrap();
         fs::create_dir_all(root.path().join("repo/.git")).unwrap();
         Self { root }
     }
@@ -784,7 +784,7 @@ fn a_save_waits_for_a_lock_held_briefly() {
 
 #[test]
 fn a_typescript_plugins_artifact_is_its_files() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let dir = root.path().join("probe");
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::create_dir_all(dir.join("node_modules/dep")).unwrap();
@@ -830,7 +830,7 @@ fn a_typescript_plugins_artifact_is_its_files() {
 
 #[test]
 fn a_typescript_plugin_is_staged_only_as_it_was_approved() {
-    let root = opencode_util::temp::tempdir().unwrap();
+    let root = jocode_util::temp::tempdir().unwrap();
     let (dir, staging) = (root.path().join("probe"), root.path().join("staged"));
     std::fs::create_dir_all(dir.join("node_modules/dep")).unwrap();
     std::fs::write(dir.join("tui.ts"), "export default {}\n").unwrap();
@@ -1172,7 +1172,7 @@ fn a_build_without_script_says_it_has_no_script_plugin_support() {
 fn the_loader_picks_carrier_by_entry_extension_and_script_wins_without_entry() {
     use crate::source::{Carrier, carrier};
 
-    let temp = opencode_util::temp::tempdir().unwrap();
+    let temp = jocode_util::temp::tempdir().unwrap();
     let check = |name: &str, files: &[(&str, &str)], expected: Option<Carrier>| {
         let dir = temp.path().join(name);
         fs::create_dir_all(&dir).unwrap();
@@ -1242,7 +1242,7 @@ pub(crate) mod script_loader_tests {
 
     #[test]
     fn a_script_build_reloads_and_a_broken_one_keeps_the_running_version() {
-        let temp = opencode_util::temp::tempdir().unwrap();
+        let temp = jocode_util::temp::tempdir().unwrap();
         let config = temp.path().join("config");
         let dir = config.join("plugins").join("hello");
         install_script("hello", &dir);
@@ -1281,7 +1281,7 @@ pub(crate) mod script_loader_tests {
 
     #[test]
     fn a_project_script_plugin_waits_for_an_approval_of_its_directory() {
-        let temp = opencode_util::temp::tempdir().unwrap();
+        let temp = jocode_util::temp::tempdir().unwrap();
         let repo = temp.path().join("repo");
         fs::create_dir_all(repo.join(".git")).unwrap();
         let dir = repo.join(".opencode").join("plugins").join("hello");
@@ -1331,7 +1331,7 @@ pub(crate) mod script_loader_tests {
     #[cfg(unix)]
     #[test]
     fn a_link_out_of_a_script_plugin_directory_is_refused() {
-        let temp = opencode_util::temp::tempdir().unwrap();
+        let temp = jocode_util::temp::tempdir().unwrap();
         let dir = temp.path().join("plugin");
         install_script("hello", &dir);
         fs::write(
@@ -1349,7 +1349,7 @@ pub(crate) mod script_loader_tests {
 
     #[test]
     fn a_script_plugin_is_skipped_when_off_or_no_plugins() {
-        let temp = opencode_util::temp::tempdir().unwrap();
+        let temp = jocode_util::temp::tempdir().unwrap();
         let config = temp.path().join("config");
         let dir = config.join("plugins").join("hello");
         install_script("hello", &dir);
@@ -1372,10 +1372,10 @@ pub(crate) mod script_loader_tests {
 /// `text` as the transcript draws Markdown: in the host's theme, with the registry's fence renderers.
 pub(crate) fn fence_view(host: &dyn Host, registry: &crate::Registry, text: &str) -> opentui::widget::Markdown {
     let theme = host.theme();
-    let syntax = opencode_ui::code::syntax_theme(&theme);
+    let syntax = jocode_ui::code::syntax_theme(&theme);
     let renderers = registry.code_blocks({
         let theme = theme.clone();
         Rc::new(move || theme.clone())
     });
-    opencode_ui::markdown::view(host.app(), &theme, &syntax, &renderers, true, false).set_markdown(text)
+    jocode_ui::markdown::view(host.app(), &theme, &syntax, &renderers, true, false).set_markdown(text)
 }

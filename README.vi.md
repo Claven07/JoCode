@@ -9,8 +9,6 @@
 </p>
 <p align="center">Trợ lý lập trình AI mã nguồn mở.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ Nếu bạn muốn đóng góp cho JoCode, vui lòng đọc [tài liệu hướn
 Nếu bạn đang làm việc trên một dự án liên quan đến JoCode và sử dụng "jocode" như một phần của tên dự án, ví dụ "jocode-dashboard" hoặc "jocode-mobile", vui lòng thêm một ghi chú vào README của bạn để làm rõ rằng dự án đó không được xây dựng bởi đội ngũ JoCode và không liên kết với chúng tôi dưới bất kỳ hình thức nào.
 
 ---
-
-**Tham gia cộng đồng của chúng tôi** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

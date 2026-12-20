@@ -7,8 +7,8 @@ use std::env;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use opencode_pty::service::{CreatePty, ProcessMode, TerminalLifecycle, TerminalService};
-use opencode_pty::{protocol::AttachmentRole, service::StreamEvent};
+use jocode_pty::service::{CreatePty, ProcessMode, TerminalLifecycle, TerminalService};
+use jocode_pty::{protocol::AttachmentRole, service::StreamEvent};
 use resize_fixture::ResizeFixture;
 
 #[test]

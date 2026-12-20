@@ -14,8 +14,7 @@ import { docsHostRedirect, docsRoute } from "./route"
 // (script/build.ts). Docs URLs come here first (cloudflare.config.ts runWorkerFirst), so one URL can
 // answer with the page or, to `Accept: text/markdown`, its Markdown. The development server has no
 // assets and renders instead. The docs' own files (config.ts `files`) are plain assets. A /docs URL
-// without a page here goes to the V1 docs (route.ts), and the V1 docs' old host, docs.opencode.ai,
-// to the same path here.
+// without a page here goes to the V1 docs (route.ts).
 
 const pageHeaders = {
   "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
@@ -33,6 +32,11 @@ export const docsMiddleware = createMiddleware({
     setSecurityHeaders(event.response.headers)
     if (route.type === "redirect")
       return new Response(null, { status: route.status, headers: { Location: route.location } })
+    if (route.type === "gone")
+      return new Response("JoCode documentation beyond source setup has not been published.", {
+        status: 410,
+        headers: { "Cache-Control": "no-store", ...securityHeaders },
+      })
     if (route.type === "missing") return notFound()
     if (route.type === "file") {
       // Static assets in the Worker, so only the development server reaches these two, for the latest docs.

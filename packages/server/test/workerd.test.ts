@@ -2,33 +2,33 @@ import { expect } from "bun:test"
 import { Clock, Context, Deferred, Effect, Layer, Option, Result, Schema, Sink, Stream } from "effect"
 import { ChildProcessSpawner } from "effect/process"
 import { TestClock } from "effect/testing"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment, makeFiles, makeMemoryDriver } from "@opencode/core/environment/index"
-import { FileSystem } from "@opencode/core/filesystem"
-import { Database } from "@opencode/core/database/database"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Image } from "@opencode/core/image"
-import { Identity } from "@opencode/core/machine/identity"
-import { Machine } from "@opencode/core/machine/index"
-import { Iroh } from "@opencode/core/machine/iroh"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { Noise } from "@opencode/core/machine/noise"
-import { Project } from "@opencode/core/project"
-import { Pty } from "@opencode/core/pty"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath, RelativePath } from "@opencode/core/schema"
-import { Snapshot } from "@opencode/core/snapshot"
-import { Vcs } from "@opencode/core/vcs"
-import { Workspace } from "@opencode/core/workspace"
-import { Worktree } from "@opencode/core/worktree"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
-import { bytesToBase64 } from "@opencode/util/base64"
-import { PluginUpdate } from "@opencode/core/plugin/update"
-import { Npm } from "@opencode/util/npm"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { Environment, makeFiles, makeMemoryDriver } from "@jocode/core/environment/index"
+import { FileSystem } from "@jocode/core/filesystem"
+import { Database } from "@jocode/core/database/database"
+import { Location } from "@jocode/core/location"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Image } from "@jocode/core/image"
+import { Identity } from "@jocode/core/machine/identity"
+import { Machine } from "@jocode/core/machine/index"
+import { Iroh } from "@jocode/core/machine/iroh"
+import { Join } from "@jocode/core/machine/join"
+import { Link } from "@jocode/core/machine/link"
+import { Machines } from "@jocode/core/machine/machines"
+import { Noise } from "@jocode/core/machine/noise"
+import { Project } from "@jocode/core/project"
+import { Pty } from "@jocode/core/pty"
+import { ProjectTable } from "@jocode/core/project/sql"
+import { AbsolutePath, RelativePath } from "@jocode/core/schema"
+import { Snapshot } from "@jocode/core/snapshot"
+import { Vcs } from "@jocode/core/vcs"
+import { Workspace } from "@jocode/core/workspace"
+import { Worktree } from "@jocode/core/worktree"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { WorkspaceDriver } from "@jocode/core/workspace/driver"
+import { bytesToBase64 } from "@jocode/util/base64"
+import { PluginUpdate } from "@jocode/core/plugin/update"
+import { Npm } from "@jocode/util/npm"
 import { makeDurableObjectStorage } from "../../core/test/fixture/durable-object-storage"
 import { location } from "../../core/test/fixture/location"
 import { trackSleeps } from "../../core/test/lib/clock"
@@ -48,12 +48,12 @@ it.live("boots the workerd profile over durable object storage", () =>
       config: { content: "{}" },
     })
 
-    const unauthorized = yield* Effect.promise(() => handler(new Request("http://opencode.local/api/info")))
+    const unauthorized = yield* Effect.promise(() => handler(new Request("http://jocode.local/api/info")))
     expect(unauthorized.status).toBe(401)
 
     const status = yield* Effect.promise(() =>
       handler(
-        new Request("http://opencode.local/api/info", {
+        new Request("http://jocode.local/api/info", {
           headers: { authorization: `Basic ${btoa("opencode:secret")}` },
         }),
       ),
@@ -80,7 +80,7 @@ it.live("answers 503 for filesystem and pty routes on a bare workerd location", 
     const request = (method: string, path: string, body?: string, contentType = "application/json") =>
       Effect.promise(() =>
         handler(
-          new Request(`http://opencode.local${path}`, {
+          new Request(`http://jocode.local${path}`, {
             method,
             headers: { authorization, ...(body === undefined ? {} : { "content-type": contentType }) },
             body,
@@ -410,7 +410,7 @@ it.effect("leaves zero pending idle timers after booting ServerWorkerd", () =>
       })
       const response = yield* Effect.promise(() =>
         handler(
-          new Request("http://opencode.local/api/info", {
+          new Request("http://jocode.local/api/info", {
             headers: { authorization: `Basic ${btoa("opencode:secret")}` },
           }),
         ),

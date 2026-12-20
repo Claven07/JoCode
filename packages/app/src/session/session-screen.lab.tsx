@@ -13,7 +13,7 @@ import {
   LAB_TIME,
   subagentDocument,
   terminalPassedDocument,
-} from "@opencode/session-ui/lab"
+} from "@jocode/session-ui/lab"
 import { SessionPreview } from "./lab-model"
 import type { SubagentStatus } from "./composer/subagent-bar"
 
@@ -49,7 +49,7 @@ const implementAndVerify = () => (
 )
 
 export default {
-  title: "OpenCode/Session/Complete workspace",
+  title: "JoCode/Session/Complete workspace",
   id: "app-current-session-surface",
   component: SessionPreview,
   parameters: {

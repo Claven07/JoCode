@@ -10,7 +10,7 @@ description: "플러그인의 커스텀 메서드와 이벤트를 다른 플러�
 `Rpc.define`으로 RPC의 메서드, 오류, 이벤트를 나열하세요.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@jocode/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -135,7 +135,7 @@ events: {
 `setup` 안에서 구현을 등록하세요.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -173,10 +173,10 @@ RPC가 등록되면 HTTP로 또는 다른 플러그인에서 호출할 수 있�
 OpenCode 클라이언트를 만든 다음 `client.rpc`로 RPC의 서브클라이언트를 만드세요.
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -189,7 +189,7 @@ const result = await acme.search({ query: "hello" })
 플러그인에는 이미 OpenCode 클라이언트가 있습니다. 예를 들어 TUI 플러그인은 `context.client`에서 같은 RPC 서브클라이언트를 만들 수 있습니다.
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({
@@ -205,7 +205,7 @@ export default Plugin.define({
 [GUI 플러그인](/build/plugins/gui)은 `ctx.client`에서 데스크톱 앱 자체 서버의 클라이언트를 읽습니다.
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({

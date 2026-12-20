@@ -1,14 +1,14 @@
 //! Service lifecycle tests share the TypeScript client's fake service and accelerated clock.
 #![cfg(unix)]
 
-use opencode_api::transport::{Reqwest, Transport};
-use opencode_local::paths::Paths;
-use opencode_service::connect::{self, Connection, Env};
-use opencode_service::contender::Delays;
-use opencode_service::ensure::{self, Ensured, Options, Timing};
-use opencode_service::stop::{self, Poll, Pty};
-use opencode_service::ts_command::{TsCommand, write_script};
-use opencode_service::{handoff, standalone};
+use jocode_api::transport::{Reqwest, Transport};
+use jocode_local::paths::Paths;
+use jocode_service::connect::{self, Connection, Env};
+use jocode_service::contender::Delays;
+use jocode_service::ensure::{self, Ensured, Options, Timing};
+use jocode_service::stop::{self, Poll, Pty};
+use jocode_service::ts_command::{TsCommand, write_script};
+use jocode_service::{handoff, standalone};
 use rustix::process::{Pid, Signal, kill_process, test_kill_process};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -47,7 +47,7 @@ fn fast() -> Timing {
 type Exit = Arc<Mutex<Option<Option<i32>>>>;
 
 struct Fixture {
-    dir: opencode_util::temp::TempDir,
+    dir: jocode_util::temp::TempDir,
     registration: PathBuf,
     // Reaped by a thread each, as Bun reaps its children: the exit code once it exited.
     children: Vec<(u32, Exit)>,
@@ -56,7 +56,7 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let registration = dir.path().join("service.json");
         Self { dir, registration, children: Vec::new(), pids: Vec::new() }
     }
@@ -249,11 +249,11 @@ async fn run_reasons(options: &Options) -> (Result<Ensured, ensure::Error>, Vec<
 }
 
 async fn status(url: &str) -> serde_json::Value {
-    let request = opencode_api::transport::http_client()
+    let request = jocode_api::transport::http_client()
         .get(format!("{}/api/info", url.trim_end_matches('/')))
         .basic_auth("opencode", Some("private"))
         .timeout(Duration::from_secs(1));
-    opencode_api::transport::fetch(request).await.unwrap().json().await.unwrap()
+    jocode_api::transport::fetch(request).await.unwrap().json().await.unwrap()
 }
 
 macro_rules! needs_bun {
@@ -786,14 +786,14 @@ process.exit(0)
 #[tokio::test(flavor = "multi_thread")]
 async fn a_standalone_server_reports_its_url_and_ends_with_its_lease() {
     needs_bun!();
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let record = dir.path().join("password");
     let command: Vec<OsString> = vec!["bun".into(), "-e".into(), STANDALONE.into(), record.clone().into()];
     let server = standalone::start(&command, dir.path(), false).await.unwrap();
     assert!(server.endpoint.url.starts_with("http://"), "{:?}", server.endpoint);
     let password = std::fs::read_to_string(&record).unwrap();
     assert_eq!(password.len(), 43);
-    assert_eq!(server.endpoint.auth, Some(opencode_api::client::Auth::password(password)));
+    assert_eq!(server.endpoint.auth, Some(jocode_api::client::Auth::password(password)));
     let pid = server.pid;
     drop(server);
     until(|| !alive(pid), "standalone exit").await;
@@ -801,7 +801,7 @@ async fn a_standalone_server_reports_its_url_and_ends_with_its_lease() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_standalone_server_that_exits_early_is_an_error() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let error = standalone::start(&["true".into()], dir.path(), false).await.unwrap_err();
     assert_eq!(error.to_string(), "Standalone server exited before reporting readiness");
 }

@@ -87,6 +87,24 @@ describe("schema-backed persistence", () => {
     })
   })
 
+  test("moves legacy browser storage into the JoCode namespace", () => {
+    const target = Persist.global("schema-namespace")
+    const previous = `opencode.global.dat:${target.key}`
+    const current = `${target.storage}:${target.key}`
+    localStorage.setItem(previous, JSON.stringify({ enabled: false, label: "existing" }))
+
+    createRoot((dispose) => {
+      try {
+        const [state] = persisted(target, Current, initial, web)
+        expect(state).toEqual({ enabled: false, label: "existing" })
+        expect(JSON.parse(localStorage.getItem(current)!)).toEqual({ enabled: false, label: "existing" })
+        expect(localStorage.getItem(previous)).toBeNull()
+      } finally {
+        dispose()
+      }
+    })
+  })
+
   test("keeps valid current fields that the migration reader does not name", () => {
     const target = Persist.global("schema-unnamed-field")
     const key = `${target.storage}:${target.key}`
@@ -142,16 +160,37 @@ describe("schema-backed persistence", () => {
       await root.state[3].promise
       expect(root.state[0]).toEqual({ enabled: true, label: "desktop" })
       expect(storage.values.has("undefined:old-schema")).toBe(false)
-      expect(JSON.parse(storage.values.get("opencode.global.dat:schema-desktop")!)).toEqual({
+      expect(JSON.parse(storage.values.get("jocode.global.dat:schema-desktop")!)).toEqual({
         enabled: true,
         label: "desktop",
       })
       root.state[1]("label", "changed")
       flushPersisted()
-      expect(JSON.parse(storage.values.get("opencode.global.dat:schema-desktop")!)).toEqual({
+      expect(JSON.parse(storage.values.get("jocode.global.dat:schema-desktop")!)).toEqual({
         enabled: true,
         label: "changed",
       })
+    } finally {
+      root.dispose()
+    }
+  })
+
+  test("moves legacy desktop storage into the JoCode namespace", async () => {
+    const storage = desktop()
+    storage.values.set("opencode.global.dat:schema-namespace", JSON.stringify({ enabled: false, label: "existing" }))
+
+    const root = createRoot((dispose) => ({
+      dispose,
+      state: persisted(Persist.global("schema-namespace"), Current, initial, storage.platform),
+    }))
+
+    try {
+      await root.state[3].promise
+      expect(root.state[0]).toEqual({ enabled: false, label: "existing" })
+      expect(storage.values.get("jocode.global.dat:schema-namespace")).toBe(
+        JSON.stringify({ enabled: false, label: "existing" }),
+      )
+      expect(storage.values.has("opencode.global.dat:schema-namespace")).toBe(false)
     } finally {
       root.dispose()
     }
@@ -184,7 +223,7 @@ describe("schema-backed persistence", () => {
   test("a late desktop read does not write its migrated value over an edit saved while loading", async () => {
     const pending = Promise.withResolvers<string | null>()
     const storage = desktop()
-    const key = "opencode.global.dat:schema-late-migrate"
+    const key = "jocode.global.dat:schema-late-migrate"
     const writes: string[] = []
     storage.platform.storage = (name) => ({
       getItem: () => pending.promise,
@@ -266,7 +305,7 @@ describe("schema-backed persistence", () => {
     const previousUrl = location.href
     window.happyDOM.setURL("http://localhost:4444/server/local/session/ses_1")
     const target = { ...Persist.global("schema-sync-channel"), sync: true }
-    const channel = new BroadcastChannel(`opencode.persist:${target.storage}:${target.key}`)
+    const channel = new BroadcastChannel(`jocode.persist:${target.storage}:${target.key}`)
     const received = Promise.withResolvers<void>()
     const values: unknown[] = []
 

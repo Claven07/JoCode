@@ -1,6 +1,6 @@
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Keybind } from "@opencode/ui/keybind"
+import { Button } from "@jocode/ui/button"
+import { useDialog } from "@jocode/ui/context/dialog"
+import { Keybind } from "@jocode/ui/keybind"
 import { createEffect, createSignal, For, on, onMount, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
 import { formatKeybindParts, matchKeybind, parseKeybind } from "@/shell/commands/command"
@@ -205,7 +205,7 @@ function SessionLab(props: Args) {
 }
 
 export default {
-  title: "OpenCode/Session/Jump to message",
+  title: "JoCode/Session/Jump to message",
   id: "session-jump-to-message",
   render: (args: Args) => <SessionLab {...args} />,
   args: { scene: "browse", query: "" },

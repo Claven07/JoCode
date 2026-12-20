@@ -1,8 +1,8 @@
 import { createSignal, Index, Show } from "solid-js"
 import { Effect, Option, Predicate, Schema } from "effect"
-import { Button } from "@opencode/ui/button"
-import { Dialog } from "@opencode/ui/dialog"
-import { usePlugin, type DialogHandle, type SetupContext } from "@opencode/plugin/gui"
+import { Button } from "@jocode/ui/button"
+import { Dialog } from "@jocode/ui/dialog"
+import { usePlugin, type DialogHandle, type SetupContext } from "@jocode/plugin/gui"
 import type definition from "./index"
 
 // Disabled until a JoCode-owned changelog feed exists; never fetch upstream opencode.ai/changelog.json.

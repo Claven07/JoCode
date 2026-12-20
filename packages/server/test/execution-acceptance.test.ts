@@ -4,25 +4,25 @@ import path from "node:path"
 import { Effect, Stream } from "effect"
 import { AIError, AuthenticationError, StreamEvent } from "../../ai/src/effect"
 import { TestLLM } from "../../ai/src/testing"
-import { OpenCode, type OpenCodeEvent, type SessionMessageAssistant } from "@opencode/client/promise"
+import { JoCode, type JoCodeEvent, type SessionMessageAssistant } from "@jocode/client/promise"
 import { startFullStackServer, TEST_MODEL_REF } from "./fixture/fullstack-server"
 
 type CollectedEvents = {
-  readonly all: OpenCodeEvent[]
+  readonly all: JoCodeEvent[]
   readonly waitFor: (
-    predicate: (event: OpenCodeEvent) => boolean,
+    predicate: (event: JoCodeEvent) => boolean,
     label: string,
     timeoutMs?: number,
-  ) => Promise<OpenCodeEvent>
+  ) => Promise<JoCodeEvent>
   readonly close: () => void
 }
 
-async function subscribeEvents(api: ReturnType<typeof OpenCode.make>): Promise<CollectedEvents> {
+async function subscribeEvents(api: ReturnType<typeof JoCode.make>): Promise<CollectedEvents> {
   const abort = new AbortController()
-  const all: OpenCodeEvent[] = []
+  const all: JoCodeEvent[] = []
   const waiters = new Set<{
-    predicate: (event: OpenCodeEvent) => boolean
-    resolve: (event: OpenCodeEvent) => void
+    predicate: (event: JoCodeEvent) => boolean
+    resolve: (event: JoCodeEvent) => void
   }>()
   const connected = Promise.withResolvers<void>()
 
@@ -57,10 +57,10 @@ async function subscribeEvents(api: ReturnType<typeof OpenCode.make>): Promise<C
     waitFor(predicate, label, timeoutMs = 15_000) {
       const existing = all.find(predicate)
       if (existing) return Promise.resolve(existing)
-      return new Promise<OpenCodeEvent>((resolve, reject) => {
+      return new Promise<JoCodeEvent>((resolve, reject) => {
         const entry = {
           predicate,
-          resolve: (event: OpenCodeEvent) => {
+          resolve: (event: JoCodeEvent) => {
             clearTimeout(timer)
             resolve(event)
           },
@@ -85,7 +85,7 @@ async function fileExists(target: string) {
   )
 }
 
-async function listMessages(api: ReturnType<typeof OpenCode.make>, sessionID: string) {
+async function listMessages(api: ReturnType<typeof JoCode.make>, sessionID: string) {
   return (await api.message.list({ sessionID, order: "asc", limit: 100 })).data
 }
 
@@ -109,7 +109,7 @@ describe("Phase 7.1 full-stack HTTP + Core + SQLite + SSE execution acceptance g
     await fs.writeFile(sampleA, "ALPHA_CONTENT_111\n", "utf8")
     await fs.writeFile(sampleB, "BETA_CONTENT_222\n", "utf8")
 
-    const client = OpenCode.make({ baseUrl: server.baseUrl })
+    const client = JoCode.make({ baseUrl: server.baseUrl })
     let events = await subscribeEvents(client)
 
     // Verify configured deterministic provider & model appear natively through /api/provider and /api/model.
@@ -457,7 +457,7 @@ describe("Phase 7.1 full-stack HTTP + Core + SQLite + SSE execution acceptance g
 
     // Restart Server 2 against the SAME temporary SQLite file without auto-resume so interrupted state is inspectable.
     await server.startServer({ resumeSuspended: false })
-    const client2 = OpenCode.make({ baseUrl: server.baseUrl })
+    const client2 = JoCode.make({ baseUrl: server.baseUrl })
 
     // Reopening completed + cancelled session creates zero duplicate messages and preserves all tool relationships.
     const reloadedMain = await client2.session.get({ sessionID })
@@ -507,7 +507,7 @@ describe("Phase 7.1 full-stack HTTP + Core + SQLite + SSE execution acceptance g
     disposables.push(server)
     const protectedPath = path.join(server.workspace, "unapproved.txt")
 
-    const client1 = OpenCode.make({ baseUrl: server.baseUrl })
+    const client1 = JoCode.make({ baseUrl: server.baseUrl })
     const events1 = await subscribeEvents(client1)
     const created = await client1.session.create({
       title: "Unsettled Tool Restart Session",
@@ -544,7 +544,7 @@ describe("Phase 7.1 full-stack HTTP + Core + SQLite + SSE execution acceptance g
 
     // Restart Server 2 against the same SQLite DB WITHOUT auto-resume first to inspect settled interrupted state.
     await server.startServer({ resumeSuspended: false })
-    const client2 = OpenCode.make({ baseUrl: server.baseUrl })
+    const client2 = JoCode.make({ baseUrl: server.baseUrl })
     const msgsAfterRestart = await listMessages(client2, created.id)
     const openTool = msgsAfterRestart
       .filter((m): m is SessionMessageAssistant => m.type === "assistant")
@@ -574,7 +574,7 @@ describe("Phase 7.1 full-stack HTTP + Core + SQLite + SSE execution acceptance g
     disposables.push(server)
     await fs.writeFile(path.join(server.workspace, "reconnect.txt"), "RECONNECT_FILE_DATA\n", "utf8")
 
-    const client = OpenCode.make({ baseUrl: server.baseUrl })
+    const client = JoCode.make({ baseUrl: server.baseUrl })
     const created = await client.session.create({
       title: "Reconnect & Duplicate Resilience Session",
       location: { directory: server.workspace },

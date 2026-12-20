@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Todo plugin da V2 precisa de um `id` estável. Esse ID delimita o armazenamento do plugin e também o identifica no status
-e nos diagnósticos. Plugins publicados devem depender de uma versão de `@opencode/plugin` compatível com a versão do OpenCode
+e nos diagnósticos. Plugins publicados devem depender de uma versão de `@jocode/plugin` compatível com a versão do OpenCode
 que têm como alvo.
 
 ## Migrar o contexto
@@ -145,7 +145,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -225,7 +225,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -269,7 +269,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -323,7 +323,7 @@ O callback `event` da V1 vira uma assinatura assíncrona do stream público de e
 retornada por `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -361,7 +361,7 @@ Um pacote pode expor temporariamente as duas implementações em um único expor
 `setup()`. As APIs continuam separadas; esta forma não traduz hooks automaticamente.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

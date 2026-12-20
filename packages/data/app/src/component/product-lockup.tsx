@@ -1,11 +1,9 @@
 import "./product-lockup.css"
-import "@opencode/nav-menus/nav-menus.css"
-import { installNavMenus } from "@opencode/nav-menus"
-import { onCleanup, onMount } from "solid-js"
+import "@jocode/nav-menus/nav-menus.css"
 
 /**
- * The OpenCode lockup, as on opencode.ai and the Console: the OpenCode mark, linking to the site's home (right-click
- * for the logo menu), then DATA, linking to the Data home. The logo menu and lockup styles come from packages/nav-menus.
+ * The Data lockup: its mark links to the site's home and DATA links to the Data home. Shared lockup styles come from
+ * packages/nav-menus.
  */
 export function ProductLockup(props: {
   href: string
@@ -13,8 +11,6 @@ export function ProductLockup(props: {
   homeLabel: string
   link: (path: string) => string
 }) {
-  onMount(() => onCleanup(installNavMenus({ link: props.link })))
-
   return (
     <div data-component="product-lockup" data-nav-lockup>
       <a
@@ -22,8 +18,6 @@ export function ProductLockup(props: {
         href={props.link("/")}
         aria-label={props.homeLabel}
         title={props.homeLabel}
-        aria-haspopup="menu"
-        aria-expanded="false"
       >
         <svg viewBox="0 0 240 300" fill="none" aria-hidden="true">
           <path data-part="inner" d="M180 240H60V120H180V240Z" />

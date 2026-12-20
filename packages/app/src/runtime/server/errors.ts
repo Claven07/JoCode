@@ -1,6 +1,6 @@
 import { Predicate } from "effect"
-import { classifyProviderError } from "@opencode/util/provider-error"
-import { redactSecrets } from "@opencode/util/redact"
+import { classifyProviderError } from "@jocode/util/provider-error"
+import { redactSecrets } from "@jocode/util/redact"
 
 export type ConfigInvalidError = {
   name: "ConfigInvalidError"

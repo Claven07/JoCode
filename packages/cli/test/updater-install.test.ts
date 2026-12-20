@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node"
-import { EffectFlock } from "@opencode/util/effect-flock"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { EffectFlock } from "@jocode/util/effect-flock"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { Global } from "@jocode/util/global"
 import { expect, test } from "bun:test"
 import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
@@ -121,7 +121,7 @@ it.live("unconfigured standalone installation skips network checks and reports u
   }),
 )
 
-it.live("blocked package managers, winget, brew, and upstream curl never fetch opencode.ai or install @opencode/cli", () =>
+it.live("blocked package managers, winget, brew, and upstream curl never fetch opencode.ai or install @jocode/cli", () =>
   Effect.gen(function* () {
     const ctx = yield* fixture()
     const blockedMethods = ["npm", "pnpm", "bun", "yarn", "vp", "brew", "winget", "curl"] as const
@@ -269,9 +269,9 @@ test("Node distribution honors compile-time CLI name export", async () => {
     [
       process.execPath,
       "--define",
-      'OPENCODE_CLI_NAME="opencode2-node"',
+      'JOCODE_CLI_NAME="jocode-node"',
       "-e",
-      'import { OPENCODE_CLI_NAME } from "./src/version.ts"; if (OPENCODE_CLI_NAME !== "opencode2-node") process.exit(1)',
+      'import { JOCODE_CLI_NAME } from "./src/version.ts"; if (JOCODE_CLI_NAME !== "jocode-node") process.exit(1)',
     ],
     {
       cwd: path.join(import.meta.dir, ".."),

@@ -38,10 +38,8 @@ export const voiceAnswers: VoiceAnswer[] = [
     id: "install",
     asks: ["how do i install opencode", "how do i get started", "how do i download it", "install command", "set it up"],
     keys: ["install", "download", "setup", "started", "start", "get", "curl", "npm", "brew", "homebrew"],
-    text: `In a terminal, run ${installs[0].command}. You can also install with npm, bun or Homebrew, or download the desktop app.`,
-    speech:
-      "In a terminal, run the install script from opencode dot A I slash v2 slash install. You can also install with npm, bun or Homebrew, or download the desktop app.",
-    // public/voice/install.mp3 still reads the OpenCode 1 address (opencode.ai/install).
+    text: `Clone the JoCode source with ${installs[0].command}, then follow the repository README to build it. Release installers are not published yet.`,
+    speech: "Clone the JoCode source repository and follow its README to build it. Release installers are not published yet.",
     unrecorded: true,
     links: [
       { label: "Product", href: "/product" },
@@ -185,7 +183,7 @@ export const voiceAnswers: VoiceAnswer[] = [
     asks: ["is opencode open source", "where is the source code", "github", "license", "can i contribute"],
     keys: ["open", "source", "github", "license", "mit", "contribute", "stars", "repo"],
     text: "Yes. OpenCode is fully open source under the MIT license. It has over 220,000 GitHub stars and more than 1,000 contributors, and anyone can file issues or send pull requests.",
-    links: [{ label: "GitHub", href: "https://github.com/anomalyco/opencode" }],
+    links: [{ label: "GitHub", href: "https://github.com/Claven07/JoCode" }],
   },
   {
     id: "extensions",

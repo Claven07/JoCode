@@ -81,7 +81,7 @@ Ajoutez un fournisseur lorsque son API n’est pas déjà dans le catalogue. Cet
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -217,7 +217,7 @@ Le champ `package` sélectionne le runtime qui communique avec un fournisseur. U
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -231,29 +231,29 @@ Le champ `package` sélectionne le runtime qui communique avec un fournisseur. U
 
 Les options de paquets natifs incluent :
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 Vous pouvez aussi utiliser un paquet npm comme `@acme/opencode-provider` ou une URL `file://` absolue pour un paquet local.
 
@@ -297,7 +297,7 @@ Ajoutez ou remplacez des modèles dans l’objet `models` d’un fournisseur. Po
 | `family` | Famille de modèles utilisée pour regrouper les modèles liés. |
 | `type` | Ce que produit le modèle : `chat`, `decision`, `image`, `video`, `realtime`, `embedding` ou `transcription`. La valeur par défaut est `chat` : seuls les modèles de chat sont proposés pour les sessions. Les modèles en temps réel qui répondent oralement sont proposés pour les sessions vocales, sauf si `disabled: true` est défini. |
 | `releaseDate` | Date de sortie au format `YYYY-MM-DD` ou `YYYY-MM`. |
-| `package` | Remplacement du runtime pour ce modèle. Un modèle de transcription nomme son protocole de transcription, comme `@opencode/ai/protocols/openai-transcription` ; un modèle temps réel n’en prend aucun, car les sessions vocales démarrent via son API. |
+| `package` | Remplacement du runtime pour ce modèle. Un modèle de transcription nomme son protocole de transcription, comme `@jocode/ai/protocols/openai-transcription` ; un modèle temps réel n’en prend aucun, car les sessions vocales démarrent via son API. |
 | `settings` | Contrôles OpenCode au niveau du modèle et réglages JSON propres au paquet. |
 | `headers` | En-têtes de requête supplémentaires à valeur chaîne. |
 | `body` | Champs de corps de requête JSON supplémentaires. |
@@ -580,7 +580,7 @@ Pour une passerelle qui expose une API compatible OpenAI mais possède son propr
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

@@ -7,11 +7,11 @@ import {
   InvalidProviderOutputError,
   type LLMRequest,
   type ToolCall,
-} from "@opencode/ai/effect"
-import { Api } from "@opencode/ai/internal"
-import type { Agent } from "@opencode/schema/agent"
+} from "@jocode/ai/effect"
+import { Api } from "@jocode/ai/internal"
+import type { Agent } from "@jocode/schema/agent"
 import { Cause, Clock, Data, Deferred, Effect, Exit, Fiber, Option, Stream } from "effect"
-import { SessionError } from "@opencode/schema/session-error"
+import { SessionError } from "@jocode/schema/session-error"
 import { Bus } from "../../bus.js"
 import { Permission } from "../../permission.js"
 import { Snapshot } from "../../snapshot.js"
@@ -96,7 +96,7 @@ export const make = Effect.gen(function* () {
     yield* Effect.annotateCurrentSpan({
       ...modelAttributes,
       "gen_ai.agent.name": input.agent,
-      ...(input.retryAttempt === undefined ? {} : { "opencode.retry.attempt": input.retryAttempt }),
+      ...(input.retryAttempt === undefined ? {} : { "jocode.retry.attempt": input.retryAttempt }),
     })
     const providerMetadataKey = Api.record(input.model.model.api).metadataKey ?? input.model.model.provider
     const publisher = createStreamEventPublisher(bus, {
@@ -283,7 +283,7 @@ export const make = Effect.gen(function* () {
           (streamDefect !== undefined && recorded.outputStarted ? toSessionError(streamDefect) : undefined)
         const tokens = recorded.finish?.usage
         yield* Effect.annotateCurrentSpan({
-          ...(firstOutputAt === undefined ? {} : { "opencode.llm.first_output_ms": firstOutputAt - started }),
+          ...(firstOutputAt === undefined ? {} : { "jocode.llm.first_output_ms": firstOutputAt - started }),
           ...(recorded.finish === undefined ? {} : { "gen_ai.response.finish_reasons": [recorded.finish.finish] }),
           ...(tokens?.inputTokens === undefined ? {} : { "gen_ai.usage.input_tokens": tokens.inputTokens }),
           ...(tokens?.outputTokens === undefined ? {} : { "gen_ai.usage.output_tokens": tokens.outputTokens }),
@@ -360,7 +360,7 @@ export const make = Effect.gen(function* () {
                     .pipe(Effect.orElseSucceed(() => undefined))
               : undefined
           const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined
-          if (usage) yield* Effect.annotateCurrentSpan("opencode.usage.cost_usd", usage.cost)
+          if (usage) yield* Effect.annotateCurrentSpan("jocode.usage.cost_usd", usage.cost)
           if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })
           if (record.finish && usage && !record.failure)
             yield* bus.publish(SessionEvent.Step.Ended, {

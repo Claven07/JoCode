@@ -32,7 +32,7 @@ export function linkPhrases(text: string, links: readonly { text: string; href: 
  * `route` localizes a site path.
  */
 export function homeContent(t: Translate, route: (path: string) => string, consoleHref = route) {
-  const docs = (path: string) => `https://opencode.ai${docsUrl(path)}`
+  const docs = (path: string) => route(docsUrl(path))
   return {
     title: t("home.title"),
     hero: {
@@ -63,7 +63,7 @@ export function homeContent(t: Translate, route: (path: string) => string, conso
       label: t("home.providers.label"),
       items: logoWalls.providers,
     },
-    // Services with official MCP servers (icons from Simple Icons), and the ways to extend OpenCode.
+    // Services with official MCP servers (icons from Simple Icons), and ways to extend JoCode.
     tools: {
       title: t("home.tools.title"),
       lead: rich(t("home.tools.lead"), {
@@ -146,18 +146,8 @@ export function homeContent(t: Translate, route: (path: string) => string, conso
     },
     openSource: {
       title: t("home.openSource.title"),
-      /** Inline HTML with <strong> around the numbers. */
-      lead: t("home.growth.body", {
-        stars: config.github.starsFormatted.full,
-        contributors: config.stats.contributors,
-        commits: config.stats.commits,
-        monthlyUsers: config.stats.monthlyUsers,
-      }),
-      stats: [
-        { label: t("home.growth.githubStars"), value: config.github.starsFormatted.compact },
-        { label: t("home.growth.contributors"), value: config.stats.contributorsCompact },
-        { label: t("home.growth.monthlyDevs"), value: config.stats.monthlyUsers },
-      ],
+      lead: "JoCode is an open source coding agent. Its source and MIT license are available in the JoCode repository.",
+      stats: [] as { label: string; value: string }[],
     },
     console: {
       title: t("site.nav.console"),

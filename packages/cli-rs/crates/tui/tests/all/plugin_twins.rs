@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_tui::{Deps, Route};
+use jocode_tui::{Deps, Route};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -30,7 +30,7 @@ struct RecordedHarness {
 }
 
 impl RecordedHarness {
-    fn mount_with(def: opencode_plugin::Definition, width: u16, height: u16, route: Route) -> Self {
+    fn mount_with(def: jocode_plugin::Definition, width: u16, height: u16, route: Route) -> Self {
         let log: RecordedRequests = Arc::default();
         let recorded = log.clone();
         let server = support::Fake::new(move |req| {
@@ -48,7 +48,7 @@ impl RecordedHarness {
             }
         });
         let harness = support::mount(width, height, Deps { route, ..support::deps(Arc::new(server)) });
-        opencode_tui::plugins::host::add(&harness.tui, def);
+        jocode_tui::plugins::host::add(&harness.tui, def);
         Self { harness, requests: log, steps: Vec::new() }
     }
 
@@ -137,9 +137,9 @@ fn assert_tui_steps_match(expected: &[TuiStepTrace], actual: &[TuiStepTrace], la
     }
 }
 
-fn script_def(rel: &str) -> opencode_plugin::Definition {
+fn script_def(rel: &str) -> jocode_plugin::Definition {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
-    opencode_plugin::script::define(&opencode_plugin::script::read(&dir).unwrap(), None).unwrap().0
+    jocode_plugin::script::define(&jocode_plugin::script::read(&dir).unwrap(), None).unwrap().0
 }
 
 #[test]
@@ -253,7 +253,7 @@ enum PortsTuiStep {
     },
 }
 
-fn run_ports_tui(def: opencode_plugin::Definition, tui: PortsTuiSpec) -> Vec<TuiStepTrace> {
+fn run_ports_tui(def: jocode_plugin::Definition, tui: PortsTuiSpec) -> Vec<TuiStepTrace> {
     let mut h = RecordedHarness::mount_with(def, tui.width, tui.height, tui.route.into());
     for step in tui.steps {
         match step {
@@ -309,8 +309,8 @@ fn ports_twins_match_in_the_tui() {
             serde_json::from_str(&trace_text).unwrap_or_else(|err| panic!("{name}/twin.trace.json: {err}"));
         let expected: Vec<TuiStepTrace> = serde_json::from_value(recorded["tui"]["steps"].clone())
             .unwrap_or_else(|err| panic!("{name}/twin.trace.json: missing tui.steps: {err}"));
-        let script_def = opencode_plugin::script::define(
-            &opencode_plugin::script::read(&dir.join("script")).unwrap_or_else(|err| panic!("{name}/script: {err}")),
+        let script_def = jocode_plugin::script::define(
+            &jocode_plugin::script::read(&dir.join("script")).unwrap_or_else(|err| panic!("{name}/script: {err}")),
             options.as_deref(),
         )
         .unwrap_or_else(|err| panic!("{name}/script: {err}"))

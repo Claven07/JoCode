@@ -1,30 +1,30 @@
-import { Message, SystemPart } from "@opencode/ai/effect"
+import { Message, SystemPart } from "@jocode/ai/effect"
 import type { LanguageModelV3, LanguageModelV3Prompt } from "@ai-sdk/provider"
 import type { AccountInfo } from "@anthropic-ai/claude-agent-sdk"
-import { AISDK } from "@opencode/core/aisdk"
-import { Agent } from "@opencode/core/agent"
-import { Bus } from "@opencode/core/bus"
-import type { ClaudeIO } from "@opencode/core/plugin/provider/claude-agent/claude/io"
-import { ClaudeSessions } from "@opencode/core/plugin/provider/claude-agent/claude/sessions"
-import { RequestKind } from "@opencode/core/plugin/provider/claude-agent/language-model/request-kind"
-import { ClaudeSystemPrompt } from "@opencode/core/plugin/provider/claude-agent/language-model/system-prompt"
-import { ClaudeIntegration } from "@opencode/core/plugin/provider/claude-agent/integration"
-import { ClaudeProvider } from "@opencode/core/plugin/provider/claude-agent/provider"
-import { Credential } from "@opencode/core/credential"
-import { Database } from "@opencode/core/database/database"
-import { Environment } from "@opencode/core/environment/index"
-import { Integration } from "@opencode/core/integration"
-import { KV } from "@opencode/core/kv"
-import { Location } from "@opencode/core/location"
-import { Model } from "@opencode/core/model"
-import { Money } from "@opencode/schema/money"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHooks } from "@opencode/core/plugin/hooks"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { ID, make } from "@opencode/core/plugin/provider/claude-agent/index"
-import { Provider } from "@opencode/core/provider"
-import { Session } from "@opencode/core/session"
-import { SessionInbox } from "@opencode/core/session/inbox"
+import { AISDK } from "@jocode/core/aisdk"
+import { Agent } from "@jocode/core/agent"
+import { Bus } from "@jocode/core/bus"
+import type { ClaudeIO } from "@jocode/core/plugin/provider/claude-agent/claude/io"
+import { ClaudeSessions } from "@jocode/core/plugin/provider/claude-agent/claude/sessions"
+import { RequestKind } from "@jocode/core/plugin/provider/claude-agent/language-model/request-kind"
+import { ClaudeSystemPrompt } from "@jocode/core/plugin/provider/claude-agent/language-model/system-prompt"
+import { ClaudeIntegration } from "@jocode/core/plugin/provider/claude-agent/integration"
+import { ClaudeProvider } from "@jocode/core/plugin/provider/claude-agent/provider"
+import { Credential } from "@jocode/core/credential"
+import { Database } from "@jocode/core/database/database"
+import { Environment } from "@jocode/core/environment/index"
+import { Integration } from "@jocode/core/integration"
+import { KV } from "@jocode/core/kv"
+import { Location } from "@jocode/core/location"
+import { Model } from "@jocode/core/model"
+import { Money } from "@jocode/schema/money"
+import { Plugin } from "@jocode/core/plugin"
+import { PluginHooks } from "@jocode/core/plugin/hooks"
+import { PluginHost } from "@jocode/core/plugin/host"
+import { ID, make } from "@jocode/core/plugin/provider/claude-agent/index"
+import { Provider } from "@jocode/core/provider"
+import { Session } from "@jocode/core/session"
+import { SessionInbox } from "@jocode/core/session/inbox"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
 import os from "node:os"
@@ -274,9 +274,9 @@ describe("ClaudeAgentPlugin models", () => {
         model: Model.Info.make({
           ...Model.Info.default(ClaudeProvider.ID, haiku.id),
           modelID: haiku.id,
-          package: Provider.aisdk(ClaudeProvider.PACKAGE),
+          package: Provider.aisdk(ClaudeProvider.LEGACY_PACKAGE),
         }),
-        package: ClaudeProvider.PACKAGE,
+        package: ClaudeProvider.LEGACY_PACKAGE,
         options: {},
       })
       const model: LanguageModelV3 = sdk.sdk.languageModel("haiku")

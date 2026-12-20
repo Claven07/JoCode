@@ -55,7 +55,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -66,7 +66,7 @@ export default Plugin.define({
 })
 ```
 
-すべての V2 プラグインには安定した `id` が必要です。プラグインのストレージはこの ID でスコープされ、ステータスや診断でもこの ID がプラグインを識別します。公開するプラグインは、対象とする OpenCode のリリースと互換性のある `@opencode/plugin` のバージョンに依存する必要があります。
+すべての V2 プラグインには安定した `id` が必要です。プラグインのストレージはこの ID でスコープされ、ステータスや診断でもこの ID がプラグインを識別します。公開するプラグインは、対象とする OpenCode のリリースと互換性のある `@jocode/plugin` のバージョンに依存する必要があります。
 
 ## コンテキストを移行する
 
@@ -131,7 +131,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -203,7 +203,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -244,7 +244,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -291,7 +291,7 @@ await ctx.model.transform((editor) => {
 V1 の `event` コールバックは、公開されているサーバーのイベントストリームの非同期購読になります。`setup` が返すクリーンアップ関数から中止します。
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -326,7 +326,7 @@ const settings = await ctx.storage.get("settings")
 パッケージは、1 つのデフォルトエクスポートから両方の実装を一時的に公開できます。V1 は `server()` を、V2 は `setup()` を呼び出します。API は別々のままで、この形がフックを自動的に変換することはありません。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

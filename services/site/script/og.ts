@@ -66,16 +66,16 @@ const angled = (file: string, crop: Shot["crop"], height: number): Shot => ({
 const cards: Card[] = [
   {
     path: "/",
-    title: "OpenCode",
-    description: "The open source coding agent for your desktop, the terminal, your phone and your own code.",
-    shows: "the home page with the desktop, terminal, mobile and SDK product cards, at an angle",
+    title: "JoCode",
+    description: "An independent open-source coding agent. Build and run it from the JoCode source repository.",
+    shows: "the JoCode home page and source information, at an angle",
     shot: angled(`${stills}/home.jpg`, [290, 20, 1150, 860], 470),
   },
   {
     path: "/product",
     title: "Product",
-    description: "One agent on your desktop, the terminal, your phone and in your own code.",
-    shows: "the product page's grid of product cards, at an angle",
+    description: "Build and run JoCode from its source repository. Packaged downloads are not published.",
+    shows: "the JoCode source and build information page, at an angle",
     shot: angled(`${stills}/product.jpg`, [290, 40, 1150, 860], 470),
   },
   {
@@ -123,8 +123,8 @@ const cards: Card[] = [
   {
     path: "/docs",
     title: "Docs",
-    description: "Install OpenCode, connect a provider and find your way around.",
-    shows: "the docs intro page with its sidebar and install commands, at an angle",
+    description: "Build and run JoCode from source using the repository instructions.",
+    shows: "the JoCode source setup page, at an angle",
     shot: angled(`${stills}/docs.jpg`, [0, 0, 1100, 900], 470),
   },
   {

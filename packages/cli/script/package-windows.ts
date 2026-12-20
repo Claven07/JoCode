@@ -23,7 +23,7 @@ const result = await packageWindowsPortable({
   distDir,
   releaseDir,
   expectedArch: "x64",
-  version: process.env.OPENCODE_VERSION?.trim() || undefined,
+  version: process.env.JOCODE_VERSION?.trim() || undefined,
 })
 const savingsPercent = ((1 - result.compressionRatio) * 100).toFixed(2)
 console.log(

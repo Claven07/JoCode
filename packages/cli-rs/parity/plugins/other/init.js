@@ -1,5 +1,5 @@
 // @ts-check
-// The distractor of the views machine (parity/machines/plugins.json), opencode-native script side, in
+// The distractor of the views machine (parity/machines/plugins.json), jocode-native script side, in
 // psychoscript, whose setup throws, with its own cause, under the option fail.
 import { define } from "opencode:plugin"
 

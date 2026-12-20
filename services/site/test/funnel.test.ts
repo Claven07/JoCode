@@ -64,7 +64,7 @@ describe("funnel config", () => {
     const slugs = docsSections.flatMap((section) =>
       section.groups.flatMap((group) => group.items.map((item) => item.slug)),
     )
-    expect(slugs.length).toBeGreaterThan(20)
+    expect(slugs).toEqual(["index"])
     for (const slug of slugs) {
       const path = docsHref(slug, latestDocs)
       expect(surfaceOf(strip(path))).toBe("www-docs")
@@ -185,7 +185,7 @@ describe("funnel markup", () => {
     expect(await source("docs/client.ts")).toContain(
       'Funnel.start(async () => ({ surfaceOf, targetOf, localeOf: () => site.dataset.locale ?? "en", base: "", downloadOf }))',
     )
-    // The stub imports nothing, so the config and the tracker stay out of every page's first JavaScript.
-    expect(await source("lib/funnel.ts")).not.toMatch(/^import /m)
+    // The tracker stays dynamically loaded, and JoCode's disabled Console marketing flag stops it before any request.
+    expect(await source("lib/funnel.ts")).toContain("!config.consoleMarketingEnabled")
   })
 })

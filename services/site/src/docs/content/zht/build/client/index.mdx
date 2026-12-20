@@ -1,9 +1,9 @@
 ---
 title: "JavaScript"
-description: "使用 @opencode/client（OpenCode HTTP API 的 TypeScript 用戶端）將你的應用程式連接到 OpenCode 伺服器。"
+description: "使用 @jocode/client（OpenCode HTTP API 的 TypeScript 用戶端）將你的應用程式連接到 OpenCode 伺服器。"
 ---
 
-`@opencode/client` 是 OpenCode HTTP
+`@jocode/client` 是 OpenCode HTTP
 API 的 TypeScript 用戶端。當你的應用程式透過
 網路連接到 OpenCode 伺服器時使用它。它的原生型別與方法會從與
 [API 參考](/api)相同的契約產生。外掛 RPC 型別來自匯入的 RPC 定義。
@@ -11,7 +11,7 @@ API 的 TypeScript 用戶端。當你的應用程式透過
 ## 安裝
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## 建立用戶端
@@ -19,9 +19,9 @@ bun add @opencode/client
 以伺服器 URL 建立用戶端，然後呼叫依 API 資源分組的方法：
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,13 +37,13 @@ await client.session.prompt({
 
 ## 標頭與請求
 
-使用 `headers` 將預設驗證或應用程式標頭傳遞給 `OpenCode.make`。你也可以提供自訂的 `fetch` 實作。每個操作
+使用 `headers` 將預設驗證或應用程式標頭傳遞給 `JoCode.make`。你也可以提供自訂的 `fetch` 實作。每個操作
 都接受請求選項作為最後一個引數，用於 `AbortSignal` 或
 個別請求標頭。事件訂閱是例外：它們只接受
 訂閱者本機的取消，並使用基礎用戶端的標頭。
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -89,7 +89,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 匯入外掛的共用契約並傳遞給 `client.rpc`：
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -140,7 +140,7 @@ for await (const event of acme.events.subscribe("updated")) {
 ## 本機背景服務
 
 主要的用戶端進入點與瀏覽器相容，且不包含本機
-處理程序管理。在 Node 應用程式中，請從 `@opencode/client/service` 匯入原生 Promise 服務
+處理程序管理。在 Node 應用程式中，請從 `@jocode/client/service` 匯入原生 Promise 服務
 API。
 
 - `Service.discover()` 會回傳健全的已註冊端點，而不啟動
@@ -150,11 +150,11 @@ API。
 - `Service.headers(endpoint)` 會為用戶端建立驗證標頭。
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

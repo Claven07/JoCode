@@ -89,7 +89,7 @@ claude auth login
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -233,7 +233,7 @@ claude auth login
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -247,29 +247,29 @@ claude auth login
 
 ตัวเลือกแพ็กเกจเนทีฟรวมถึง
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 คุณยังใช้แพ็กเกจ npm เช่น `@acme/opencode-provider` หรือ URL `file://` แบบสัมบูรณ์สำหรับแพ็กเกจในเครื่องได้
 
@@ -314,7 +314,7 @@ ID ที่ส่งไปยังผู้ให้บริการ
 | `family` | ตระกูลโมเดลที่ใช้จัดกลุ่มโมเดลที่เกี่ยวข้อง |
 | `type` | สิ่งที่โมเดลสร้าง: `chat`, `decision`, `image`, `video`, `realtime`, `embedding` หรือ `transcription` ค่าเริ่มต้นคือ `chat` เซสชันปกติเลือกได้เฉพาะโมเดลแชต ส่วนเซสชันเสียงเลือกโมเดลเรียลไทม์ที่ตอบด้วยเสียงได้ เว้นแต่จะตั้ง `disabled: true` |
 | `releaseDate` | วันที่ออกรุ่นเป็น `YYYY-MM-DD` หรือ `YYYY-MM` |
-| `package` | รันไทม์แทนที่สำหรับโมเดลนี้ โมเดลถอดเสียงระบุโปรโตคอลถอดเสียง เช่น `@opencode/ai/protocols/openai-transcription` ส่วนโมเดลเรียลไทม์ไม่ต้องระบุ เพราะเซสชันเสียงเริ่มผ่าน API ของมัน |
+| `package` | รันไทม์แทนที่สำหรับโมเดลนี้ โมเดลถอดเสียงระบุโปรโตคอลถอดเสียง เช่น `@jocode/ai/protocols/openai-transcription` ส่วนโมเดลเรียลไทม์ไม่ต้องระบุ เพราะเซสชันเสียงเริ่มผ่าน API ของมัน |
 | `settings` | ตัวควบคุม OpenCode ระดับโมเดลและการตั้งค่า JSON เฉพาะแพ็กเกจ |
 | `headers` | เฮดเดอร์คำขอแบบสตริงเพิ่มเติม |
 | `body` | ฟิลด์บอดีคำขอ JSON เพิ่มเติม |
@@ -638,7 +638,7 @@ OpenRouter ใช้รันไทม์และแคตตาล็อกเ
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

@@ -42,7 +42,7 @@ export type DocsV1 = {
 
 // Before first paint, inside the site root: the saved theme, as on the site (preload-settings.ts),
 // after taking over a choice saved by the docs before they shared the site's theme ("docs-theme").
-const themeMigration = `try{const o=localStorage.getItem("docs-theme");if(o){if(!localStorage.getItem("opencode-theme")&&(o==="light"||o==="dark"))localStorage.setItem("opencode-theme",o);localStorage.removeItem("docs-theme")}}catch{}`
+const themeMigration = `try{const o=localStorage.getItem("docs-theme");if(o){if(!localStorage.getItem("jocode-theme")&&(o==="light"||o==="dark"))localStorage.setItem("jocode-theme",o);localStorage.removeItem("docs-theme")}}catch{}`
 
 // Pages load as plain documents (no client router). The browser prerenders a docs link in the
 // page's language once the pointer rests on it, and docs.css turns on cross-document view
@@ -87,8 +87,14 @@ export function DocsLayout(props: {
   const previous = at > 0 ? pages[at - 1] : undefined
   const next = at >= 0 ? pages[at + 1] : undefined
   const current = pages[at]
-  const description = props.description ?? `${props.title} documentation for OpenCode.`
-  const title = `${props.title} | OpenCode${props.set.id === "v1" ? " V1" : ""}`
+  const productName = props.set.id === "v1" ? "OpenCode" : "JoCode"
+  const description = props.description ?? `${props.title} documentation for ${productName}.`
+  const title =
+    props.set.id === "v1"
+      ? `${props.title} | OpenCode V1`
+      : props.title === productName
+        ? productName
+        : `${props.title} | ${productName}`
   const locale = props.locale
   const docsBase = docsLocaleBase(locale, props.set)
   const canonical = new URL(docsCanonicalHref(props.currentSlug, props.set, locale, props.translated), config.baseUrl)
@@ -112,8 +118,6 @@ export function DocsLayout(props: {
       data-slot="logo"
       data-variant="icon"
       data-nav-logo
-      aria-haspopup="menu"
-      aria-expanded="false"
       aria-label={i18n.t("nav.logoHome")}
       title={i18n.t("nav.logoHome")}
     >

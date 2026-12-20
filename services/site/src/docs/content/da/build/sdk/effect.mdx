@@ -1,12 +1,12 @@
 ---
 title: "Effect SDK"
-description: "Kør OpenCode i et Effect-program med @opencode/sdk/effect, det indlejrede SDK skrevet til Effect."
+description: "Kør OpenCode i et Effect-program med @jocode/sdk/effect, det indlejrede SDK skrevet til Effect."
 ---
 
-`@opencode/sdk/effect` er det indlejrede SDK skrevet til Effect. Operationerne returnerer typede Effects og Streams. Når det Scope, de hører til, lukkes, frigives routeren, Location-tjenesterne, fibers og pluginregistreringerne.
+`@jocode/sdk/effect` er det indlejrede SDK skrevet til Effect. Operationerne returnerer typede Effects og Streams. Når det Scope, de hører til, lukkes, frigives routeren, Location-tjenesterne, fibers og pluginregistreringerne.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Opret en vært
@@ -14,7 +14,7 @@ bun add @opencode/sdk effect@4.0.1
 Opret værten i `Effect.scoped`, og brug derefter de genererede API-grupper eller aliaset `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -35,7 +35,7 @@ const session = await Effect.runPromise(program)
 ```
 
 Den indlejrede vært bruger samme skemaværdier, erklærede fejl, indstillinger for anmodningen og Streams som
-`@opencode/client/effect`.
+`@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -61,7 +61,7 @@ Tilpas din OpenCode-instans ved at registrere Effect-plugins. Brug den indlejred
 host til at tilpasse agenter, modeller, værktøjer og anden adfærd:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -88,7 +88,7 @@ hooks, transforms, værktøjer og den komplette plugin-kontekst.
 Brug `OpenCode.layer()`, når den indlejrede vært skal være en applikationstjeneste.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/plugin-figma",
+  "name": "@jocode/plugin-figma",
   "version": "2.4.4",
-  "description": "Figma MCP integration and official Figma skills for OpenCode",
+  "description": "Figma MCP integration and official Figma skills for JoCode",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -31,7 +31,7 @@
     "gray-matter": "4.0.3"
   },
   "peerDependencies": {
-    "@opencode/plugin": "^2.0.27 || ^0.0.0-dev"
+    "@jocode/plugin": "^2.0.27 || ^0.0.0-dev"
   },
   "devDependencies": {
     "@tsconfig/bun": "1.0.9",

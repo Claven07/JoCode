@@ -7,7 +7,7 @@ description: "OpenCode 플러그인의 서버 측 구현을 작성해 도구, �
 기능을 추가합니다. 플러그인 패키지의 구성, 로드, 게시 방법은 [개요](/build/plugins)를 참고하세요.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,7 +22,7 @@ export default Plugin.define({
 `setup`은 플러그인이 로드될 때 실행됩니다. 플러그인을 언로드할 때 실행할 정리 함수를 반환할 수 있습니다.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -76,7 +76,7 @@ setup(ctx) {
 `ctx.options`에서 그 값을 `setup` 중에 읽으세요.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -93,7 +93,7 @@ export default Plugin.define({
 소스는 `ctx.provider.transform`을 통해 제공자와 변경 불가능한 모델 정의를 추가합니다.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -106,7 +106,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -123,7 +123,7 @@ export default Plugin.define({
 제공자 변환과 가용성이 해결되면 OpenCode는 활성 제공자의 모델을 구체화하고 모든 모델 변환을 순서대로 재생합니다. 모델 정책은 새로 고쳐진 소스를 포함한 후보 전체를 검사할 수 있습니다.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -143,7 +143,7 @@ export default Plugin.define({
 캡처한 입력은 자동으로 감시되지 않습니다. 동기 콜백 전에 외부 데이터를 로드한 다음 입력이 바뀌면 `reload()`를 호출하세요. 여기서 `loadFromSource()`는 `{ info: Provider.Info, models: readonly Model.Info[] }` 항목을 반환합니다.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -871,7 +871,7 @@ const skills = await ctx.skill.list()
 스킬을 검사, 추가, 업데이트, 제거하는 변환을 등록합니다. `get(id)`은 현재 편집기 항목을 반환하며 스킬이 없으면 `undefined`입니다.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1146,7 +1146,7 @@ interface VcsDefinition {
 `remove`, `list` 작업을 담당합니다.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1207,7 +1207,7 @@ await ctx.worktree.remove({
 ```
 
 워크트리를 관리하는 전략을 찾을 수 없으면 Git으로 대체하지 않고 제거에 실패합니다. 전략은 `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` 오류를 던져 강제 제거 여부를 확인할 수 있습니다. `Worktree`는 `@opencode/plugin`에서 가져오므로 Core나 Git 오류에 의존하지 않습니다.
+message: "Uncommitted changes", forceRequired: true })` 오류를 던져 강제 제거 여부를 확인할 수 있습니다. `Worktree`는 `@jocode/plugin`에서 가져오므로 Core나 Git 오류에 의존하지 않습니다.
 
 새로 고침은 기준 설정을 로드하고 사용 가능한 모든 전략으로 이미 확인된 체크아웃 루트에서 워크트리를 찾습니다.
 검색 결과를 합치고 기존 관리 주체는 그대로 유지하며, 사라진 디렉터리는 목록에서 정리합니다. 한 소스에서 검색에
@@ -1328,13 +1328,13 @@ return () => controller.abort()
 스키마: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1604,7 +1604,7 @@ await ctx.session.hook("retry", (event) => {
 #### 세션 참조
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1813,7 +1813,7 @@ interface ToolHookContext {
 객체 하나를 기본 export하세요.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

@@ -1,10 +1,10 @@
-import { activeQuestionRequest, questionPendingDocument } from "@opencode/session-ui/lab"
-import type { FormInfo } from "@opencode/client/promise"
+import { activeQuestionRequest, questionPendingDocument } from "@jocode/session-ui/lab"
+import type { FormInfo } from "@jocode/client/promise"
 import { SessionPreview } from "./lab-model"
 import { SessionQuestionDockClassic } from "./requests/session-question-dock-classic"
 
 export default {
-  title: "OpenCode/Session/Question switch",
+  title: "JoCode/Session/Question switch",
   id: "session-question-switch",
   component: SessionPreview,
   parameters: {

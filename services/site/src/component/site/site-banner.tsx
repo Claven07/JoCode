@@ -6,7 +6,16 @@ import "./site-banner.css"
 import { onCleanup, onMount, Show } from "solid-js"
 import { useLanguage } from "~/context/language"
 import { announcementCopy, announcements } from "./announcement"
-import { bannerVisible, dismissed, dismissKey, message, setBlue, setDismissed, setOnTop } from "./site-banner-script"
+import {
+  bannerVisible,
+  dismissed,
+  dismissKey,
+  legacyDismissKey,
+  message,
+  setBlue,
+  setDismissed,
+  setOnTop,
+} from "./site-banner-script"
 import { ChevronRight, CloseIcon } from "./icons"
 import { setSiteSetting, siteSettings } from "./settings"
 
@@ -36,11 +45,15 @@ export function SiteBanner() {
 
   const dismiss = () => {
     localStorage.setItem(dismissKey, message())
+    localStorage.removeItem(legacyDismissKey)
     setDismissed(message())
   }
 
   onMount(() => {
-    setDismissed(localStorage.getItem(dismissKey) ?? undefined)
+    const current = localStorage.getItem(dismissKey)
+    const legacy = localStorage.getItem(legacyDismissKey)
+    if (current === null && legacy !== null) localStorage.setItem(dismissKey, legacy)
+    setDismissed(current ?? legacy ?? undefined)
     const host = banner?.parentElement
     const link = banner?.querySelector("a")
     // Reads come before the write, and an unchanged value isn't written again: --banner-scroll sits on
@@ -78,6 +91,7 @@ export function SiteBanner() {
         event.preventDefault()
         if (siteSettings.homeAnnouncement === "on" && dismissed() === message()) {
           localStorage.removeItem(dismissKey)
+          localStorage.removeItem(legacyDismissKey)
           return setDismissed(undefined)
         }
         setSiteSetting("homeAnnouncement", siteSettings.homeAnnouncement === "on" ? "off" : "on")

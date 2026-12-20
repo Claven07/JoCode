@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Jedes V2-Plugin braucht eine stabile `id`. Der Plugin-Speicher ist auf diese ID beschränkt, und die ID identifiziert das Plugin auch in Status
-und Diagnosen. Veröffentlichte Plugins sollten von einer Version von `@opencode/plugin` abhängen, die mit dem OpenCode-Release kompatibel ist,
+und Diagnosen. Veröffentlichte Plugins sollten von einer Version von `@jocode/plugin` abhängen, die mit dem OpenCode-Release kompatibel ist,
 auf das sie abzielen.
 
 ## Kontext migrieren
@@ -147,7 +147,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -228,7 +228,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -272,7 +272,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -326,7 +326,7 @@ Der V1-`event`-Callback wird zu einem asynchronen Abonnement des öffentlichen S
 die `setup` zurückgibt.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -364,7 +364,7 @@ Ein Paket kann vorübergehend beide Implementierungen aus einem Default-Export b
 `setup()` auf. Die APIs bleiben getrennt; diese Form übersetzt Hooks nicht automatisch.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

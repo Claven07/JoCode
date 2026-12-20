@@ -8,6 +8,14 @@ import { cssVariantsForProduction, devOnlyCss } from "./script/css-variants-plug
 import { stylesheetGroups } from "./script/stylesheet-groups"
 import { staticClient } from "./script/static-client"
 
+const mediaProxy = process.env.JOCODE_FILES_PROXY_URL
+if (mediaProxy) {
+  const url = new URL(mediaProxy)
+  if (url.pathname !== "/" || url.search || url.hash) throw new Error("JOCODE_FILES_PROXY_URL must be a service origin")
+  if (/(^|\.)opencode\.ai$/i.test(url.hostname) || /(^|\.)opncd\.ai$/i.test(url.hostname))
+    throw new Error("JOCODE_FILES_PROXY_URL cannot use an upstream OpenCode host")
+}
+
 // Nitro's dev server drops any page the app renders with a 404 status and falls through to a bare
 // "Cannot GET". In development only, serve the not-found page's preview (/dev/404, which follows
 // Settings › 404 arcade › Mode like the real route) with a 404 status instead, so bad URLs look and
@@ -71,20 +79,7 @@ export default defineConfig({
     allowedHosts: true,
     port: 3001,
     proxy: {
-      // Development only: the 404 arcade loads anoma.ly/arcade games under our own origin, so its
-      // touch panel can send synthetic input into the same-origin frame. Production needs the
-      // arcade's input bridge instead (see component/site/arcade/games.ts).
-      "/arcade-proxy": {
-        target: "https://anoma.ly",
-        changeOrigin: true,
-        ws: true,
-        rewrite: (path) => path.replace(/^\/arcade-proxy/, "/arcade"),
-      },
-      // Development only: heavy media is in the files bucket (src/lib/media.ts), so play the dev copies.
-      "/files": {
-        target: "https://dev.opencode.ai",
-        changeOrigin: true,
-      },
+      ...(mediaProxy ? { "/files": { target: new URL(mediaProxy).origin, changeOrigin: true } } : {}),
     },
   },
   build: {

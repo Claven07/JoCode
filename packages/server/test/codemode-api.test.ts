@@ -1,16 +1,16 @@
 import { expect } from "bun:test"
 import fs from "node:fs/promises"
 import path from "node:path"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Permission } from "@opencode/core/permission"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Tool } from "@opencode/core/tool"
-import { Agent } from "@opencode/schema/agent"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
+import { CodeModeApi } from "@jocode/core/codemode/api"
+import { CodeModeTool } from "@jocode/core/codemode/tool"
+import { Location } from "@jocode/core/location"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Permission } from "@jocode/core/permission"
+import { AbsolutePath } from "@jocode/core/schema"
+import { Tool } from "@jocode/core/tool"
+import { Agent } from "@jocode/schema/agent"
+import { Session } from "@jocode/schema/session"
+import { SessionMessage } from "@jocode/schema/session-message"
 import { Context, Effect, Layer, Schema } from "effect"
 import { HttpEffect, HttpRouter, HttpServer } from "effect/http"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
@@ -34,11 +34,11 @@ it.live("sends Code Mode opencode:// requests to the server's own router with th
       }).pipe(Layer.provide(HttpServer.layerServices)),
     )
     const handler = Context.get(app, HttpRouter.HttpRouter).asHttpEffect().pipe(HttpEffect.toWebHandlerWith(app))
-    expect((yield* Effect.promise(() => handler(new Request("http://opencode.local/api/info")))).status).toBe(401)
+    expect((yield* Effect.promise(() => handler(new Request("http://jocode.local/api/info")))).status).toBe(401)
 
     const created = yield* Effect.promise(() =>
       handler(
-        new Request("http://opencode.local/api/session", {
+        new Request("http://jocode.local/api/session", {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Basic ${btoa("opencode:secret")}` },
           // opencode:// asks as the opencode api command, so the session allows it without a prompt.

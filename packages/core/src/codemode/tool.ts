@@ -1,7 +1,7 @@
 export * as CodeModeTool from "./tool.js"
 
-import { ToolFailure, type ToolDefinition } from "@opencode/ai/effect"
-import { CodeMode, Namespace, Tool } from "@opencode/codemode"
+import { ToolFailure, type ToolDefinition } from "@jocode/ai/effect"
+import { CodeMode, Namespace, Tool } from "@jocode/codemode"
 import type {
   Content,
   Context as ToolContext,
@@ -10,9 +10,9 @@ import type {
   Metadata,
   Namespace as ToolNamespace,
   Result,
-} from "@opencode/schema/tool"
-import { Identifier } from "@opencode/schema/identifier"
-import { TextBoundary } from "@opencode/util/text-boundary"
+} from "@jocode/schema/tool"
+import { Identifier } from "@jocode/schema/identifier"
+import { TextBoundary } from "@jocode/util/text-boundary"
 import {
   CallID,
   durable as durableExecute,
@@ -20,7 +20,7 @@ import {
   durablePhases,
   Error as ToolError,
   isIdempotent,
-} from "@opencode/schema/tool"
+} from "@jocode/schema/tool"
 import { Clock, Context, Deferred, Effect, Exit, Fiber, Option, Ref, Schema, Scope, Semaphore } from "effect"
 import { App } from "../app.js"
 import { toSessionError } from "../session/to-session-error.js"
@@ -112,10 +112,10 @@ class Run extends Context.Service<
     readonly durable?: DurablePhases
     readonly hooks: CodeMode.Hooks
   }
->()("@opencode/CodeModeTool/Run") {}
+>()("@jocode/CodeModeTool/Run") {}
 
 /** The `execute` call a script's tool calls run under. */
-export const Parent = Context.Reference<CallID | undefined>("@opencode/CodeModeTool/Parent", {
+export const Parent = Context.Reference<CallID | undefined>("@jocode/CodeModeTool/Parent", {
   defaultValue: () => undefined,
 })
 
@@ -151,7 +151,7 @@ export const services: Effect.Effect<Context.Context<Services>, never, Services>
   return Option.isSome(environment) ? Context.add(picked, Environment.Service, environment.value) : picked
 })
 
-/** What `opencode://` fetch acts through: this process's OpenCode API and the session's Location. */
+/** What `jocode://` fetch acts through: this process's JoCode API and the session's Location. */
 export type Api = CodeModeApi.Service | Location.Service
 
 export type Inventory = {
@@ -277,7 +277,7 @@ const fingerprint = Effect.map(Effect.serviceOption(App.Service), (app) =>
 )
 
 const lost = (runID: string) =>
-  new ToolError({ message: `Script ${runID} was lost: its saved state is gone or from another OpenCode build.` })
+  new ToolError({ message: `Script ${runID} was lost: its saved state is gone or from another JoCode build.` })
 
 /**
  * Saves a running execute call to the snapshot store and ends it here without cancelling its work, so a later `wait`
@@ -346,7 +346,7 @@ export const create = (
   permission: Permission.Interface,
   /** The session's services, which full Code Mode's `path` and `Bun` globals act through. */
   services?: Context.Context<Services>,
-  /** What `opencode://` fetch sends requests through. Without it, `opencode://` fails as unavailable. */
+  /** What `jocode://` fetch sends requests through. Without it, `jocode://` fails as unavailable. */
   api?: Context.Context<Api>,
   /** What runs agent() and llm() with `mode.agents`. */
   agents?: Context.Context<Agents>,

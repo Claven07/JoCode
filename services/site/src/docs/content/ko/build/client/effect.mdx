@@ -1,12 +1,12 @@
 ---
 title: "Effect 클라이언트"
-description: "@opencode/client/effect로 Effect에서 OpenCode HTTP API를 호출하세요. 타입이 지정된 Effect와 Stream을 반환합니다."
+description: "@jocode/client/effect로 Effect에서 OpenCode HTTP API를 호출하세요. 타입이 지정된 Effect와 Stream을 반환합니다."
 ---
 
-`@opencode/client/effect`는 OpenCode HTTP API용 Effect 네이티브 클라이언트입니다. 타입이 지정된 Effect와 Stream을 반환하고 응답을 OpenCode 스키마 값으로 디코딩합니다.
+`@jocode/client/effect`는 OpenCode HTTP API용 Effect 네이티브 클라이언트입니다. 타입이 지정된 Effect와 Stream을 반환하고 응답을 OpenCode 스키마 값으로 디코딩합니다.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @jocode/client effect@4.0.1
 ```
 
 ## 클라이언트 만들기
@@ -14,12 +14,12 @@ bun add @opencode/client effect@4.0.1
 서버 URL로 클라이언트를 만들고 API 리소스별로 묶인 메서드를 호출하세요.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, JoCode } from "@jocode/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* JoCode.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -43,7 +43,7 @@ RPC 메서드에는 호출마다 위치, 헤더, 시그널 옵션도 지정할 �
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* JoCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
@@ -105,7 +105,7 @@ RPC 이벤트는 콜백 스타일 `on` 리스너가 아니라 타입이 지정�
 
 ## 로컬 백그라운드 서비스
 
-Node 전용 `@opencode/client/effect/service` 진입점은 로컬 백그라운드 서비스를 Effect로 찾고, 시작하고, 인증하고, 중지합니다.
+Node 전용 `@jocode/client/effect/service` 진입점은 로컬 백그라운드 서비스를 Effect로 찾고, 시작하고, 인증하고, 중지합니다.
 
 ```sh
 bun add @effect/platform-node@4.0.1
@@ -115,15 +115,15 @@ bun add @effect/platform-node@4.0.1
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { JoCode } from "@jocode/client/effect"
+import { Service } from "@jocode/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* JoCode.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

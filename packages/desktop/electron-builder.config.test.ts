@@ -20,9 +20,9 @@ const channels = [
 ] as const
 
 function load(channel: string, target?: string): Configuration {
-  const previous = process.env.OPENCODE_CHANNEL
+  const previous = process.env.JOCODE_CHANNEL
   const previousTarget = process.env.OPENCODE_TARGET
-  process.env.OPENCODE_CHANNEL = channel
+  process.env.JOCODE_CHANNEL = channel
 
   if (target !== undefined) process.env.OPENCODE_TARGET = target
   else delete process.env.OPENCODE_TARGET
@@ -30,10 +30,10 @@ function load(channel: string, target?: string): Configuration {
   try {
     return getConfig()
   } finally {
-    delete process.env.OPENCODE_CHANNEL
+    delete process.env.JOCODE_CHANNEL
     delete process.env.OPENCODE_TARGET
 
-    if (previous !== undefined) process.env.OPENCODE_CHANNEL = previous
+    if (previous !== undefined) process.env.JOCODE_CHANNEL = previous
 
     if (previousTarget !== undefined) process.env.OPENCODE_TARGET = previousTarget
   }
@@ -94,7 +94,7 @@ test.each([
 
 test("legacy Linux launcher stays hidden", async () => {
   const desktop = await Bun.file(path.join(import.meta.dirname, "resources/linux/opencode-desktop.desktop")).text()
-  expect(desktop).toContain("Exec=/opt/OpenCode/ai.opencode %U")
+  expect(desktop).toContain("Exec=/opt/JoCode/ai.opencode %U")
   expect(desktop).toContain("Icon=ai.opencode")
   expect(desktop).toContain("StartupWMClass=ai.opencode.desktop")
   expect(desktop).toContain("NoDisplay=true")
@@ -137,9 +137,9 @@ test("shared packaging defaults", async () => {
   const include = path.join(import.meta.dirname, "resources/windows/installer.nsh")
   expect(config.nsis?.include).toBe(include)
   expect(await Bun.file(include).exists()).toBe(true)
-  expect(config.files).toContain("!resources/opencode-cli*")
+  expect(config.files).toContain("!resources/jocode-cli*")
   expect(config.extraResources).toEqual([
-    { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
+    { from: "resources/", to: "", filter: ["jocode-cli", "jocode-cli.exe", "jocode-cli.version"] },
   ])
 })
 

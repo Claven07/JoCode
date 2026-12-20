@@ -1,4 +1,5 @@
-export const SETTINGS_STORE = "opencode.settings"
+// Persisted in installed userData; keep this filename until a copy-before-open migration covers every profile.
+export const SETTINGS_STORE = "jocode.settings"
 
 export const FIRST_LAUNCH_ONBOARDING_COMPLETE_KEY = "firstLaunchOnboardingComplete"
 

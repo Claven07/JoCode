@@ -11,7 +11,7 @@ sunabilir.
 RPC'nin yöntemlerini, hatalarını ve olaylarını listelemek için `Rpc.define` kullanın.
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@jocode/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -138,7 +138,7 @@ Skalerler, diziler, `null` ve `undefined` geçerli olay verisi değildir.
 Uygulamayı `setup` içinde kaydedin:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -177,10 +177,10 @@ RPC kaydedildikten sonra HTTP üzerinden veya başka bir eklentiden çağrılabi
 Bir OpenCode istemcisi oluşturun, ardından RPC için bir alt istemci oluşturmak üzere `client.rpc` kullanın:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -194,7 +194,7 @@ Eklentilerin zaten bir OpenCode istemcisi vardır. Örneğin bir TUI eklentisi a
 üzerinden oluşturabilir:
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({
@@ -211,7 +211,7 @@ Bir [GUI eklentisi](/build/plugins/gui) masaüstü uygulamasının kendi sunucus
 okur:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({

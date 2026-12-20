@@ -1,18 +1,18 @@
 ---
 title: "Cloudflare"
-description: "@opencode/sdk/workerd で Cloudflare Durable Object の内部で OpenCode を実行します。オブジェクトの SQLite ストレージを基盤にします。"
+description: "@jocode/sdk/workerd で Cloudflare Durable Object の内部で OpenCode を実行します。オブジェクトの SQLite ストレージを基盤にします。"
 ---
 
-Cloudflare Durable Object 内では `@opencode/sdk/workerd` を使用します。このプロファイルは、インスタンスがメモリから解放された後も復旧できるよう、オブジェクトの SQLite ストレージに永続イベントを保存します。また、この環境で利用できないローカルファイルシステムやプロセスのサービスを置き換えます。
+Cloudflare Durable Object 内では `@jocode/sdk/workerd` を使用します。このプロファイルは、インスタンスがメモリから解放された後も復旧できるよう、オブジェクトの SQLite ストレージに永続イベントを保存します。また、この環境で利用できないローカルファイルシステムやプロセスのサービスを置き換えます。
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 リクエストごとに作成するのではなく、Durable Object インスタンスの存続期間中 1 つのホストを保持します。
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -72,8 +72,8 @@ OpenCodeWorkerd.create({
 Worker にバンドルしたプラグインを登録して OpenCode のインスタンスをカスタマイズします。`OpenCodeWorkerd.create()` にプラグインを渡すと、エージェント、モデル、ツール、その他の動作をカスタマイズできます。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

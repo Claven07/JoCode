@@ -5,11 +5,11 @@
 use std::path::{Path, PathBuf};
 
 use futures_util::future::join_all;
-use opencode_api::transport::Transport;
-use opencode_local::channel;
-use opencode_local::paths::Paths;
-use opencode_local::registration;
-use opencode_util::path::realpath;
+use jocode_api::transport::Transport;
+use jocode_local::channel;
+use jocode_local::paths::Paths;
+use jocode_local::registration;
+use jocode_util::path::realpath;
 
 use crate::probe::{self, Decision, LocalService, REQUEST_TIMEOUT};
 use crate::ts_command::TsCommand;
@@ -57,7 +57,12 @@ pub async fn discover_with(
             Err(unusable) => missing.add(file, unusable),
         }
     }
-    let scanned = scan(&paths.state, &preferred);
+    let mut scanned = scan(&paths.state, &preferred);
+    for file in scan(&paths.legacy_state, &[]) {
+        if !scanned.contains(&file) {
+            scanned.push(file);
+        }
+    }
     // Probes run together so that unresponsive registrations cost one timeout, not one each.
     let results = join_all(scanned.iter().map(|file| usable(transport, file))).await;
     let mut ready = Vec::new();
@@ -142,7 +147,7 @@ pub async fn binary_version(ts: &TsCommand) -> Option<String> {
 /// canonicalized. `None` when the process cannot be opened.
 #[cfg(windows)]
 pub fn process_executable(pid: u32) -> Option<PathBuf> {
-    let image = opencode_util::win::process_image(pid).ok()?;
+    let image = jocode_util::win::process_image(pid).ok()?;
     Some(realpath(&image).unwrap_or(image))
 }
 
@@ -320,7 +325,7 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn prefers_the_service_the_typescript_binary_runs() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         // The TS binary is reached through a symlink, as `~/.local/bin/opencode` may be.
         let ts = dir.path().join("ts-real");
@@ -344,7 +349,7 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn no_match_takes_the_newest_and_a_version_match_decides_without_an_executable() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         register(&paths, "service-v2.json", 1001, 0);
         register(&paths, "service-oc-next.json", 1002, 100);
@@ -370,7 +375,7 @@ mod tests {
 
     #[tokio::test]
     async fn prefers_the_env_channel_then_the_default_channel() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         register(&paths, "service.json", 1001, 50);
         register(&paths, "service-oc-x.json", 1002, 100);
@@ -384,7 +389,7 @@ mod tests {
 
     #[tokio::test]
     async fn falls_back_to_the_newest_answering_registration() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         register(&paths, "service.json", 1001, 0);
         register(&paths, "service-oc-old.json", 1002, 200);
@@ -401,7 +406,7 @@ mod tests {
 
     #[tokio::test]
     async fn reports_why_an_answering_service_was_not_used() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         assert_eq!(found(&Server::default(), &paths, None).await, Err(Missing { reason: None, pending: None }));
         register(&paths, "service.json", 1001, 0);
@@ -418,7 +423,7 @@ mod tests {
     // Paused time: the hanging probe times out without waiting.
     #[tokio::test(start_paused = true)]
     async fn a_starting_or_unresponsive_registration_is_pending() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let paths = paths(dir.path());
         register(&paths, "service-oc-x.json", 1002, 0);
         let starting = server([(

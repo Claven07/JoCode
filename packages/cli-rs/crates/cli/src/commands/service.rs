@@ -3,17 +3,17 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opencode_api::transport::{Reqwest, Transport};
-use opencode_local::channel::Channels;
-use opencode_local::paths::Paths;
-use opencode_local::registration;
-use opencode_local::service_config::{Edit, ServiceConfig};
-use opencode_service::connect::{self, Env};
-use opencode_service::delegate;
-use opencode_service::discover::{self, Found};
-use opencode_service::stop::{self, Poll, Pty};
-use opencode_service::ts_command::TsCommand;
-use opencode_util::error;
+use jocode_api::transport::{Reqwest, Transport};
+use jocode_local::channel::Channels;
+use jocode_local::paths::Paths;
+use jocode_local::registration;
+use jocode_local::service_config::{Edit, ServiceConfig};
+use jocode_service::connect::{self, Env};
+use jocode_service::delegate;
+use jocode_service::discover::{self, Found};
+use jocode_service::stop::{self, Poll, Pty};
+use jocode_service::ts_command::TsCommand;
+use jocode_util::error;
 
 use super::Context;
 use super::client::block_on;
@@ -72,7 +72,7 @@ impl Local {
 
     pub fn new(paths: Paths, env: Env) -> Self {
         let channel = Channels::from_vars(|name| match name {
-            "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
+            "JOCODE_CHANNEL" | "OPENCODE_CHANNEL" => env.channel.clone().map(Into::into),
             _ => None,
         })
         .channel;

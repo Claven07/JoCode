@@ -1,8 +1,8 @@
-import { Generate } from "@opencode/core/generate"
-import { VideoGeneration } from "@opencode/core/video-generation"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { AbsolutePath } from "@opencode/core/schema"
+import { Generate } from "@jocode/core/generate"
+import { VideoGeneration } from "@jocode/core/video-generation"
+import { Location } from "@jocode/core/location"
+import { LocationServiceMap } from "@jocode/core/location-services"
+import { AbsolutePath } from "@jocode/core/schema"
 import {
   VideoNotFoundError,
   InvalidRequestError,
@@ -10,10 +10,10 @@ import {
   ProviderRequestError,
   ServiceUnavailableError,
   UnsupportedModelError,
-} from "@opencode/protocol/errors"
-import type { DecisionRequest, VideoID, ImageRequest, VideoRequest } from "@opencode/schema/generate"
-import { Global } from "@opencode/util/global"
-import { Model } from "@opencode/schema/model"
+} from "@jocode/protocol/errors"
+import type { DecisionRequest, VideoID, ImageRequest, VideoRequest } from "@jocode/schema/generate"
+import { Global } from "@jocode/util/global"
+import { Model } from "@jocode/schema/model"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"

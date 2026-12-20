@@ -60,7 +60,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -72,7 +72,7 @@ export default Plugin.define({
 ```
 
 모든 V2 플러그인에는 안정적인 `id`가 필요합니다. 플러그인 저장소는 이 ID로 범위가 정해지며, 상태와 진단에서도
-플러그인을 식별합니다. 게시된 플러그인은 대상 OpenCode 릴리스와 호환되는 `@opencode/plugin` 버전에 의존해야
+플러그인을 식별합니다. 게시된 플러그인은 대상 OpenCode 릴리스와 호환되는 `@jocode/plugin` 버전에 의존해야
 합니다.
 
 ## 컨텍스트 마이그레이션
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -266,7 +266,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -320,7 +320,7 @@ V1의 `event` 콜백은 공개 서버 이벤트 스트림에 대한 비동기 �
 중단하세요.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -358,7 +358,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`을 호출합니다. API는 계속 별개이며 이 형태가 훅을 자동 변환하지는 않습니다.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

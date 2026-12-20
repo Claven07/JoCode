@@ -9,8 +9,6 @@
 </p>
 <p align="center">Den open source AI-kodeagent.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ Hvis du vil bidrage til JoCode, så læs vores [contributing docs](./CONTRIBUTIN
 Hvis du arbejder på et projekt der er relateret til JoCode og bruger "jocode" som en del af navnet; f.eks. "jocode-dashboard" eller "jocode-mobile", så tilføj en note i din README, der tydeliggør at projektet ikke er bygget af JoCode-teamet og ikke er tilknyttet os på nogen måde.
 
 ---
-
-**Bliv en del af vores community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

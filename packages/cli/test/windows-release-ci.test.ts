@@ -190,7 +190,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
     ).toThrow(/missing numeric GITHUB_RUN_ID/)
 
     // Local validation defaults to local context so forged hosted metadata is caught
-    const localValidation = resolveValidationExpectations(cliDir, [], { OPENCODE_VERSION: "" })
+    const localValidation = resolveValidationExpectations(cliDir, [], { JOCODE_VERSION: "" })
     expect(localValidation.expectedBuildContext).toBe("local")
     expect(localValidation.expectedWorkflowRunId).toBe("local")
     expect(localValidation.expectedVersion).toBeUndefined()
@@ -199,7 +199,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
       GITHUB_ACTIONS: "true",
       GITHUB_RUN_ID: "555666",
       GITHUB_SHA: headSha,
-      OPENCODE_VERSION: "v2.4.4",
+      JOCODE_VERSION: "v2.4.4",
     })
     expect(ciValidation).toEqual({
       expectedVersion: "2.4.4",
@@ -218,7 +218,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
     })
 
     expect(
-      resolveWindowsBuildEnv({ OPENCODE_VERSION: "   ", OPENCODE_CHANNEL: "  ", OPENCODE_TARGET: "" }, [], "2.4.4"),
+      resolveWindowsBuildEnv({ JOCODE_VERSION: "   ", JOCODE_CHANNEL: "  ", OPENCODE_TARGET: "" }, [], "2.4.4"),
     ).toEqual({
       version: "2.4.4",
       channel: "latest",
@@ -227,7 +227,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
     })
 
     expect(
-      resolveWindowsBuildEnv({ OPENCODE_VERSION: " v2.5.0-beta.1 ", OPENCODE_CHANNEL: "beta" }, [], "2.4.4"),
+      resolveWindowsBuildEnv({ JOCODE_VERSION: " v2.5.0-beta.1 ", JOCODE_CHANNEL: "beta" }, [], "2.4.4"),
     ).toEqual({
       version: "2.5.0-beta.1",
       channel: "beta",
@@ -235,14 +235,14 @@ describe("Windows release metadata, provenance & CI validation", () => {
       addSkipInstall: true,
     })
 
-    expect(resolveWindowsBuildEnv({ OPENCODE_VERSION: "0.0.0-dev-1" }, ["--baseline"], "2.4.4")).toEqual({
+    expect(resolveWindowsBuildEnv({ JOCODE_VERSION: "0.0.0-dev-1" }, ["--baseline"], "2.4.4")).toEqual({
       version: "0.0.0-dev-1",
       channel: "dev",
       target: "windows-x64-baseline",
       addSkipInstall: false,
     })
 
-    expect(() => resolveWindowsBuildEnv({ OPENCODE_VERSION: "not-semver" }, [], "2.4.4")).toThrow(
+    expect(() => resolveWindowsBuildEnv({ JOCODE_VERSION: "not-semver" }, [], "2.4.4")).toThrow(
       /Invalid JoCode Windows build version/,
     )
     expect(() => resolveWindowsBuildEnv({ OPENCODE_TARGET: "linux-x64" }, [], "2.4.4")).toThrow(
@@ -550,7 +550,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
   test.skipIf(process.platform !== "win32" || !existsSync(builtExePath) || !existsSync(builtZipPath) || !existsSync(builtMetadataPath))(
     "built local Windows release directory passes full integrity, provenance, & binary verification",
     async () => {
-      const expectedBuiltVersion = process.env.OPENCODE_VERSION?.trim().replace(/^v/, "") || cliPkg.version
+      const expectedBuiltVersion = process.env.JOCODE_VERSION?.trim().replace(/^v/, "") || cliPkg.version
       const expected = resolveReleaseProvenance(cliDir, process.env)
       const result = await validateWindowsReleaseArtifacts({
         expectedVersion: expectedBuiltVersion,

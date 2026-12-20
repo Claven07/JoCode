@@ -27,8 +27,8 @@ fn desktop(chunks: Vec<Vec<u8>>) -> (u16, std::thread::JoinHandle<String>) {
 }
 
 fn helper(port: u16, confirm: bool) -> std::process::Output {
-    let home = opencode_util::temp::tempdir().unwrap();
-    let mut command = Command::new(env!("CARGO_BIN_EXE_opencode-native"));
+    let home = jocode_util::temp::tempdir().unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_jocode-native"));
     command
         .arg("Enter passphrase:")
         // Any log file would land here, never in the user's directories.

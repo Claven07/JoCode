@@ -1,14 +1,14 @@
 ---
 title: "JavaScript"
-description: "@opencode/client でアプリケーションを OpenCode サーバーに接続します。OpenCode HTTP API 用の TypeScript クライアントです。"
+description: "@jocode/client でアプリケーションを OpenCode サーバーに接続します。OpenCode HTTP API 用の TypeScript クライアントです。"
 ---
 
-`@opencode/client` は OpenCode HTTP API 用の TypeScript クライアントです。アプリケーションがネットワーク経由で OpenCode サーバーに接続する場合に使用します。ネイティブの型とメソッドは、[API リファレンス](/api)と同じコントラクトから生成されています。プラグインの RPC の型は、インポートした RPC 定義から取得します。
+`@jocode/client` は OpenCode HTTP API 用の TypeScript クライアントです。アプリケーションがネットワーク経由で OpenCode サーバーに接続する場合に使用します。ネイティブの型とメソッドは、[API リファレンス](/api)と同じコントラクトから生成されています。プラグインの RPC の型は、インポートした RPC 定義から取得します。
 
 ## インストール
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## クライアントを作成する
@@ -16,9 +16,9 @@ bun add @opencode/client
 サーバーの URL でクライアントを作成し、API リソースごとにグループ化されたメソッドを呼び出します。
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -34,10 +34,10 @@ await client.session.prompt({
 
 ## ヘッダーとリクエスト
 
-デフォルトの認証ヘッダーやアプリケーションのヘッダーは、`headers` で `OpenCode.make` に渡します。カスタムの `fetch` 実装も指定できます。各操作は最後の引数でリクエストオプションを受け取り、`AbortSignal` やリクエストごとのヘッダーを指定できます。イベントの購読は例外で、購読者ローカルのキャンセルだけを受け付け、ベースクライアントのヘッダーを使用します。
+デフォルトの認証ヘッダーやアプリケーションのヘッダーは、`headers` で `JoCode.make` に渡します。カスタムの `fetch` 実装も指定できます。各操作は最後の引数でリクエストオプションを受け取り、`AbortSignal` やリクエストごとのヘッダーを指定できます。イベントの購読は例外で、購読者ローカルのキャンセルだけを受け付け、ベースクライアントのヘッダーを使用します。
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -76,7 +76,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 プラグインの共有コントラクトをインポートし、`client.rpc` に渡します。
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -110,7 +110,7 @@ for await (const event of acme.events.subscribe("updated")) {
 
 ## ローカルのバックグラウンドサービス
 
-主要なクライアントのエントリポイントはブラウザ互換で、ローカルのプロセス管理は含みません。Node アプリケーションでは、`@opencode/client/service` からネイティブの Promise サービス API をインポートします。
+主要なクライアントのエントリポイントはブラウザ互換で、ローカルのプロセス管理は含みません。Node アプリケーションでは、`@jocode/client/service` からネイティブの Promise サービス API をインポートします。
 
 - `Service.discover()` は、プロセスを起動せずに、正常な登録済みエンドポイントを返します。
 - `Service.ensure()` は互換性のあるサービスを返し、必要に応じて起動します。
@@ -118,11 +118,11 @@ for await (const event of acme.events.subscribe("updated")) {
 - `Service.headers(endpoint)` はクライアント用の認証ヘッダーを作成します。
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

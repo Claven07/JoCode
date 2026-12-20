@@ -11,22 +11,28 @@ export async function prepareSource(entrypoint: string, track: (file: string, di
   const version = String(++generation)
   const fresh = (specifier: string) => {
     const url = new URL(specifier)
-    url.searchParams.set("__opencode_reload", version)
+    url.searchParams.set("__jocode_reload", version)
     return url.href
   }
   const hook = registerHooks({
     resolve(specifier, context, nextResolve) {
-      if (!context.parentURL || new URL(context.parentURL).searchParams.get("__opencode_reload") !== version)
+      const parentURL = context.parentURL
+      const parent = parentURL && new URL(parentURL)
+      if (
+        !parentURL ||
+        !parent ||
+        (parent.searchParams.get("__jocode_reload") !== version && parent.searchParams.get("__opencode_reload") !== version)
+      )
         return nextResolve(specifier, context)
       const local =
         specifier.startsWith("./") || specifier.startsWith("../")
-          ? new URL(specifier, context.parentURL)
-          : localSource(specifier, path.dirname(fileURLToPath(context.parentURL)))
+          ? new URL(specifier, parentURL)
+          : localSource(specifier, path.dirname(fileURLToPath(parentURL)))
       if (!local) {
         try {
           return nextResolve(specifier, context)
         } catch (error) {
-          const target = missingPackageTarget(specifier, fileURLToPath(context.parentURL))
+          const target = missingPackageTarget(specifier, fileURLToPath(parentURL))
           if (target) track(target, true)
           throw error
         }

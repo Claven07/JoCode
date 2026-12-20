@@ -21,7 +21,8 @@ export type SoundName =
   | "menu-select"
   | "power-off"
 
-const muteKey = "opencode-arcade-muted"
+const muteKey = "jocode-arcade-muted"
+const legacyMuteKey = "opencode-arcade-muted"
 const names: SoundName[] = [
   "ambience",
   "coin-pickup",
@@ -53,7 +54,10 @@ export { muted }
 
 /** Set up on mount: read the mute choice, try to start (autoplay), and fall back to the first gesture. */
 export function startAudio() {
-  setMutedSignal(localStorage.getItem(muteKey) === "1")
+  const current = localStorage.getItem(muteKey)
+  const legacy = localStorage.getItem(legacyMuteKey)
+  if (current === null && legacy !== null) localStorage.setItem(muteKey, legacy)
+  setMutedSignal((current ?? legacy) === "1")
   context = new AudioContext()
   master = context.createGain()
   master.gain.value = level()
@@ -96,6 +100,7 @@ export function unlockAudio() {
 export function setMuted(value: boolean) {
   setMutedSignal(value)
   localStorage.setItem(muteKey, value ? "1" : "0")
+  localStorage.removeItem(legacyMuteKey)
 }
 
 // The overall level (mute and Settings › Volume) and the room tone's (its recording's own level

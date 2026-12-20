@@ -1,15 +1,16 @@
 import { isAbsolute, join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
-import type { OpenCodeClient } from "@opencode/client/effect"
-import type { Permission } from "@opencode/schema/permission"
-import { AbsolutePath } from "@opencode/schema/schema"
-import type { Session } from "@opencode/schema/session"
-import { FSUtil } from "@opencode/util/fs-util"
+import type { JoCodeClient } from "@jocode/client/effect"
+import type { Permission } from "@jocode/schema/permission"
+import { AbsolutePath } from "@jocode/schema/schema"
+import type { Session } from "@jocode/schema/session"
+import { FSUtil } from "@jocode/util/fs-util"
 import { Effect, Option, Schema } from "effect"
 import { ACPClient } from "./client"
 import { ACPError } from "./error"
 
-const key = "opencode.acp.additionalDirectories"
+const key = "jocode.acp.additionalDirectories"
+const legacyKey = "opencode.acp.additionalDirectories"
 const decodeStored = Schema.decodeUnknownOption(Schema.Array(Schema.String))
 
 // Permission resources treat `*` and `?` as wildcards.
@@ -35,11 +36,11 @@ export function grant(directories: readonly string[]) {
 }
 
 export function list(session: Pick<Session.Info, "metadata">) {
-  return [...Option.getOrElse(decodeStored(session.metadata?.[key]), () => [])]
+  return [...Option.getOrElse(decodeStored(session.metadata?.[key] ?? session.metadata?.[legacyKey]), () => [])]
 }
 
 export const activate = Effect.fnUntraced(function* (
-  client: OpenCodeClient,
+  client: JoCodeClient,
   session: Session.Info,
   directories: readonly string[],
 ) {
@@ -52,11 +53,11 @@ export const activate = Effect.fnUntraced(function* (
     ...current.filter((rule) => !owned.some((item) => isDeepStrictEqual(item, rule))),
   ]
   const metadata: Session.Metadata = {
-    ...Object.fromEntries(Object.entries(session.metadata ?? {}).filter(([name]) => name !== key)),
+    ...Object.fromEntries(Object.entries(session.metadata ?? {}).filter(([name]) => name !== key && name !== legacyKey)),
     ...(directories.length > 0 ? { [key]: [...directories] } : {}),
   }
   const permissionsChanged = !isDeepStrictEqual(permissions, current)
-  const metadataChanged = !isDeepStrictEqual(previous, directories)
+  const metadataChanged = session.metadata?.[legacyKey] !== undefined || !isDeepStrictEqual(previous, directories)
   if (!permissionsChanged && !metadataChanged) return
   yield* client.session
     .update({

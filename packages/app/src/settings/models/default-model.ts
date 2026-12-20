@@ -1,4 +1,4 @@
-import type { ConfigEntry } from "@opencode/client/promise"
+import type { ConfigEntry } from "@jocode/client/promise"
 import type { useModels } from "@/providers/models/models"
 import type { ModelSelection } from "@/providers/models/selection"
 import { globalConfigDocuments } from "@/settings/general/controllers"

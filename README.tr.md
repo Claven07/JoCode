@@ -9,8 +9,6 @@
 </p>
 <p align="center">Açık kaynaklı yapay zeka kodlama asistanı.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ JoCode'a katkıda bulunmak istiyorsanız, lütfen bir pull request göndermeden 
 JoCode ile ilgili bir proje üzerinde çalışıyorsanız ve projenizin adının bir parçası olarak "jocode" kullanıyorsanız (örneğin, "jocode-dashboard" veya "jocode-mobile"), lütfen README dosyanıza projenin JoCode ekibi tarafından geliştirilmediğini ve bizimle hiçbir şekilde bağlantılı olmadığını belirten bir not ekleyin.
 
 ---
-
-**Topluluğumuza katılın** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

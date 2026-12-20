@@ -7,7 +7,7 @@ description: "Создайте серверную часть плагина Open
 хуки, интеграции, команды и агентов. О том, как устроен, загружается и публикуется пакет плагина, см. [Обзор](/build/plugins).
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,7 +22,7 @@ export default Plugin.define({
 `setup` выполняется при загрузке плагина. Он может вернуть функцию очистки, которая выполняется при выгрузке плагина.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -79,7 +79,7 @@ setup(ctx) {
 Читайте эти значения из `ctx.options` во время `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -100,7 +100,7 @@ export default Plugin.define({
 Источники добавляют провайдеров и неизменяемые определения моделей через `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -113,7 +113,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -134,7 +134,7 @@ export default Plugin.define({
 источники.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -156,7 +156,7 @@ export default Plugin.define({
 записи `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -893,7 +893,7 @@ const skills = await ctx.skill.list()
 когда навык отсутствует.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1177,7 +1177,7 @@ interface VcsDefinition {
 проверку параметров и операции `create`, `remove` и `list` бэкенда.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1243,7 +1243,7 @@ await ctx.worktree.remove({
 ```
 
 Отсутствующие владельцы приводят к ошибке удаления, а не к откату на Git. Стратегия может бросить `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, импортировав `Worktree` из `@opencode/plugin`, чтобы запросить
+message: "Uncommitted changes", forceRequired: true })`, импортировав `Worktree` из `@jocode/plugin`, чтобы запросить
 подтверждение force, не завися от ошибок Core или Git.
 
 Обновление загружает каноническую конфигурацию и просит все доступные стратегии найти worktree по известным корням рабочих копий.
@@ -1364,13 +1364,13 @@ return () => controller.abort()
 Схема: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1640,7 +1640,7 @@ await ctx.session.hook("retry", (event) => {
 #### Справочник по сессиям
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1850,7 +1850,7 @@ interface ToolHookContext {
 один объект с функцией `server()` для V1 и функцией `setup()` для V2:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

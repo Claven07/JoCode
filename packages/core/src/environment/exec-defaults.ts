@@ -1,5 +1,5 @@
-import { collectStream } from "@opencode/util/process"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
+import { collectStream } from "@jocode/util/process"
+import { CrossSpawnSpawner } from "@jocode/util/cross-spawn-spawner"
 import { Effect, Result, Stream } from "effect"
 import { ChildProcess } from "effect/process"
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner"

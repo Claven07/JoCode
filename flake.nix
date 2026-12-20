@@ -1,5 +1,5 @@
 {
-  description = "OpenCode development flake";
+  description = "JoCode development flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -38,12 +38,14 @@
             };
           in
           rec {
-            opencode = final.callPackage ./nix/opencode.nix {
+            jocode = final.callPackage ./nix/jocode.nix {
               inherit node_modules;
             };
-            opencode-desktop = final.callPackage ./nix/desktop.nix {
-              inherit opencode;
+            opencode = jocode;
+            jocode-desktop = final.callPackage ./nix/desktop.nix {
+              inherit jocode;
             };
+            opencode-desktop = jocode-desktop;
           };
       };
 
@@ -55,13 +57,15 @@
           };
         in
         rec {
-          default = opencode;
-          opencode = pkgs.callPackage ./nix/opencode.nix {
+          default = jocode;
+          jocode = pkgs.callPackage ./nix/jocode.nix {
             inherit node_modules;
           };
-          opencode-desktop = pkgs.callPackage ./nix/desktop.nix {
-            inherit opencode;
+          opencode = jocode;
+          jocode-desktop = pkgs.callPackage ./nix/desktop.nix {
+            inherit jocode;
           };
+          opencode-desktop = jocode-desktop;
           # Updater derivation with fakeHash - build fails and reveals correct hash
           node_modules_updater = node_modules.override {
             hash = pkgs.lib.fakeHash;

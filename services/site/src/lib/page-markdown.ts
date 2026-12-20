@@ -1,5 +1,4 @@
 import { translator } from "~/i18n"
-import { brandMarkdown } from "~/lib/brand-content"
 import type { ChangelogRelease } from "~/lib/changelog"
 import { loadChangelog } from "~/lib/changelog-releases"
 import { changelogEntryPageMarkdown, changelogMarkdown } from "~/lib/changelog-markdown"
@@ -7,14 +6,8 @@ import { areaKeys, changelogEntryView, changelogView, type ChangelogView } from 
 import { fontMarkdown } from "~/lib/font-content"
 import { homeMarkdown } from "~/lib/home-markdown"
 import { consoleRoute, route, type Locale } from "~/lib/language"
-import { legalMarkdown } from "~/lib/legal"
-import { legalHubMarkdown } from "~/lib/legal-documents"
-import { privacyPolicy } from "~/lib/legal/privacy-policy"
-import { refundPolicy } from "~/lib/legal/refund-policy"
-import { termsOfService } from "~/lib/legal/terms-of-service"
 import { markdownDocument, type MarkdownContext } from "~/lib/markdown"
-import { pressMarkdown } from "~/lib/press-content"
-import { extensionMarkdown, productMarkdown, productsMarkdown } from "~/lib/product-markdown"
+import { extensionMarkdown, productMarkdown } from "~/lib/product-markdown"
 import { extensionPages } from "~/component/site/extension-data"
 import { allProductPages, productAreas } from "~/component/site/product-data"
 import { productDetails } from "~/component/site/product-details"
@@ -38,11 +31,11 @@ type PageMarkdown = {
  * negotiation, llms.txt and llms-full.txt all read this list.
  */
 export const pageMarkdown: Record<string, PageMarkdown> = {
-  "/": { title: "Home", description: "What OpenCode is, its apps and features", markdown: homeMarkdown },
+  "/": { title: "Home", description: "JoCode source, features and build instructions", markdown: homeMarkdown },
   "/product": {
     title: "Product",
-    description: "Every OpenCode product and extension, more open source from Anomaly, and every download",
-    markdown: productsMarkdown,
+    description: "JoCode source and available product builds",
+    markdown: () => "# JoCode products\n\nJoCode currently publishes source code and build instructions. Packaged product downloads are not yet available.",
   },
   ...Object.fromEntries(
     allProductPages.map((product) => {
@@ -68,49 +61,27 @@ export const pageMarkdown: Record<string, PageMarkdown> = {
   ),
   "/changelog": {
     title: "Changelog",
-    description: "Release notes for every OpenCode release",
+    description: "Release notes for JoCode",
     markdown: changelogMarkdown,
     changelog: (releases, query) =>
       changelogView(releases, { page: Number(query.get("page") ?? 1) || 1, filter: areaKeys(query.getAll("area")) }),
   },
   "/press": {
-    title: "Press",
-    description: "Boilerplate, facts, media, latest releases, logos and press contacts",
-    markdown: pressMarkdown,
-    releases: true,
+    title: "JoCode press information",
+    description: "JoCode has not published press materials yet",
+    markdown: () => "# JoCode press information\n\nJoCode has not published company facts, press contacts, product screenshots, or a media kit.",
   },
-  "/brand": { title: "Brand", description: "Logos, wordmarks, colors and usage rules", markdown: brandMarkdown },
+  "/brand": {
+    title: "JoCode brand assets",
+    description: "JoCode has not published a brand guide or logo pack yet",
+    markdown: () => "# JoCode brand assets\n\nJoCode does not have a published logo pack or brand guide yet.",
+  },
   "/font": {
     title: "Font",
-    description: "The OpenCode font, how its six letters are built, and how to download it",
+    description: "The JoCode font, how its letters are built, and how to download it",
     markdown: fontMarkdown,
     englishOnly: true,
   },
-  "/legal": {
-    title: "Legal",
-    description: "Every legal document, with a description and its dates",
-    markdown: legalHubMarkdown,
-    englishOnly: true,
-  },
-  [privacyPolicy.path]: {
-    title: privacyPolicy.title,
-    description: "How OpenCode collects, uses and shares personal data",
-    markdown: (context) => legalMarkdown(privacyPolicy, context),
-    englishOnly: true,
-  },
-  [refundPolicy.path]: {
-    title: refundPolicy.title,
-    description: "When OpenCode refunds Go subscriptions and Models credits",
-    markdown: (context) => legalMarkdown(refundPolicy, context),
-    englishOnly: true,
-  },
-  [termsOfService.path]: {
-    title: termsOfService.title,
-    description: "The terms that govern the OpenCode website and hosted services",
-    markdown: (context) => legalMarkdown(termsOfService, context),
-    englishOnly: true,
-  },
-
 }
 
 /** A page's Markdown version: one of the pages above, or a release's page, `/changelog/<tag>`. */
@@ -120,7 +91,7 @@ export function findPageMarkdown(path: string): PageMarkdown | undefined {
   if (!tag) return
   return {
     title: `Changelog ${tag}`,
-    description: `Release notes for OpenCode ${tag}`,
+    description: `Release notes for JoCode ${tag}`,
     markdown: changelogEntryPageMarkdown,
     changelog: (releases) => changelogEntryView(releases, tag),
   }

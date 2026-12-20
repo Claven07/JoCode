@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-import { Store } from "@opencode/plugin/gui"
-import type { Entry } from "@opencode/plugin/gui/host"
+import { Store } from "@jocode/plugin/gui"
+import type { Entry } from "@jocode/plugin/gui/host"
 import {
   createPluginHostState,
   selectPluginDefinitions,

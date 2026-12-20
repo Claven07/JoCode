@@ -4,20 +4,20 @@
 import { docsUrl } from "~/lib/docs"
 import { isMobile, requestPlatform } from "~/lib/platform"
 
-/** Where the SDK's "Read docs" action leads: the @opencode/sdk docs (the in-process host). */
+/** Where the SDK's "Read docs" action leads: the @jocode/sdk docs (the in-process host). */
 export const sdkDocs = docsUrl("/build/sdk/")
 
 export { installs } from "~/lib/install-commands"
 
-// The real v2 @opencode/sdk API (packages/sdk README, opencode.ai/docs/build/sdk), trimmed from
+// The JoCode @jocode/sdk API, trimmed from
 // the script in the SDK video. `sessions.create()` without a location uses the working directory.
 // Lines stay within 32 characters so the card sizes code to its width.
 export const sdkSnippet = [
-  `<span data-k>import</span> <span data-p>{</span> <span data-v>OpenCode</span> <span data-p>}</span>`,
-  `  <span data-k>from</span> <span data-s>"@opencode/sdk"</span>`,
+  `<span data-k>import</span> <span data-p>{</span> <span data-v>JoCode</span> <span data-p>}</span>`,
+  `  <span data-k>from</span> <span data-s>"@jocode/sdk"</span>`,
   ``,
   `<span data-k>await using</span> <span data-v>oc</span> <span data-o>=</span>`,
-  `  <span data-k>await</span> OpenCode<span data-p>.</span><span data-f>create</span><span data-p>()</span>`,
+  `  <span data-k>await</span> JoCode<span data-p>.</span><span data-f>create</span><span data-p>()</span>`,
   `<span data-k>const</span> <span data-v>s</span> <span data-o>=</span>`,
   `  <span data-k>await</span> <span data-v>oc</span><span data-p>.</span>sessions<span data-p>.</span><span data-f>create</span><span data-p>()</span>`,
   `<span data-k>await</span> <span data-v>oc</span><span data-p>.</span>sessions<span data-p>.</span><span data-f>prompt</span><span data-p>({</span>`,
@@ -52,14 +52,14 @@ export const products = [
   {
     slug: "mobile",
     name: "Mobile",
-    body: "Start, steer and approve sessions from your phone, wherever you are.",
+    body: "JoCode mobile apps are not published yet.",
     isNew: true,
     action: "Download",
   },
   {
     slug: "sdk",
     name: "SDK",
-    body: "Drive OpenCode from your own scripts, CI jobs and tools.",
+    body: "Drive JoCode from your own scripts, CI jobs and tools.",
     action: "Read docs",
   },
 ] as const satisfies readonly {
@@ -72,7 +72,7 @@ export const products = [
 
 /**
  * The products /product lists after the carousel's four, in this order. Copy follows each one's
- * README and docs: Mini is `opencode mini` (packages/tui/src/mini).
+ * README and docs: Mini is `jocode mini` (packages/tui/src/mini).
  */
 export const moreProducts = [
   {
@@ -111,25 +111,21 @@ export const extensions = {
 }
 
 /**
- * The Android app's status, the one switch for every Android mention on the site. "available"
- * links Google Play from the download buttons, menus and sheets and the Download sections, and
- * lists Android in the structured data's operating systems and the copy. "coming-soon" lists
- * Android as "Coming soon" with no link and leads every visitor with the iPhone app instead.
+ * JoCode's mobile stores are not published; neither legacy upstream store listing is exposed.
  */
-export const androidStatus = "available" as "coming-soon" | "available"
+export const androidStatus = "coming-soon" as "coming-soon" | "available"
 export const androidSoon = androidStatus === "coming-soon"
 
 /**
- * Where to get the mobile apps: iPhone on the App Store, Android on Google Play. `soon` lists a store
- * as "Coming soon", with no link.
+ * Where to get the mobile apps once JoCode publishes them. `soon` lists a store as "Coming soon", with no link.
  */
 export const mobileStores = [
   {
     platform: "iOS",
     label: "App Store",
     device: "iPhone",
-    href: "https://apps.apple.com/us/app/opencode/id6788226734",
-    soon: false,
+    href: "/mobile",
+    soon: true,
     /** True for a TestFlight beta, whose links open in a new tab and carry the TestFlight badge. */
     beta: false,
   },
@@ -137,7 +133,7 @@ export const mobileStores = [
     platform: "Android",
     label: "Google Play",
     device: "Android",
-    href: "https://play.google.com/store/apps/details?id=ai.opencode.mobilecode",
+    href: "/mobile",
     soon: androidSoon,
     beta: false,
   },

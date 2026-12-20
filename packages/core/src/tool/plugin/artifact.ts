@@ -1,8 +1,8 @@
 export * as ArtifactTools from "./artifact.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { optional } from "@opencode/schema/schema"
+import { ToolFailure } from "@jocode/ai/effect"
+import type { Context } from "@jocode/plugin/effect/plugin"
+import { optional } from "@jocode/schema/schema"
 import { Effect, Schema, Stream } from "effect"
 import { Artifact } from "../../artifact.js"
 import { Flag } from "../../flag.js"
@@ -43,7 +43,7 @@ const DeleteToolOutput = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tool.artifact",
+  id: "jocode.tool.artifact",
   effect: Effect.fn("ArtifactTools.Plugin")(function* (ctx: Context) {
     const artifacts = yield* Artifact.Service
 

@@ -1,13 +1,13 @@
 ---
 title: "SDK Effect"
-description: "Osadź OpenCode w programie Effect przez @opencode/sdk/effect, natywny dla Effect osadzony SDK."
+description: "Osadź OpenCode w programie Effect przez @jocode/sdk/effect, natywny dla Effect osadzony SDK."
 ---
 
-`@opencode/sdk/effect` to SDK do osadzania OpenCode w aplikacjach Effect. Operacje zwracają typowane wartości Effect
+`@jocode/sdk/effect` to SDK do osadzania OpenCode w aplikacjach Effect. Operacje zwracają typowane wartości Effect
 i Stream. Zamknięcie Scope, w którym działa host, zwalnia router, usługi Location, fibry i rejestracje pluginów.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Tworzenie hosta
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 Utwórz host w `Effect.scoped`, a następnie używaj jego wygenerowanych grup API lub aliasu `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -36,7 +36,7 @@ const session = await Effect.runPromise(program)
 ```
 
 Osadzony host używa tych samych wartości schematów, deklarowanych błędów, opcji żądań i strumieni co
-`@opencode/client/effect`.
+`@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -63,7 +63,7 @@ Dostosuj instancję OpenCode, rejestrując pluginy Effect. Użyj osadzonego host
 narzędzia i inne zachowania:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -90,7 +90,7 @@ Pełną dokumentację hooków, transformacji, narzędzi i kontekstu pluginów Ef
 Użyj `OpenCode.layer()`, gdy osadzony host ma być usługą aplikacji.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

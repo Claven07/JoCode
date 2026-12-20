@@ -7,8 +7,8 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::generated::IntegrationID;
-use opencode_tui::{Args, Deps, Route};
+use jocode_api::generated::IntegrationID;
+use jocode_tui::{Args, Deps, Route};
 use serde_json::{Value, json};
 
 const DIRECTORY: &str = "/tmp/opencode/app";
@@ -138,7 +138,7 @@ struct Kit {
     status: Arc<Mutex<Value>>,
     log: Log,
     opened: Rc<RefCell<Vec<String>>>,
-    _home: opencode_util::temp::TempDir,
+    _home: jocode_util::temp::TempDir,
 }
 
 deref_harness!(Kit);
@@ -149,7 +149,7 @@ impl Kit {
     }
 
     fn with(integrations: Value, mode: &'static str) -> Self {
-        let home = opencode_util::temp::tempdir().unwrap();
+        let home = jocode_util::temp::tempdir().unwrap();
         let status = Arc::new(Mutex::new(pending()));
         let fake = fake(integrations, status.clone(), mode);
         let log = fake.log();
@@ -513,7 +513,7 @@ fn removing_the_last_account_disconnects() {
 #[test]
 fn an_mcp_sign_in_goes_straight_to_its_method() {
     let kit = Kit::new();
-    opencode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_notion".into()), None);
+    jocode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_notion".into()), None);
     kit.wait_for("Waiting for authorization");
     assert_eq!(
         kit.writes(),
@@ -537,7 +537,7 @@ fn a_command_connect_shows_its_output_and_completes() {
         "status": "pending", "message": "Visit example.test and enter 1234\n",
         "time": { "created": 1, "expires": 2 },
     });
-    opencode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_cli".into()), None);
+    jocode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_cli".into()), None);
     kit.wait_for("Visit example.test and enter 1234");
     kit.wait_for("Waiting for command to finish");
     *kit.status.lock().unwrap() = json!({
@@ -580,7 +580,7 @@ fn form_steps_open_a_link_take_an_own_answer_and_a_multiselect() {
         "connections": [],
     }));
     let kit = Kit::with(list, "auto");
-    opencode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_aws".into()), None);
+    jocode_tui::dialogs::integration::show_auto_connect(&kit.tui, &IntegrationID("mcp_aws".into()), None);
     kit.wait_for("Open link");
     assert!(!kit.app.text().contains("I finished"));
     kit.app.press("return");
@@ -661,7 +661,7 @@ fn a_google_ai_plan_sign_in_selects_hydrogen_at_high_instead_of_the_picker() {
         ("POST", "/api/integration/google-ai-plan/connect/key") => (204, Value::Null),
         _ => support::base(seen, DIRECTORY),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: DIRECTORY.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -731,7 +731,7 @@ fn connecting_an_integration_lists_every_provider_it_serves() {
         ("POST", "/api/integration/opencode/connect/key") => (204, Value::Null),
         _ => support::base(seen, DIRECTORY),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: DIRECTORY.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),

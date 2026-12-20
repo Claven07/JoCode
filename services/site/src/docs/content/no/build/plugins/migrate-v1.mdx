@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Hver V2-plugin trenger en stabil `id`. Plugin-lagring er avgrenset av denne ID-en, og ID-en identifiserer også plugin'en i status
-og diagnostikk. Publiserte plugins bør avhenge av en versjon av `@opencode/plugin` som er kompatibel med OpenCode-utgivelsen
+og diagnostikk. Publiserte plugins bør avhenge av en versjon av `@jocode/plugin` som er kompatibel med OpenCode-utgivelsen
 de sikter mot.
 
 ## Migrer konteksten
@@ -146,7 +146,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -226,7 +226,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -270,7 +270,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -324,7 +324,7 @@ V1s `event`-tilbakeringing blir et asynkront abonnement på den offentlige serve
 som returneres av `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -362,7 +362,7 @@ En pakke kan midlertidig eksponere begge implementasjonene fra én standardekspo
 `setup()`. API-ene forblir separate; denne formen oversetter ikke hooks automatisk.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

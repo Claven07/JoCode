@@ -1,12 +1,12 @@
-import { BlobStore } from "@opencode/core/blob-store"
-import { Session } from "@opencode/core/session"
+import { BlobStore } from "@jocode/core/blob-store"
+import { Session } from "@jocode/core/session"
 import {
   BlobNotFoundError,
   InvalidCursorError,
   InvalidRequestError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
-import type { CreateQuery, ListQuery, UpdatePayload } from "@opencode/protocol/groups/blob"
+} from "@jocode/protocol/errors"
+import type { CreateQuery, ListQuery, UpdatePayload } from "@jocode/protocol/groups/blob"
 import { Effect } from "effect"
 import { type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { ContentHeaders } from "../content-headers"

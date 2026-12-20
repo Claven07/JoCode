@@ -8,14 +8,14 @@ use std::process::{Child, Command};
 use std::thread;
 use std::time::Duration;
 
-use opencode_local::cli_config::{CliConfig, Decode, Info, Resolved};
-use opencode_local::jsonc::{self, Segment};
-use opencode_local::lock;
-use opencode_local::migrate::{self, V1};
-use opencode_local::model_pref::{Model, ModelPreferences};
-use opencode_local::paths::Paths;
-use opencode_local::storage::Storage;
-use opencode_local::{jsonl, lock::Options};
+use jocode_local::cli_config::{CliConfig, Decode, Info, Resolved};
+use jocode_local::jsonc::{self, Segment};
+use jocode_local::lock;
+use jocode_local::migrate::{self, V1};
+use jocode_local::model_pref::{Model, ModelPreferences};
+use jocode_local::paths::Paths;
+use jocode_local::storage::Storage;
+use jocode_local::{jsonl, lock::Options};
 use serde_json::{Map, Value, json};
 use support::available;
 
@@ -530,9 +530,9 @@ fn cli_config_files_match_typescript() {
         },
     ];
     for scenario in scenarios {
-        let ts_home = opencode_util::temp::tempdir().unwrap();
-        let rs_home = opencode_util::temp::tempdir().unwrap();
-        let mixed_home = opencode_util::temp::tempdir().unwrap();
+        let ts_home = jocode_util::temp::tempdir().unwrap();
+        let rs_home = jocode_util::temp::tempdir().unwrap();
+        let mixed_home = jocode_util::temp::tempdir().unwrap();
         for home in [&ts_home, &rs_home, &mixed_home] {
             seed(home.path(), &scenario.files);
         }
@@ -589,8 +589,8 @@ fn model_and_storage_files_match_typescript() {
         {},
     ]);
     let seed = "{\"x\":1,\"recent\":[{\"providerID\":\"z\",\"modelID\":\"y\",\"extra\":1},5],\"variant\":{\"\":\"a\"}}";
-    let ts = opencode_util::temp::tempdir().unwrap();
-    let mixed = opencode_util::temp::tempdir().unwrap();
+    let ts = jocode_util::temp::tempdir().unwrap();
+    let mixed = jocode_util::temp::tempdir().unwrap();
     for dir in [&ts, &mixed] {
         fs::write(dir.path().join("model.json"), seed).unwrap();
     }
@@ -637,8 +637,8 @@ fn model_and_storage_files_match_typescript() {
         json!({"sort": 1.5}),
     ];
     let storage_op = |set: &Value| json!({"key": "session-list", "initial": initial, "set": set});
-    let ts_state = opencode_util::temp::tempdir().unwrap();
-    let mixed_state = opencode_util::temp::tempdir().unwrap();
+    let ts_state = jocode_util::temp::tempdir().unwrap();
+    let mixed_state = jocode_util::temp::tempdir().unwrap();
     let all: Vec<Value> = sets.iter().map(storage_op).collect();
     oracle(&["storage", ts_state.path().to_str().unwrap(), "dev"], None, &Value::Array(all));
     let storage = Storage::new(mixed_state.path(), "dev").unwrap();
@@ -671,7 +671,7 @@ fn typescript_waits_for_the_rust_locks() {
     if !available() {
         return;
     }
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     let config = CliConfig::with_content(&paths, None);
     let storage = Storage::new(&paths.state, "dev").unwrap();
@@ -713,7 +713,7 @@ fn typescript_waits_for_the_rust_locks() {
 /// appears later.
 #[test]
 fn watch_reloads_a_config_file_created_in_a_missing_directory() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     assert!(!paths.config.exists());
     let (sender, changed) = std::sync::mpsc::channel();
@@ -732,7 +732,7 @@ fn watch_reloads_a_config_file_created_in_a_missing_directory() {
 #[cfg(unix)]
 #[test]
 fn watch_reloads_when_a_symlinked_config_target_changes() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = paths(home.path());
     let dotfiles = home.path().join("dotfiles");
     fs::create_dir_all(&paths.config).unwrap();

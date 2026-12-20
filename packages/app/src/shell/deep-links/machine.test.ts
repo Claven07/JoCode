@@ -35,6 +35,7 @@ const asked = (effects: readonly DeepLinkEffect[]) =>
 describe("deep links", () => {
   test.each([
     { url: project, link: { type: "open-project", directory: "C:\\work\\api" } },
+    { url: "jocode://open-project?directory=/repo", link: { type: "open-project", directory: "/repo" } },
     { url: "opencode://open-project?directory=/repo", link: { type: "open-project", directory: "/repo" } },
     { url: "opencode://open-project?directory=C:/work/api", link: { type: "open-project", directory: "C:/work/api" } },
     { url: session, link: { type: "new-session", directory: "/repo", prompt: "fix the build" } },

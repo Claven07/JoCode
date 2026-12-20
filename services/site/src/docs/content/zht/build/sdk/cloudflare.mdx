@@ -1,19 +1,19 @@
 ---
 title: "Cloudflare"
-description: "使用 @opencode/sdk/workerd 在 Cloudflare Durable Object 內執行 OpenCode，並以該物件的 SQLite 儲存為後端。"
+description: "使用 @jocode/sdk/workerd 在 Cloudflare Durable Object 內執行 OpenCode，並以該物件的 SQLite 儲存為後端。"
 ---
 
-在 Cloudflare Durable Object 內使用 `@opencode/sdk/workerd`。此設定檔會使用物件的 SQLite 儲存、
+在 Cloudflare Durable Object 內使用 `@jocode/sdk/workerd`。此設定檔會使用物件的 SQLite 儲存、
 為逐出復原保留持久事件，並取代無法使用的本機檔案系統與處理程序服務。
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 請在 Durable Object 執行個體的存留期間保留一個主機，而不是為每個請求建立一個。
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -79,8 +79,8 @@ OpenCodeWorkerd.create({
 工具與其他行為：
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

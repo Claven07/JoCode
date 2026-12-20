@@ -6,19 +6,19 @@ import {
   type JsonValue,
   type LocationRef,
   type ModelRef,
-  type OpenCodeClient,
+  type JoCodeClient,
   type PermissionRequest,
   type SessionMessageAssistantTool,
   type SessionMessageIdle,
   type SessionMessageInfo,
-} from "@opencode/client/promise"
-import { SessionMessage } from "@opencode/schema/session-message"
+} from "@jocode/client/promise"
+import { SessionMessage } from "@jocode/schema/session-message"
 import { EOL } from "node:os"
-import { toolOutputText, type MiniToolPart } from "@opencode/tui/mini/tool"
+import { toolOutputText, type MiniToolPart } from "@jocode/tui/mini/tool"
 import { UI } from "./ui"
 
 type Input = {
-  client: OpenCodeClient
+  client: JoCodeClient
   sessionID: string
   location: LocationRef
   message: string
@@ -341,7 +341,7 @@ function terminalOutcome(event: Event): Outcome | undefined {
   }
 }
 
-async function projectedMessages(client: OpenCodeClient, sessionID: string, messageID: string) {
+async function projectedMessages(client: JoCodeClient, sessionID: string, messageID: string) {
   const messages: SessionMessageInfo[] = []
   let cursor: string | undefined
   while (true) {

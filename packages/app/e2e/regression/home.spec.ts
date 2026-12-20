@@ -1,4 +1,4 @@
-import type { OpenCodeEvent } from "@opencode/client/promise"
+import type { JoCodeEvent } from "@jocode/client/promise"
 import { expect, test, type Page } from "@playwright/test"
 import {
   expectPath,
@@ -12,7 +12,7 @@ import {
   sessionHref,
   T0,
 } from "../utils/app"
-import { mockOpenCodeServer, mockServers } from "../utils/mock-server"
+import { mockJoCodeServer, mockServers } from "../utils/mock-server"
 import { fixture, mockStressTimeline } from "../utils/session-fixture"
 import { mockRemoteServer, mockWorkspace, newSessionLocation } from "../utils/workspace"
 import { APP_READY_TIMEOUT, expectAppVisible } from "../utils/waits"
@@ -432,15 +432,15 @@ test("the Home shortcut focuses session search, and the Home button leaves focus
 const entry = (name: string, active: number, id = `proj_${name}`) =>
   project({
     id,
-    directory: `C:/OpenCode/${name}`,
+    directory: `C:/JoCode/${name}`,
     name,
     time: { created: T0, updated: T0, active: T0 + active },
   })
 
 async function homeProjects(page: Page, projects: unknown[]) {
-  const directory = "C:/OpenCode/home"
+  const directory = "C:/JoCode/home"
 
-  const server = await mockOpenCodeServer(page, {
+  const server = await mockJoCodeServer(page, {
     directory,
     project: project({ id: "proj_home", directory }),
     projects: () => projects,
@@ -470,7 +470,7 @@ test("Home lists the used server projects by recent activity, hides them, and li
   listed.splice(0, listed.length, fresh, active, listed[0]!, listed[1]!, listed[4]!)
   await view.server.push(
     [active, archived, fresh].map(
-      (data, index): OpenCodeEvent => ({
+      (data, index): JoCodeEvent => ({
         id: `evt_home_project_${index}`,
         created: T0 + index,
         type: "project.updated",
@@ -497,7 +497,7 @@ test("Home lists the used server projects by recent activity, hides them, and li
   await expect(options.locator(".command-palette-title")).toHaveText(["oldest", "Other projects", "Add project"])
   await options.filter({ hasText: "Other projects" }).click()
   await expect(options.locator(".command-palette-title")).toHaveText(["fresh", "unused", "recent"])
-  await options.filter({ hasText: "C:/OpenCode/recent" }).click()
+  await options.filter({ hasText: "C:/JoCode/recent" }).click()
   await expect(newSessionLocation(page)).toContainText("recent")
   await page.getByRole("button", { name: "Home", exact: true }).click()
   await expect(view.rows).toHaveText(["oldest", "recent"])
@@ -514,9 +514,9 @@ test("Home migrates the directories an older build listed to the server's curren
   await seed(page, {
     legacyProjects: {
       local: [
-        { worktree: "C:/OpenCode/api", expanded: true },
-        { worktree: "C:/OpenCode/web/packages/app" },
-        { worktree: "C:/OpenCode/gone" },
+        { worktree: "C:/JoCode/api", expanded: true },
+        { worktree: "C:/JoCode/web/packages/app" },
+        { worktree: "C:/JoCode/gone" },
       ],
     },
   })
@@ -550,7 +550,7 @@ test("selecting a Home project lists its worktrees once, however often the proje
   await refreshed
 
   // Each update replaces the selected project's object in the store.
-  const renamed: OpenCodeEvent = {
+  const renamed: JoCodeEvent = {
     id: "evt_home_worktrees",
     created: T0,
     type: "project.updated",
@@ -644,7 +644,7 @@ test("adding a project to a signed-out server re-pairs it, then continues at the
   // The saved address rejects the new token, so saving moves the server to the link's address.
   const paired = "http://127.0.0.1:4098"
   await mockRemoteServer(page, { name: "Remote", password: "old-password" })
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server: paired,
     directory: "/remote/paired",
     project: project({ id: "proj_paired", directory: "/remote/paired" }),
@@ -672,7 +672,7 @@ test("adding a project to a signed-out server re-pairs it, then continues at the
 
 test("a server whose saved password changes works with the new password", async ({ page }) => {
   const accepted = { password: "old-password" }
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server: REMOTE_SERVER,
     directory: "/remote/project",
     project: project({ id: "proj_remote", directory: "/remote/project" }),
@@ -715,10 +715,10 @@ test("a server whose saved password changes works with the new password", async 
   await expect(picker.getByText("Unable to read this folder")).toHaveCount(0)
 })
 
-const recovery = "C:/OpenCode/Worktrees/project-menu-recovery"
+const recovery = "C:/JoCode/Worktrees/project-menu-recovery"
 
 const worktree =
-  "C:/OpenCode/Worktrees/project-42/long-folder-name-for-checking-wrapped-worktree-paths/another-long-folder-name"
+  "C:/JoCode/Worktrees/project-42/long-folder-name-for-checking-wrapped-worktree-paths/another-long-folder-name"
 
 for (const state of [
   { name: "local", directory: fixture.directory },

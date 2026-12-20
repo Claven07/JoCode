@@ -1,1 +1,1 @@
-export { withoutParentSpan } from "@opencode/util/observability/tracing"
+export { withoutParentSpan } from "@jocode/util/observability/tracing"

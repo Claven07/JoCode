@@ -3,33 +3,33 @@ import fs from "fs/promises"
 import { describe, expect, test } from "bun:test"
 import { Arbitrary, Clock, Effect, Fiber, Layer, Logger, Schema, Stream, Tracer } from "effect"
 import { TestClock } from "effect/testing"
-import { Config } from "@opencode/core/config"
-import { ConfigDiscovery } from "@opencode/core/config/discovery"
-import { ConfigIntegration } from "@opencode/core/config/integration"
-import { Directory, Document, type Entry, Event, Info } from "@opencode/schema/config"
-import { ConfigModel } from "@opencode/schema/config/model"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Credential } from "@opencode/core/credential"
+import { Config } from "@jocode/core/config"
+import { ConfigDiscovery } from "@jocode/core/config/discovery"
+import { ConfigIntegration } from "@jocode/core/config/integration"
+import { Directory, Document, type Entry, Event, Info } from "@jocode/schema/config"
+import { ConfigModel } from "@jocode/schema/config/model"
+import { ConfigProvider } from "@jocode/schema/config/provider"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { Credential } from "@jocode/core/credential"
 import { ConfigV1 } from "../fixture/v1-config/config"
-import { ConfigPermissionV1 } from "@opencode/core/v1/config/permission"
-import { ConfigNormalize } from "@opencode/core/config/normalize"
-import { ConfigVariable } from "@opencode/core/config/variable"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Bus } from "@opencode/core/bus"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { WellKnown } from "@opencode/core/wellknown"
-import { KV } from "@opencode/core/kv"
-import { ManagedPolicy } from "@opencode/core/managed-policy"
-import { Wildcard } from "@opencode/core/util/wildcard"
-import { Integration } from "@opencode/schema/integration"
+import { ConfigPermissionV1 } from "@jocode/core/v1/config/permission"
+import { ConfigNormalize } from "@jocode/core/config/normalize"
+import { ConfigVariable } from "@jocode/core/config/variable"
+import { FSUtil } from "@jocode/util/fs-util"
+import { Watcher } from "@jocode/core/filesystem/watcher"
+import { Bus } from "@jocode/core/bus"
+import { Global } from "@jocode/util/global"
+import { Location } from "@jocode/core/location"
+import { Project } from "@jocode/core/project"
+import { Provider } from "@jocode/core/provider"
+import { AbsolutePath } from "@jocode/core/schema"
+import { WellKnown } from "@jocode/core/wellknown"
+import { KV } from "@jocode/core/kv"
+import { ManagedPolicy } from "@jocode/core/managed-policy"
+import { Wildcard } from "@jocode/core/util/wildcard"
+import { Integration } from "@jocode/schema/integration"
 import { emptyCredentialNode, emptyWellknownNode } from "../fixture/config-nodes"
 import { withEnv } from "../fixture/env"
 import { location } from "../fixture/location"
@@ -1707,6 +1707,35 @@ describe("Config", () => {
             ).toEqual(["base", "last"])
           }).pipe(Effect.provide(testLayer(tmp.path)))
         }),
+      ),
+    ),
+  )
+
+  it.live("prefers JoCode config files when legacy files exist at the same scope", () =>
+    Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
+      Effect.flatMap((tmp) =>
+        Effect.promise(() =>
+          Promise.all([
+            fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ shell: "legacy-json" })),
+            fs.writeFile(path.join(tmp.path, "opencode.jsonc"), JSON.stringify({ shell: "legacy-jsonc" })),
+            fs.writeFile(path.join(tmp.path, "jocode.json"), JSON.stringify({ shell: "jocode-json" })),
+            fs.writeFile(path.join(tmp.path, "jocode.jsonc"), JSON.stringify({ shell: "jocode-jsonc" })),
+          ]),
+        ).pipe(
+          Effect.andThen(
+            Effect.gen(function* () {
+              const config = yield* Config.Service
+              const documents = (yield* config.entries()).filter((entry) => entry.type === "document")
+              expect(documents.map((document) => document.info.shell)).toEqual([
+                "legacy-json",
+                "legacy-jsonc",
+                "jocode-json",
+                "jocode-jsonc",
+              ])
+              expect(Config.latest(documents, "shell")).toBe("jocode-jsonc")
+            }).pipe(Effect.provide(testLayer(tmp.path))),
+          ),
+        ),
       ),
     ),
   )

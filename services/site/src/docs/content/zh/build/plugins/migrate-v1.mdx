@@ -55,7 +55,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -66,7 +66,7 @@ export default Plugin.define({
 })
 ```
 
-每个 V2 插件都需要一个稳定的 `id`。插件存储按这个 ID 隔离，状态信息和诊断信息中也用它来标识插件。已发布的插件应依赖与目标 OpenCode 版本兼容的 `@opencode/plugin` 版本。
+每个 V2 插件都需要一个稳定的 `id`。插件存储按这个 ID 隔离，状态信息和诊断信息中也用它来标识插件。已发布的插件应依赖与目标 OpenCode 版本兼容的 `@jocode/plugin` 版本。
 
 ## 迁移上下文
 
@@ -131,7 +131,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -203,7 +203,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -244,7 +244,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -291,7 +291,7 @@ await ctx.model.transform((editor) => {
 V1 的 `event` 回调变成了对公开服务器事件流的异步订阅。请在 `setup` 返回的清理函数中中止该订阅。
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -326,7 +326,7 @@ const settings = await ctx.storage.get("settings")
 一个包可以在过渡期内通过同一个默认导出同时提供两种实现：V1 调用 `server()`，V2 调用 `setup()`。两套 API 仍然相互独立，这种写法不会自动转换钩子。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

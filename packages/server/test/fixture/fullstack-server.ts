@@ -5,18 +5,18 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { AI, StreamEvent } from "../../../ai/src/effect"
 import { TestLLM } from "../../../ai/src/testing"
-import { ModelsDev } from "@opencode/core/models-dev"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { FileWatch } from "@opencode/core/filesystem/file-watch"
-import { aiClient } from "@opencode/core/effect/app-node-platform"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Plugin } from "@opencode/core/plugin"
-import { Session } from "@opencode/core/session"
-import { SessionRestart } from "@opencode/core/session/execution/restart"
-import { Location } from "@opencode/schema/location"
-import { AbsolutePath } from "@opencode/schema/schema"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
+import { ModelsDev } from "@jocode/core/models-dev"
+import { Watcher } from "@jocode/core/filesystem/watcher"
+import { FileWatch } from "@jocode/core/filesystem/file-watch"
+import { aiClient } from "@jocode/core/effect/app-node-platform"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Plugin } from "@jocode/core/plugin"
+import { Session } from "@jocode/core/session"
+import { SessionRestart } from "@jocode/core/session/execution/restart"
+import { Location } from "@jocode/schema/location"
+import { AbsolutePath } from "@jocode/schema/schema"
+import type { LayerNode } from "@jocode/util/effect/layer-node"
+import { Global } from "@jocode/util/global"
 import { NodeFileSystem, NodeHttpServer } from "@effect/platform-node"
 import { Context, Effect, Exit, Layer, Scope } from "effect"
 import { HttpMiddleware, HttpRouter, HttpServer } from "effect/http"
@@ -78,7 +78,7 @@ export async function startFullStackServer(options: FullStackServerOptions = {})
     providers: {
       [TEST_PROVIDER_ID]: {
         name: "Mock Acceptance Provider",
-        package: "@opencode/ai/providers/openai/chat",
+        package: "@jocode/ai/providers/openai/chat",
         settings: { apiKey: "sk-acceptance-test-key" },
         models: {
           [TEST_MODEL_ID]: {

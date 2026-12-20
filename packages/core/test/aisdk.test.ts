@@ -1,11 +1,11 @@
 import { APICallError } from "@ai-sdk/provider"
 import type { LanguageModelV3, LanguageModelV3StreamPart } from "@ai-sdk/provider"
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
-import { AISDK } from "@opencode/core/aisdk"
-import { ModelRetry } from "@opencode/core/model-retry"
-import { toSessionError } from "@opencode/core/session/to-session-error"
-import { Model } from "@opencode/core/model"
-import { Provider } from "@opencode/core/provider"
+import { AISDK } from "@jocode/core/aisdk"
+import { ModelRetry } from "@jocode/core/model-retry"
+import { toSessionError } from "@jocode/core/session/to-session-error"
+import { Model } from "@jocode/core/model"
+import { Provider } from "@jocode/core/provider"
 import {
   AI,
   ai,
@@ -19,14 +19,14 @@ import {
   RateLimitError,
   TransportError,
   UnknownProviderError,
-} from "@opencode/ai/effect"
-import { Api, RequestExecutor } from "@opencode/ai/internal"
-import { compileRequest } from "@opencode/ai/testing"
+} from "@jocode/ai/effect"
+import { Api, RequestExecutor } from "@jocode/ai/internal"
+import { compileRequest } from "@jocode/ai/testing"
 import { expect } from "bun:test"
 import { Effect, Layer, Stream } from "effect"
 import { HttpClientRequest, HttpClientResponse } from "effect/http"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@opencode/util/effect/app-node-platform"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@jocode/util/effect/app-node-platform"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(AISDK.locationLayer)

@@ -1,8 +1,8 @@
 //! Status of services at the default location.
 
-use opencode_api::generated::{McpServer, McpServerStatus};
-use opencode_store::Catalog;
-use opencode_ui::dialog::{DialogCx, layout};
+use jocode_api::generated::{McpServer, McpServerStatus};
+use jocode_store::Catalog;
+use jocode_ui::dialog::{DialogCx, layout};
 
 use crate::prelude::*;
 

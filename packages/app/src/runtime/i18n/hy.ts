@@ -771,7 +771,7 @@ export const dict = {
   "project.settings.icon.description": "Խորհուրդ է տրվում՝ 128×128px. Սեղմեք կամ քաշեք պատկերը՝ վերամբեռնելու համար.",
   "project.settings.color.description": "Կիրառում է նախագծի պատկերակին, երբ հարմարեցված պատկեր չի սահմանվել",
   "project.settings.worktree.startup.description": "Շարունակվում է մեկ անգամ նոր worktree ստեղծելուց հետո",
-  "project.settings.worktree.startup.hint.base": "Օգտագործեք $OPENCODE_WORKTREE_BASE հիմնական worktree-ի համար.",
+  "project.settings.worktree.startup.hint.base": "Օգտագործեք $JOCODE_WORKTREE_BASE հիմնական worktree-ի համար.",
   "project.settings.worktree.startup.hint.new": "Օգտագործեք $OPENCODE_WORKTREE_PATH նոր worktree-ի համար.",
   "project.settings.extensions.empty.mcps.title": "Մինչ այժմ MCP-ներ չկան",
   "project.settings.extensions.empty.mcps.description": "JoCode-ում հասանելի MCP-ները կցուցադրվեն այստեղ",

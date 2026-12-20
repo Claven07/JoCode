@@ -1,18 +1,18 @@
 import { expect } from "bun:test"
 import { NodeHttpServer } from "@effect/platform-node"
-import { isInvalidRequestError, OpenCode } from "@opencode/client"
-import { Database } from "@opencode/core/database/database"
-import { Environment } from "@opencode/core/environment/index"
-import { KV } from "@opencode/core/kv"
-import { Frames } from "@opencode/core/machine/frames"
-import { MachineTable } from "@opencode/core/machine/sql"
-import { Identity } from "@opencode/core/machine/identity"
-import { Iroh } from "@opencode/core/machine/iroh"
-import loadBinding from "@opencode/core/machine/iroh-binding"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { Global } from "@opencode/util/global"
+import { isInvalidRequestError, JoCode } from "@jocode/client"
+import { Database } from "@jocode/core/database/database"
+import { Environment } from "@jocode/core/environment/index"
+import { KV } from "@jocode/core/kv"
+import { Frames } from "@jocode/core/machine/frames"
+import { MachineTable } from "@jocode/core/machine/sql"
+import { Identity } from "@jocode/core/machine/identity"
+import { Iroh } from "@jocode/core/machine/iroh"
+import loadBinding from "@jocode/core/machine/iroh-binding"
+import { Join } from "@jocode/core/machine/join"
+import { Link } from "@jocode/core/machine/link"
+import { Machines } from "@jocode/core/machine/machines"
+import { Global } from "@jocode/util/global"
 import { Context, Deferred, Effect, Exit, Layer, Option, Scope, Stream } from "effect"
 import { HttpRouter, HttpServer, type HttpServerRequest, type HttpServerResponse } from "effect/http"
 import { randomBytes } from "node:crypto"
@@ -142,7 +142,7 @@ const home = Effect.fnUntraced(function* (machines: boolean) {
     state,
     context,
     machines: Context.get(context, Machines.Service),
-    api: OpenCode.make({
+    api: JoCode.make({
       baseUrl: HttpServer.formatAddress(http.address),
       headers: { authorization: `Basic ${btoa("opencode:secret")}` },
     }),

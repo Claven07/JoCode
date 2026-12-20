@@ -1,8 +1,8 @@
 //! Before restart, persistent terminals are published in `<registration>.pty-handoff` for adoption with
-//! `OPENCODE_PTY_HANDOFF`. A failed handoff does not prevent shutdown.
+//! `JOCODE_PTY_HANDOFF` (and the legacy `OPENCODE_PTY_HANDOFF` alias). A failed handoff does not prevent shutdown.
 
-use opencode_api::transport::Transport;
-use opencode_local::registration::Registration;
+use jocode_api::transport::Transport;
+use jocode_local::registration::Registration;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -59,9 +59,9 @@ pub async fn prepare(transport: Arc<dyn Transport>, file: &Path, info: &Registra
     }
 }
 
-/// `OPENCODE_PTY_HANDOFF` for a new service: the published handoff when it is current and belongs
+/// `JOCODE_PTY_HANDOFF` and the legacy `OPENCODE_PTY_HANDOFF` for a new service: the published handoff when it is current and belongs
 /// to the registered service (or none is registered), else unset.
-pub fn environment(file: &Path) -> (String, Option<String>) {
+pub fn environment(file: &Path) -> [(String, Option<String>); 2] {
     let current: Option<Value> = std::fs::read_to_string(file).ok().and_then(|text| serde_json::from_str(&text).ok());
     let handoff = read(file)
         .filter(|record| record.current())
@@ -69,7 +69,10 @@ pub fn environment(file: &Path) -> (String, Option<String>) {
         .map(|record| record.handoff)
         .filter(|handoff| !handoff.is_null())
         .map(|handoff| handoff.to_string());
-    ("OPENCODE_PTY_HANDOFF".to_owned(), handoff)
+    [
+        ("JOCODE_PTY_HANDOFF".to_owned(), handoff.clone()),
+        ("OPENCODE_PTY_HANDOFF".to_owned(), handoff),
+    ]
 }
 
 /// Clears a sidecar that belongs to another service than `info`, once `info` is in use.
@@ -143,13 +146,13 @@ fn publish(file: &Path, info: &Registration, handoff: Value) -> std::io::Result<
     source.insert("url".to_owned(), json!(info.url));
     let text = json!({ "source": source, "handoff": handoff, "expiresAt": number(expires_at) }).to_string();
     let mut temporary = sidecar(file).into_os_string();
-    temporary.push(format!(".{}.tmp", opencode_local::id::v4()));
+    temporary.push(format!(".{}.tmp", jocode_local::id::v4()));
     let temporary = PathBuf::from(temporary);
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    opencode_util::busy::replace(&sidecar(file), &temporary, &options, text.as_bytes())
+    jocode_util::busy::replace(&sidecar(file), &temporary, &options, text.as_bytes())
 }
 
 // A whole number as JSON.stringify writes it, without `.0`.
@@ -192,15 +195,17 @@ mod tests {
 
     #[tokio::test]
     async fn a_prepared_handoff_reaches_the_next_service_and_is_cleared_after_it() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let file = dir.path().join("service.json");
         std::fs::write(&file, serde_json::to_string(&info(9)).unwrap()).unwrap();
         let server = Arc::new(Server::default().reply(HANDOFF_URL, Reply::json(200, handoff_body())));
         prepare(server.clone(), &file, &info(9), Duration::from_secs(1)).await;
         assert!(server.requests()[0].1.is_some(), "Basic auth sent");
         // The old service is still registered: the handoff is for its successor.
-        let (name, value) = environment(&file);
-        assert_eq!(name, "OPENCODE_PTY_HANDOFF");
+        let [jocode, legacy] = environment(&file);
+        assert_eq!(jocode.0, "JOCODE_PTY_HANDOFF");
+        assert_eq!(legacy.0, "OPENCODE_PTY_HANDOFF");
+        assert_eq!(jocode.1, legacy.1);
         let value: Value = serde_json::from_str(&value.unwrap()).unwrap();
         assert_eq!(value["ticket"], "t");
         assert_eq!(value["instanceID"], "i");
@@ -209,7 +214,7 @@ mod tests {
         assert_eq!(server.requests().len(), 1);
         // Another service registered: the handoff is not its to take.
         std::fs::write(&file, serde_json::to_string(&info(10)).unwrap()).unwrap();
-        assert_eq!(environment(&file).1, None);
+        assert_eq!(environment(&file)[0].1, None);
         complete(&file, &info(9));
         assert!(sidecar(&file).exists());
         complete(&file, &info(10));
@@ -218,7 +223,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_failed_handoff_shuts_terminals_down_and_publishes_none() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let file = dir.path().join("service.json");
         let server = Arc::new(
             Server::default().reply(HANDOFF_URL, Reply::json(500, "{}")).reply(SHUTDOWN_URL, Reply::json(200, "{}")),
@@ -230,25 +235,25 @@ mod tests {
         let value: Value = serde_json::from_str(&text).unwrap();
         assert_eq!(value["handoff"], Value::Null);
         assert_eq!(value["source"]["pid"], 9);
-        assert_eq!(environment(&file).1, None);
+        assert_eq!(environment(&file)[0].1, None);
         clear(&file);
         assert!(!sidecar(&file).exists());
     }
 
     #[test]
     fn expired_and_malformed_sidecars_are_ignored() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let file = dir.path().join("service.json");
         let write = |text: &str| std::fs::write(sidecar(&file), text).unwrap();
         let handoff = r#"{"directory":"/d","instanceID":"i","ticket":"t","expiresAt":1}"#;
         write(&format!(r#"{{"source":{{"pid":9,"url":"u"}},"handoff":{handoff},"expiresAt":1}}"#));
-        assert_eq!(environment(&file).1, None);
+        assert_eq!(environment(&file)[0].1, None);
         let later = now_ms() + 60_000.0;
         write(&format!(r#"{{"source":{{"pid":9,"url":"u"}},"handoff":{handoff},"expiresAt":{later}}}"#));
-        assert!(environment(&file).1.is_some());
+        assert!(environment(&file)[0].1.is_some());
         write(&format!(r#"{{"source":{{"pid":9,"url":"u","id":3}},"handoff":{handoff},"expiresAt":{later}}}"#));
-        assert_eq!(environment(&file).1, None);
+        assert_eq!(environment(&file)[0].1, None);
         write(&format!(r#"{{"source":{{"pid":9,"url":"u"}},"handoff":{{"ticket":"t"}},"expiresAt":{later}}}"#));
-        assert_eq!(environment(&file).1, None);
+        assert_eq!(environment(&file)[0].1, None);
     }
 }

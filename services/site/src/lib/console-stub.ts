@@ -1,20 +1,29 @@
 import type { install } from "./console-api"
 
-/** Set when a visitor quits OpenCode Lite: it no longer starts on its own in this browser until opencode.try(). */
-export const liteQuitKey = "opencode-lite-quit"
+/** Set when the visitor quits JoCode Lite, so it does not start again until jocode.try(). */
+export const liteQuitKey = "jocode-site-lite-quit"
+export const legacyLiteQuitKey = "opencode-lite-quit"
 
 /**
- * window.opencode before anyone uses it: one line in the console, and a getter that loads the console
- * API (console-api.ts) the first time `opencode` is read there. Until it has loaded, a call on any
- * path (opencode.help(), opencode.install.pick()) waits for it, so the first command typed works.
- * On desktop, Text.js's onConsoleIntent also starts OpenCode Lite once the visitor shows they want
+ * window.jocode before anyone uses it: one line in the console, and a getter that loads the console
+ * API (console-api.ts) the first time `jocode` is read there. Until it has loaded, a call on any
+ * path (jocode.help(), jocode.install.pick()) waits for it, so the first command typed works.
+ * On desktop, Text.js's onConsoleIntent also starts JoCode Lite once the visitor shows they want
  * the console (console-api.ts).
  */
 export function installConsoleStub() {
-  if (Object.hasOwn(window, "opencode")) return
+  if (import.meta.env.PROD || Object.hasOwn(window, "jocode") || Object.hasOwn(window, "opencode")) return
+  if (!localStorage.getItem(liteQuitKey)) {
+    const legacy = localStorage.getItem(legacyLiteQuitKey)
+    if (legacy !== null) {
+      localStorage.setItem(liteQuitKey, legacy)
+      localStorage.removeItem(legacyLiteQuitKey)
+    }
+  }
   let loading: Promise<ReturnType<typeof install>> | undefined
   const load = () =>
     (loading ??= import("./console-api").then((module) => {
+      delete (window as { jocode?: unknown }).jocode
       delete (window as { opencode?: unknown }).opencode
       return module.install()
     }))
@@ -27,7 +36,7 @@ export function installConsoleStub() {
     })
   const later = (path: string[]): unknown =>
     new Proxy(() => {}, {
-      // Never a thenable, so `await opencode` doesn't wait forever.
+      // Never a thenable, so `await jocode` doesn't wait forever.
       get: (_, key) => (typeof key === "string" && key !== "then" ? later([...path, key]) : undefined),
       apply: (_, __, args: unknown[]) =>
         load().then((loaded) =>
@@ -38,21 +47,20 @@ export function installConsoleStub() {
           )(...args),
         ),
     })
-  Object.defineProperty(window, "opencode", {
-    configurable: true,
-    get: () => {
-      greet()
-      return later([])
-    },
-  })
-  console.log("Type opencode to install, download or try OpenCode from here.")
+  const get = () => {
+    greet()
+    return later([])
+  }
+  Object.defineProperty(window, "jocode", { configurable: true, get })
+  Object.defineProperty(window, "opencode", { configurable: true, get })
+  console.log("Type jocode to use JoCode site tools from DevTools.")
   if (matchMedia("(hover: none) and (pointer: coarse)").matches || localStorage.getItem(liteQuitKey)) return
   void import("@textjs/core/experimental").then((textjs) =>
     textjs.onConsoleIntent(
-      // Settings › Other › Console API removes window.opencode when it's turned off, and Lite may have
+      // Settings › Other › Console API removes both globals when it is turned off, and Lite may have
       // been started by hand and quit since this page loaded. If Lite can't load, the greeting shows.
       (event) =>
-        Object.hasOwn(window, "opencode") &&
+        Object.hasOwn(window, "jocode") &&
         !localStorage.getItem(liteQuitKey) &&
         void load().then((loaded) => loaded.startLite(event.reason).catch(greet)),
       { engageSelector: false },

@@ -212,7 +212,7 @@ function startIde() {
 // A Zed database for the scenario in a temporary directory, which is also HOME, so no IDE lock file of the
 // machine is read.
 async function zedDatabase(sql: string) {
-  const home = await mkdtemp(path.join(tmpdir(), "opencode-parity-zed-"))
+  const home = await mkdtemp(path.join(tmpdir(), "jocode-parity-zed-"))
   const db = path.join(home, "db.sqlite")
   const database = new Database(db)
   database.exec(sql)

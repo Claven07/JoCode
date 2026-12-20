@@ -60,7 +60,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -72,7 +72,7 @@ export default Plugin.define({
 ```
 
 Każdy plugin V2 potrzebuje stałego `id`. Magazyn pluginu jest ograniczony tym ID, a ID identyfikuje plugin w statusie
-i diagnostyce. Opublikowane pluginy powinny zależeć od wersji `@opencode/plugin` zgodnej z docelowym wydaniem OpenCode.
+i diagnostyce. Opublikowane pluginy powinny zależeć od wersji `@jocode/plugin` zgodnej z docelowym wydaniem OpenCode.
 
 ## Migracja kontekstu
 
@@ -142,7 +142,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -222,7 +222,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -266,7 +266,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -322,7 +322,7 @@ Wywołanie zwrotne `event` z V1 staje się asynchroniczną subskrypcją publiczn
 w funkcji sprzątającej zwracanej przez `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -360,7 +360,7 @@ Pakiet może tymczasowo udostępniać obie implementacje z jednego eksportu domy
 `setup()`. API pozostają odrębne; ten kształt nie tłumaczy hooków automatycznie.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

@@ -1,7 +1,7 @@
 import { expect } from "bun:test"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Mcp } from "@opencode/core/mcp/index"
+import { Location } from "@jocode/core/location"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Mcp } from "@jocode/core/mcp/index"
 import { Context, Effect, Layer } from "effect"
 import { HttpEffect, HttpRouter, HttpServer } from "effect/http"
 import { echoMcpHandler } from "../../core/test/fixture/mcp-echo"
@@ -51,7 +51,7 @@ it.live("sends Console config and remote MCP requests through the embedder's fet
       .pipe(HttpEffect.toWebHandlerWith(context))
     const request = (method: "GET" | "POST", route: string, body?: unknown) =>
       Effect.promise(async (signal) => {
-        const url = new URL(route, "http://opencode.local")
+        const url = new URL(route, "http://jocode.local")
         url.searchParams.set("location[directory]", tmp.path)
         const response = await handler(
           new Request(url, {

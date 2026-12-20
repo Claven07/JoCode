@@ -769,7 +769,7 @@ export const dict = {
   "project.settings.icon.description": "پیشنهادی: ۱۲۸×۱۲۸ پیکسل. برای بارگذاری تصویر کلیک کنید یا آن را بکشید.",
   "project.settings.color.description": "وقتی تصویر سفارشی تنظیم نشده باشد، برای نماد پروژه استفاده می‌شود",
   "project.settings.worktree.startup.description": "پس از ایجاد درخت‌کار جدید یک بار اجرا می‌شود",
-  "project.settings.worktree.startup.hint.base": "برای درخت‌کار پایه از $OPENCODE_WORKTREE_BASE استفاده کنید.",
+  "project.settings.worktree.startup.hint.base": "برای درخت‌کار پایه از $JOCODE_WORKTREE_BASE استفاده کنید.",
   "project.settings.worktree.startup.hint.new": "برای درخت‌کار جدید از $OPENCODE_WORKTREE_PATH استفاده کنید.",
   "project.settings.extensions.empty.mcps.title": "هنوز MCPای وجود ندارد",
   "project.settings.extensions.empty.mcps.description": "MCPهای در دسترس JoCode اینجا ظاهر می‌شوند",

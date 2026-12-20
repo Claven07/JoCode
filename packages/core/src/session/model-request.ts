@@ -17,8 +17,8 @@ import {
   type ToolResultPart,
   UserMessage,
   TextPart,
-} from "@opencode/ai/effect"
-import { Api, ProviderShared, type StreamOptions } from "@opencode/ai/internal"
+} from "@jocode/ai/effect"
+import { Api, ProviderShared, type StreamOptions } from "@jocode/ai/internal"
 import type {
   SessionCompaction,
   SessionContext,
@@ -27,13 +27,13 @@ import type {
   SessionRequestKind,
   SessionRequestMessage,
   SessionTitle,
-} from "@opencode/plugin/effect/session"
-import type { Agent } from "@opencode/schema/agent"
-import type { Model } from "@opencode/schema/model"
-import type { Content } from "@opencode/schema/tool"
+} from "@jocode/plugin/effect/session"
+import type { Agent } from "@jocode/schema/agent"
+import type { Model } from "@jocode/schema/model"
+import type { Content } from "@jocode/schema/tool"
 import { Cause, Context, Effect, Layer, Result, Stream } from "effect"
 import { HttpClientRequest, HttpClientResponse } from "effect/http"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { App } from "../app.js"
 import { Instructions } from "../instructions/index.js"
 import { Permission } from "../permission.js"
@@ -261,7 +261,7 @@ export interface Interface {
   readonly title: (input: Input) => Effect.Effect<Prepared<SessionTitle>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/SessionModelRequest") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/SessionModelRequest") {}
 
 export const layer = Layer.effect(
   Service,

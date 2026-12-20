@@ -1,13 +1,13 @@
 ---
 title: "Effect-Client"
-description: "Rufe die OpenCode HTTP API aus Effect mit @opencode/client/effect auf, das typisierte Effects und Streams zurückgibt."
+description: "Rufe die OpenCode HTTP API aus Effect mit @jocode/client/effect auf, das typisierte Effects und Streams zurückgibt."
 ---
 
-`@opencode/client/effect` ist der Effect-native Client für die OpenCode HTTP API. Er gibt typisierte Effects und
+`@jocode/client/effect` ist der Effect-native Client für die OpenCode HTTP API. Er gibt typisierte Effects und
 Streams zurück und dekodiert Antworten in OpenCode-Schema-Werte.
 
 ```sh
-bun add @opencode/client effect@4.0.1
+bun add @jocode/client effect@4.0.1
 ```
 
 ## Client erstellen
@@ -15,12 +15,12 @@ bun add @opencode/client effect@4.0.1
 Erstelle einen Client mit der Server-URL und rufe dann die nach API-Ressource gruppierten Methoden auf.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/client/effect"
+import { AbsolutePath, Location, JoCode } from "@jocode/client/effect"
 import { Effect } from "effect"
 import { FetchHttpClient } from "effect/http"
 
 const program = Effect.gen(function* () {
-  const client = yield* OpenCode.make({ baseUrl: "http://localhost:4096" })
+  const client = yield* JoCode.make({ baseUrl: "http://localhost:4096" })
   const session = yield* client.session.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),
   })
@@ -45,7 +45,7 @@ zusätzlich Location-, Header- und Signal-Optionen pro Aufruf.
 import { HttpClient, HttpClientRequest } from "effect/http"
 
 const httpClient = yield* HttpClient.HttpClient
-const client = yield* OpenCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
+const client = yield* JoCode.make({ baseUrl: "https://opencode.example.com" }).pipe(
   Effect.provideService(
     HttpClient.HttpClient,
     HttpClient.mapRequest(httpClient, (request) =>
@@ -112,7 +112,7 @@ Schemas, Registrierung und die Semantik von Live-Abonnements.
 
 ## Lokaler Hintergrunddienst
 
-Über den nur in Node verfügbaren Einstiegspunkt `@opencode/client/effect/service` kannst du den lokalen
+Über den nur in Node verfügbaren Einstiegspunkt `@jocode/client/effect/service` kannst du den lokalen
 Hintergrunddienst finden, starten, dich bei ihm authentifizieren und ihn beenden. Alle diese Operationen
 liefern Effects.
 
@@ -124,15 +124,15 @@ Erstelle für den bereitgestellten Dienst einen authentifizierten Client.
 
 ```ts
 import { NodeFileSystem } from "@effect/platform-node"
-import { OpenCode } from "@opencode/client/effect"
-import { Service } from "@opencode/client/effect/service"
+import { JoCode } from "@jocode/client/effect"
+import { Service } from "@jocode/client/effect/service"
 import { Effect } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 
 const program = Effect.gen(function* () {
   const endpoint = yield* Service.ensure()
   const httpClient = yield* HttpClient.HttpClient
-  const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+  const client = yield* JoCode.make({ baseUrl: endpoint.url }).pipe(
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.mapRequest(httpClient, (request) =>

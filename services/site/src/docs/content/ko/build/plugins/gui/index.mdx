@@ -1,9 +1,9 @@
 ---
 title: "GUI"
-description: "@opencode/plugin/gui로 OpenCode Desktop용 OpenCode 플러그인의 GUI 파트를 만드세요."
+description: "@jocode/plugin/gui로 OpenCode Desktop용 OpenCode 플러그인의 GUI 파트를 만드세요."
 ---
 
-GUI 플러그인은 GUI 플러그인 SDK인 `@opencode/plugin/gui`로 OpenCode Desktop에 패널, 명령어, 설정 페이지, 네이티브 통합을
+GUI 플러그인은 GUI 플러그인 SDK인 `@jocode/plugin/gui`로 OpenCode Desktop에 패널, 명령어, 설정 페이지, 네이티브 통합을
 추가합니다. [플러그인 패키지](/build/plugins)의 `./gui-experimental` 파트이며, 단독으로 또는
 [서버 파트](/build/plugins/server), [TUI 파트](/build/plugins/cli)와 함께 존재합니다.
 
@@ -14,7 +14,7 @@ GUI 플러그인은 GUI 플러그인 SDK인 `@opencode/plugin/gui`로 OpenCode D
 `./gui-experimental` 파일은 서버 파트와 TUI 파트처럼 `Plugin.define`을 기본 내보내기합니다.
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -54,7 +54,7 @@ GUI 플러그인은 두 프로세스에서 실행될 수 있습니다.
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "devDependencies": {
     "solid-js": "^1.9.0",
@@ -82,7 +82,7 @@ GUI는 id를 선언하지 않습니다. 플러그인의 id, 서버 파트의 `id
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -105,19 +105,19 @@ export default Plugin.define({
 템플릿이나 번들러가 호이스팅한 `require` 호출이 그 예입니다. 각 프로세스의 코드는 해당 setup 안에 두세요. 다른 프로세스에서
 실행하면 실제로 동작하는 값 대신 플레이스홀더를 받습니다.
 
-`Plugin.define`과 계약 헬퍼는 두 프로세스 모두 같은 SDK에서 옵니다. 메인 프로세스에서 `@opencode/plugin/gui`는 메인
+`Plugin.define`과 계약 헬퍼는 두 프로세스 모두 같은 SDK에서 옵니다. 메인 프로세스에서 `@jocode/plugin/gui`는 메인
 SDK로 해석되며, 같은 `Plugin`, `Store`, `Ipc`, `Contract`, `Registry`를 내보냅니다. 정의 하나가 두 프로세스를 모두
 처리합니다. `Command`, `bindPlugin`, `createKeyed` 같은 창 전용 내보내기는 메인 프로세스에서 `undefined`이므로 `setup`
 안에서만 사용하세요.
 
 ## 번들 빌드
 
-`./gui-experimental`은 미리 빌드한 CommonJS 파일 하나여야 합니다. `@opencode/plugin/gui/vite`의 Vite 프리셋으로
+`./gui-experimental`은 미리 빌드한 CommonJS 파일 하나여야 합니다. `@jocode/plugin/gui/vite`의 Vite 프리셋으로
 빌드하세요.
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@jocode/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -136,7 +136,7 @@ vite build
   번들에 포함한 사본으로는 앱과 같은 인스턴스를 쓸 수 없기 때문입니다.
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @jocode/plugin/gui, …
 ```
 
 대신 공유 엔트리에서 가져오세요. 예를 들어 `import { Schema } from "effect"`입니다.
@@ -165,8 +165,8 @@ interface GuiOptions {
 
 ### 의존성
 
-빌드 도구를 devDependencies에 추가하세요. 앱이 런타임에 `@opencode/plugin/gui`를 제공하므로, 번들은
-`@opencode/plugin` 의존성에서 타입만 가져오면 됩니다.
+빌드 도구를 devDependencies에 추가하세요. 앱이 런타임에 `@jocode/plugin/gui`를 제공하므로, 번들은
+`@jocode/plugin` 의존성에서 타입만 가져오면 됩니다.
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -188,10 +188,10 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **두 프로세스 모두:** `effect`, `@opencode/plugin/gui`, `@opencode/plugin/gui/main`, `@opencode/plugin/rpc`,
-  `@opencode/schema/rpc`, `@opencode/client`, `@opencode/client/effect`.
-- **창 전용:** `solid-js`, `solid-js/web`, `solid-js/store`, `@opencode/client/solid`,
-  `@opencode/plugin/gui/{file,review,browser}`. 메인 프로세스는 아무 동작도 하지 않는 플레이스홀더를 받습니다.
+- **두 프로세스 모두:** `effect`, `@jocode/plugin/gui`, `@jocode/plugin/gui/main`, `@jocode/plugin/rpc`,
+  `@jocode/schema/rpc`, `@jocode/client`, `@jocode/client/effect`.
+- **창 전용:** `solid-js`, `solid-js/web`, `solid-js/store`, `@jocode/client/solid`,
+  `@jocode/plugin/gui/{file,review,browser}`. 메인 프로세스는 아무 동작도 하지 않는 플레이스홀더를 받습니다.
 - **메인 프로세스 전용:** `electron`과 `node:fs` 같은 Node 내장 모듈. 창은 아무 동작도 하지 않는 플레이스홀더를
   받습니다.
 
@@ -242,7 +242,7 @@ vite build --watch
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -301,7 +301,7 @@ type Cleanup = () => void | Promise<void>
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @jocode/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -322,7 +322,7 @@ src/
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -330,7 +330,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -340,7 +340,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -348,7 +348,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -360,8 +360,8 @@ export default Plugin.define({ ...definition, setup, main })
   icons에서 `ctx.icons`의 타입을 만듭니다.
 - `Plugin.MainSetup`은 메인 setup의 타입이고, `Plugin.Cleanup`은 두 setup이 반환할 수 있는 정리 함수의 타입입니다.
 - `Command`, `SettingsPage`, `Panel`, `Slot`, `Contract`, `Ipc`, `Registry`, `Store`, `createKeyed`, `usePlugin`,
-  `bindPlugin` 같은 레지스트리, 토큰, 헬퍼는 `@opencode/plugin/gui`에서 가져오세요.
-- `MenubarItem` 같은 메인 전용 레지스트리는 `@opencode/plugin/gui/main`에서 가져오세요.
+  `bindPlugin` 같은 레지스트리, 토큰, 헬퍼는 `@jocode/plugin/gui`에서 가져오세요.
+- `MenubarItem` 같은 메인 전용 레지스트리는 `@jocode/plugin/gui/main`에서 가져오세요.
 
 ## 공유 컨텍스트
 
@@ -392,7 +392,7 @@ setup(ctx) {
 [RPC](/build/plugins/rpc)로 서버 파트를 호출하세요.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -460,7 +460,7 @@ Contract.define<AcmeBadge, "badge">("badge") // ctx.provide throws in plugin acm
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@jocode/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -474,7 +474,7 @@ export const AcmeBadge = Contract.define<AcmeBadge, "acme.badge">("acme.badge")
 안의 `usePlugin()`이 소비자가 아니라 제공자의 컨텍스트를 읽습니다.
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@jocode/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -505,7 +505,7 @@ export default Plugin.define({
 읽으세요.
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
+import { Plugin, Slot } from "@jocode/plugin/gui"
 import { AcmeBadge } from "opencode-acme-plugin/contract"
 
 export default Plugin.define({
@@ -534,7 +534,7 @@ Effect `Schema` 코덱과 함께 `Ipc.define`을 사용해 `main`과 `setup` 사
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -560,7 +560,7 @@ await awake.setScreenActive(true)
 플러그인은 `ctx.list`로 항목을 읽습니다.
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@jocode/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -582,11 +582,11 @@ const exporters = () => ctx.list(Exporter)
 ## 창
 
 플러그인의 `setup`은 모든 데스크톱 앱 창에서 실행됩니다. 플러그인의
-[`./gui-experimental` 파일](#define-the-gui-plugin)에서 `@opencode/plugin/gui`의 `Plugin.define`에 전달하세요. `setup`은
+[`./gui-experimental` 파일](#define-the-gui-plugin)에서 `@jocode/plugin/gui`의 `Plugin.define`에 전달하세요. `setup`은
 동기식이며 정리 함수를 반환할 수 있습니다. [수명과 정리](#lifetimes-and-cleanup)를 참고하세요.
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -607,7 +607,7 @@ Solid 컴포넌트 안에서는 `setup`이 받는 것과 같은 컨텍스트 객
 가져오지 않습니다.
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -639,7 +639,7 @@ ctx.add(TitlebarItem, () => ({ id: "sync", label: ctx.t("sync"), icon: "server",
 프리셋이 텍스트로 번들합니다.
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -650,7 +650,7 @@ export const definition = Plugin.define({
 그다음 `IconName`이 들어가는 곳마다 `ctx.icons`의 아이콘 이름을 전달하세요.
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -770,7 +770,7 @@ ctx.add(Command, () => ({ id: "open", title: ctx.t("command.open"), run: () => o
 `<plugin id>.<command id>`로 게시합니다.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 
 ctx.add(
   Command,
@@ -858,7 +858,7 @@ interface Command {
 있습니다.
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@jocode/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1051,7 +1051,7 @@ interface ClosedPanelTab {
 섹션을 추가하거나, `page: "general", section: "general"`로 호스트의 General 섹션에 행을 추가할 수도 있습니다.
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@jocode/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1122,7 +1122,7 @@ interface SettingEntry {
 `Slot`은 창의 네 슬롯 중 하나에 UI를 렌더링합니다.
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@jocode/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1179,7 +1179,7 @@ interface SlotMap {
 메뉴(`"server.row"`)에 항목을 추가합니다.
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@jocode/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1257,7 +1257,7 @@ interface ServerRowMenuItem {
 `TitlebarItem`은 창 타이틀바나 탭 푸터에 캡슐형 버튼을 렌더링합니다. 레이블은 마우스를 올리면 표시됩니다.
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@jocode/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1294,7 +1294,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@jocode/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1386,7 +1386,7 @@ type ComposerPillTone = "success" | "warning" | "danger"
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1449,7 +1449,7 @@ render에는 완성된 블록만 전달됩니다.
 것과 같은 블록을 받습니다.
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1497,7 +1497,7 @@ interface CodeBlockProps {
 반환하는 핸들러 중 `priority`가 가장 높은 핸들러가 링크를 엽니다.
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@jocode/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1539,7 +1539,7 @@ interface Link {
 `Server`는 서버 연결 목록을 제공합니다. 예를 들어 플러그인이 다른 머신에서 시작하는 서버를 등록할 수 있습니다.
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@jocode/plugin/gui"
 
 ctx.add(
   Server,
@@ -1612,7 +1612,7 @@ interface ServerHealth {
 `Style`은 등록한 스타일이 활성 상태인 동안 문서에 CSS 문자열을 삽입합니다.
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@jocode/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1624,7 +1624,7 @@ ctx.add(Style, css)
 파일을 그대로 가져올 수 있습니다.
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@jocode/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1703,7 +1703,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2102,7 +2102,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2132,7 +2132,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: JoCodeClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2249,12 +2249,12 @@ interface SelectOptions<T> {
 
 ### 앱 컴포넌트
 
-플러그인 번들은 `@opencode/ui`를 가져올 수 없으므로 `ctx.ui`가 앱 자체 컴포넌트를 제공합니다. 이 컴포넌트는 사용자의
+플러그인 번들은 `@jocode/ui`를 가져올 수 없으므로 `ctx.ui`가 앱 자체 컴포넌트를 제공합니다. 이 컴포넌트는 사용자의
 테마, 글꼴, 언어로 렌더링되므로 플러그인의 UI가 앱처럼 보이고 동작합니다.
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@jocode/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2722,7 +2722,7 @@ interface NotifyResult {
 스토어입니다. opencode 데이터베이스가 아니라 그곳에서 읽으세요.
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@jocode/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2745,7 +2745,7 @@ const limits = () => (session.location ? data.location.usage.limits(session.loca
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2989,7 +2989,7 @@ interface Persisted<T, V = T | undefined> {
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3044,8 +3044,8 @@ type StorageScope = "global" | { server: string; directory?: string } | { sessio
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3169,11 +3169,11 @@ interface DrawerView {
 
 ### 파일
 
-`@opencode/plugin/gui/file`은 앱의 파일 트리와 **Open in** 버튼, `FileViewer` 레지스트리를 내보냅니다.
+`@jocode/plugin/gui/file`은 앱의 파일 트리와 **Open in** 버튼, `FileViewer` 레지스트리를 내보냅니다.
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@jocode/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@jocode/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3236,11 +3236,11 @@ interface FileViewerProps {
 
 ### 변경 사항 리뷰
 
-`@opencode/plugin/gui/review`는 앱의 세션 변경 사항 보기인 `Changes`와 `ChangeKind`(`"add"`, `"del"`, `"mix"`)를
+`@jocode/plugin/gui/review`는 앱의 세션 변경 사항 보기인 `Changes`와 `ChangeKind`(`"add"`, `"del"`, `"mix"`)를
 내보냅니다.
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@jocode/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3283,10 +3283,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### 브라우저
 
-`@opencode/plugin/gui/browser`는 세션의 데스크톱 브라우저 창인 `Browser`를 내보냅니다.
+`@jocode/plugin/gui/browser`는 세션의 데스크톱 브라우저 창인 `Browser`를 내보냅니다.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3320,7 +3320,7 @@ OpenCode Desktop에서 플러그인의 `main` setup은 Electron 메인 프로세
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3385,13 +3385,13 @@ main(ctx) {
 
 #### 참조
 
-`@opencode/plugin/gui/main`은 아래의 `MainStorage`와 `MainEmbeds`를 `Storage`와 `Embeds`로 내보냅니다.
+`@jocode/plugin/gui/main`은 아래의 `MainStorage`와 `MainEmbeds`를 `Storage`와 `Embeds`로 내보냅니다.
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3437,7 +3437,7 @@ interface ServerEndpoint {
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3477,7 +3477,7 @@ interface IpcSpec {
 `provider.emit(name, payload, window?)`를 호출하세요.
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3533,7 +3533,7 @@ interface IpcProvider<S extends IpcSpec> {
 메서드는 선택적 호출 옵션 `{ signal }`만 받습니다. 첫 인자로 `undefined`를 전달하지 마세요.
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3602,11 +3602,11 @@ const count = () => {
 
 ## 네이티브 앱 메뉴
 
-`main`은 `@opencode/plugin/gui/main`의 `MenubarItem`으로 네이티브 메뉴(macOS 앱 메뉴, File, Edit, View, Go, Window,
+`main`은 `@jocode/plugin/gui/main`의 `MenubarItem`으로 네이티브 메뉴(macOS 앱 메뉴, File, Edit, View, Go, Window,
 Help)와 Windows 및 Linux의 앱 내 메뉴에 항목을 추가합니다.
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@jocode/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3649,7 +3649,7 @@ interface MenubarItem {
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3724,7 +3724,7 @@ interface EmbedProps {
 않도록 하세요.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3783,8 +3783,8 @@ type Live<T> =
 창 `setup`은 동기식이어야 합니다. 비동기 작업은 `createKeyed`나 `createLatest` 안에서 시작하세요.
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

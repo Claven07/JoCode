@@ -7,7 +7,7 @@ description: "Створіть плагін OpenCode: один пакет із �
 або будь-якою їх комбінацією.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 
 ## Частини
 
-Кожна частина — це експорт пакета. SDK кожної частини походить з єдиної залежності `@opencode/plugin`.
+Кожна частина — це експорт пакета. SDK кожної частини походить з єдиної залежності `@jocode/plugin`.
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ export default Plugin.define({
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Server** (`.` або `./server`) працює в сервері OpenCode з `@opencode/plugin`. Він додає інструменти, хуки,
+- **Server** (`.` або `./server`) працює в сервері OpenCode з `@jocode/plugin`. Він додає інструменти, хуки,
   інтеграції, команди й агентів. Дивіться [Сервер](/build/plugins/server) або [Effect-плагіни](/build/plugins/effect)
   для Effect API.
-- **TUI** (`./tui`) працює в термінальному інтерфейсі з `@opencode/plugin/tui`. Дивіться [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) працює в термінальному інтерфейсі з `@jocode/plugin/tui`. Дивіться [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) запускає свій `setup` у кожному вікні OpenCode Desktop, а `main` — у головному процесі
-  десктопного застосунку, з `@opencode/plugin/gui`. Дивіться [GUI](/build/plugins/gui).
+  десктопного застосунку, з `@jocode/plugin/gui`. Дивіться [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) — це типізований контракт, який реалізує серверна частина, а викликають інші частини та клієнти.
   Дивіться [RPC](/build/plugins/rpc).
 

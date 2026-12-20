@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use indexmap::IndexMap;
-use opencode_api::client::Client;
-use opencode_api::error::Error as ApiError;
-use opencode_api::generated::{
+use jocode_api::client::Client;
+use jocode_api::error::Error as ApiError;
+use jocode_api::generated::{
     ConnectionInfo, CredentialActivateInput, CredentialCreateInput, CredentialRemoveInput, CredentialValue,
     ExperimentalIntegrationWellknownAddInput, FormAnswer, FormField, FormValue, FormWhen, FormWhenOp, FormWhenValue,
     IntegrationAttemptMode, IntegrationAttemptStatus, IntegrationCommandAttemptStatus, IntegrationCommandCancelInput,
@@ -19,9 +19,9 @@ use opencode_api::generated::{
     IntegrationOauthCancelInput, IntegrationOauthCompleteInput, IntegrationOauthConnectInput,
     IntegrationOauthStatusInput, LocationQueryInput, SessionMessageShellExit,
 };
-use opencode_api::js::{UrlError, number_to_string, parse_number, parse_url};
-use opencode_ui::form;
-use opencode_util::{bail, err, error};
+use jocode_api::js::{UrlError, number_to_string, parse_number, parse_url};
+use jocode_ui::form;
+use jocode_util::{bail, err, error};
 use serde_json::{Value, json};
 
 use super::Context;
@@ -50,7 +50,7 @@ fn caught(result: error::Result<()>) -> error::Result<()> {
     if error.is::<Exit>() {
         return Err(error);
     }
-    eprintln!("{}", opencode_ui::terminal_text(&error_message(&error)));
+    eprintln!("{}", jocode_ui::terminal_text(&error_message(&error)));
     Err(Exit(1).into())
 }
 
@@ -161,7 +161,7 @@ fn list(context: &Context, args: &AuthListArgs) -> error::Result<()> {
         .iter()
         .map(|(integration, source, kind)| format!("{}{}{kind}", pad_end(integration, width), pad_end(source, 28)))
         .collect();
-    print(&opencode_ui::terminal_text(&(lines.join("\n") + "\n")))
+    print(&jocode_ui::terminal_text(&(lines.join("\n") + "\n")))
 }
 
 fn export(context: &Context, args: &AuthExportArgs) -> error::Result<()> {
@@ -887,7 +887,7 @@ pub(super) fn oauth_login(
     prompt::log::info(&attempt.url);
     if prompt::is_interactive() {
         // Best effort: without a browser opener, the URL is printed above.
-        let _ = opencode_tui::features::links::open_url(&attempt.url);
+        let _ = jocode_tui::features::links::open_url(&attempt.url);
     }
     let connected = format!("Connected to {}", integration.name);
     if attempt.mode == IntegrationAttemptMode::Code {
@@ -1226,7 +1226,7 @@ fn answer_field(field: &FormField) -> error::Result<Option<FormValue>> {
     match field {
         FormField::External(external) => {
             prompt::log::info(&external.url);
-            let _ = opencode_tui::features::links::open_url(&external.url);
+            let _ = jocode_tui::features::links::open_url(&external.url);
             let question =
                 if message.is_empty() { "Continue after completing this step?".to_owned() } else { message.clone() };
             if !prompt::confirm(question).initial_value(true).prompt()? {
@@ -1382,7 +1382,7 @@ fn validate_text(field: &FormField, value: &str) -> Option<String> {
     {
         return Some("Invalid format".to_owned());
     }
-    use opencode_api::generated::FormStringFieldFormat as Format;
+    use jocode_api::generated::FormStringFieldFormat as Format;
     match &field.format {
         Some(Format::Uri) => match parse_url(value) {
             Err(error @ UrlError::NonAsciiHost(_)) => Some(error.to_string()),
@@ -1463,7 +1463,7 @@ impl std::fmt::Display for IntegrationChoice {
 /// label, ID, or category. Enter on an empty match asks again.
 pub(super) fn select_integration(choices: Vec<IntegrationChoice>, kind: &str) -> error::Result<String> {
     // `render_picker` draws the labels and hints itself, so they lose their control characters here.
-    let clean = |text: &str| opencode_ui::terminal_text(text).into_owned();
+    let clean = |text: &str| jocode_ui::terminal_text(text).into_owned();
     let options = choices
         .into_iter()
         .map(|choice| IntegrationChoice {
@@ -1577,8 +1577,8 @@ mod tests {
 
     #[test]
     fn uri_fields_reject_non_ascii_hosts() {
-        let field = FormField::String(opencode_api::generated::FormStringField {
-            format: Some(opencode_api::generated::FormStringFieldFormat::Uri),
+        let field = FormField::String(jocode_api::generated::FormStringField {
+            format: Some(jocode_api::generated::FormStringFieldFormat::Uri),
             ..Default::default()
         });
         let host = ": a host name must be ASCII; write an international name in its punycode (xn--) form";

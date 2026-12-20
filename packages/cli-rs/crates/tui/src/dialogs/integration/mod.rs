@@ -2,8 +2,8 @@
 
 mod form;
 
-use opencode_api::error::Error;
-use opencode_api::generated::{
+use jocode_api::error::Error;
+use jocode_api::generated::{
     ConnectionCredentialInfo, ConnectionInfo, CredentialActivateInput, CredentialID, CredentialRemoveInput,
     CredentialUpdateInput, FormAnswer, IntegrationAttempt, IntegrationAttemptMode, IntegrationAttemptStatus,
     IntegrationCommandAttemptStatus, IntegrationCommandCancelInput, IntegrationCommandConnectInput,
@@ -12,12 +12,12 @@ use opencode_api::generated::{
     IntegrationMethod, IntegrationOAuthMethod, IntegrationOauthCancelInput, IntegrationOauthCompleteInput,
     IntegrationOauthConnectInput, IntegrationOauthStatusInput, LocationQueryInput,
 };
-use opencode_api::js::locale_compare;
-use opencode_store::Catalog;
-use opencode_ui::dialog::{DIALOG_INSET, DIALOG_LIST_INSET, DialogCx, FooterAction, FooterProps, footer, layout_view};
-use opencode_ui::keymap::Slash;
-use opencode_ui::prompt::{PromptAction, PromptProps, prompt};
-use opencode_ui::select::{Gutter, SelectAction};
+use jocode_api::js::locale_compare;
+use jocode_store::Catalog;
+use jocode_ui::dialog::{DIALOG_INSET, DIALOG_LIST_INSET, DialogCx, FooterAction, FooterProps, footer, layout_view};
+use jocode_ui::keymap::Slash;
+use jocode_ui::prompt::{PromptAction, PromptProps, prompt};
+use jocode_ui::select::{Gutter, SelectAction};
 
 use crate::local::Local;
 use crate::prelude::*;
@@ -292,7 +292,7 @@ fn build_list(cx: &Rc<DialogCx>, flow: Flow, only: Option<IntegrationID>) -> Vie
 fn list_options(
     local: &Local,
     only: Option<&IntegrationID>,
-    theme: &opencode_ui::theme::Theme,
+    theme: &jocode_ui::theme::Theme,
 ) -> Vec<SelectOption<IntegrationID>> {
     let success = theme.text.feedback.success.base;
     let warning = theme.text.feedback.warning.base;
@@ -347,7 +347,7 @@ struct Manage {
     select: RefCell<Option<select::Select<Account>>>,
     built: (bool, Option<CredentialID>),
     reopened: Cell<bool>,
-    theme: opencode_ui::theme::Theme,
+    theme: jocode_ui::theme::Theme,
 }
 
 fn manage(flow: &Flow, integration: IntegrationInfo, methods: Vec<Method>) {
@@ -474,7 +474,7 @@ impl Manage {
         select.and_then(|select| select.selected()).map(|option| option.value)
     }
 
-    fn options(&self, theme: &opencode_ui::theme::Theme) -> Vec<SelectOption<Account>> {
+    fn options(&self, theme: &jocode_ui::theme::Theme) -> Vec<SelectOption<Account>> {
         let delete_key = self.flow.local.dialogs.keymap().shortcut("dialog.integration.delete").unwrap_or_default();
         let deleting = self.deleting.borrow().clone();
         let add = (!self.methods.is_empty()).then(|| SelectOption::new("Add account", Account::Add));
@@ -691,7 +691,7 @@ fn open_method(flow: &Flow, integration: IntegrationInfo, method: Method) {
 fn with_form(
     flow: &Flow,
     title: String,
-    fields: Option<Vec<opencode_api::generated::FormField>>,
+    fields: Option<Vec<jocode_api::generated::FormField>>,
     then: impl FnOnce(Option<FormAnswer>) + 'static,
 ) {
     match fields {
@@ -854,7 +854,7 @@ struct Oauth {
 
 /// A pending device flow keeps polling; an unrecognized status expires it.
 pub(super) async fn oauth_complete(
-    client: opencode_api::client::Client,
+    client: jocode_api::client::Client,
     input: IntegrationOauthStatusInput,
 ) -> Result<bool, String> {
     match client.integration_oauth_status(&input).await.map_err(|error| error.to_string())?.data {
@@ -1201,7 +1201,7 @@ fn command_starting(flow: &Flow, integration: IntegrationInfo, method: Integrati
 struct Command {
     flow: Flow,
     integration: IntegrationInfo,
-    attempt: opencode_api::generated::IntegrationAttemptID,
+    attempt: jocode_api::generated::IntegrationAttemptID,
     output: RefCell<Option<Text>>,
     settled: Cell<bool>,
     timer: Cell<Option<TimerId>>,

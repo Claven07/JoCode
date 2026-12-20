@@ -1,8 +1,8 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
 import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http"
-import { Provider } from "@opencode/core/provider"
-import { ProviderVerify } from "@opencode/core/provider-verify"
+import { Provider } from "@jocode/core/provider"
+import { ProviderVerify } from "@jocode/core/provider-verify"
 import { it } from "./lib/effect"
 
 function mockProviders(catalog: readonly Provider.Info[]) {
@@ -129,7 +129,7 @@ describe("ProviderVerify.verifyKey", () => {
             mockProviders([
               {
                 ...Provider.Info.empty(Provider.ID.make("anthropic")),
-                package: "@opencode/ai/providers/anthropic",
+                package: "@jocode/ai/providers/anthropic",
                 settings: { baseURL: "https://api.anthropic.com/v1" },
               },
             ]),
@@ -229,7 +229,7 @@ describe("ProviderVerify.verifyKey", () => {
           providers: [
             {
               id: Provider.ID.make("openrouter"),
-              package: "@opencode/ai/providers/openrouter",
+              package: "@jocode/ai/providers/openrouter",
               settings: { baseURL: "https://openrouter.ai/api/v1" },
             },
           ],

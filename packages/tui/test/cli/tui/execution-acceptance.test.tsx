@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from "bun:test"
 import { TextareaRenderable } from "@opentui/core"
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { spawn, type ChildProcess } from "node:child_process"
 import path from "node:path"
 import { takeDraft } from "../../../src/component/prompt/draft-stash"
@@ -117,7 +117,7 @@ test(
       content: "TUI_REAL_DISK_ALPHA\n",
     })
 
-    const api = OpenCode.make({ baseUrl: appUrl })
+    const api = JoCode.make({ baseUrl: appUrl })
     const created = await api.session.create({
       title: "TUI Acceptance Session",
       location: { directory: workspace },

@@ -19,8 +19,17 @@ import { logoLabels, setSiteSetting } from "./settings"
  * none of it. Pages read the chosen copy through design-copy.ts.
  */
 
-const modeKey = "opencode-site-design-mode"
-const copyKey = "opencode-site-design-copy-v2"
+const modeKey = "jocode-site-design-mode"
+const copyKey = "jocode-site-design-copy-v2"
+const legacyModeKey = "opencode-site-design-mode"
+const legacyCopyKey = "opencode-site-design-copy-v2"
+function savedValue(key: string, legacyKey: string) {
+  const current = localStorage.getItem(key)
+  if (current !== null) return current
+  const legacy = localStorage.getItem(legacyKey)
+  if (legacy !== null) localStorage.setItem(key, legacy)
+  return legacy
+}
 export const selector = "[data-design], [data-design-copy]"
 
 export { designMode, editing, fallbacks, setEditing } from "./design-copy"
@@ -143,7 +152,7 @@ export const copyVariants = {
     label: "Open source intro",
     lines: 1,
     options: [
-      `OpenCode is MIT licensed. ${config.stats.contributors} contributors have made ${config.stats.commits}+ commits, and ${config.stats.monthlyUsers} developers use it every month.`,
+      "JoCode is MIT licensed. Its source is available in the JoCode repository.",
     ],
   },
   // The home page's "New" bar (announcement.ts): each option keeps its own link.
@@ -456,11 +465,11 @@ export default function DesignMode(props: { onSettings?: () => void }) {
   onMount(() => {
     // Read after hydration, so the server markup and the first client render agree.
     // The page inside the device preview shows the site as visitors see it.
-    if (localStorage.getItem(modeKey) === "1" && !window.frameElement?.hasAttribute("data-device-preview-frame"))
+    if (savedValue(modeKey, legacyModeKey) === "1" && !window.frameElement?.hasAttribute("data-device-preview-frame"))
       setDesignModeState(true)
     // The old "tucked" choice for the corner buttons, which are gone.
     localStorage.removeItem("opencode-site-dev-tools")
-    const saved = copySchema.safeParse(readJson(localStorage.getItem(copyKey)))
+    const saved = copySchema.safeParse(readJson(savedValue(copyKey, legacyCopyKey)))
     if (saved.success) setCopy(reconcile(saved.data))
     recordedCopy = structuredClone(unwrap(copy))
     setCopyChooser(() => chooseCopy)

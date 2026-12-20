@@ -3,21 +3,21 @@ title: "Плагіни Effect"
 description: "Пишіть серверні плагіни через нативний для Effect API плагінів."
 ---
 
-`@opencode/plugin/effect` — нативна для Effect версія API плагінів OpenCode. Його контекстні операції повертають
+`@jocode/plugin/effect` — нативна для Effect версія API плагінів OpenCode. Його контекстні операції повертають
 Effect або Stream, зворотні виклики повертають Effect, а час життя плагіна подано через `Scope`.
 
-OpenCode надає `effect` (разом з експортованими підшляхами `effect/*`) і `@opencode/plugin` під час виконання, коли
+OpenCode надає `effect` (разом з експортованими підшляхами `effect/*`) і `@jocode/plugin` під час виконання, коли
 завантажує плагіни та їхні залежності з `node_modules`. Встановіть їх як peer/dev-залежності для локальної перевірки
 типів і тестування, а не включайте до бандла плагіна.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 Експортуйте плагін Effect з `.opencode/plugins/`, щоб він завантажувався автоматично.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -52,7 +52,7 @@ export default Plugin.define({
 Дивіться [Налаштування плагінів](/plugins), щоб дізнатися про ввімкнення, розв'язання пакетів і пріоритет конфігурації.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 реєстрації скасовуються, прив'язані до неї файбери перериваються, а фіналізатори виконуються.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -169,7 +169,7 @@ interface Plugin<R = Scope.Scope> {
 Читайте опції з `ctx.options`. Звужуйте невідомі значення перед використанням.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -189,7 +189,7 @@ export default Plugin.define({
 моделі-кандидати активних провайдерів. Виконавши ефект реєстрації в генераторі, ви прив'язуєте її до області дії плагіна.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1256,12 +1256,12 @@ effect: (ctx) =>
 Схема: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1537,7 +1537,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 Плагін як пакет використовує той самий експорт за замовчуванням, що й локальний Effect-плагін. Експортуйте
 реалізацію Effect з головної точки входу й оголосіть `effect` як `peerDependency`. У `devDependencies` зафіксуйте
-версію, яку використовує `@opencode/plugin`, щоб під час розробки встановлювалася лише одна копія.
+версію, яку використовує `@jocode/plugin`, щоб під час розробки встановлювалася лише одна копія.
 
 ```json title="package.json"
 {
@@ -1548,7 +1548,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1559,7 +1559,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode перенаправляє імпорти `effect`, експортованих підшляхів `effect/*` і `@opencode/plugin` (зокрема імпорти із
+OpenCode перенаправляє імпорти `effect`, експортованих підшляхів `effect/*` і `@jocode/plugin` (зокрема імпорти із
 залежностей у `node_modules` плагіна) на екземпляри, які хост використовує під час виконання. Так файбери, засоби журналювання
 та парсери `Schema` використовують спільну копію середовища виконання.
 
@@ -1577,7 +1577,7 @@ OpenCode перенаправляє імпорти `effect`, експортов�
 Точка входу пакета експортує `Plugin.define` з функцією `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

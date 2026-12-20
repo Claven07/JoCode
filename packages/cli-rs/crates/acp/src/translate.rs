@@ -5,13 +5,13 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use indexmap::{Equivalent, IndexMap};
-use opencode_api::de::Raw;
-use opencode_api::generated::{
+use jocode_api::de::Raw;
+use jocode_api::generated::{
     FormInfo, PermissionAskedData, SessionCreatedData, SessionID, SessionInboxCancelled, SessionInboxDelivered,
     SessionInboxEnqueuedData, SessionInboxItem, SessionMessageAssistantFinish, SessionStructuredError, TokenUsageInfo,
     V2Event,
 };
-use opencode_util::json_object;
+use jocode_util::json_object;
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
@@ -457,7 +457,7 @@ fn session_event<'a>(
             let data = &scheduled.data;
             let retry = Retry {
                 attempt: data.attempt,
-                next_retry_at: opencode_util::time::iso(data.at),
+                next_retry_at: jocode_util::time::iso(data.at),
                 error: forwarded(incoming).clone(),
             };
             state.retries.insert(session_id.to_owned(), retry.clone());

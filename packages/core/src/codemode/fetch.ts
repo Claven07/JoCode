@@ -1,7 +1,7 @@
 export * as CodeModeFetch from "./fetch.js"
 
-import { Extension, Host } from "@opencode/codemode"
-import { isRecord } from "@opencode/util/record"
+import { Extension, Host } from "@jocode/codemode"
+import { isRecord } from "@jocode/util/record"
 import { Effect, Option } from "effect"
 import { Location } from "../location.js"
 import { Permission } from "../permission.js"
@@ -133,7 +133,7 @@ const fetchOpencode = (url: string, init: Init) =>
     if (Option.isSome(location) && !headers.has("x-opencode-directory") && !path.includes("location[directory]="))
       headers.set("x-opencode-directory", encodeURIComponent(location.value.directory))
     const response = yield* api.fetch(
-      new Request(new URL(path, "http://opencode.local").href, {
+      new Request(new URL(path, "http://jocode.local").href, {
         method,
         headers,
         body: method === "GET" || method === "HEAD" ? undefined : init.body,

@@ -121,7 +121,7 @@ export function DocsCodeGallery(props: { reference?: boolean }) {
       <Item name="Long multi-command script" when="A setup run top to bottom, one command per line.">
         <Terminal
           lines={[
-            "$ curl -fsSL https://opencode.ai/v2/install | bash",
+            "$ git clone https://github.com/Claven07/JoCode.git",
             "$ cd my-app",
             "$ opencode auth login",
             '$ opencode run --model opencode/claude-opus-5-5 "Add a health check route"',
@@ -657,7 +657,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --global @opencode/cli
+      - run: npm install --global @jocode/cli
       - run: opencode run --standalone --model opencode/claude-opus-5-5 "Review this repository"`
 
 const env = `# Loaded by your shell or CI, never committed

@@ -1,10 +1,10 @@
 //! One-line tool summaries shared by `run`, mini and the full TUI.
 
 use indexmap::IndexMap;
-use opencode_api_types::js::js_string;
-pub use opencode_api_types::tool::*;
-use opencode_api_types::{SessionMessageAssistantTool, SessionMessageAssistantToolState, ToolContent};
-use opencode_util::json_object;
+use jocode_api_types::js::js_string;
+pub use jocode_api_types::tool::*;
+use jocode_api_types::{SessionMessageAssistantTool, SessionMessageAssistantToolState, ToolContent};
+use jocode_util::json_object;
 use serde_json::{Map, Value};
 
 /// The summary of one tool call.

@@ -841,7 +841,7 @@ function createSchema() {
     footerWordmarkPlay: z.enum(footerWordmarkPlays).catch("drag"),
     // window.opencode, its one-line DevTools hint and OpenCode Lite starting when DevTools opens
     // (lib/console-stub.ts, lib/console-api.ts).
-    consoleApi: z.enum(toggles).catch("on"),
+    consoleApi: z.enum(toggles).catch("off"),
     // The light, dark and system switch at the bottom of the footer.
     themeSwitcher: z.enum(toggles).catch("on"),
     themeSwitcherStyle: z.enum(themeSwitcherStyles).catch("cycle"),
@@ -1110,7 +1110,15 @@ function withPreset(settings: SiteSettings): SiteSettings {
 }
 
 // Bump the version when defaults change so old saved values do not mask them.
-const key = "opencode-site-settings-v3"
+const key = "jocode-site-settings-v3"
+const legacyKey = "opencode-site-settings-v3"
+function savedSettings() {
+  const current = localStorage.getItem(key)
+  if (current !== null) return current
+  const legacy = localStorage.getItem(legacyKey)
+  if (legacy !== null) localStorage.setItem(key, legacy)
+  return legacy
+}
 let schema: ReturnType<typeof createSchema> | undefined
 // For tests that walk every setting (test/preload-settings.test.ts).
 export function siteSettingsSchema() {
@@ -1142,7 +1150,7 @@ let recorded = /* @__PURE__ */ structuredClone(defaults)
 export function loadSiteSettings() {
   loaded = true
   if (!import.meta.env.DEV) return
-  const raw = localStorage.getItem(key)
+  const raw = savedSettings()
   if (!raw) return
   const migrated = migrateSettings(parseJson(raw))
   // Saves the migration, so a cut picked after it isn't migrated again on the next load.
@@ -1166,7 +1174,7 @@ export function loadSiteSettings() {
 // elements render (logo, nav, status, docs switcher, product videos, wordmark nodes and play) or that no pre-paint script
 // applies (console section and height) wait for mount to keep hydration aligned.
 if (import.meta.env.DEV && !isServer) {
-  const parsed = siteSettingsSchema().safeParse(migrateSettings(parseJson(localStorage.getItem(key) ?? "")))
+  const parsed = siteSettingsSchema().safeParse(migrateSettings(parseJson(savedSettings() ?? "")))
   if (parsed.success) {
     const {
       nav,
@@ -1498,7 +1506,7 @@ function save(names: readonly (keyof SiteSettings)[], label?: string) {
 // settings doesn't overwrite values saved elsewhere, and keys this build doesn't know survive.
 function write(names: readonly (keyof SiteSettings)[]) {
   names.forEach((name) => Object.assign(recorded, { [name]: structuredClone(unwrap(siteSettings[name])) }))
-  const saved = parseJson(localStorage.getItem(key) ?? "")
+  const saved = parseJson(savedSettings() ?? "")
   localStorage.setItem(
     key,
     JSON.stringify({
@@ -1565,6 +1573,7 @@ export function resetSiteSettings() {
   recordHistory(settingsHistory, changesSince(settingNames()), { label: "Reset all" })
   recorded = structuredClone(unwrap(siteSettings))
   localStorage.removeItem(key)
+  localStorage.removeItem(legacyKey)
   if (versions.length > 0) write(["navVersions"])
 }
 

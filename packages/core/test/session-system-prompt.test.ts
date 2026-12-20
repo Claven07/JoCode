@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test"
-import { SessionSystemPrompt } from "@opencode/core/session/system-prompt"
+import { SessionSystemPrompt } from "@jocode/core/session/system-prompt"
 
 test("renders the default system prompt instructions", () => {
   const prompt = SessionSystemPrompt.make(["edit", "read", "shell"])
   expect(prompt).toContain("You are an AI agent running in JoCode, a coding agent harness.")
   expect(prompt).not.toContain("OpenCode")
-  expect(prompt).not.toContain("${OPENCODE_TOOL_GUIDANCE}")
+  expect(prompt).not.toContain("${JOCODE_TOOL_GUIDANCE}")
   expect(prompt).toContain("Use the edit tool for targeted changes to existing text files")
 })

@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Todos los plugins de V2 necesitan un `id` estable. Este ID delimita el almacenamiento del plugin y lo identifica en los datos de estado
-y diagnóstico. Los plugins publicados deberían depender de una versión de `@opencode/plugin` compatible con la versión de OpenCode
+y diagnóstico. Los plugins publicados deberían depender de una versión de `@jocode/plugin` compatible con la versión de OpenCode
 a la que apuntan.
 
 ## Migrar el contexto
@@ -145,7 +145,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -225,7 +225,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -269,7 +269,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -323,7 +323,7 @@ La devolución de llamada `event` de V1 pasa a ser una suscripción asíncrona a
 devuelta por `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -361,7 +361,7 @@ Un paquete puede exponer temporalmente ambas implementaciones desde una misma ex
 `setup()`. Las API siguen siendo distintas; esta forma no traduce los hooks automáticamente.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

@@ -1,4 +1,4 @@
-import { cardMorphKey, clearCardMorph, onScreen } from "~/component/site/card-morph"
+import { cardMorphKey, clearCardMorph, legacyCardMorphKey, onScreen } from "~/component/site/card-morph"
 import { stillSizes } from "~/component/site/still-sizes"
 import { $, html, on, reducedMotion, site, target } from "../dom"
 
@@ -73,7 +73,9 @@ export default function cardMorph() {
       // The hero carries the name through products.css's rule while data-card-grow is "shrink".
       const morph = !reducedMotion() && onScreen(from)
       html.dataset.cardGrow = morph ? "shrink" : "fade"
-      const x = sessionStorage.getItem(`${cardMorphKey}:${to}`)
+      const legacyKey = `${legacyCardMorphKey}:${to}`
+      const x = sessionStorage.getItem(`${cardMorphKey}:${to}`) ?? sessionStorage.getItem(legacyKey)
+      sessionStorage.removeItem(legacyKey)
       return save({
         mode: morph ? "shrink" : "fade",
         slug: hero.dataset.product,

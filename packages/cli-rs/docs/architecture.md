@@ -1,6 +1,6 @@
 # Architecture
 
-`opencode-native` is a client of the OpenCode server. It finds or starts the TypeScript `opencode` server and talks
+`jocode-native` is a client of the OpenCode server. It finds or starts the TypeScript `opencode` server and talks
 to it over HTTP. It is held to the behavior of the TypeScript client (`packages/cli`, `packages/tui`): most modules
 port a TypeScript module and name it in their documentation, a deliberate difference is a file in
 `parity/deviations/`, and [`testing.md`](testing.md) describes how the two are compared. Paths are relative to
@@ -25,7 +25,7 @@ Crate `opencode-<name>` is in `crates/<name>`. A crate depends only on crates ab
 - `acp`: the ACP agent.
 - `drive`: the simulation UI endpoint, which drives a headless TUI.
 - `parity`: cell fixtures and comparison, for tests only.
-- `cli`: the `opencode-native` binary.
+- `cli`: the `jocode-native` binary.
 
 Third-party crates are declared once, in `[workspace.dependencies]`. The [README](../README.md#build-and-run)
 describes the OpenTUI pin and its native library.
@@ -47,7 +47,7 @@ records.
 
 ### The API client
 
-`script/gen/api.ts` generates the client from the server's API definition (`ClientApi` in `@opencode/protocol`):
+`script/gen/api.ts` generates the client from the server's API definition (`ClientApi` in `@jocode/protocol`):
 the types (`crates/api-types/src/types.rs`), one request builder for each endpoint that returns a typed `Call<T>`
 (`crates/api-types/src/client.rs`), and one `async` method on `Client` that sends it
 (`crates/api/src/generated/methods.rs`). A method is named by its path in snake case (`session.message.get` is
@@ -249,21 +249,21 @@ Every built-in uses the contract external plugins use ([`plugins.md`](plugins.md
 the TUI does not rebuild when they change. Both are ports rather than libraries, because the tests compare their
 cells with the TypeScript client's:
 
-- **`opencode-latex`** (`opencode.latex`) ports `packages/latex`, with opentui-tex's layout. It draws `latex`, `math`
+- **`jocode-latex`** (`jocode.latex`) ports `packages/latex`, with opentui-tex's layout. It draws `latex`, `math`
   and `tex` fences, and Markdown math (`$…$`, `\(…\)`, `$$…$$`, `\[…\]`), as Unicode in terminal cells.
   [`P2-latex-inline.md`](../parity/deviations/P2-latex-inline.md) and
   [`P2-latex-opentui-tex.md`](../parity/deviations/P2-latex-opentui-tex.md) list where it differs.
-- **`opencode-mermaid`** (`opencode.merman`) ports `packages/merman` module for module. It draws `mermaid` fences:
+- **`jocode-mermaid`** (`jocode.merman`) ports `packages/merman` module for module. It draws `mermaid` fences:
   flowcharts, sequence, state, gantt, gitgraph and timeline diagrams. Its streaming fallback depends on the
   TypeScript parser's errors.
 
 ## `mini`, ACP and the simulation endpoint
 
-- **`opencode-mini`**: the app lives in a footer at the bottom of the main screen, and the transcript goes to the
+- **`jocode-mini`**: the app lives in a footer at the bottom of the main screen, and the transcript goes to the
   terminal's scrollback above it.
-- **`opencode-acp`** (`opencode-native acp`): the Agent Client Protocol over JSON-RPC on standard input and output,
+- **`jocode-acp`** (`jocode-native acp`): the Agent Client Protocol over JSON-RPC on standard input and output,
   against a standalone server.
-- **`opencode-drive`** (`OPENCODE_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
+- **`jocode-drive`** (`OPENCODE_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
   and captures its screen, for [P-TUI](testing.md#p-tui-the-simulated-server).
 
 ## Generated files
@@ -277,7 +277,7 @@ Generated files are committed. `bun run generate` runs every generator in `scrip
 | `config.ts`, `keybinds.ts` | The keybind names of `cli.json`, with each default and description |
 | `themes.ts` | The built-in themes |
 | `grammars.ts` | The highlight queries (`assets/queries/`) |
-| `plugin-schema.ts`, `plugin-types-ts.ts` | The plugin contract's JSON Schema, and from it the type stubs of script plugins (`opencode-plugin.d.ts`, with psychoscript's `psychoscript.d.ts` copied beside it) |
+| `plugin-schema.ts`, `plugin-types-ts.ts` | The plugin contract's JSON Schema, and from it the type stubs of script plugins (`jocode-plugin.d.ts`, with psychoscript's `psychoscript.d.ts` copied beside it) |
 | `js-host.ts` | `compat.js`, the JS host's compatibility layer |
 | `accents.ts`, `entities.ts`, `mime.ts`, `structured-patch.ts`, `time.ts` | Tables and known-answer cases from the TypeScript client's libraries |
 

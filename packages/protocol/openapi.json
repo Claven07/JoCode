@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "opencode HttpApi",
+    "title": "JoCode HttpApi",
     "version": "0.0.1",
     "description": "Experimental HttpApi surface for selected instance routes."
   },
@@ -1148,7 +1148,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Opaque to OpenCode. Child sessions inherit the parent's metadata unless you pass your own."
+                    "description": "Opaque to JoCode. Child sessions inherit the parent's metadata unless you pass your own."
                   },
                   "permissions": {
                     "anyOf": [
@@ -12570,7 +12570,7 @@
             }
           }
         },
-        "description": "Stream persistent PTY output through the OpenCode server.",
+        "description": "Stream persistent PTY output through the JoCode server.",
         "summary": "Connect to a persistent PTY",
         "x-websocket": true
       }
@@ -20306,6 +20306,9 @@
               "all_flags": {
                 "type": "boolean"
               },
+              "opencode_api": {
+                "type": "boolean"
+              },
               "todo": {
                 "type": "boolean"
               },
@@ -20336,7 +20339,7 @@
               "project_overlay": {
                 "type": "boolean"
               },
-              "opencode_api": {
+              "jocode_api": {
                 "type": "boolean"
               },
               "mcp_skills": {
@@ -28558,7 +28561,7 @@
         "properties": {
           "interrupted": {
             "type": "boolean",
-            "description": "Whether an active execution owned by this OpenCode process was interrupted."
+            "description": "Whether an active execution owned by this JoCode process was interrupted."
           }
         },
         "required": ["interrupted"],

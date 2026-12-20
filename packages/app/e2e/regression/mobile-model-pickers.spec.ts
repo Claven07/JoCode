@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { fixture, installStressSessionTabs } from "../utils/session-fixture"
 import { sessionHref } from "../utils/app"
 import { openWithDirection } from "../utils/direction"
-import { mockOpenCodeServer } from "../utils/mock-server"
+import { mockJoCodeServer } from "../utils/mock-server"
 import { expectAppVisible } from "../utils/waits"
 
 for (const direction of ["ltr", "rtl"] as const) {
@@ -380,7 +380,7 @@ async function openDesktopPicker(page: Page, direction: "ltr" | "rtl") {
 }
 
 async function openPickerSession(page: Page, direction: "ltr" | "rtl", paid: boolean) {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     ...fixture,
     sessions: fixture.sessions.map((session) => ({
       ...session,

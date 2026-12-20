@@ -22,7 +22,7 @@ const LEAVE_ALT: &str = "\x1b[?1049l";
 fn the_tui_reaches_home_and_ctrl_c_restores_the_terminal() {
     let sandbox = Sandbox::new();
     let server = fake_service(&sandbox.path("work"));
-    let mut command = sandbox.command(env!("CARGO_BIN_EXE_opencode-native"));
+    let mut command = sandbox.command(env!("CARGO_BIN_EXE_jocode-native"));
     command.args(["--server", &server]);
     let run = Run::start(command, 100, 30);
     run.wait(Some("Ask anything"), 500, 30_000).unwrap();
@@ -202,7 +202,7 @@ fn the_prompts_run_the_c_p_scenarios() {
         .iter()
         .filter_map(|case| {
             let sandbox = Sandbox::new();
-            let mut command = sandbox.command(env!("CARGO_BIN_EXE_opencode-prompt-demo"));
+            let mut command = sandbox.command(env!("CARGO_BIN_EXE_jocode-prompt-demo"));
             command.arg(case.demo);
             let run = Run::start(command, case.cols, case.rows);
             let mut checkpoints = serde_json::Map::new();
@@ -235,12 +235,12 @@ fn the_prompts_run_the_c_p_scenarios() {
 
 /// A temporary home with its own XDG roots and temporary directory, as P-PTY's sandbox.
 struct Sandbox {
-    root: opencode_util::temp::TempDir,
+    root: jocode_util::temp::TempDir,
 }
 
 impl Sandbox {
     fn new() -> Self {
-        let sandbox = Self { root: opencode_util::temp::tempdir().unwrap() };
+        let sandbox = Self { root: jocode_util::temp::tempdir().unwrap() };
         for dir in ["home", "config", "data", "state", "cache", "tmp", "work"] {
             std::fs::create_dir_all(sandbox.path(dir)).unwrap();
         }

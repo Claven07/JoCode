@@ -1,5 +1,5 @@
 // The window host's internals that the public SDK's helpers read. `gui/host` re-exports them for the hosts; the
-// public `@opencode/plugin/gui` does not.
+// public `@jocode/plugin/gui` does not.
 
 import { createContext, type Accessor, type JSX } from "solid-js"
 import type { Context } from "./context.js"
@@ -36,7 +36,8 @@ export const DrawerContext = createContext<{
   }) => void
 }>()
 
-const live = Symbol.for("opencode.plugin.live")
+const live = Symbol.for("jocode.plugin.live")
+const legacyLive = Symbol.for("opencode.plugin.live")
 
 /**
  * Marks an accessor `ctx.use` returns, so `createKeyed` follows its generations.
@@ -45,7 +46,7 @@ const live = Symbol.for("opencode.plugin.live")
  * @returns The same function, marked.
  */
 export function liveAccessor<T>(read: () => Live<T>): Accessor<Live<T>> {
-  return Object.assign(read, { [live]: true })
+  return Object.assign(read, { [live]: true, [legacyLive]: true })
 }
 
 /**
@@ -55,5 +56,5 @@ export function liveAccessor<T>(read: () => Live<T>): Accessor<Live<T>> {
  * @returns True for the accessors `ctx.use` returns.
  */
 export function isLiveAccessor(source: Accessor<unknown>): source is Accessor<Live<unknown>> {
-  return live in source
+  return live in source || legacyLive in source
 }

@@ -1,6 +1,6 @@
 export * as CodeModeInputBlocks from "./input-blocks.js"
 
-import { CodeMode } from "@opencode/codemode"
+import { CodeMode } from "@jocode/codemode"
 
 const OPENER = /^\/\/ @input: ([A-Za-z_$][\w$]*) <<'([A-Za-z_$][\w$]*)'$/
 

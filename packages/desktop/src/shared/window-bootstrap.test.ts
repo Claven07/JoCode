@@ -17,6 +17,9 @@ describe("window bootstrap", () => {
     expect(windowBootstrapFromArguments(["electron", windowBootstrapArgument(settings)])).toEqual(settings)
     // Absent means "ask over IPC", so a value must not appear on the way through.
     expect(windowBootstrapFromArguments([windowBootstrapArgument({ id: "x" })])).toEqual({ id: "x" })
+    expect(
+      windowBootstrapFromArguments([`--opencode-window=${encodeURIComponent(JSON.stringify({ id: "legacy" }))}`]),
+    ).toEqual({ id: "legacy" })
     expect(() => windowBootstrapFromArguments(["electron"])).toThrow("Window bootstrap argument not found")
   })
 

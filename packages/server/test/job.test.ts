@@ -1,19 +1,19 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
-import { Database } from "@opencode/core/database/database"
-import { Job } from "@opencode/core/job"
-import { Session } from "@opencode/core/session"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { JoCode } from "@jocode/client"
+import { Database } from "@jocode/core/database/database"
+import { Job } from "@jocode/core/job"
+import { Session } from "@jocode/core/session"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
 import { Deferred, Effect, Layer } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
-    baseUrl: "http://opencode.local",
+  JoCode.make({
+    baseUrl: "http://jocode.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
     }),

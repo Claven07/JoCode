@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use opencode_api::generated::{SessionMessageAssistantContentItem, SessionMessageCompaction, SessionMessageInfo};
-use opencode_ui::theme::Theme;
+use jocode_api::generated::{SessionMessageAssistantContentItem, SessionMessageCompaction, SessionMessageInfo};
+use jocode_ui::theme::Theme;
 use opentui::style::Span;
 use opentui::widget::InlineSpan;
 use regex::{Regex, RegexBuilder};
@@ -13,7 +13,7 @@ use super::messages::list::{Messages, Part, Spec};
 
 /// Synthetic fence language tagged onto untagged code blocks (plain fences and indented code)
 /// while Find is open, so `Markdown::code_block_renderer` receives them without changing code text.
-pub const PLAIN_FENCE_LANG: &str = "_opencode_find_plain";
+pub const PLAIN_FENCE_LANG: &str = "_jocode_find_plain";
 
 /// Which part of a message a match belongs to, keyed like its transcript anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -372,8 +372,8 @@ fn char_width(ch: char) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use opencode_store::MessageKey;
-    use opencode_ui::theme::{Catalog, ThemeMode};
+    use jocode_store::MessageKey;
+    use jocode_ui::theme::{Catalog, ThemeMode};
     use opentui::style::Style;
     use serde_json::json;
 

@@ -1,9 +1,9 @@
 //! Prompt footer for session activity, hints, and status.
 
-use opencode_plugin::abi::interact::{Event, Handled};
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Changed, Click, Layout, Placement, PromptInput, SlotInput, Span, Wrap};
-use opencode_plugin::slot;
+use jocode_plugin::abi::interact::{Event, Handled};
+use jocode_plugin::abi::v2::{Node, Place, Surface};
+use jocode_plugin::abi::{self, Changed, Click, Layout, Placement, PromptInput, SlotInput, Span, Wrap};
+use jocode_plugin::slot;
 use unicode_width::UnicodeWidthStr;
 
 use super::goal::{self, Goal, Goals};

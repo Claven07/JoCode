@@ -2,7 +2,7 @@ import { config } from "~/config"
 
 // Structured data (https://schema.org) for search engines, one JSON-LD script per type.
 
-const organizationId = "https://anoma.ly/#organization"
+const organizationId = `${config.baseUrl}/#organization`
 
 /** One JSON-LD script. `<` is escaped so page copy can never close the script early. */
 export function JsonLd(props: { data: Record<string, unknown> }) {
@@ -14,21 +14,20 @@ export function JsonLd(props: { data: Record<string, unknown> }) {
   )
 }
 
-/** Anomaly, the company behind OpenCode. Other blocks refer to it by its `@id`. */
+/** JoCode's organization identity. Other blocks refer to it by its `@id`. */
 export const organizationData = {
   "@type": "Organization",
   "@id": organizationId,
-  name: "Anomaly",
-  url: "https://anoma.ly",
-  logo: "https://anoma.ly/apple-touch-icon.png",
-  sameAs: ["https://github.com/anomalyco", config.social.twitter, config.social.discord],
+  name: "JoCode",
+  url: config.baseUrl,
+  sameAs: [config.github.repoUrl],
 }
 
 export function websiteData(language: string) {
   return {
     "@type": "WebSite",
     "@id": `${config.baseUrl}/#website`,
-    name: "OpenCode",
+    name: "JoCode",
     url: `${config.baseUrl}/`,
     inLanguage: language,
     publisher: { "@id": organizationId },

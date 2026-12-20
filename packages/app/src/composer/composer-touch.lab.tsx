@@ -1,7 +1,7 @@
 import { For, Show, createEffect, createMemo, on, onCleanup, onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import type { ModelSelection } from "@/providers/models/selection"
-import { LAB_MODEL } from "@opencode/session-ui/lab"
+import { LAB_MODEL } from "@jocode/session-ui/lab"
 import { Composer } from "./composer"
 import type { ComposerModel } from "./model"
 import { createComposerEditor } from "./editor/interaction"
@@ -288,7 +288,7 @@ function TouchStates(props: { state: State }) {
 }
 
 export default {
-  title: "OpenCode/Composer/Touch",
+  title: "JoCode/Composer/Touch",
   parameters: { layout: "fullscreen" },
   args: { state: "steer" },
   argTypes: { state: { control: "select", options: states.map((state) => state.id) } },

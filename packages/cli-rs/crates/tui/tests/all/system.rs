@@ -4,13 +4,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_local::cli_config::Info;
-use opencode_parity::{Fixture, fixtures_dir};
-use opencode_plugin::abi;
-use opencode_tui::dialogs::highlights::Highlight;
-use opencode_tui::dialogs::{pair, settings, status, theme_list};
-use opencode_tui::features::{highlights, update_notification};
-use opencode_tui::{Deps, Route, Tui};
+use jocode_local::cli_config::Info;
+use jocode_parity::{Fixture, fixtures_dir};
+use jocode_plugin::abi;
+use jocode_tui::dialogs::highlights::Highlight;
+use jocode_tui::dialogs::{pair, settings, status, theme_list};
+use jocode_tui::features::{highlights, update_notification};
+use jocode_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -53,7 +53,7 @@ fn mount_with(app: &TestApp, info: Info, answer: Answer) -> Mounted {
         route: Route::Home,
         ..support::deps(Arc::new(fake))
     };
-    Mounted { tui: opencode_tui::mount(app, deps), log }
+    Mounted { tui: jocode_tui::mount(app, deps), log }
 }
 
 fn mount(app: &TestApp, info: Info) -> Rc<Tui> {
@@ -259,12 +259,12 @@ fn team_plugin() -> abi::Plugin {
 fn plugin_manager(app: &TestApp, extra: Value) -> (Mounted, fn() -> u32) {
     let mounted = mount_with(app, support::component_info(extra), plugin_server());
     ACTIVATIONS.set(0);
-    opencode_tui::plugins::host::add(&mounted.tui, team_plugin().into());
+    jocode_tui::plugins::host::add(&mounted.tui, team_plugin().into());
     (mounted, || ACTIVATIONS.get())
 }
 
 fn active(tui: &Tui, id: &str) -> bool {
-    tui.plugins.entries().iter().any(|entry| entry.id == id && entry.status == opencode_plugin::Status::Active)
+    tui.plugins.entries().iter().any(|entry| entry.id == id && entry.status == jocode_plugin::Status::Active)
 }
 
 #[test]
@@ -306,7 +306,7 @@ fn plugin_manager_matches_typescript() {
 
 #[test]
 fn plugin_manager_follows_plugin_updated_under_its_error_view() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use jocode_api::memory::{Memory, Route as MemoryRoute};
     let failed = json!([{
         "id": "audit", "source": { "type": "local", "path": format!("{DIRECTORY}/audit.ts") },
         "features": { "server": true }, "state": { "status": "failed", "error": "Cannot find module" },
@@ -324,8 +324,8 @@ fn plugin_manager_follows_plugin_updated_under_its_error_view() {
         events: true,
         ..support::deps(Arc::new(memory.clone()))
     };
-    let tui = opencode_tui::mount(&app, deps);
-    opencode_tui::features::location::navigate_home(&tui, Some(opencode_store::Location::new("/tmp/other")));
+    let tui = jocode_tui::mount(&app, deps);
+    jocode_tui::features::location::navigate_home(&tui, Some(jocode_store::Location::new("/tmp/other")));
     let reads = || {
         let other = Some(vec!["/tmp/other".to_owned()]);
         memory
@@ -356,7 +356,7 @@ fn plugin_manager_reads_the_active_location() {
 }
 
 fn plugin_manager_reads_the_active_location_on(app: &TestApp, mounted: &Mounted) {
-    opencode_tui::features::location::navigate_home(&mounted.tui, Some(opencode_store::Location::new("/tmp/other")));
+    jocode_tui::features::location::navigate_home(&mounted.tui, Some(jocode_store::Location::new("/tmp/other")));
     mounted.tui.keymap.dispatch("plugins.list", None);
     app.wait_until(WAIT, || mounted.requests("/api/plugin").len() == 2);
     assert_eq!(mounted.requests("/api/plugin")[1], "GET /api/plugin?location%5Bdirectory%5D=%2Ftmp%2Fother");
@@ -371,14 +371,14 @@ fn the_host_entries_list_and_toggle_like_plugins() {
         .plugins
         .entries()
         .into_iter()
-        .filter(|entry| entry.source == opencode_plugin::Source::Builtin)
+        .filter(|entry| entry.source == jocode_plugin::Source::Builtin)
         .map(|entry| entry.id)
         .collect();
     let at = |id: &str| builtins.iter().position(|known| known == id).unwrap();
     assert!(at("opencode.notifications") < at("opencode.plugins") && at("opencode.plugins") < at("opencode.stats"));
     assert_eq!(builtins.last().map(String::as_str), Some("opencode.diffs"));
 
-    let host = opencode_tui::plugins::host::host(tui);
+    let host = jocode_tui::plugins::host::host(tui);
     assert!(tui.plugins.set_active(&host, "opencode.diffs", false));
     assert!(!active(tui, "opencode.diffs"));
     assert!(!matches!(tui.keymap.dispatch("diff.open", None), opentui::keymap::RunResult::Ok));
@@ -449,7 +449,7 @@ fn a_configured_typescript_plugin_is_listed_as_skipped_with_its_reason() {
     assert!(screen.contains("view error enter"), "{screen}");
     app.press("enter");
     let screen = wait_for(&app, "TUI plugin error");
-    assert!(screen.contains(opencode_plugin::SKIPPED), "{screen}");
+    assert!(screen.contains(jocode_plugin::SKIPPED), "{screen}");
 }
 
 fn pair_server(fails: bool) -> Answer {
@@ -471,7 +471,7 @@ fn pair_server(fails: bool) -> Answer {
 /// A running data migration shows its label and progress in a corner overlay once the server is up.
 #[test]
 fn a_running_migration_shows_its_progress() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use jocode_api::memory::{Memory, Route as MemoryRoute};
     let progress =
         json!({ "status": "running", "progress": { "label": "Sessions", "numerator": 3, "denominator": 9 } });
     let memory = Memory::new(vec![
@@ -491,10 +491,10 @@ fn a_running_migration_shows_its_progress() {
 fn migration_harness(
     responses: Vec<Result<(u16, Value), &'static str>>,
 ) -> (support::Harness, Arc<std::sync::atomic::AtomicUsize>) {
-    use opencode_api::transport::{BoxFuture, Request, Response, Transport};
+    use jocode_api::transport::{BoxFuture, Request, Response, Transport};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use jocode_api::memory::{Memory, Route as MemoryRoute};
 
     struct MigrationServer {
         memory: Memory,
@@ -599,7 +599,7 @@ fn a_pair_link_opens_on_click() {
     let tui = mount_with(&app, support::component_info(json!({})), pair_server(false)).tui;
     pair::show(&tui);
     let screen = wait_for(&app, "expire in");
-    let capture = opencode_tui::features::links::testing::capture();
+    let capture = jocode_tui::features::links::testing::capture();
     let (x, y) = support::at(&screen, "http://localhost:4096").unwrap();
     app.click(x + 2, y);
     assert_eq!(*capture.0.opened.borrow(), ["http://localhost:4096/auth/connect/XK7Q2M"]);
@@ -622,7 +622,7 @@ fn pair_links_follow_the_server_urls() {
 #[test]
 fn pair_links_skip_server_urls_with_non_ascii_hosts() {
     let url = "https://Bücher.example";
-    assert!(matches!(opencode_api::js::parse_url(url), Err(opencode_api::js::UrlError::NonAsciiHost(_))));
+    assert!(matches!(jocode_api::js::parse_url(url), Err(jocode_api::js::UrlError::NonAsciiHost(_))));
     let server = serde_json::from_value(json!({
         "version": "1", "pid": 1, "urls": [url, "https://box.example/"], "paths": { "tmp": "/tmp" },
     }))
@@ -639,7 +639,7 @@ fn closing_export_frees_its_select_and_callbacks() {
     let tui = support::mount_empty(&app, Info::default(), None);
     let marker = Rc::new(());
     let held = marker.clone();
-    opencode_tui::dialogs::export::options(&tui, false, Rc::new(move |_, _| drop(held.clone())));
+    jocode_tui::dialogs::export::options(&tui, false, Rc::new(move |_, _| drop(held.clone())));
     wait_for(&app, "Export session");
     tui.dialogs.clear();
     app.render();
@@ -650,7 +650,7 @@ fn closing_export_frees_its_select_and_callbacks() {
 fn integration_links_open_only_on_the_web() {
     let app = TestApp::new(80, 24);
     let tui = support::mount_empty(&app, Info::default(), None);
-    let capture = opencode_tui::features::links::testing::capture();
+    let capture = jocode_tui::features::links::testing::capture();
     let open = tui.local.open_url.borrow().clone();
     assert!(open("file:///etc/passwd").is_err());
     assert!(open("-a Calculator").is_err());
@@ -685,7 +685,7 @@ fn highlights_match_typescript() {
     items.extend(
         release_highlights().into_iter().map(|item| Highlight { title: format!("{} again", item.title), ..item }),
     );
-    opencode_tui::dialogs::highlights::show(&tui, "2.0.27", &items);
+    jocode_tui::dialogs::highlights::show(&tui, "2.0.27", &items);
     wait_for(&app, "What's new in 2.0.27");
     app.press("down");
     app.press("down");
@@ -701,12 +701,12 @@ fn mount_rooted(app: &TestApp, home: &std::path::Path, extra: Value) -> Rc<Tui> 
         route: Route::Home,
         ..support::deps(Arc::new(fake(Box::new(|_, _, _| None))))
     };
-    opencode_tui::mount(app, deps)
+    jocode_tui::mount(app, deps)
 }
 
 #[test]
 fn highlights_open_once_after_an_update_into_an_idle_home() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let release = highlights::Release { version: "2.0.27".to_owned(), items: release_highlights() };
 
     let app = TestApp::new(80, 30);
@@ -826,7 +826,7 @@ fn update_dialog_matches_typescript_through_an_install() {
     assert_eq!(updater.finish_apply(Ok(())), "2.0.28");
     wait_for(&app, "Update successful");
     assert_dialog(&app, "E.18b/update-installed", "Update");
-    let epilogue = opencode_tui::features::epilogue::text(&tui).unwrap_or_default();
+    let epilogue = jocode_tui::features::epilogue::text(&tui).unwrap_or_default();
     assert!(epilogue.contains("2.0.28"), "{epilogue}");
 
     let app = TestApp::new(80, 30);
@@ -902,7 +902,7 @@ fn update_checks_show_their_result_as_typescript() {
 
 #[test]
 fn the_home_notice_opens_the_dialog_and_skip_hides_it_for_good() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let app = TestApp::new(80, 30);
     let (tui, _updater) = with_updater(&app, Some(mount_rooted(&app, home.path(), json!({}))));
     // Without an updater there is no notice and no `/update`; with one, the client's notice shows.

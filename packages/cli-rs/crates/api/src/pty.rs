@@ -56,7 +56,7 @@ pub enum Message {
 pub fn decode(text: &str) -> Option<Message> {
     let value: Value = serde_json::from_str(text)
         .ok()
-        .or_else(|| serde_json::from_slice(&opencode_api_types::de::well_formed(text.as_bytes())?).ok())?;
+        .or_else(|| serde_json::from_slice(&jocode_api_types::de::well_formed(text.as_bytes())?).ok())?;
     let field = |name: &str| value.get(name);
     let optional = |name: &str| match field(name) {
         None => Some(None),
@@ -367,7 +367,7 @@ mod tests {
             200,
             &json!({ "data": { "ticket": "tk", "expires_in": 30 } }),
         )]);
-        let client = Client::with_transport("http://opencode.local", Arc::new(memory.clone())).unwrap();
+        let client = Client::with_transport("http://jocode.local", Arc::new(memory.clone())).unwrap();
         let opened = Arc::new(Mutex::new(None));
         let remote = Arc::new(Mutex::new(None));
         let connector = {

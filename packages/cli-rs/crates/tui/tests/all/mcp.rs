@@ -4,8 +4,8 @@ use crate::support::{self, Fake, Harness, Log, WAIT, deref_harness, list};
 
 use std::sync::{Arc, Mutex};
 
-use opencode_store::{Catalog, Location};
-use opencode_tui::{Args, Deps, Route};
+use jocode_store::{Catalog, Location};
+use jocode_tui::{Args, Deps, Route};
 use serde_json::{Value, json};
 
 const DIRECTORY: &str = "/tmp/opencode/app";
@@ -77,7 +77,7 @@ struct Kit {
     harness: Harness,
     servers: Arc<Mutex<Value>>,
     log: Log,
-    _home: opencode_util::temp::TempDir,
+    _home: jocode_util::temp::TempDir,
 }
 
 deref_harness!(Kit);
@@ -88,7 +88,7 @@ impl Kit {
     }
 
     fn with(servers: Value, skills: Option<Value>) -> Self {
-        let home = opencode_util::temp::tempdir().unwrap();
+        let home = jocode_util::temp::tempdir().unwrap();
         let servers = Arc::new(Mutex::new(servers));
         let fake = fake(servers.clone(), skills);
         let log = fake.log();
@@ -270,7 +270,7 @@ fn mcp_error_view_goes_back_copies_and_investigates() {
     kit.wait_for("Do not expose credentials.");
     assert!(!kit.tui.dialogs.is_open());
     let textarea = kit.tui.textarea.borrow().clone().unwrap();
-    assert_eq!(textarea.cursor_offset(), opencode_ui::prompt_input::end(&textarea));
+    assert_eq!(textarea.cursor_offset(), jocode_ui::prompt_input::end(&textarea));
     let text = textarea.text();
     for part in [
         "Investigate why this OpenCode component failed in the current project.",
@@ -360,7 +360,7 @@ fn mcp_skill_load_error_shows_its_message_on_prompt_submit() {
         }
         _ => support::base(seen, DIRECTORY),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: DIRECTORY.into(),
         config: support::config(support::decode(r#"{ "theme": { "name": "opencode", "mode": "dark" } }"#)),

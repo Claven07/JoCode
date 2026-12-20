@@ -1,7 +1,7 @@
 // Opening, scrolling and selecting in the desktop model picker with 96 models from 19 providers, at 1440×900.
 import { bench, web, type Case } from "@hona/strobe"
 import { draftHref } from "../e2e/utils/app"
-import { mockOpenCodeServer, type MockProviderCatalog } from "../e2e/utils/mock-server"
+import { mockJoCodeServer, type MockProviderCatalog } from "../e2e/utils/mock-server"
 import { fixture } from "../e2e/utils/session-fixture"
 import { installProjects } from "./fixtures/home"
 import { cached } from "./fixtures/mock"
@@ -129,7 +129,7 @@ export default bench({
       async prepare(ctx) {
         const server = new URL(ctx.url).origin
         const page = cached(ctx)
-        await mockOpenCodeServer(page, {
+        await mockJoCodeServer(page, {
           server,
           sessions: fixture.sessions,
           provider: catalog(),

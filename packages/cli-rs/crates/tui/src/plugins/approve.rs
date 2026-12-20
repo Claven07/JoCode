@@ -1,7 +1,7 @@
 //! Ask before running a project plugin. Approval belongs to the displayed artifact, not its path alone.
 
-use opencode_plugin::loader::approval::{Artifact, Decision};
-use opencode_ui::confirm::{ConfirmProps, confirm};
+use jocode_plugin::loader::approval::{Artifact, Decision};
+use jocode_ui::confirm::{ConfirmProps, confirm};
 
 use crate::prelude::*;
 
@@ -54,18 +54,18 @@ fn question(target: &str, artifact: &Artifact, unsaved: Option<&str>) -> String 
     let saved =
         unsaved.map(|reason| format!("\nYour answer lasts until opencode exits: {reason}.")).unwrap_or_default();
     // The real path as a user would type it: Windows' canonical form starts `\\?\` (`\\?\C:\`, `\\?\UNC\`).
-    let path = opencode_util::path::strip_verbatim(&artifact.path.to_string_lossy()).into_owned();
+    let path = jocode_util::path::strip_verbatim(&artifact.path.to_string_lossy()).into_owned();
     #[cfg(script)]
-    if opencode_plugin::script::approves(artifact) {
+    if jocode_plugin::script::approves(artifact) {
         return format!(
-            "This project wants to run a script plugin inside opencode:\n\n{target}\nPlugin directory: {path}\
-             \nSHA-256 of its files: {}…\n\nIt has no direct access to your files, but it acts through opencode with \
+            "This project wants to run a script plugin inside JoCode:\n\n{target}\nPlugin directory: {path}\
+             \nSHA-256 of its files: {}…\n\nIt has no direct access to your files, but it acts through JoCode with \
              your permissions. Approve it only if you trust this project.{saved}",
-            opencode_plugin::script::tree_of(artifact).short(),
+            jocode_plugin::script::tree_of(artifact).short(),
         );
     }
     format!(
-        "This project wants to run TypeScript code in opencode's JS host:\n\n{target}\nModule directory: {path}\
+        "This project wants to run TypeScript code in JoCode's JS host:\n\n{target}\nModule directory: {path}\
          \nSHA-256 of its files: {}…\n\nIt runs with your permissions. Approve it only if you trust this project.{saved}",
         artifact.short(),
     )
@@ -109,7 +109,7 @@ mod tests {
     #[test]
     fn a_script_plugin_is_asked_about_as_one() {
         let tree = Artifact { target: "/p".into(), path: "/p".into(), sha256: "ab".repeat(32) };
-        let text = question("/p", &opencode_plugin::script::artifact(tree.clone()), None);
+        let text = question("/p", &jocode_plugin::script::artifact(tree.clone()), None);
         assert!(
             text.contains("run a script plugin") && text.contains(&format!("files: {}…", "ab".repeat(8))),
             "{text}"

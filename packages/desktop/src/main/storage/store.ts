@@ -27,14 +27,16 @@ export function getStore(name = SETTINGS_STORE) {
   const cached = cache.get(name)
 
   if (cached) return cached
-  const next = createSettingsStore(path.join(electron.app.getPath("userData"), name))
+  const file = path.join(electron.app.getPath("userData"), name)
+  const legacy = name === SETTINGS_STORE ? path.join(electron.app.getPath("userData"), "opencode.settings") : undefined
+  const next = createSettingsStore(file, legacy)
   cache.set(name, next)
 
   return next
 }
 
-export function createSettingsStore(file: string) {
-  let data = read(file)
+export function createSettingsStore(file: string, legacy?: string) {
+  let data = read(file, legacy)
 
   const write = () => {
     mkdirSync(path.dirname(file), { recursive: true })
@@ -58,13 +60,19 @@ export function createSettingsStore(file: string) {
 }
 
 // A missing file is an empty store. One that is not a JSON object is set aside instead of blocking startup.
-function read(file: string): typeof SettingsFile.Type {
-  if (!existsSync(file)) return {}
+function read(file: string, legacy?: string): typeof SettingsFile.Type {
+  if (!existsSync(file)) {
+    if (legacy && existsSync(legacy)) return read(legacy)
+
+    return {}
+  }
 
   const parsed = Schema.decodeUnknownOption(SettingsFile)(readFileSync(file, "utf8"))
 
   if (Option.isSome(parsed)) return parsed.value
   renameSync(file, `${file}.corrupt`)
+
+  if (legacy && existsSync(legacy)) return read(legacy)
 
   return {}
 }

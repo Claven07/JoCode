@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { config } from "../src/config"
 import { robotsTxt } from "../src/lib/robots-txt"
 
 // Served at /robots.txt by src/middleware.ts.
@@ -14,14 +15,14 @@ describe("robots.txt", () => {
       "Allow: /",
       "Disallow: /s/",
       "Disallow: /share/",
-      "Sitemap: https://opencode.ai/sitemap.xml",
+      `Sitemap: ${config.baseUrl}/sitemap.xml`,
     ])
     const group = lines.slice(
       lines.findIndex((line) => line.startsWith("User-agent")),
       lines.findIndex((line) => line.startsWith("Disallow: /share/")) + 1,
     )
     expect(group.every((line) => line.trim())).toBe(true)
-    expect(lines.find((line) => line.startsWith("Sitemap"))).toBe("Sitemap: https://opencode.ai/sitemap.xml")
+    expect(lines.find((line) => line.startsWith("Sitemap"))).toBe(`Sitemap: ${config.baseUrl}/sitemap.xml`)
   })
 
   test("decorates only in comments, within 80 columns", () => {

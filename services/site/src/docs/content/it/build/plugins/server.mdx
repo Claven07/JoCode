@@ -8,7 +8,7 @@ hook, integrazioni, comandi e agenti. Vedi la [Panoramica](/build/plugins) per c
 e pubblicato un pacchetto di plugin.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,7 +23,7 @@ export default Plugin.define({
 `setup` viene eseguito quando il plugin si carica. Può restituire una funzione di pulizia eseguita quando il plugin si scarica.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -80,7 +80,7 @@ Passa le opzioni del plugin con la forma a oggetto in `opencode.json(c)`.
 Leggi quei valori da `ctx.options` durante `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -101,7 +101,7 @@ completato.
 Le fonti contribuiscono con provider e definizioni immutabili dei modelli tramite `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -114,7 +114,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -135,7 +135,7 @@ ogni trasformazione dei modelli in ordine. Una policy dei modelli può ispeziona
 appena aggiornate.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -157,7 +157,7 @@ Gli input acquisiti non vengono osservati automaticamente. Carica i dati esterni
 voci `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -895,7 +895,7 @@ Registra una trasformazione per ispezionare, aggiungere, aggiornare o rimuovere 
 quando la skill è assente.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1180,7 +1180,7 @@ Registra una strategia locale per i worktree usando il normale ciclo di vita del
 convalida le opzioni e gestisce le operazioni `create`, `remove` e `list` del backend.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1246,7 +1246,7 @@ await ctx.worktree.remove({
 ```
 
 Se la strategia registrata non è disponibile, la rimozione fallisce senza riprovare con Git. Una strategia può lanciare `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, importando `Worktree` da `@opencode/plugin`, per chiedere conferma prima di forzare
+message: "Uncommitted changes", forceRequired: true })`, importando `Worktree` da `@jocode/plugin`, per chiedere conferma prima di forzare
 la rimozione, senza dipendere dagli errori di Core o Git.
 
 Per aggiornare l'elenco, OpenCode carica la configurazione canonica e chiede a tutte le strategie disponibili di cercare worktree nelle radici dei checkout noti.
@@ -1368,13 +1368,13 @@ return () => controller.abort()
 Schema: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1648,7 +1648,7 @@ Le decisioni di retry seguono queste regole:
 #### Riferimento della sessione
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1858,7 +1858,7 @@ Un plugin può supportare V1 e V2 dallo stesso entrypoint del pacchetto. Esporta
 un oggetto con una funzione V1 `server()` e una funzione V2 `setup()`:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

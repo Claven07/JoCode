@@ -7,7 +7,7 @@ Pluginy zmieniają zachowanie OpenCode i dodają nowe funkcje. Plugin to jeden p
 częścią GUI lub dowolną kombinacją.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,7 +22,7 @@ Migrujesz istniejący plugin OpenCode 1? Postępuj zgodnie z
 
 ## Części
 
-Każda część to eksport pakietu. SDK każdej części pochodzi z jednej zależności `@opencode/plugin`.
+Każda część to eksport pakietu. SDK każdej części pochodzi z jednej zależności `@jocode/plugin`.
 
 ```json title="package.json"
 {
@@ -37,17 +37,17 @@ Każda część to eksport pakietu. SDK każdej części pochodzi z jednej zale�
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Serwer** (`.` lub `./server`) działa w serwerze OpenCode z `@opencode/plugin`. Dodaje narzędzia, hooki, integracje,
+- **Serwer** (`.` lub `./server`) działa w serwerze OpenCode z `@jocode/plugin`. Dodaje narzędzia, hooki, integracje,
   polecenia i agentów. Zobacz [Serwer](/build/plugins/server) lub [Pluginy Effect](/build/plugins/effect), aby poznać
   API Effect.
-- **TUI** (`./tui`) działa w interfejsie terminalowym z `@opencode/plugin/tui`. Zobacz [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) działa w interfejsie terminalowym z `@jocode/plugin/tui`. Zobacz [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) uruchamia swoje `setup` w każdym oknie OpenCode Desktop, a `main` w procesie głównym
-  aplikacji desktopowej, z `@opencode/plugin/gui`. Zobacz [GUI](/build/plugins/gui).
+  aplikacji desktopowej, z `@jocode/plugin/gui`. Zobacz [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) to typowany kontrakt, który implementuje część serwerowa, a wywołują inne części i klienty. Zobacz
   [RPC](/build/plugins/rpc).
 

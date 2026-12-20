@@ -58,6 +58,7 @@ import { Site, siteSettings } from "~/component/site/site"
 import { logoLabels, setSiteSetting } from "~/component/site/settings"
 import { announcementCopy, announcements } from "~/component/site/announcement"
 import { useMarkdown } from "~/component/site/use-markdown"
+import { config } from "~/config"
 import { useI18n } from "~/context/i18n"
 import { useLanguage } from "~/context/language"
 import { homeContent, linkPhrases } from "~/lib/home-content"
@@ -93,7 +94,9 @@ export default function Home() {
   // Console layout "block" is the whole section, so it sets the panel option and the name on the
   // left itself: older saved Console and Console label values can't break it. "off" still hides it.
   const consoleSection = () =>
-    siteSettings.consoleLayout === "block" && siteSettings.consoleSection !== "off"
+    !config.consoleMarketingEnabled
+      ? "off"
+      : siteSettings.consoleLayout === "block" && siteSettings.consoleSection !== "off"
       ? "panel"
       : siteSettings.consoleSection
   const content = createMemo(() => homeContent(i18n.t, language.route, language.consoleRoute))
@@ -217,7 +220,7 @@ export default function Home() {
       <JsonLd data={websiteData(tag(language.locale()))} />
       <JsonLd
         data={softwareData({
-          name: "OpenCode",
+          name: "JoCode",
           description: description(),
           path: language.route("/"),
           image: ogImage("/").src,
@@ -274,9 +277,11 @@ export default function Home() {
 
       {/* The carousel's frame until the carousel itself has streamed in (products.tsx), on the
           development server: production renders the page in one piece (src/static/render.tsx). */}
-      {import.meta.env.DEV && <ProductCarouselSkeleton />}
+      <Show when={config.productMarketingEnabled && import.meta.env.DEV}>
+        <ProductCarouselSkeleton />
+      </Show>
 
-      <Show when={siteSettings.logoWall !== "off"}>
+      <Show when={config.productMarketingEnabled && siteSettings.logoWall !== "off"}>
         <Show when={siteSettings.logoLayout === "section"} fallback={logoWall()}>
           {/* The logo row as a home section: its label is the section title. */}
           <section data-component="block" data-section="logos" data-design="logoWall logoLayout logoDividers">
@@ -291,7 +296,8 @@ export default function Home() {
         </Show>
       </Show>
 
-      <ProductCarousel
+      <Show when={config.productMarketingEnabled}>
+        <ProductCarousel
         header={
           <Show
             when={
@@ -305,22 +311,24 @@ export default function Home() {
         }
         // A mouse wheel can't scroll the cards sideways, so a fine pointer gets arrows.
         arrows={<ProductsArrows track="products-track" />}
-      />
+        />
+      </Show>
       {/* Before first paint: where the carousel's cards (or its skeleton's) start on the page, so on
           phones a card runs down to the bottom of the small viewport (products.css) and never past
           it. Again on resize. */}
       <script innerHTML={cardTopScript} />
 
-      <section
-        data-component="block"
-        data-section="what"
-        data-phone-features={siteSettings.phoneFeatures}
-        data-design="phoneFeatures whatColumns whatCopyColumns spacer spacerLength spacerCount spacerStartDash spacerStartGap spacerCurve ditherHeight ditherOrientation ditherDirection ditherLength ditherPixel ditherPattern ditherDensity ditherOpacity ditherCurve ditherLine"
-        data-columns={siteSettings.whatColumns.charAt(0)}
-        data-copy-columns={copyColumnsAttribute(siteSettings.whatCopyColumns, siteSettings.whatColumns)}
-      >
-        <h2 data-slot="label">{content().what.title}</h2>
-        <div data-slot="body">
+      <Show when={config.productMarketingEnabled}>
+        <section
+          data-component="block"
+          data-section="what"
+          data-phone-features={siteSettings.phoneFeatures}
+          data-design="phoneFeatures whatColumns whatCopyColumns spacer spacerLength spacerCount spacerStartDash spacerStartGap spacerCurve ditherHeight ditherOrientation ditherDirection ditherLength ditherPixel ditherPattern ditherDensity ditherOpacity ditherCurve ditherLine"
+          data-columns={siteSettings.whatColumns.charAt(0)}
+          data-copy-columns={copyColumnsAttribute(siteSettings.whatCopyColumns, siteSettings.whatColumns)}
+        >
+          <h2 data-slot="label">{content().what.title}</h2>
+          <div data-slot="body">
           <p data-slot="lead">
             {/* The sentence before the docs link is editable in Design mode; the link always ends it. */}
             <span data-design-copy="home.what.lead">
@@ -361,28 +369,33 @@ export default function Home() {
               )}
             </For>
           </ul>
-          <PhoneFeatures
-            listID="home-features"
-            features={content().what.features.map((feature) => ({
-              href: feature.href,
-              title:
-                "copy" in feature && feature.copy === "anyDevice"
-                  ? designCopy("home.feature.anyDevice.title", feature.title)
-                  : feature.title,
-              body:
-                "copy" in feature && feature.copy
-                  ? designCopy(`home.feature.${feature.copy}.body`, feature.body)
-                  : feature.body,
-            }))}
-          />
-        </div>
-      </section>
+            <PhoneFeatures
+              listID="home-features"
+              features={content().what.features.map((feature) => ({
+                href: feature.href,
+                title:
+                  "copy" in feature && feature.copy === "anyDevice"
+                    ? designCopy("home.feature.anyDevice.title", feature.title)
+                    : feature.title,
+                body:
+                  "copy" in feature && feature.copy
+                    ? designCopy(`home.feature.${feature.copy}.body`, feature.body)
+                    : feature.body,
+              }))}
+            />
+          </div>
+        </section>
+      </Show>
 
-      <GetStarted />
+      <Show when={config.consoleMarketingEnabled}>
+        <GetStarted />
+      </Show>
 
-      <BringYourOwnSubs />
+      <Show when={config.consoleMarketingEnabled}>
+        <BringYourOwnSubs />
+      </Show>
 
-      <Show when={siteSettings.toolsSection === "on"}>
+      <Show when={config.productMarketingEnabled && siteSettings.toolsSection === "on"}>
         <section
           data-component="block"
           data-section="tools"
@@ -440,7 +453,7 @@ export default function Home() {
             </Show>
           </Suspense>
         </div>
-        <Show when={import.meta.env.DEV || siteSettings.ossVariant === "fork"}>
+        <Show when={config.productMarketingEnabled && (import.meta.env.DEV || siteSettings.ossVariant === "fork")}>
           <OpenSourceFork />
         </Show>
       </section>
@@ -828,7 +841,7 @@ function AgentIcon() {
 
 // For the agent action above the carousel: the Terminal section of the download page's Markdown lists every
 // install command.
-const agentPrompt = `Install the OpenCode terminal app on this machine. Follow the Download section of https://opencode.ai/terminal.md and pick the method that fits this system (for example \`${installs[0].command}\`), then run \`opencode --version\` to check that it works.`
+const agentPrompt = `Get the JoCode source from ${installs[0].command}. Follow the repository README to build and run JoCode; release installers are not published yet.`
 
 function CopyIcon() {
   return (

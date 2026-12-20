@@ -161,8 +161,11 @@ export type Execute<Input = any, Output extends ValueSchema<any> | undefined = V
   context: Context,
 ) => Effect.Effect<Result<Output>, Error>
 
-const IdempotentKey: unique symbol = Symbol.for("@opencode/Tool/idempotent")
-const DurableKey: unique symbol = Symbol.for("@opencode/Tool/durable")
+const IdempotentKey: unique symbol = Symbol.for("@jocode/Tool/idempotent")
+const DurableKey: unique symbol = Symbol.for("@jocode/Tool/durable")
+// Older plugins may pass tool functions created before the @jocode package rename.
+const LegacyIdempotentKey: unique symbol = Symbol.for("@opencode/Tool/idempotent")
+const LegacyDurableKey: unique symbol = Symbol.for("@opencode/Tool/durable")
 
 /** An execute safe to interrupt at a Code Mode suspend and run again on resume with the same key. */
 export type Idempotent<
@@ -196,7 +199,10 @@ export const idempotent = <Input, Output extends ValueSchema<any> | undefined = 
   execute: Execute<Input, Output> & { readonly [DurableKey]?: never },
 ): Idempotent<Input, Output> => {
   if (durablePhases(execute)) throw new globalThis.Error("A durable execute can't also be idempotent")
-  return Object.assign((input: Input, context: Context) => execute(input, context), { [IdempotentKey]: true as const })
+  return Object.assign((input: Input, context: Context) => execute(input, context), {
+    [IdempotentKey]: true as const,
+    [LegacyIdempotentKey]: true as const,
+  })
 }
 
 /**
@@ -223,14 +229,17 @@ export const durable = <
           ),
         ),
       ),
-    { [DurableKey]: options },
+    { [DurableKey]: options, [LegacyDurableKey]: options },
   )
 
 export const isIdempotent = (execute: unknown): boolean =>
-  typeof execute === "function" && (execute as Partial<Idempotent>)[IdempotentKey] === true
+  typeof execute === "function" &&
+  ((execute as Partial<Idempotent>)[IdempotentKey] === true ||
+    (execute as { readonly [LegacyIdempotentKey]?: unknown })[LegacyIdempotentKey] === true)
 
 /** The phases of a durable execute, or undefined for any other. */
 export const durablePhases = (execute: unknown): DurableOptions<unknown> | undefined =>
   typeof execute === "function"
-    ? ((execute as Partial<Durable>)[DurableKey] as DurableOptions<unknown> | undefined)
+    ? ((execute as Partial<Durable>)[DurableKey] as DurableOptions<unknown> | undefined) ??
+      ((execute as { readonly [LegacyDurableKey]?: DurableOptions<unknown> })[LegacyDurableKey])
     : undefined

@@ -35,12 +35,12 @@ export function shareTags(props: {
   const video = props.image.video && `${config.baseUrl}${props.image.video}`
   return [
     { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "OpenCode" },
+    { property: "og:site_name", content: "JoCode" },
     { property: "og:locale", content: OG_LOCALE[props.englishOnly ? "en" : props.locale] },
     { property: "og:title", content: props.title },
     { property: "og:description", content: props.description },
     { property: "og:image", content: `${config.baseUrl}${image.src}` },
-    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:type", content: image.src.endsWith(".svg") ? "image/svg+xml" : "image/png" },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     { property: "og:image:alt", content: image.alt },
@@ -55,7 +55,9 @@ export function shareTags(props: {
         ]
       : []),
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:site", content: `@${new URL(config.social.twitter).pathname.slice(1)}` },
+    ...(config.social.twitter
+      ? [{ name: "twitter:site", content: `@${new URL(config.social.twitter).pathname.slice(1)}` }]
+      : []),
     { name: "twitter:title", content: props.title },
     { name: "twitter:description", content: props.description },
     { name: "twitter:image", content: `${config.baseUrl}${image.src}` },

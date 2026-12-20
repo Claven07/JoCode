@@ -9,11 +9,12 @@ import {
   Provider,
   Reference,
   Skill,
-} from "@opencode/plugin/effect"
-import { Tool } from "@opencode/schema/tool"
+} from "@jocode/plugin/effect"
+import { Tool } from "@jocode/schema/tool"
 
-const key = Symbol.for("opencode.plugin.v2.effect")
-;(globalThis as typeof globalThis & { [key]?: unknown })[key] = {
+const key: unique symbol = Symbol.for("jocode.plugin.v2.effect")
+const legacyKey: unique symbol = Symbol.for("opencode.plugin.v2.effect")
+const sdk = {
   Agent,
   Command,
   Connection,
@@ -26,3 +27,6 @@ const key = Symbol.for("opencode.plugin.v2.effect")
   Skill,
   Tool: { Error: Tool.Error },
 }
+const runtime = globalThis as typeof globalThis & { [key]?: unknown; [legacyKey]?: unknown }
+runtime[key] = sdk
+runtime[legacyKey] = sdk

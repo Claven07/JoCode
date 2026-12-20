@@ -1,9 +1,9 @@
 ---
 title: "ภาพรวม SDK"
-description: "โฮสต์ OpenCode ไว้ในแอปของคุณด้วย @opencode/sdk ซึ่งให้บริการ API ในหน่วยความจำโดยไม่เปิดตัวรับการเชื่อมต่อ HTTP"
+description: "โฮสต์ OpenCode ไว้ในแอปของคุณด้วย @jocode/sdk ซึ่งให้บริการ API ในหน่วยความจำโดยไม่เปิดตัวรับการเชื่อมต่อ HTTP"
 ---
 
-`@opencode/sdk` โฮสต์ OpenCode ไว้ในแอปของคุณโดยตรง ต่างจาก
+`@jocode/sdk` โฮสต์ OpenCode ไว้ในแอปของคุณโดยตรง ต่างจาก
 [ไคลเอนต์เครือข่าย](/build/client) ตัวนี้ประกอบเซิร์ฟเวอร์ OpenCode และส่งคำขอ API
 ผ่านเราเตอร์ HTTP ในหน่วยความจำโดยไม่เปิดตัวรับการเชื่อมต่อ HTTP และไม่ต้องรับส่งข้อมูลผ่านเครือข่ายระหว่างไคลเอนต์กับเซิร์ฟเวอร์
 
@@ -12,7 +12,7 @@ description: "โฮสต์ OpenCode ไว้ในแอปของคุ�
 ติดตั้ง SDK
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## สร้างโฮสต์
@@ -21,7 +21,7 @@ bun add @opencode/sdk
 คืนทรัพยากรของเราเตอร์ บริการ Location และ Fiber พร้อมยกเลิกการลงทะเบียนปลั๊กอินที่ผูกกับขอบเขต
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -37,7 +37,7 @@ await opencode.sessions.prompt({
 หากสภาพแวดล้อมไม่รองรับการจัดการทรัพยากรแบบ explicit ให้เรียก `await opencode.close()` เอง
 
 โฮสต์แบบฝังใช้ค่า Promise ข้อผิดพลาดที่ประกาศ ตัวเลือกคำขอ และสตรีม `AsyncIterable`
-เดียวกับ `@opencode/client` เปิดไคลเอนต์ที่สร้างขึ้นทั้งหมดและเพิ่มนามแฝงที่สะดวก `sessions` และ `events`
+เดียวกับ `@jocode/client` เปิดไคลเอนต์ที่สร้างขึ้นทั้งหมดและเพิ่มนามแฝงที่สะดวก `sessions` และ `events`
 สำหรับกลุ่มเซสชันและอีเวนต์
 
 ## เวิร์กทรี
@@ -73,8 +73,8 @@ for await (const event of opencode.events.subscribe()) {
 โฮสต์แบบฝังเริ่มทำงาน
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

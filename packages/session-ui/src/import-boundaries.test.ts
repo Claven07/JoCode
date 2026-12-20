@@ -14,9 +14,9 @@ describe("Session UI package boundaries", () => {
     const pkg = await Bun.file(new URL("../package.json", import.meta.url)).json()
     const dependencies = pkg.dependencies as Record<string, string>
 
-    expect(dependencies["@opencode/core"]).toBeUndefined()
-    expect(dependencies["@opencode/sdk"]).toBeUndefined()
-    expect(dependencies["@opencode/server"]).toBeUndefined()
+    expect(dependencies["@jocode/core"]).toBeUndefined()
+    expect(dependencies["@jocode/sdk"]).toBeUndefined()
+    expect(dependencies["@jocode/server"]).toBeUndefined()
   })
 
   test("does not contain old Session message boundaries", async () => {

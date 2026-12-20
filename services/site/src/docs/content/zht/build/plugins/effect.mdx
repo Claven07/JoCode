@@ -3,20 +3,20 @@ title: "Effect 外掛"
 description: "使用 Effect 原生外掛 API 撰寫伺服器外掛。"
 ---
 
-`@opencode/plugin/effect` 是 OpenCode 外掛 API 的 Effect 原生版本。其上下文操作會回傳
+`@jocode/plugin/effect` 是 OpenCode 外掛 API 的 Effect 原生版本。其上下文操作會回傳
 Effect 或 Stream，回呼會回傳 Effect，外掛生命週期則以 `Scope` 表示。
 
-OpenCode 會在載入外掛及其 `node_modules` 相依性時，於執行階段提供 `effect`（包括匯出的 `effect/*` 子路徑）與 `@opencode/plugin`。請將它們安裝為對等／開發相依性，以供本機型別檢查與測試，
+OpenCode 會在載入外掛及其 `node_modules` 相依性時，於執行階段提供 `effect`（包括匯出的 `effect/*` 子路徑）與 `@jocode/plugin`。請將它們安裝為對等／開發相依性，以供本機型別檢查與測試，
 而不要將它們打包進外掛。
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 從 `.opencode/plugins/` 匯出 Effect 外掛即可自動載入。
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -50,7 +50,7 @@ export default Plugin.define({
 啟用、套件解析與設定優先順序請參閱[設定外掛](/plugins)。
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -68,7 +68,7 @@ export default Plugin.define({
 作用域內的 fiber 和清理函式。
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -167,7 +167,7 @@ interface Plugin<R = Scope.Scope> {
 從 `ctx.options` 讀取選項。使用前請先縮窄未知值。
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -186,7 +186,7 @@ export default Plugin.define({
 各來源先提供供應商及不可變的模型定義，再由模型轉換編輯目前啟用供應商的候選模型。以 yield 取得註冊項目，讓它由外掛作用域管理。
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -201,7 +201,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1238,12 +1238,12 @@ effect: (ctx) =>
 Schema：[`V2EventEncoded`](/api#schema-V2EventEncoded)。
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1537,7 +1537,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## 發布
 
 套件外掛使用與本機 Effect 外掛相同的預設匯出。從主要
-進入點匯出 Effect 實作，並將 `effect` 宣告為 `peerDependency`。在 `devDependencies` 下固定 `@opencode/plugin` 使用的版本，
+進入點匯出 Effect 實作，並將 `effect` 宣告為 `peerDependency`。在 `devDependencies` 下固定 `@jocode/plugin` 使用的版本，
 讓開發安裝只有一份複本。
 
 ```json title="package.json"
@@ -1549,7 +1549,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1560,7 +1560,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode 會將 `effect`、匯出的 `effect/*` 子路徑與 `@opencode/plugin` 的匯入（包括外掛 `node_modules` 中相依性的匯入）
+OpenCode 會將 `effect`、匯出的 `effect/*` 子路徑與 `@jocode/plugin` 的匯入（包括外掛 `node_modules` 中相依性的匯入）
 重新導向至主機的執行階段執行個體，讓 fiber、記錄器與 `Schema` 解析器
 共用同一份執行階段複本。
 
@@ -1577,7 +1577,7 @@ OpenCode 會將 `effect`、匯出的 `effect/*` 子路徑與 `@opencode/plugin` 
 套件進入點會匯出帶有 `effect` 函式的 `Plugin.define`。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

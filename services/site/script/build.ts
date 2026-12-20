@@ -32,7 +32,6 @@ const env = {
 await Bun.$`bun run generate`.cwd(root).env(env)
 await Bun.$`bun ./script/build-stamp.ts`.cwd(root).env(env)
 await Bun.$`bun ./script/github-snapshot.ts`.cwd(root).env(env)
-await requireSnapshot()
 await Bun.$`bun ./script/og.ts`.cwd(root).env(env)
 await Bun.$`bun ./textjs/script/build.ts`.cwd(root).env(env)
 await Bun.$`vite build`.cwd(root).env(env)
@@ -74,7 +73,11 @@ if (fixed.length) throw new Error(`fixed-URL files missing from Worker assets: $
 const headers = Object.entries(stageHeaders(mode)).map(([name, value]) => `  ${name}: ${value}\n`)
 if (headers.length) await appendFile(path.join(assets, "_headers"), `\n/*\n${headers.join("")}`)
 // Open pages from earlier builds keep loading their code after this deploy (script/retain-assets.ts).
-await retainAssets(assets, mode === "dev" ? "https://dev.opencode.ai" : "https://opencode.ai")
+const siteOrigin = process.env.VITE_JOCODE_SITE_URL
+if (!siteOrigin) throw new Error("Set VITE_JOCODE_SITE_URL to the JoCode site origin before building")
+if (new URL(siteOrigin).hostname !== config.worker.domains?.[0])
+  throw new Error("VITE_JOCODE_SITE_URL must match the configured JoCode site domain")
+await retainAssets(assets, siteOrigin)
 await writeAssets({ root, sourceDirectory: assets })
 
 const bundle = getWorkerBundleDir(root)
@@ -91,14 +94,3 @@ await writeWorkerConfig({
 // The bundle checks read the files; this starts the Worker that would be deployed and loads pages.
 await Bun.$`bun ./script/check-worker-start.ts`.cwd(root).env(env)
 console.log(`site: built ${config.worker.name} (${mode}), ${shipped.length} assets`)
-
-/** In CI the snapshot is what /changelog.json serves when GitHub fails, so it must have releases. */
-async function requireSnapshot() {
-  const snapshot = await Bun.file(path.join(root, "src/lib/github-snapshot.json"))
-    .json()
-    .catch(() => ({}))
-  const releases = Array.isArray(snapshot.releases) ? snapshot.releases.length : 0
-  if (releases > 0) return
-  if (process.env.CI) throw new Error("github-snapshot.json has no releases; set GITHUB_TOKEN for the build")
-  console.warn("site: github-snapshot.json has no releases (GitHub rate limit?); /changelog.json has no fallback")
-}

@@ -18,7 +18,7 @@ Every plugin call, of a built-in and of an external plugin, is timed.
   waits (`F16-script-plugins`). For a built-in it is logged as a host bug. `OPENCODE_PLUGIN_LIMITS` changes the
   limits.
 
-There is no crash guard: a plugin that crashes the process ends the client, and `opencode-native --no-plugins` starts
+There is no crash guard: a plugin that crashes the process ends the client, and `jocode-native --no-plugins` starts
 it with no external plugin ([`D01-no-plugins.md`](D01-no-plugins.md)). The script VM is safe Rust, so its fault is a
 panic, which fails the plugin.
 

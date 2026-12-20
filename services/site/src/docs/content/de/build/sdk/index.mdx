@@ -1,9 +1,9 @@
 ---
 title: "SDK-Überblick"
-description: "Hoste OpenCode in deiner Anwendung mit @opencode/sdk, das die API im Speicher ohne HTTP-Listener bereitstellt."
+description: "Hoste OpenCode in deiner Anwendung mit @jocode/sdk, das die API im Speicher ohne HTTP-Listener bereitstellt."
 ---
 
-`@opencode/sdk` führt OpenCode direkt in deiner Anwendung aus. Anders als der [Netzwerk-Client](/build/client)
+`@jocode/sdk` führt OpenCode direkt in deiner Anwendung aus. Anders als der [Netzwerk-Client](/build/client)
 setzt es den OpenCode-Server selbst zusammen und leitet API-Aufrufe im Speicher über dessen HTTP-Router. Es
 startet keinen HTTP-Listener und benötigt keinen zusätzlichen Netzwerkschritt zwischen Client und Server.
 
@@ -12,7 +12,7 @@ Für Cloudflare Durable Objects siehe die [Cloudflare-Anleitung](/build/sdk/clou
 Installiere das SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Host erstellen
@@ -22,7 +22,7 @@ den Router, die Location-Dienste, die Fibers und die an den Scope gebundenen Plu
 freizugeben:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -38,7 +38,7 @@ await opencode.sessions.prompt({
 Wenn explizites Ressourcenmanagement nicht verfügbar ist, rufe `await opencode.close()` direkt auf.
 
 Der eingebettete Host verwendet dieselben Promise-Werte, deklarierten Fehler,
-Request-Optionen und `AsyncIterable`-Streams wie `@opencode/client`. Er stellt den
+Request-Optionen und `AsyncIterable`-Streams wie `@jocode/client`. Er stellt den
 vollständigen generierten Client bereit und ergänzt die Komfort-Aliase `sessions`
 und `events` für die Session- und Event-Gruppen.
 
@@ -78,8 +78,8 @@ Passe deine OpenCode-Instanz an, indem du Plugins registrierst. Übergib Plugins
 des eingebetteten Hosts anzupassen:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

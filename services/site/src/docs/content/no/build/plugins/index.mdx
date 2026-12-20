@@ -7,7 +7,7 @@ Plugins endrer OpenCodes atferd og legger til nye funksjoner. En plugin er én p
 del eller en kombinasjon.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ Migrerer du en eksisterende OpenCode 1-plugin? Følg [migreringsveiledningen for
 
 ## Deler
 
-Hver del er en eksport fra pakken. Hver dels SDK kommer fra den ene `@opencode/plugin`-avhengigheten.
+Hver del er en eksport fra pakken. Hver dels SDK kommer fra den ene `@jocode/plugin`-avhengigheten.
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ Hver del er en eksport fra pakken. Hver dels SDK kommer fra den ene `@opencode/p
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Server** (`.` eller `./server`) kjører i OpenCode-serveren med `@opencode/plugin`. Den legger til verktøy, hooks,
+- **Server** (`.` eller `./server`) kjører i OpenCode-serveren med `@jocode/plugin`. Den legger til verktøy, hooks,
   integrasjoner, kommandoer og agenter. Se [Server](/build/plugins/server), eller [Effect-plugins](/build/plugins/effect)
   for Effect-API-et.
-- **TUI** (`./tui`) kjører i terminalgrensesnittet med `@opencode/plugin/tui`. Se [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) kjører i terminalgrensesnittet med `@jocode/plugin/tui`. Se [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) kjører sin `setup` i hvert OpenCode Desktop-vindu og sin `main` i desktop-appens
-  hovedprosess, med `@opencode/plugin/gui`. Se [GUI](/build/plugins/gui).
+  hovedprosess, med `@jocode/plugin/gui`. Se [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) er en typet kontrakt som serverdelen implementerer og de andre delene og klientene kaller. Se
   [RPC](/build/plugins/rpc).
 

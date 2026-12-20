@@ -6,7 +6,7 @@ description: "OpenCode プラグインのサーバー部分を作成します。
 プラグインのサーバー部分は OpenCode サーバーで実行されます。OpenCode の動作を変更し、ツール、フック、連携、コマンド、エージェントといった機能を追加します。プラグインパッケージの構成、読み込み、公開については[概要](/build/plugins)を参照してください。
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 `setup` はプラグインの読み込み時に実行されます。プラグインのアンロード時に実行されるクリーンアップ関数を返すこともできます。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -71,7 +71,7 @@ setup(ctx) {
 `setup` の中で `ctx.options` からそれらの値を読み取ります。
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -88,7 +88,7 @@ export default Plugin.define({
 ソースは `ctx.provider.transform` を通じてプロバイダーと不変のモデル定義を提供します。
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -101,7 +101,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -118,7 +118,7 @@ export default Plugin.define({
 プロバイダーのトランスフォームを適用し、利用できるプロバイダーが確定すると、OpenCode はアクティブなプロバイダーのモデルを展開し、モデルのトランスフォームをすべて順に適用します。モデルのポリシーでは、更新されたばかりのソースを含む候補全体を検査できます。
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -138,7 +138,7 @@ export default Plugin.define({
 取り込んだ入力は自動的には監視されません。外部データは同期のコールバックの前に読み込み、それらの入力が変わったら `reload()` を呼び出してください。ここで `loadFromSource()` は `{ info: Provider.Info, models: readonly Model.Info[] }` のエントリを返します。
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -851,7 +851,7 @@ const skills = await ctx.skill.list()
 トランスフォームを登録して、スキルを確認、追加、更新、削除します。`get(id)` はエディタで現在使われているスキルの定義を返し、そのスキルがなければ `undefined` を返します。
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1112,7 +1112,7 @@ interface VcsDefinition {
 ローカルのワークツリーを扱うストラテジーは、通常のプラグインのライフサイクル内で登録します。この例の実装モジュールは、オプションの検証と、バックエンドの `create`、`remove`、`list` の各操作を担当します。
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1168,7 +1168,7 @@ await ctx.worktree.remove({
 ```
 
 管理元のストラテジーが見つからない場合は、Git にフォールバックせずに削除が失敗します。ストラテジーでは `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` をスローして、強制削除の確認を要求できます。`Worktree` は `@opencode/plugin` からインポートでき、Core や Git のエラーに依存する必要はありません。
+message: "Uncommitted changes", forceRequired: true })` をスローして、強制削除の確認を要求できます。`Worktree` は `@jocode/plugin` からインポートでき、Core や Git のエラーに依存する必要はありません。
 
 更新時は正規の設定を読み込み、利用可能なすべてのストラテジーで既知のチェックアウトルートからワークツリーを検出します。結果をまとめ、記録済みの管理元はそのままに、存在しないディレクトリだけを一覧から取り除きます。いずれかの検出元で処理に失敗した場合、その検出元をログに記録し、残りの処理は続けます。どのストラテジーでも検出されなかったディレクトリも、実際に存在する限り一覧に残ります。`worktree.updated` を監視し、変更後の一覧は `list` を再度呼び出して取得してください。
 
@@ -1281,13 +1281,13 @@ return () => controller.abort()
 スキーマ：[`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1529,7 +1529,7 @@ await ctx.session.hook("retry", (event) => {
 #### セッションのリファレンス
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1737,7 +1737,7 @@ interface ToolHookContext {
 プラグインは、同じパッケージのエントリポイントから V1 と V2 の両方をサポートできます。V1 の `server()` 関数と V2 の `setup()` 関数を持つ 1 つのオブジェクトをデフォルトエクスポートします。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

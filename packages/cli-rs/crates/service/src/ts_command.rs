@@ -1,4 +1,5 @@
-//! Resolves the server binary from `OPENCODE_TS_BIN`, the bundled `opencode` beside the client, or `PATH`, in that
+//! Resolves the server binary from `JOCODE_TS_BIN` (or its legacy alias), the bundled JoCode binary beside the client,
+//! or `PATH`, in that
 //! order.
 
 use std::ffi::OsString;
@@ -13,18 +14,26 @@ pub struct TsCommand {
 
 impl TsCommand {
     /// The variable that names the TypeScript binary.
-    pub const VAR: &str = "OPENCODE_TS_BIN";
+    pub const VAR: &str = "JOCODE_TS_BIN";
 
     pub fn from_env() -> Self {
         Self::from_vars(|name| std::env::var_os(name))
     }
 
-    /// `OPENCODE_TS_BIN` (one executable path; an empty value counts as unset), else the `opencode`
-    /// installed beside this executable ([`opencode_util::bundle::server`]), else `opencode`, found on
-    /// `PATH` when it runs. On Windows `opencode` is looked up here, through `PATHEXT`, because
-    /// `Command` finds only `opencode.exe` and npm installs an `opencode.cmd` shim.
+    /// `JOCODE_TS_BIN` (falling back to `OPENCODE_TS_BIN`; one executable path; an empty value counts as unset), else
+    /// the JoCode binary installed beside this executable ([`jocode_util::bundle::server`]), else `jocode` on `PATH`.
+    /// Windows lookup uses `PATHEXT` because `Command` finds only `.exe` files and npm installs a `.cmd` shim.
     pub fn from_vars(var: impl Fn(&str) -> Option<OsString>) -> Self {
-        Self::resolve(var, cfg!(windows), opencode_util::bundle::server())
+        Self::resolve(
+            |name| {
+                if name == Self::VAR {
+                    return var(Self::VAR).or_else(|| var("OPENCODE_TS_BIN"));
+                }
+                var(name)
+            },
+            cfg!(windows),
+            jocode_util::bundle::server(),
+        )
     }
 
     /// `from_vars` as it runs on Windows when `windows` is set, so tests on other systems reach the lookup,
@@ -36,32 +45,40 @@ impl TsCommand {
         if let Some(bundled) = bundled {
             return Self::new(bundled);
         }
-        let found = if windows {
-            var("PATH").and_then(|path| {
-                search(
-                    &path,
-                    var("PATHEXT").as_deref(),
-                    "opencode",
-                    |path| path.is_file(),
-                    |path| std::fs::read_to_string(path).ok(),
-                )
-            })
-        } else {
-            None
-        };
-        Self::new(found.map_or_else(|| "opencode".into(), PathBuf::into_os_string))
+        let found = var("PATH").and_then(|path| {
+            if windows {
+                search(&path, var("PATHEXT").as_deref(), "jocode", |path| path.is_file(), |path| {
+                    std::fs::read_to_string(path).ok()
+                })
+                .or_else(|| {
+                    search(&path, var("PATHEXT").as_deref(), "opencode", |path| path.is_file(), |path| {
+                        std::fs::read_to_string(path).ok()
+                    })
+                })
+            } else {
+                std::env::split_paths(&path)
+                    .map(|dir| dir.join("jocode"))
+                    .find(|candidate| candidate.is_file())
+                    .or_else(|| {
+                        std::env::split_paths(&path)
+                            .map(|dir| dir.join("opencode"))
+                            .find(|candidate| candidate.is_file())
+                    })
+            }
+        });
+        Self::new(found.map_or_else(|| "jocode".into(), PathBuf::into_os_string))
     }
 
     pub fn new(program: impl Into<OsString>) -> Self {
         Self { program: program.into(), args: Vec::new() }
     }
 
-    /// `opencode serve --service`.
+    /// `jocode serve --service`.
     pub fn service(&self) -> Vec<OsString> {
         self.with(&["serve", "--service"])
     }
 
-    /// `opencode serve --stdio --port 0`.
+    /// `jocode serve --stdio --port 0`.
     pub fn standalone(&self) -> Vec<OsString> {
         self.with(&["serve", "--stdio", "--port", "0"])
     }
@@ -154,23 +171,23 @@ mod tests {
     #[test]
     fn the_variable_wins_and_empty_means_unset() {
         let from = |value: Option<&str>| {
-            TsCommand::from_vars(|name| (name == "OPENCODE_TS_BIN").then_some(value).flatten().map(OsString::from))
+            TsCommand::from_vars(|name| (name == TsCommand::VAR).then_some(value).flatten().map(OsString::from))
         };
-        assert_eq!(from(None).program, "opencode");
-        assert_eq!(from(Some("")).program, "opencode");
-        assert_eq!(from(Some("/x/opencode")).program, "/x/opencode");
+        assert_eq!(from(None).program, "jocode");
+        assert_eq!(from(Some("")).program, "jocode");
+        assert_eq!(from(Some("/x/jocode")).program, "/x/jocode");
         // Expected (the bundled layout): the bundled binary comes after the variable and before `PATH`.
         let path = |name: &str| (name == "PATH").then(|| OsString::from("/usr/bin"));
         for windows in [false, true] {
             let with = |var: &dyn Fn(&str) -> Option<OsString>| {
-                TsCommand::resolve(var, windows, Some(PathBuf::from("/lib/oc/opencode"))).program
+                TsCommand::resolve(var, windows, Some(PathBuf::from("/lib/jo/jocode"))).program
             };
-            assert_eq!(with(&path), "/lib/oc/opencode");
+            assert_eq!(with(&path), "/lib/jo/jocode");
             assert_eq!(
                 with(&|name| if name == TsCommand::VAR { Some("".into()) } else { path(name) }),
-                "/lib/oc/opencode"
+                "/lib/jo/jocode"
             );
-            assert_eq!(with(&|name| (name == TsCommand::VAR).then(|| "/x/opencode".into())), "/x/opencode");
+            assert_eq!(with(&|name| (name == TsCommand::VAR).then(|| "/x/jocode".into())), "/x/jocode");
         }
         let mut command = TsCommand::new("bun");
         command.args.push("cli.ts".into());
@@ -232,7 +249,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_found_cmd_shim_spawns_with_its_arguments() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         std::fs::write(dir.path().join("opencode"), "#!/bin/sh\n").unwrap();
         std::fs::write(dir.path().join("opencode.cmd"), "@ECHO off\r\nECHO %*\r\n").unwrap();
         let ts = TsCommand::resolve(

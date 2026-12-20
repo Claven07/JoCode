@@ -26,9 +26,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | macOS, Windows, Linux용 Desktop 앱",
+      title: "JoCode | macOS, Windows, Linux용 Desktop 앱",
       description:
-        "OpenCode 에이전트를 원하는 만큼 병렬로 실행하세요. 나란히 열린 브라우저에서 모든 변경 사항을 확인하고, 어느 기기에서든 작업을 이어 가세요. macOS, Windows, Linux를 지원합니다.",
+        "JoCode 에이전트를 원하는 만큼 병렬로 실행하세요. 나란히 열린 브라우저에서 모든 변경 사항을 확인하고, 어느 기기에서든 작업을 이어 가세요. macOS, Windows, Linux를 지원합니다.",
       intro:
         "여러 에이전트를 동시에 실행하고 세션마다 별도 탭에서 작업하세요. 변경 사항을 모두 diff로 검토하고 원하는 줄에 댓글을 달 수 있습니다. 결과는 내장 브라우저에서 확인하세요. macOS, Windows, Linux를 지원합니다.",
       showcase: {
@@ -51,9 +51,9 @@ export const content = {
       },
     },
     mobile: {
-      title: "OpenCode | Mobile, 코딩 세션을 휴대폰에서",
+      title: "JoCode | Mobile, 코딩 세션을 휴대폰에서",
       description:
-        "휴대폰에서 OpenCode 세션을 시작하고 작업을 조율하세요. 컴퓨터에서 실행 중인 에이전트와 대화할 수 있습니다.",
+        "휴대폰에서 JoCode 세션을 시작하고 작업을 조율하세요. 컴퓨터에서 실행 중인 에이전트와 대화할 수 있습니다.",
       intro:
         "어디서든 휴대폰으로 세션을 시작하고 작업을 조율하세요. 세션에 전화를 걸어 에이전트와 대화하거나 멈춘 곳에서 작업을 이어 가세요. OpenCode는 내 컴퓨터에서 계속 실행됩니다.",
       features: {
@@ -79,9 +79,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | 오픈 소스 코딩 에이전트를 위한 터미널 UI",
+      title: "JoCode | 오픈 소스 코딩 에이전트를 위한 터미널 UI",
       description:
-        "어떤 셸, 에디터, 원격 서버에서도 동작하는 빠른 OpenCode 터미널 UI입니다. 원하는 작업을 설명하고, 수정 사항을 하나씩 diff로 확인하고, 명령어를 승인하세요.",
+        "어떤 셸, 에디터, 원격 서버에서도 동작하는 빠른 JoCode 터미널 UI입니다. 원하는 작업을 설명하고, 수정 사항을 하나씩 diff로 확인하고, 명령어를 승인하세요.",
       intro:
         "어떤 셸, 에디터, 원격 서버에서도 동작하는 빠른 터미널 UI입니다. 원하는 작업을 일상적인 말로 설명하고 변경 사항을 실시간으로 diff에서 확인하세요. 자동으로 실행할 명령어도 직접 정할 수 있습니다.",
       features: {
@@ -97,7 +97,7 @@ export const content = {
           body: "shift+tab으로 에이전트를 전환하고 ctrl+p로 전체 명령어 목록을 여세요.",
         },
         "auto-approve": { title: "자동 승인", body: "--auto로 실행하면 거부하지 않은 모든 작업을 허용합니다." },
-        "any-server": { title: "모든 서버", body: "--server로 URL을 지정해 OpenCode 서버에 연결하세요." },
+        "any-server": { title: "모든 서버", body: "--server로 URL을 지정해 JoCode 서버에 연결하세요." },
         "usage-stats": { title: "사용 통계", body: "opencode stats는 공유할 수 있는 사용 통계를 보여 줍니다." },
       },
       showcase: {
@@ -111,7 +111,7 @@ export const content = {
       },
     },
     sdk: {
-      title: "OpenCode | 스크립트, CI 작업, 도구용 TypeScript SDK",
+      title: "JoCode | 스크립트, CI 작업, 도구용 TypeScript SDK",
       description:
         "직접 만든 스크립트, CI 작업, 도구에서 OpenCode를 제어하세요. 타입을 제공하는 TypeScript 클라이언트로 세션을 만들고 프롬프트를 보내며 모든 이벤트를 실시간으로 스트리밍할 수 있습니다.",
       intro:
@@ -119,14 +119,14 @@ export const content = {
       features: {
         "typescript-client": {
           title: "TypeScript 클라이언트",
-          body: "요청과 이벤트에 타입을 제공하며 @opencode/client와 같은 값을 사용합니다.",
+          body: "요청과 이벤트에 타입을 제공하며 @jocode/client와 같은 값을 사용합니다.",
         },
         "sessions-from-code": {
           title: "코드로 세션 생성",
           body: "어떤 스크립트에서든 세션을 만들고 프롬프트를 보내세요.",
         },
-        "any-model": { title: "모든 모델", body: "OpenCode 설정에 있는 모델을 그대로 사용합니다." },
-        "npm-or-bun": { title: "npm 또는 bun", body: "npm i @opencode/sdk 또는 bun add @opencode/sdk로 설치하세요." },
+        "any-model": { title: "모든 모델", body: "JoCode 설정에 있는 모델을 그대로 사용합니다." },
+        "npm-or-bun": { title: "npm 또는 bun", body: "npm i @jocode/sdk 또는 bun add @jocode/sdk로 설치하세요." },
         "in-process-host": {
           title: "인프로세스 호스트",
           body: "네트워크를 거치지 않고 메모리에서 OpenCode를 실행합니다.",
@@ -158,7 +158,7 @@ export const content = {
       },
     },
     mini: {
-      title: "OpenCode | 에이전트를 위한 미니멀 터미널 인터페이스, Mini",
+      title: "JoCode | 에이전트를 위한 미니멀 터미널 인터페이스, Mini",
       description:
         "Mini는 미니멀한 터미널 인터페이스에서 OpenCode를 실행합니다. 답변은 터미널 자체의 스크롤백에 출력되고, 아래에는 프롬프트와 상태 줄만 남습니다.",
       intro:
@@ -169,7 +169,7 @@ export const content = {
         permissions: { title: "권한", body: "프롬프트 영역에서 편집과 명령어를 허용하세요." },
         "how-much-shows": { title: "표시 수준", body: "추론 과정과 도구 출력의 표시 수준을 최소, 기본, 전체 중에서 고르세요." },
         "pick-up-later": { title: "나중에 이어 하기", body: "-c로 마지막 세션을, -s로 원하는 세션을 이어 가세요." },
-        "same-opencode": { title: "같은 OpenCode", body: "다른 앱과 같은 서버, 에이전트, 모델." },
+        "same-opencode": { title: "같은 JoCode", body: "다른 앱과 같은 서버, 에이전트, 모델." },
         agents: { title: "에이전트", body: "프롬프트에서 바로 에이전트를 바꾸세요." },
         compact: { title: "압축", body: "/compact로 긴 세션을 압축하세요." },
       },
@@ -184,7 +184,7 @@ export const content = {
     browse: {
       name: "Browse",
       body: "에이전트가 실제 브라우저를 쓰게 하세요.",
-      title: "OpenCode | Browse, 코딩 에이전트를 위한 실제 브라우저",
+      title: "JoCode | Browse, 코딩 에이전트를 위한 실제 브라우저",
       description:
         "Browse를 쓰면 OpenCode와 다른 MCP 클라이언트에서 실제 브라우저를 사용할 수 있습니다. 에이전트는 페이지 읽기, 클릭, 입력, 스크린샷, 탭 녹화를 맡고 로그인과 2FA는 사용자에게 넘깁니다.",
       intro:
@@ -200,7 +200,7 @@ export const content = {
         "record-and-capture": { title: "녹화와 캡처", body: "스크린샷, 탭 녹화, 네트워크 트래픽." },
         "any-mcp-client": {
           title: "모든 MCP 클라이언트",
-          body: "OpenCode, Claude Code, Cursor, Codex, Zed 등 다양한 클라이언트.",
+          body: "JoCode, Claude Code, Cursor, Codex, Zed 등 다양한 클라이언트.",
         },
         "all-your-logins": {
           title: "로그인 상태 그대로",
@@ -248,16 +248,16 @@ export const content = {
   byos: {
     title: "기존 구독 연결",
     headline: "쓰던 구독을 그대로 이용하세요.",
-    line: "ChatGPT Plus 또는 Pro, GitHub Copilot 계정으로 로그인하세요. OpenCode 구독을 사용할 수도 있습니다.",
+    line: "ChatGPT Plus 또는 Pro, GitHub Copilot 계정으로 로그인하세요. JoCode 구독을 사용할 수도 있습니다.",
     yours: { label: "내 구독", items: { "chatgpt-plus-pro": { name: "ChatGPT Plus/Pro" } } },
-    planLinks: ["OpenCode 구독", "OpenCode Go"],
-    ours: { label: "OpenCode 요금제" },
+    planLinks: ["JoCode 구독", "OpenCode Go"],
+    ours: { label: "JoCode 요금제" },
   },
   brand: {
     hero: { copy: { text: "에이전트용 규칙", copied: "규칙 복사됨" } },
     naming: {
       title: "명칭",
-      body: "OpenCode는 대문자 O와 대문자 C를 써서 한 단어로 표기합니다. Opencode, Open Code, OpenCode AI, Open-Code로 쓰지 마세요.",
+      body: "OpenCode는 대문자 O와 대문자 C를 써서 한 단어로 표기합니다. Opencode, Open Code, JoCode AI, Open-Code로 쓰지 마세요.",
       code: "소문자 `opencode`는 `opencode-figma`나 `@acme/opencode-plugin`처럼 코드와 패키지 이름에만 쓰세요.",
     },
     families: {
@@ -273,7 +273,7 @@ export const content = {
       },
       wordmark: {
         title: "워드마크",
-        body: "OpenCode 전체 이름을 전용 글자체로 표기한 형태입니다. 이름을 모두 표시할 공간이 있다면 워드마크를 사용하세요.",
+        body: "JoCode 전체 이름을 전용 글자체로 표기한 형태입니다. 이름을 모두 표시할 공간이 있다면 워드마크를 사용하세요.",
         assets: { light: { name: "라이트" }, dark: { name: "다크" } },
       },
       "simple-wordmark": {
@@ -378,7 +378,7 @@ export const content = {
         groups: {
           "works-with": {
             title: "호환",
-            alt: "OpenCode 호환",
+            alt: "JoCode 호환",
             body: "OpenCode와 함께 실행되는 플러그인, 제공자, 도구용.",
           },
           "built-with": { title: "제작", alt: "OpenCode로 제작", body: "OpenCode로 만든 프로젝트용." },
@@ -387,25 +387,25 @@ export const content = {
       },
       lockup: {
         title: "파트너 록업",
-        body: "OpenCode 로고와 파트너 로고를 나란히 놓고 사이에 ×를 넣으세요. × 양옆에 3 스트로크씩 간격을 두고, 파트너 로고는 OpenCode 로고와 같은 높이로 보이게 맞추고, 록업 전체 주위에 여백을 두세요.",
+        body: "JoCode 로고와 파트너 로고를 나란히 놓고 사이에 ×를 넣으세요. × 양옆에 3 스트로크씩 간격을 두고, 파트너 로고는 JoCode 로고와 같은 높이로 보이게 맞추고, 록업 전체 주위에 여백을 두세요.",
         partners: { github: { name: "GitHub" } },
       },
       naming: {
         title: "프로젝트 이름 짓기",
         body: "누가 만든 프로젝트인지 명확하도록 자체 이름을 앞에 쓰세요.",
-        rule: "`Linear for OpenCode`로 쓰거나 패키지 이름을 `opencode-linear`로 지으세요. `OpenCode Linear`나 `Linear by OpenCode`로 쓰지 마세요.",
+        rule: "`Linear for JoCode`로 쓰거나 패키지 이름을 `opencode-linear`로 지으세요. `JoCode Linear`나 `Linear by JoCode`로 쓰지 마세요.",
       },
     },
     trademarks: {
       title: "상표",
-      body: "OpenCode와 OpenCode 로고는 Anomaly의 상표입니다. Anomaly의 보증이나 후원을 암시하거나 제품명, 회사명에 이 상표를 쓰지 마세요. 허락 없이 굿즈에 쓰지 마세요.",
+      body: "OpenCode와 JoCode 로고는 Anomaly의 상표입니다. Anomaly의 보증이나 후원을 암시하거나 제품명, 회사명에 이 상표를 쓰지 마세요. 허락 없이 굿즈에 쓰지 마세요.",
       contact: { before: "문의 이메일은 ", after: "입니다." },
     },
   },
   press: {
-    title: "OpenCode | 회사 정보와 브랜드 자산이 담긴 프레스 키트",
+    title: "JoCode | 회사 정보와 브랜드 자산이 담긴 프레스 키트",
     description:
-      "OpenCode 프레스 키트입니다. OpenCode와 이를 만드는 회사 Anomaly에 관한 정보, 다운로드할 수 있는 로고와 워드마크, 언론 문의 연락처를 담았습니다.",
+      "JoCode 프레스 키트입니다. OpenCode와 이를 만드는 회사 Anomaly에 관한 정보, 다운로드할 수 있는 로고와 워드마크, 언론 문의 연락처를 담았습니다.",
     hero: { title: "프레스", body: "OpenCode와 Anomaly에 대한 취재에 필요한 정보, 브랜드 자료, 연락처를 제공합니다." },
     company: {
       title: "Anomaly 소개",
@@ -414,7 +414,7 @@ export const content = {
       learnMore: "자세한 내용은 [anoma.ly](site)에서 확인하세요.",
       projects: {
         opencode: {
-          name: "OpenCode",
+          name: "JoCode",
           body: "데스크톱, 터미널, 모바일 앱과 SDK를 갖춘 오픈 소스 코딩 에이전트. MIT 라이선스, GitHub 스타 220,000개 이상.",
         },
         sst: {
@@ -440,7 +440,7 @@ export const content = {
       },
     },
     about: {
-      title: "OpenCode 소개",
+      title: "JoCode 소개",
       body: "OpenCode와 각 제품의 소개 글입니다. 긴 버전과 짧은 버전이 있으며 바로 복사해 쓸 수 있습니다.",
       boilerplate: {
         long: "OpenCode는 오픈 소스 코딩 에이전트입니다. 데스크톱 앱, 터미널 UI, 모바일 앱, SDK로 제공되며, Claude, GPT, Gemini 등 어느 제공자의 모델이든 쓸 수 있습니다. Anomaly가 개발하고 MIT 라이선스로 배포합니다. GitHub 스타는 220,000개 이상, 기여자는 1,000명 이상이며, 매달 2,200만 명 이상의 개발자가 사용합니다.",
@@ -461,7 +461,7 @@ export const content = {
         },
         "opencode-data": {
           name: "OpenCode Data",
-          long: "OpenCode Data는 개발자들이 OpenCode에서 어떤 AI 모델을 쓰는지, 그 구성이 시간에 따라 어떻게 바뀌는지 보여 주는 공개 대시보드입니다. 인기 모델 순위, 토큰 사용량, 세션 및 토큰 비용, 캐시 비율, 시장 점유율, 국가별 분석을 공개합니다. 수치는 매시간 집계되며, 일과 주는 UTC 기준입니다. 사용자 수와 세션 수는 근삿값이며, 비용은 OpenCode 모델 카탈로그의 정가를 사용합니다. 기자는 OpenCode Data (opencode.ai/data)로 출처를 밝히고 페이지에 표시된 업데이트 시각을 함께 적으면 됩니다.",
+          long: "OpenCode Data는 개발자들이 OpenCode에서 어떤 AI 모델을 쓰는지, 그 구성이 시간에 따라 어떻게 바뀌는지 보여 주는 공개 대시보드입니다. 인기 모델 순위, 토큰 사용량, 세션 및 토큰 비용, 캐시 비율, 시장 점유율, 국가별 분석을 공개합니다. 수치는 매시간 집계되며, 일과 주는 UTC 기준입니다. 사용자 수와 세션 수는 근삿값이며, 비용은 JoCode 모델 카탈로그의 정가를 사용합니다. 기자는 OpenCode Data (opencode.ai/data)로 출처를 밝히고 페이지에 표시된 업데이트 시각을 함께 적으면 됩니다.",
           short:
             "OpenCode Data는 opencode.ai/data에 있는 공개 대시보드로, OpenCode의 실제 사용량으로 AI 모델 순위를 매기며 토큰, 비용, 시장 점유율을 매시간 업데이트합니다.",
         },
@@ -573,7 +573,7 @@ export const content = {
     coverage: { title: "보도" },
     brand: {
       title: "브랜드",
-      before: "OpenCode 로고와 워드마크를 ZIP 파일 하나로 다운로드하세요. 개별 파일, 로고 버전, 사용 규칙은 ",
+      before: "JoCode 로고와 워드마크를 ZIP 파일 하나로 다운로드하세요. 개별 파일, 로고 버전, 사용 규칙은 ",
       link: { text: "브랜드 페이지" },
       after: "에서 확인하세요.",
       usage:
@@ -607,7 +607,7 @@ export const content = {
         support: {
           links: { "github-issues": { text: "GitHub 이슈" }, "help-anoma-ly": { text: "help@anoma.ly" } },
           title: "지원",
-          body: "OpenCode 사용에 도움이 필요하면 이슈를 열거나 커뮤니티에 질문하세요. 계정 및 결제 문의는 이메일로 보내 주세요.",
+          body: "JoCode 사용에 도움이 필요하면 이슈를 열거나 커뮤니티에 질문하세요. 계정 및 결제 문의는 이메일로 보내 주세요.",
         },
         security: {
           links: {
@@ -639,14 +639,14 @@ export const content = {
     sdk: { more: { label: "SDK 문서 읽기" } },
     mini: {
       commands: { curl: { name: "스크립트" } },
-      lead: "Mini는 OpenCode CLI에 포함되어 있습니다. 아래 방법 중 하나로 설치한 뒤 opencode mini를 실행하세요.",
+      lead: "Mini는 JoCode CLI에 포함되어 있습니다. 아래 방법 중 하나로 설치한 뒤 opencode mini를 실행하세요.",
     },
   },
   pair: {
     title: "휴대폰 연결",
     cardTitle: "명령어 하나로 휴대폰 페어링",
     intro:
-      "OpenCode Mobile로 컴퓨터에서 실행 중인 OpenCode를 원격 제어할 수 있습니다. 세션은 컴퓨터에서 계속 실행되며, 앱에서 세션을 확인하고 작업을 조율할 수 있습니다.",
+      "JoCode Mobile로 컴퓨터에서 실행 중인 OpenCode를 원격 제어할 수 있습니다. 세션은 컴퓨터에서 계속 실행되며, 앱에서 세션을 확인하고 작업을 조율할 수 있습니다.",
     steps: {
       "get-the-app": {
         title: "앱 받기",
@@ -681,7 +681,7 @@ export const content = {
     "agents-can-now-generate-images": { text: "이제 에이전트가 이미지를 생성할 수 있습니다.", link: "v2.2.1 보기" },
     "steer-your-sessions-from-your-phone": {
       text: "휴대폰으로 세션의 작업을 조율하세요.",
-      link: "OpenCode Mobile 만나기",
+      link: "JoCode Mobile 만나기",
     },
     "a-refreshed-desktop-app": { text: "새로워진 Desktop 앱", link: "2.2의 새 기능 보기" },
   },

@@ -1,19 +1,19 @@
 ---
 title: "Cloudflare"
-description: "Kjør OpenCode inne i et Cloudflare Durable Object med @opencode/sdk/workerd, støttet av objektets SQLite-lagring."
+description: "Kjør OpenCode inne i et Cloudflare Durable Object med @jocode/sdk/workerd, støttet av objektets SQLite-lagring."
 ---
 
-Bruk `@opencode/sdk/workerd` inne i et Cloudflare Durable Object. Denne profilen bruker objektets SQLite-lagring,
+Bruk `@jocode/sdk/workerd` inne i et Cloudflare Durable Object. Denne profilen bruker objektets SQLite-lagring,
 bevarer varige hendelser for gjenoppretting etter utkastelse og erstatter utilgjengelige lokale filsystem- og prosesstjenester.
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 Bruk samme vert så lenge Durable Object-forekomsten lever, i stedet for å opprette en ny vert for hver forespørsel.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -79,8 +79,8 @@ Workeren. Send plugins til `OpenCodeWorkerd.create()` for å tilpasse agenter, m
 verktøy og annen atferd:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

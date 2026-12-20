@@ -7,7 +7,7 @@ Los plugins modifican el comportamiento de OpenCode y agregan funciones nuevas. 
 o cualquier combinación.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ Si migras un plugin de OpenCode 1 existente, sigue la [guía de migración de pl
 
 ## Partes
 
-El paquete exporta cada parte por separado. Los SDK de todas las partes proceden de una sola dependencia, `@opencode/plugin`.
+El paquete exporta cada parte por separado. Los SDK de todas las partes proceden de una sola dependencia, `@jocode/plugin`.
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ El paquete exporta cada parte por separado. Los SDK de todas las partes proceden
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Servidor** (`.` o `./server`) se ejecuta en el servidor de OpenCode con `@opencode/plugin`. Agrega herramientas, hooks,
+- **Servidor** (`.` o `./server`) se ejecuta en el servidor de OpenCode con `@jocode/plugin`. Agrega herramientas, hooks,
   integraciones, comandos y agentes. Consulta [Servidor](/build/plugins/server) o [Plugins de Effect](/build/plugins/effect)
   para la API de Effect.
-- **TUI** (`./tui`) se ejecuta en la interfaz de terminal con `@opencode/plugin/tui`. Consulta [TUI](/build/plugins/cli).
+- **TUI** (`./tui`) se ejecuta en la interfaz de terminal con `@jocode/plugin/tui`. Consulta [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`) ejecuta su `setup` en cada ventana de OpenCode Desktop y su `main` en el proceso principal de la
-  aplicación de escritorio, con `@opencode/plugin/gui`. Consulta [GUI](/build/plugins/gui).
+  aplicación de escritorio, con `@jocode/plugin/gui`. Consulta [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`) es un contrato tipado que implementa la parte de servidor y que las demás partes y los clientes usan para hacer llamadas. Consulta
   [RPC](/build/plugins/rpc).
 

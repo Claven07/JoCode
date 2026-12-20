@@ -1,19 +1,19 @@
 ---
 title: "Cloudflare"
-description: "รัน OpenCode ใน Cloudflare Durable Object ด้วย @opencode/sdk/workerd โดยใช้ที่เก็บ SQLite ของออบเจกต์"
+description: "รัน OpenCode ใน Cloudflare Durable Object ด้วย @jocode/sdk/workerd โดยใช้ที่เก็บ SQLite ของออบเจกต์"
 ---
 
-ใช้ `@opencode/sdk/workerd` ใน Cloudflare Durable Object โดย profile นี้ใช้ที่เก็บ SQLite ของออบเจกต์เพื่อบันทึกอีเวนต์ถาวรและกู้คืนได้เมื่อระบบนำออบเจกต์ออกจากหน่วยความจำ
+ใช้ `@jocode/sdk/workerd` ใน Cloudflare Durable Object โดย profile นี้ใช้ที่เก็บ SQLite ของออบเจกต์เพื่อบันทึกอีเวนต์ถาวรและกู้คืนได้เมื่อระบบนำออบเจกต์ออกจากหน่วยความจำ
 นอกจากนี้ยังใช้บริการทดแทนระบบไฟล์และโปรเซสในเครื่องที่ไม่พร้อมใช้งาน
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ถือโฮสต์หนึ่งตัวตลอดอายุของอินสแตนซ์ Durable Object แทนการสร้างใหม่ทุกคำขอ
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -78,8 +78,8 @@ Worker ส่งปลั๊กอินให้ `OpenCodeWorkerd.create()` เ
 เครื่องมือ และพฤติกรรมอื่น
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

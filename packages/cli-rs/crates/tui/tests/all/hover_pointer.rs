@@ -4,8 +4,8 @@ use crate::support::{self, WAIT};
 
 use std::sync::Arc;
 
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_tui::Deps;
+use jocode_api::memory::{Memory, Route as MemoryRoute};
+use jocode_tui::Deps;
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -53,8 +53,8 @@ fn transcript() -> Vec<Value> {
     ]
 }
 
-fn with_tabs(width: u16, config: Value, check: impl FnOnce(&TestApp, &opencode_tui::Tui)) {
-    let home = opencode_util::temp::tempdir().unwrap();
+fn with_tabs(width: u16, config: Value, check: impl FnOnce(&TestApp, &jocode_tui::Tui)) {
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     let config = support::merge(config, json!({ "session": { "verbosity": "medium" } }));
@@ -115,7 +115,7 @@ fn clickable_elements_show_the_hand_and_everything_else_the_default() {
         assert_shapes(app, &hands, MousePointer::POINTER);
         assert_shapes(app, &defaults, MousePointer::DEFAULT);
 
-        tui.toasts.show(opencode_ui::toast::ToastOptions::new(opencode_ui::toast::Variant::Info, "Pointer toast"));
+        tui.toasts.show(jocode_ui::toast::ToastOptions::new(jocode_ui::toast::Variant::Info, "Pointer toast"));
         wait_for(app, &["Pointer toast"]);
         assert_eq!(pointer_over(app, "Pointer toast"), MousePointer::POINTER, "toast:\n{}", app.text());
         tui.toasts.dismiss();

@@ -3,7 +3,7 @@ import type { Key } from "~/i18n"
 import { detectPlatform, requestPlatform } from "~/lib/platform"
 import { desktopBuild, desktopDownload, desktopOS, type OS } from "~/lib/desktop-build"
 
-export { desktopAssets, desktopOS, getDownloadHref, updateApi, type OS } from "~/lib/desktop-build"
+export { desktopOS, getDownloadHref, type OS } from "~/lib/desktop-build"
 
 /** The desktop OS once mounted (detectPlatform); null for phones, tablets and unknown systems. */
 export function detectOS(): OS {
@@ -36,17 +36,6 @@ export const detectDesktopBuild = () => desktopBuild(detectOS())
 export const detectDesktopDownload = () => desktopDownload(detectOS())
 
 /** The desktop builds, in order. */
-export const desktopBuilds = [
-  { platform: "macOS", label: "download.platform.macosAppleSilicon", id: "darwin-aarch64-dmg" },
-  { platform: "macOS", label: "download.platform.macosIntel", id: "darwin-x64-dmg" },
-  { platform: "Windows", label: "download.platform.windowsX64", id: "windows-x64-nsis" },
-  { platform: "Windows", label: "download.platform.windowsArm64", id: "windows-aarch64-nsis" },
-  { platform: "Linux", label: "download.platform.linuxDebX64", id: "linux-x64-deb" },
-  { platform: "Linux", label: "download.platform.linuxDebArm64", id: "linux-aarch64-deb" },
-  { platform: "Linux", label: "download.platform.linuxRpmX64", id: "linux-x64-rpm" },
-  { platform: "Linux", label: "download.platform.linuxRpmArm64", id: "linux-aarch64-rpm" },
-  { platform: "Linux", label: "download.platform.linuxAppImageX64", id: "linux-x64-appimage" },
-  { platform: "Linux", label: "download.platform.linuxAppImageArm64", id: "linux-aarch64-appimage" },
-] as const satisfies readonly { platform: string; label: Key; id: DownloadPlatform }[]
+export const desktopBuilds: readonly { platform: "macOS" | "Windows" | "Linux"; label: Key; id: DownloadPlatform }[] = []
 
 export { desktopInstall } from "~/lib/install-commands"

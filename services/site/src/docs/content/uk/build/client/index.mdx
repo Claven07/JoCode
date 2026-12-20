@@ -1,9 +1,9 @@
 ---
 title: "JavaScript"
-description: "Підключіть свій застосунок до сервера OpenCode за допомогою @opencode/client — TypeScript-клієнта для HTTP API OpenCode."
+description: "Підключіть свій застосунок до сервера OpenCode за допомогою @jocode/client — TypeScript-клієнта для HTTP API OpenCode."
 ---
 
-`@opencode/client` — це TypeScript-клієнт для HTTP API OpenCode. Використовуйте
+`@jocode/client` — це TypeScript-клієнт для HTTP API OpenCode. Використовуйте
 його, коли ваш застосунок підключається до сервера OpenCode через мережу. Його
 нативні типи й методи згенеровано з того самого контракту, що й
 [довідник API](/api). Типи RPC плагінів надходять з імпортованих визначень RPC.
@@ -11,7 +11,7 @@ description: "Підключіть свій застосунок до серве
 ## Встановлення
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## Створення клієнта
@@ -19,9 +19,9 @@ bun add @opencode/client
 Створіть клієнт з URL-адресою сервера, а потім викликайте методи, згруповані за ресурсами API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,14 +37,14 @@ await client.session.prompt({
 
 ## Заголовки та запити
 
-Передайте типові заголовки автентифікації або застосунку в `OpenCode.make` через
+Передайте типові заголовки автентифікації або застосунку в `JoCode.make` через
 `headers`. Також можна передати власну реалізацію `fetch`. Кожна операція
 приймає параметри запиту останнім аргументом — для `AbortSignal` або
 заголовків окремого запиту. Виняток — підписки на події: вони приймають лише
 скасування, локальне для підписника, і використовують заголовки базового клієнта.
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -93,7 +93,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 Імпортуйте спільний контракт плагіна й передайте його в `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -152,7 +152,7 @@ API визначення й реєстрації. Будь-який HTTP-клі�
 
 Основні точки входу клієнта сумісні з браузером і не містять керування локальними
 процесами. У застосунку Node імпортуйте нативний Promise API служби з
-`@opencode/client/service`.
+`@jocode/client/service`.
 
 - `Service.discover()` повертає зареєстрований ендпоінт, який пройшов перевірку стану, не запускаючи
   процес.
@@ -161,11 +161,11 @@ API визначення й реєстрації. Будь-який HTTP-клі�
 - `Service.headers(endpoint)` створює заголовки автентифікації для клієнта.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

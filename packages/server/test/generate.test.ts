@@ -1,9 +1,9 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { Config } from "@opencode/core/config"
-import { Generate } from "@opencode/core/generate"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { Config } from "@jocode/core/config"
+import { Generate } from "@jocode/core/generate"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { Effect, Layer, Predicate } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -61,17 +61,17 @@ it.live("uses base configuration without depending on process.cwd()", () =>
     )
 
     expect(global).not.toBe(process.cwd())
-    expect(yield* request(handler, new URL("http://opencode.local/api/experimental/generate/text"))).toEqual({
+    expect(yield* request(handler, new URL("http://jocode.local/api/experimental/generate/text"))).toEqual({
       model: { providerID: "base", model: "default" },
     })
 
-    const legacy = new URL("http://opencode.local/api/experimental/generate/text")
+    const legacy = new URL("http://jocode.local/api/experimental/generate/text")
     legacy.searchParams.set("location[directory]", project)
     expect(yield* request(handler, legacy)).toEqual({
       model: { providerID: "base", model: "default" },
     })
 
-    const deprecatedPath = new URL("http://opencode.local/api/experimental/generate")
+    const deprecatedPath = new URL("http://jocode.local/api/experimental/generate")
     expect(yield* request(handler, deprecatedPath)).toEqual({
       model: { providerID: "base", model: "default" },
     })
@@ -92,7 +92,7 @@ it.live("rejects unknown image and decision models and duplicate question names"
     const post = (path: string, body: unknown) =>
       Effect.promise(() =>
         handler(
-          new Request(`http://opencode.local/api/experimental/generate/${path}`, {
+          new Request(`http://jocode.local/api/experimental/generate/${path}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(body),

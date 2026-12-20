@@ -3,11 +3,11 @@ import { lstat, mkdir, readFile, readdir, stat, symlink, truncate, utimes, write
 import path from "node:path"
 import { Duration, Effect, Option } from "effect"
 import { TestClock } from "effect/testing"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { CodeModeSnapshotFile } from "@opencode/core/codemode/snapshot-file"
-import { CodeModeSnapshots } from "@opencode/core/codemode/snapshots"
-import { Global } from "@opencode/util/global"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { CodeModeSnapshotFile } from "@jocode/core/codemode/snapshot-file"
+import { CodeModeSnapshots } from "@jocode/core/codemode/snapshots"
+import { Global } from "@jocode/util/global"
+import { LayerNode } from "@jocode/util/effect/layer-node"
 import { withTempDir } from "../fixture/tmpdir"
 import { it } from "../lib/effect"
 
@@ -24,8 +24,12 @@ const withStore = <A, E, R>(body: (store: CodeModeSnapshots.Interface, root: str
   })
 
 // A file in the snapshot format around `json`, which needn't be valid JSON or UTF-8.
-const rawSnapshot = (json: Uint8Array, bytes = Uint8Array.of(1)) => {
-  const magic = new TextEncoder().encode(CodeModeSnapshotFile.MAGIC)
+const rawSnapshot = (
+  json: Uint8Array,
+  bytes = Uint8Array.of(1),
+  name = CodeModeSnapshotFile.MAGIC,
+) => {
+  const magic = new TextEncoder().encode(name)
   const content = new Uint8Array(magic.length + 5 + json.length + bytes.length)
   content.set(magic)
   content[magic.length] = CodeModeSnapshotFile.VERSION
@@ -68,6 +72,23 @@ describe("CodeModeSnapshotFile", () => {
         expect(found.value.header).toEqual(header("run_round_trip"))
         expect(Array.from(found.value.bytes)).toEqual([0, 1, 2, 255])
         expect(yield* Effect.promise(() => readdir(root))).toEqual(["run_round_trip.snapshot"])
+      }),
+    ),
+  )
+
+  it.live("reads snapshots with the previous application magic", () =>
+    withStore((store, root) =>
+      Effect.gen(function* () {
+        const id = "run_legacy"
+        const file = snapshot(root, id)
+        const json = new TextEncoder().encode(JSON.stringify(header(id)))
+        yield* Effect.promise(() => mkdir(root, { recursive: true }))
+        yield* Effect.promise(() => writeFile(file, rawSnapshot(json, Uint8Array.of(4, 5), "OPENCODE_CODEMODE_SNAPSHOT")))
+        const found = yield* store.read(id)
+        expect(Option.isSome(found)).toBe(true)
+        if (Option.isNone(found)) return
+        expect(found.value.header).toEqual(header(id))
+        expect(Array.from(found.value.bytes)).toEqual([4, 5])
       }),
     ),
   )

@@ -1,6 +1,6 @@
 interface ImportMetaEnv {
-  readonly OPENCODE_CHANNEL: string
-  readonly OPENCODE_VERSION?: string
+  readonly JOCODE_CHANNEL: string
+  readonly JOCODE_VERSION?: string
 }
 
 interface ImportMeta {

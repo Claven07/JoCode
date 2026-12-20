@@ -60,7 +60,7 @@ OpenCode 只會讀取 `.json` 檔案。較接近目前目錄的主題會取代�
 [TUI 外掛](/build/plugins/cli)會透過 `context.theme` 讀取解析後的顏色，並透過 `context.themeMode` 讀取作用中的模式。請使用語意 token，讓外掛跟隨所選主題：
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()

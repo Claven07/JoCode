@@ -341,7 +341,7 @@ async fn cancels_unsupported_session_forms_so_execution_can_continue() {
         vec![json!({
             "sessionID": acp.session_id,
             "formID": "frm_question",
-            "message": opencode_acp::elicitation::UNSHOWN_QUESTION_MESSAGE,
+            "message": jocode_acp::elicitation::UNSHOWN_QUESTION_MESSAGE,
         })]
     );
     assert!(lock(&acp.elicitations).is_empty());

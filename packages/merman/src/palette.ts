@@ -1,7 +1,7 @@
 import { RGBA } from "@opentui/core"
 import { blendColor } from "./core/color/style.js"
 
-export interface OpenCodeDiagramPaletteInput {
+export interface JoCodeDiagramPaletteInput {
   readonly text: RGBA
   readonly subdued: RGBA
   readonly info: RGBA
@@ -14,9 +14,9 @@ export interface OpenCodeDiagramPaletteInput {
   }
 }
 
-export type OpenCodeDiagramPalette = ReturnType<typeof createOpenCodeDiagramPalette>
+export type JoCodeDiagramPalette = ReturnType<typeof createJoCodeDiagramPalette>
 
-export function createOpenCodeDiagramPalette(input: OpenCodeDiagramPaletteInput) {
+export function createJoCodeDiagramPalette(input: JoCodeDiagramPaletteInput) {
   const secondary = blendColor(input.text, input.subdued, 0.5)
   const muted = blendColor(input.text, input.subdued, 0.7)
   return {
@@ -43,7 +43,7 @@ export function createOpenCodeDiagramPalette(input: OpenCodeDiagramPaletteInput)
   }
 }
 
-export function resolveOpenCodeDiagramPalette(
+export function resolveJoCodeDiagramPalette(
   theme: {
     readonly text: {
       readonly base: RGBA
@@ -60,7 +60,7 @@ export function resolveOpenCodeDiagramPalette(
   mode: "dark" | "light",
 ) {
   const accent = theme.categorical[3] ?? theme.categorical[0]!
-  return createOpenCodeDiagramPalette({
+  return createJoCodeDiagramPalette({
     text: theme.text.base,
     subdued: theme.text.muted,
     info: theme.text.feedback.info.base,
@@ -73,3 +73,12 @@ export function resolveOpenCodeDiagramPalette(
     },
   })
 }
+
+/** @deprecated Use `JoCodeDiagramPaletteInput`. Removed in the next minor. */
+export type OpenCodeDiagramPaletteInput = JoCodeDiagramPaletteInput
+/** @deprecated Use `JoCodeDiagramPalette`. Removed in the next minor. */
+export type OpenCodeDiagramPalette = JoCodeDiagramPalette
+/** @deprecated Use `createJoCodeDiagramPalette`. Removed in the next minor. */
+export const createOpenCodeDiagramPalette = createJoCodeDiagramPalette
+/** @deprecated Use `resolveJoCodeDiagramPalette`. Removed in the next minor. */
+export const resolveOpenCodeDiagramPalette = resolveJoCodeDiagramPalette

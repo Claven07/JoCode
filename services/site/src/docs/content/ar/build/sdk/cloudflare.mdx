@@ -1,19 +1,19 @@
 ---
 title: "Cloudflare"
-description: "شغّل OpenCode داخل Cloudflare Durable Object بـ@opencode/sdk/workerd، مدعومًا بتخزين SQLite للكائن."
+description: "شغّل OpenCode داخل Cloudflare Durable Object بـ@jocode/sdk/workerd، مدعومًا بتخزين SQLite للكائن."
 ---
 
-استخدم `@opencode/sdk/workerd` داخل Cloudflare Durable Object. يستخدم هذا الإعداد مخزن SQLite الخاص بالكائن،
+استخدم `@jocode/sdk/workerd` داخل Cloudflare Durable Object. يستخدم هذا الإعداد مخزن SQLite الخاص بالكائن،
 ويحفظ الأحداث الدائمة لاستعادتها بعد إخراج الكائن من الذاكرة، ويستعيض عن خدمات نظام الملفات والعمليات المحلية غير المتاحة.
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 أبقِ مضيفًا واحدًا طوال عمر نسخة Durable Object بدل إنشاء واحد لكل طلب.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -79,8 +79,8 @@ Worker الخاص بك. ومرّر الملحقات إلى `OpenCodeWorkerd.crea
 والأدوات وغيرها من السلوك:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

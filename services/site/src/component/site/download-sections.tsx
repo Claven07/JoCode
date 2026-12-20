@@ -10,7 +10,6 @@ import { downloadContent, productDownloads } from "~/lib/download-content"
 import { localize } from "~/i18n/content"
 import { productDownloadsSource } from "~/i18n/content/areas/product-downloads"
 import { NewTab } from "./icons"
-import { PairPanel } from "./pair-panel"
 import { SectionHeading } from "./on-this-page"
 import type { PageSlug } from "./product-data"
 import { Rich } from "./rich-text"
@@ -209,7 +208,7 @@ function DesktopList(props: { os: OS; build?: DownloadPlatform; state: ReturnTyp
           </li>
         )}
       </For>
-      <CopyRow item={content().desktop.install} method="brew" copies="desktop" state={props.state} />
+              <CopyRow item={content().desktop.install} method="source" copies="desktop" state={props.state} />
     </ul>
   )
 }
@@ -344,7 +343,6 @@ export function ProductDownload(props: { slug: PageSlug }) {
           </Match>
           <Match when={props.slug === "mobile"}>
             <MobileList />
-            <PairPanel />
           </Match>
         </Switch>
         <Show when={details().commandsLead}>{(lead) => <p data-slot="lead">{lead()}</p>}</Show>

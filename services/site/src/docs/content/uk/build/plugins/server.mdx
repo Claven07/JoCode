@@ -7,7 +7,7 @@ description: "Створіть серверну частину плагіна Op
 хуки, інтеграції, команди й агентів. В [огляді](/build/plugins) описано структуру пакета плагіна, його завантаження й публікацію.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,7 +23,7 @@ export default Plugin.define({
 вивантажується.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -78,7 +78,7 @@ setup(ctx) {
 Читайте ці значення з `ctx.options` під час `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -99,7 +99,7 @@ export default Plugin.define({
 Джерела додають провайдерів і незмінні визначення моделей через `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -112,7 +112,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -133,7 +133,7 @@ export default Plugin.define({
 оновлені джерела.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -155,7 +155,7 @@ export default Plugin.define({
 `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -899,7 +899,7 @@ const skills = await ctx.skill.list()
 запис редактора або `undefined`, якщо навички немає.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1191,7 +1191,7 @@ interface VcsDefinition {
 прикладі відповідає за перевірку параметрів і операції `create`, `remove` та `list` бекенду.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1258,7 +1258,7 @@ await ctx.worktree.remove({
 ```
 
 Якщо стратегія-власник недоступна, видалення завершується помилкою, а не перемикається на Git. Стратегія може викинути `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, імпортувавши `Worktree` з `@opencode/plugin`, щоб запитати
+message: "Uncommitted changes", forceRequired: true })`, імпортувавши `Worktree` з `@jocode/plugin`, щоб запитати
 підтвердження примусового видалення без залежності від помилок Core або Git.
 
 Під час оновлення OpenCode завантажує канонічну конфігурацію та просить усі доступні стратегії знайти робочі дерева у
@@ -1385,13 +1385,13 @@ return () => controller.abort()
 Схема: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1635,7 +1635,7 @@ await ctx.session.hook("retry", (event) => {
 #### Довідник сесії
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1843,7 +1843,7 @@ interface ToolHookContext {
 Плагін може підтримувати V1 і V2 з тієї самої точки входу пакета. Експортуйте за замовчуванням один об'єкт із функцією `server()` для V1 і функцією `setup()` для V2:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

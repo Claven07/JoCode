@@ -9,7 +9,7 @@ built-ins (`-<id>`, `<id>`, `*`, `<prefix>.*`) exactly as TS does. The loader (`
 `docs/plugins.md`) discovers the same targets as TS: the subdirectories of the `plugins` directories and the
 `cli.json` entries that name no built-in. A directory with a `plugin.toml` is a script plugin
 (`F16-script-plugins`), and loads with hot reload. A native plugin library (`plugin.so`, `.dylib`,
-`.dll`) is listed `Skipped`: "opencode-native does not load native plugin libraries". Any other directory target is a TypeScript plugin. By default it
+`.dll`) is listed `Skipped`: "jocode-native does not load native plugin libraries". Any other directory target is a TypeScript plugin. By default it
 runs on the JS host, a Bun process the client starts (`docs/plugin-abi.md`, "The JS
 host"), through the V2 compatibility layer (P8), which gives a V2 `{ id, setup }` module the context
 and the modules TS gives it. Bun is looked for only when the first TypeScript plugin needs it (`OPENCODE_BUN`, the
@@ -17,7 +17,7 @@ local server's opencode binary run as its own Bun, the opencode bundled beside t
 it. Otherwise the registry lists it with status `Skipped`, its slot claims, commands and routes absent:
 - `OPENCODE_PLUGIN_JS` set to `0`, `false` or `off` (any case) turns the JS host off: "TypeScript TUI plugins run on
   the JS host, which OPENCODE_PLUGIN_JS turns off: unset it to turn the JS host back on";
-- a build without the cargo feature `ts` (on by default, ts-feature) has no JS host: "this build of opencode-native has
+- a build without the cargo feature `ts` (on by default, ts-feature) has no JS host: "this build of jocode-native has
   no TypeScript plugin support (built without the ts feature)";
 - with no Bun found: "TypeScript TUI plugins run on the JS host, which needs Bun: neither the server's opencode nor bun
   on the path runs it; install Bun 1.4 or newer, or set OPENCODE_BUN to its absolute path".
@@ -26,7 +26,7 @@ it. Otherwise the registry lists it with status `Skipped`, its slot claims, comm
 clients, with no variable set.
 
 Plugins named by npm package run on the JS host too, from the package cache TS installs into, and only from there:
-opencode-native installs and fetches nothing. TS's client prepares a `cli.json` entry with `Npm.add`
+jocode-native installs and fetches nothing. TS's client prepares a `cli.json` entry with `Npm.add`
 (`packages/cli/src/commands/handlers/default.ts:143`), which installs a package the cache lacks and returns an
 installed one as it is (`packages/util/src/npm.ts:263-268`), and a server plugin's TUI part with `Npm.resolve`
 (`npm.ts:358-366`), then loads `Host.resolve(target).tui` (`packages/tui/src/plugin/context.tsx:652-671`). The Rust
@@ -58,8 +58,8 @@ paths without that prefix. Like any global or `cli.json` plugin a `cli.json` pac
 approval, and its build identity is computed off the UI thread (FT-2). As TS resolves a loaded package once a session
 (`context.tsx:663-665`), the directory a spec resolved to stays while the spec is a target: a later install (a new
 generation) does not move it, and a package is not watched. A `cli.json` entry whose key the cache does not hold, where
-TS installs it, is listed `Skipped` with the reason "not in opencode's package cache, and opencode-native installs
-nothing: run `opencode-native plugin add <spec>`", and named so in the notice below. The TUI parts of the server's
+TS installs it, is listed `Skipped` with the reason "not in opencode's package cache, and jocode-native installs
+nothing: run `jocode-native plugin add <spec>`", and named so in the notice below. The TUI parts of the server's
 plugins (`GET /api/plugin`, active with `features.tui`, by the package target or the local path the server reports,
 TS `serverTuiPlugins`, `context.tsx:96-103`, `301-305`) load the same way, in TS's order: the discovered directories,
 then the server parts, then `cli.json`; one the cache does not hold is left out, as TS leaves out an optional target it

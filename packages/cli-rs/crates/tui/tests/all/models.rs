@@ -6,21 +6,21 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::client::Client;
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_local::model_pref::Model;
-use opencode_local::storage::Storage;
-use opencode_parity::fixtures_dir;
-use opencode_store::{Data, Options as StoreOptions};
-use opencode_tui::dialogs::go_upsell::{self, Offer};
-use opencode_tui::dialogs::model;
-use opencode_tui::dialogs::{agent, speed, usage, usage_model, variant};
-use opencode_tui::local::{Files, Local};
-use opencode_tui::{Deps, Route};
-use opencode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
-use opencode_ui::toast::Toasts;
+use jocode_api::client::Client;
+use jocode_api::transport::{BoxFuture, Request, Response, Transport};
+use jocode_local::model_pref::Model;
+use jocode_local::storage::Storage;
+use jocode_parity::fixtures_dir;
+use jocode_store::{Data, Options as StoreOptions};
+use jocode_tui::dialogs::go_upsell::{self, Offer};
+use jocode_tui::dialogs::model;
+use jocode_tui::dialogs::{agent, speed, usage, usage_model, variant};
+use jocode_tui::local::{Files, Local};
+use jocode_tui::{Deps, Route};
+use jocode_ui::dialog::{DialogKeymap, Dialogs, route_keys};
+use jocode_ui::keymap::{Keybinds, Options};
+use jocode_ui::theme::{Catalog, Theme, ThemeMode};
+use jocode_ui::toast::Toasts;
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -99,7 +99,7 @@ fn shift_resets(value: &mut Value) {
     match value {
         Value::Object(fields) => fields.iter_mut().for_each(|(key, field)| match field.as_i64() {
             Some(at) if key == "resetsAt" => {
-                *field = json!(at - i64::from(opencode_util::time::Zone::Local.offset(at)) * 1000)
+                *field = json!(at - i64::from(jocode_util::time::Zone::Local.offset(at)) * 1000)
             }
             _ => shift_resets(field),
         }),
@@ -118,8 +118,8 @@ fn theme() -> Theme {
 }
 
 /// A temporary state directory holding the fixture's `model.json`.
-fn state() -> opencode_util::temp::TempDir {
-    let dir = opencode_util::temp::tempdir().unwrap();
+fn state() -> jocode_util::temp::TempDir {
+    let dir = jocode_util::temp::tempdir().unwrap();
     std::fs::write(dir.path().join("model.json"), preferences().to_string()).unwrap();
     dir
 }
@@ -129,7 +129,7 @@ struct Kit {
     local: Rc<Local>,
     data: Data,
     fixture: Arc<Server>,
-    _state: opencode_util::temp::TempDir,
+    _state: jocode_util::temp::TempDir,
 }
 
 fn kit(width: u16, height: u16) -> Kit {
@@ -142,7 +142,7 @@ fn kit_with(width: u16, height: u16, fixture: Arc<Server>) -> Kit {
     route_keys(&app, keymap.clone());
     let toasts = Toasts::new(&app, theme(), &app.root());
     let dialogs = Dialogs::new(&app, keymap, theme());
-    let client = Client::with_transport("http://opencode.local", fixture.clone()).unwrap();
+    let client = Client::with_transport("http://jocode.local", fixture.clone()).unwrap();
     let state = state();
     let data = support::store(&app, client, StoreOptions { directory: "/project".into(), ..StoreOptions::default() });
     let local = Local::new(
@@ -186,7 +186,7 @@ fn a_connection_reads_the_catalogs_again_after_the_server_answered_before_its_pr
     assert!(kit.local.current().is_none());
 
     fixture.models_empty.store(false, std::sync::atomic::Ordering::SeqCst);
-    kit.local.sync(&opencode_store::Changes::everything(&kit.data));
+    kit.local.sync(&jocode_store::Changes::everything(&kit.data));
     let loaded = kit.app.wait_until(WAIT, || !kit.local.models(|models| models.is_empty()));
     assert!(loaded, "the catalogs were not read again: {:?}", fixture.seen());
     let reads =
@@ -278,16 +278,16 @@ fn go_upsell_art_moves_while_animations_run() {
         Offer { reset: Some("3:00 PM".into()), can_continue: Rc::new(|| true), on_subscribe: Rc::new(|| {}) },
     );
     kit.wait_for("subscribe");
-    let first = opencode_parity::Fixture::from_capture(&kit.app.render());
+    let first = jocode_parity::Fixture::from_capture(&kit.app.render());
     kit.app.advance(Duration::from_millis(500));
-    let later = opencode_parity::Fixture::from_capture(&kit.app.render());
-    assert!(!opencode_parity::compare(&first, &later).is_equal());
+    let later = jocode_parity::Fixture::from_capture(&kit.app.render());
+    assert!(!jocode_parity::compare(&first, &later).is_equal());
 }
 
 #[test]
 fn go_upsell_art_matches_typescript_when_still() {
     let kit = kit(90, 34);
-    opencode_ui::motion::set_running(&kit.app, false);
+    jocode_ui::motion::set_running(&kit.app, false);
     go_upsell::show(
         &kit.local,
         Offer { reset: Some("3:00 PM".into()), can_continue: Rc::new(|| true), on_subscribe: Rc::new(|| {}) },
@@ -295,16 +295,16 @@ fn go_upsell_art_matches_typescript_when_still() {
     kit.wait_for("subscribe");
     support::wait_fixture(&kit.app, "E.16/go-upsell-art");
     // Without truecolor the reference uses full blocks for the logo; this renderer keeps its half blocks.
-    let fixtures = opencode_parity::fixtures_dir();
-    let expected = opencode_parity::Fixture::load(fixtures.join("E.16/go-upsell-art-256.json")).unwrap();
-    let comparison = opencode_parity::compare(&expected, &opencode_parity::Fixture::from_capture(&kit.app.render()));
+    let fixtures = jocode_parity::fixtures_dir();
+    let expected = jocode_parity::Fixture::load(fixtures.join("E.16/go-upsell-art-256.json")).unwrap();
+    let comparison = jocode_parity::compare(&expected, &jocode_parity::Fixture::from_capture(&kit.app.render()));
     assert!(fixtures.join("../deviations/DLG07-go-upsell-art.md").exists());
     assert_eq!(comparison.differences.len(), 7, "{comparison}");
     assert!(
         comparison.differences.iter().all(|&(x, y)| expected.cell(x, y).is_some_and(|cell| cell.symbol == "█")),
         "{comparison}"
     );
-    opencode_ui::motion::set_running(&kit.app, true);
+    jocode_ui::motion::set_running(&kit.app, true);
 }
 
 #[test]
@@ -339,13 +339,13 @@ struct Models {
     harness: Harness,
     fixture: Arc<Server>,
     state: PathBuf,
-    _home: opencode_util::temp::TempDir,
+    _home: jocode_util::temp::TempDir,
 }
 
 deref_harness!(Models);
 
 fn mount() -> Models {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     std::fs::write(paths.state.join("model.json"), preferences().to_string()).unwrap();
@@ -509,10 +509,10 @@ fn a_reload_that_read_the_file_before_a_pending_write_keeps_the_change() {
     let local = h.tui.local.clone();
     // Holding the lock keeps the variant's write from landing.
     let file = h.state.join("model.json");
-    let lock = opencode_local::lock::acquire(
+    let lock = jocode_local::lock::acquire(
         &h.state.join("locks"),
         &file.to_string_lossy(),
-        &opencode_local::lock::Options::default(),
+        &jocode_local::lock::Options::default(),
     )
     .unwrap();
     h.app.press("ctrl+t");
@@ -568,7 +568,7 @@ fn a_speed_switches_the_model_and_shows_beside_its_name() {
 
 #[test]
 fn a_model_runs_at_its_last_speed_and_lists_name_it_once() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     let fast = model_ref("anthropic", "claude-sonnet-fast");
@@ -596,7 +596,7 @@ fn a_model_runs_at_its_last_speed_and_lists_name_it_once() {
 
 #[test]
 fn a_speed_switch_uses_the_targets_legacy_variant_instead_of_its_siblings() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = support::home_paths(home.path());
     std::fs::create_dir_all(&paths.state).unwrap();
     // Saved before speeds shared their model's variant.
@@ -620,7 +620,7 @@ fn a_speed_switch_uses_the_targets_legacy_variant_instead_of_its_siblings() {
 
 #[test]
 fn a_session_switched_to_a_hidden_agent_reports_it_as_current_without_listing_it() {
-    use opencode_api::memory::{Memory, Route as MemoryRoute};
+    use jocode_api::memory::{Memory, Route as MemoryRoute};
     let dir = "/project";
     let location = json!({ "directory": dir, "project": { "id": "p", "directory": dir, "canonical": dir } });
     let list = |data: Value| json!({ "location": location, "data": data });
@@ -794,7 +794,7 @@ fn lists_every_provider_of_the_integration_just_connected() {
         ),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -847,7 +847,7 @@ fn lists_models_of_a_provider_declared_only_in_config() {
         ("GET", "/api/model") => (200, support::list(dir, json!([free.clone(), local_model.clone()]))),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -904,7 +904,7 @@ fn free_model_search_ties_keep_the_servers_order() {
 }
 
 /// Opens the model picker on a server with one provider and `models` in server order. The directory is the home.
-fn picker(provider: Value, models: Value) -> (support::Harness, opencode_util::temp::TempDir) {
+fn picker(provider: Value, models: Value) -> (support::Harness, jocode_util::temp::TempDir) {
     let dir = "/tmp/opencode/app";
     let fake = support::Fake::new(move |seen| match (seen.method.as_str(), seen.path.as_str()) {
         ("GET", "/api/location") => (200, support::location(dir)),
@@ -913,7 +913,7 @@ fn picker(provider: Value, models: Value) -> (support::Harness, opencode_util::t
         ("GET", "/api/model") => (200, support::list(dir, models.clone())),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),
@@ -949,7 +949,7 @@ fn opens_the_free_models_list_without_a_connection_or_a_configured_provider() {
         ("GET", "/api/model") => (200, support::list(dir, json!([free.clone()]))),
         _ => support::base(seen, dir),
     });
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let deps = Deps {
         directory: dir.into(),
         roots: support::roots(support::home_paths(home.path()), "test"),

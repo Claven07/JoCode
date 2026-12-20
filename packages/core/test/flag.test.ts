@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Bus } from "@opencode/core/bus"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { Bus } from "@jocode/core/bus"
+import { LayerNode } from "@jocode/util/effect/layer-node"
 import { drain } from "./lib/clock"
-import { App } from "@opencode/core/app"
-import { Config } from "@opencode/core/config"
-import { Flag } from "@opencode/core/flag"
-import { Document, Event, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import { ConfigFlag } from "@opencode/schema/config/flag"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { App } from "@jocode/core/app"
+import { Config } from "@jocode/core/config"
+import { Flag } from "@jocode/core/flag"
+import { Document, Event, Info } from "@jocode/schema/config"
+import { ConfigExperimental } from "@jocode/schema/config/experimental"
+import { ConfigFlag } from "@jocode/schema/config/flag"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { Effect, Layer, Record, Stream } from "effect"
 import { testEffect } from "./lib/effect"
 
@@ -34,7 +34,7 @@ const document = (experimental?: ConstructorParameters<typeof ConfigExperimental
 const every = (state: Flag.State, local: Flag.State = { enabled: false, source: "default" }): Record<Flag.Key, Flag.State> => ({
   ...Record.map(ConfigFlag.registry, () => state),
   todo: { enabled: false, source: "default" },
-  opencode_api: local,
+  jocode_api: local,
   google_ai_plan: local,
 })
 
@@ -65,16 +65,20 @@ describe("Flag.resolve", () => {
     })
   })
 
-  test("opencode_api defaults to on in local and dev builds and stays unavailable in releases", () => {
-    const resolve = (channel: string, overrides?: string, experimental?: { opencode_api?: boolean }) =>
-      Flag.resolve({ entries: experimental ? [document(experimental)] : [], channel, overrides }).opencode_api
+  test("jocode_api defaults on locally and accepts legacy override and config names", () => {
+    const resolve = (channel: string, overrides?: string, experimental?: { jocode_api?: boolean; opencode_api?: boolean }) =>
+      Flag.resolve({ entries: experimental ? [document(experimental)] : [], channel, overrides }).jocode_api
     expect(resolve("local")).toEqual({ enabled: true, source: "default" })
     expect(resolve("dev")).toEqual({ enabled: true, source: "default" })
     expect(resolve("dev", "all")).toEqual({ enabled: true, source: "env" })
+    expect(resolve("dev", "-jocode_api")).toEqual({ enabled: false, source: "env" })
+    expect(resolve("dev", "opencode_api")).toEqual({ enabled: true, source: "env" })
     expect(resolve("dev", "-opencode_api")).toEqual({ enabled: false, source: "env" })
+    expect(resolve("dev", "jocode_api,-opencode_api")).toEqual({ enabled: true, source: "env" })
+    expect(resolve("dev", undefined, { jocode_api: false })).toEqual({ enabled: false, source: "config" })
     expect(resolve("dev", undefined, { opencode_api: false })).toEqual({ enabled: false, source: "config" })
     for (const channel of ["beta", "latest", "my-branch", "unknown"])
-      expect([resolve(channel), resolve(channel, "opencode_api"), resolve(channel, undefined, { opencode_api: true })]).toEqual([
+      expect([resolve(channel), resolve(channel, "jocode_api"), resolve(channel, undefined, { opencode_api: true })]).toEqual([
         { enabled: false, source: "default" },
         { enabled: false, source: "default" },
         { enabled: false, source: "default" },

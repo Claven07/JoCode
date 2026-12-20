@@ -15,7 +15,10 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
   }),
   all_flags: Schema.Boolean.pipe(optional).annotate({
     description:
-      "Enable all flags except opt-in-only flags on any build channel, like OPENCODE_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.",
+      "Enable all flags except opt-in-only flags on any build channel, like JOCODE_FLAGS=all (OPENCODE_FLAGS is still accepted). Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.",
+  }),
+  opencode_api: Schema.Boolean.pipe(optional).annotate({
+    description: "Deprecated: use jocode_api. Existing configs may keep this name; JoCode resolves it as an alias.",
   }),
   ...Record.map(ConfigFlag.registry, (description, key) =>
     Schema.Boolean.pipe(optional).annotate({

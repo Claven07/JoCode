@@ -1,26 +1,26 @@
 import { describe, expect } from "bun:test"
 import { and, asc, eq } from "drizzle-orm"
 import { Effect, Schema } from "effect"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Bus } from "@opencode/core/bus"
-import { Event } from "@opencode/schema/event"
-import { EventTable } from "@opencode/core/event/sql"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { AbsolutePath } from "@opencode/core/schema"
-import { InstructionState } from "@opencode/core/session/instruction-state"
-import { SessionProjector } from "@opencode/core/session/projector"
-import { SessionSchema } from "@opencode/core/session/schema"
+import { Database } from "@jocode/core/database/database"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { Bus } from "@jocode/core/bus"
+import { Event } from "@jocode/schema/event"
+import { EventTable } from "@jocode/core/event/sql"
+import { InstructionDiscovery } from "@jocode/core/instruction-discovery"
+import { Instructions } from "@jocode/core/instructions/index"
+import { Project } from "@jocode/core/project"
+import { ProjectTable } from "@jocode/core/project/sql"
+import { AbsolutePath } from "@jocode/core/schema"
+import { InstructionState } from "@jocode/core/session/instruction-state"
+import { SessionProjector } from "@jocode/core/session/projector"
+import { SessionSchema } from "@jocode/core/session/schema"
 import {
   InstructionBlobTable,
   InstructionStateTable,
   SessionMessageTable,
   SessionTable,
-} from "@opencode/core/session/sql"
+} from "@jocode/core/session/sql"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(

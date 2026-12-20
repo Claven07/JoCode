@@ -4,9 +4,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use common::*;
-use opencode_api::events::Event;
-use opencode_api::generated::*;
-use opencode_store::{CreateSession, Data, LoadMore, Options, Payload, SessionStatus, Touched};
+use jocode_api::events::Event;
+use jocode_api::generated::*;
+use jocode_store::{CreateSession, Data, LoadMore, Options, Payload, SessionStatus, Touched};
 use serde_json::{Value, json};
 use tokio_util::sync::CancellationToken;
 
@@ -1156,12 +1156,12 @@ async fn deltas_are_kept_while_listened_and_bounded() {
     assert!(listening.take(<[_]>::is_empty));
     data.apply(vec![renamed]);
     assert!(listening.take(<[_]>::is_empty));
-    let flood: Vec<V2Event> = (0..opencode_store::DELTAS + 2).map(delta).collect();
+    let flood: Vec<V2Event> = (0..jocode_store::DELTAS + 2).map(delta).collect();
     data.apply(flood);
     let kept = listening.take(ordinals);
     assert_eq!(
         (kept.len(), kept[0], kept[kept.len() - 1]),
-        (opencode_store::DELTAS, 2, opencode_store::DELTAS as i64 + 1)
+        (jocode_store::DELTAS, 2, jocode_store::DELTAS as i64 + 1)
     );
     data.apply(vec![delta(6)]);
     let second = data.listen_deltas();

@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 Кожному плагіну V2 потрібен стабільний `id`. Сховище плагіна прив'язане до цього ID, і ID також ідентифікує плагін у статусі
-й діагностиці. Опубліковані плагіни мають залежати від версії `@opencode/plugin`, сумісної з випуском OpenCode,
+й діагностиці. Опубліковані плагіни мають залежати від версії `@jocode/plugin`, сумісної з випуском OpenCode,
 на який вони розраховані.
 
 ## Перенесення контексту
@@ -145,7 +145,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -225,7 +225,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -269,7 +269,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -323,7 +323,7 @@ await ctx.model.transform((editor) => {
 яку повертає `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -361,7 +361,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`. API лишаються окремими; ця форма не переносить хуки автоматично.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

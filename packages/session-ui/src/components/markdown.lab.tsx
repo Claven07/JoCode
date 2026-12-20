@@ -1,10 +1,10 @@
-import { markdown } from "@opencode/ui/lab/fixtures"
+import { markdown } from "@jocode/ui/lab/fixtures"
 import { createEffect, createSignal, onCleanup } from "solid-js"
 import { MarkdownProvider } from "../context/markdown"
 import { Markdown } from "./markdown"
 
 export default {
-  title: "OpenCode/Conversation/Markdown response",
+  title: "JoCode/Conversation/Markdown response",
   id: "components-markdown",
   component: Markdown,
   parameters: {
@@ -39,7 +39,7 @@ const longCode = [
   "Reproduce it with:",
   "",
   "```sh",
-  'NODE_OPTIONS="--max-old-space-size=4096 --enable-source-maps" bun install --frozen-lockfile --filter "@opencode/session-ui" && bun run --cwd packages/session-ui typecheck:tsc',
+  'NODE_OPTIONS="--max-old-space-size=4096 --enable-source-maps" bun install --frozen-lockfile --filter "@jocode/session-ui" && bun run --cwd packages/session-ui typecheck:tsc',
   "```",
   "",
   "The failing line:",

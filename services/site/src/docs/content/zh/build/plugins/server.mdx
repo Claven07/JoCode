@@ -6,7 +6,7 @@ description: "构建 OpenCode 插件的服务器部分：工具、钩子、集�
 插件的服务器部分在 OpenCode 服务器中运行。它可以修改 OpenCode 的行为并添加功能：工具、钩子、集成、命令和 agent。插件包如何组织、加载和发布，请参阅[概览](/build/plugins)。
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ export default Plugin.define({
 `setup` 在插件加载时运行。它可以返回一个清理函数，在插件卸载时运行。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -71,7 +71,7 @@ setup(ctx) {
 在 `setup` 中从 `ctx.options` 读取这些值。
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -88,7 +88,7 @@ export default Plugin.define({
 来源通过 `ctx.provider.transform` 贡献提供商和不可变的模型定义。
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -101,7 +101,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -118,7 +118,7 @@ export default Plugin.define({
 在提供商转换和可用性解析完成后，OpenCode 会生成活动提供商的模型，并按顺序重新应用每个模型转换。模型策略可以检查整个候选集合，包括刚刷新的来源。
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -138,7 +138,7 @@ export default Plugin.define({
 捕获的输入不会被自动监听。请在同步回调之前加载外部数据，并在这些输入变化后调用 `reload()`。这里 `loadFromSource()` 返回 `{ info: Provider.Info, models: readonly Model.Info[] }` 条目。
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -857,7 +857,7 @@ const skills = await ctx.skill.list()
 注册一个转换来检查、添加、更新或移除技能。`get(id)` 返回当前编辑器条目，技能不存在时返回 `undefined`。
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1120,7 +1120,7 @@ interface VcsDefinition {
 在常规插件生命周期内注册本地工作树策略。本示例中的实现模块负责校验选项，并执行后端的 `create`、`remove` 和 `list` 操作。
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1176,7 +1176,7 @@ await ctx.worktree.remove({
 ```
 
 归属缺失会使移除失败，而不是回退到 Git。策略可以抛出 `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`（从 `@opencode/plugin` 导入 `Worktree`），以在无需依赖 Core 或 Git 错误的情况下请求强制确认。
+message: "Uncommitted changes", forceRequired: true })`（从 `@jocode/plugin` 导入 `Worktree`），以在无需依赖 Core 或 Git 错误的情况下请求强制确认。
 
 刷新时会加载规范配置，然后让所有可用策略在已知的检出根目录中查找工作树。OpenCode 会合并结果，保留原先记录的策略归属，并移除已不存在的目录条目。某个来源查找失败时，只会记录日志，不影响其他来源。如果目录仍然存在，即使没有策略报告该目录，也会保留它。请监听 `worktree.updated`，再调用 `list` 读取更新后的清单。
 
@@ -1289,13 +1289,13 @@ return () => controller.abort()
 数据结构：[`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1537,7 +1537,7 @@ await ctx.session.hook("retry", (event) => {
 #### 会话参考
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1745,7 +1745,7 @@ interface ToolHookContext {
 插件可以在同一个包入口中同时支持 V1 和 V2。默认导出一个对象，其中包含 V1 的 `server()` 函数和 V2 的 `setup()` 函数：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

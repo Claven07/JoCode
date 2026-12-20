@@ -5,7 +5,6 @@
 // none of the site's frame (Site): its arcade island brings its own, search and tooltips included
 // (arcade/chrome.tsx), so it gets the islands only.
 import { Funnel } from "~/lib/funnel"
-import { installConsoleStub } from "~/lib/console-stub"
 import type { SearchVia } from "~/component/site/search"
 import { isSearchShortcut } from "~/component/site/search-key"
 import { markdownShortcut } from "~/component/site/markdown-key"
@@ -39,8 +38,6 @@ function startShell() {
   revealHandedOff()
 
   const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1500))
-  // window.opencode and its hint for developers who open DevTools (lib/console-stub.ts).
-  idle(() => installConsoleStub())
   // The corner orb, after the page.
   addEventListener("load", () => idle(() => void import("./overlays/orb").then((module) => module.default())), {
     once: true,

@@ -2,7 +2,7 @@
 
 TypeScript: `databasePath` names the file after the channel embedded at build time (`version.ts`):
 `opencode.db` for `latest`, `dev`, `beta`, `next`, and `prod`, else `opencode-<channel>.db`. A build run from
-source has channel `local`, so it prints `opencode-local.db`.
+source has channel `local`, so it prints `jocode-local.db`.
 
 Rust: the same rule, `OPENCODE_DB` and `OPENCODE_DISABLE_CHANNEL_DB` included, but the channel is read at run
 time: `OPENCODE_CHANNEL`, else `latest`. Without the variable it prints `opencode.db`, the

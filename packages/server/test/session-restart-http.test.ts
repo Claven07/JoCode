@@ -2,11 +2,11 @@ import { Database as BunSQLite } from "bun:sqlite"
 import { expect } from "bun:test"
 import { rm } from "node:fs/promises"
 import path from "node:path"
-import { OpenCode } from "@opencode/client/promise"
+import { JoCode } from "@jocode/client/promise"
 import { Effect } from "effect"
 import { HttpServer } from "effect/http"
 import { Scope } from "effect"
-import { Global } from "@opencode/util/global"
+import { Global } from "@jocode/util/global"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { ServerProcess } from "../src/process"
@@ -52,7 +52,7 @@ it.live("persists and resumes sessions across full HTTP ServerProcess restarts, 
     // Boot HTTP Server 1 over file-backed SQLite database.
     const s1 = yield* Scope.make()
     const server1 = yield* bootServer(s1)
-    const client1 = OpenCode.make({
+    const client1 = JoCode.make({
       baseUrl: HttpServer.formatAddress(server1.address),
       headers: { authorization: `Basic ${btoa("opencode:secret")}` },
     })
@@ -89,7 +89,7 @@ it.live("persists and resumes sessions across full HTTP ServerProcess restarts, 
     const s2 = yield* Scope.make()
     yield* Effect.addFinalizer(() => Scope.close(s2, Effect.succeed(undefined) as never))
     const server2 = yield* bootServer(s2)
-    const client2 = OpenCode.make({
+    const client2 = JoCode.make({
       baseUrl: HttpServer.formatAddress(server2.address),
       headers: { authorization: `Basic ${btoa("opencode:secret")}` },
     })

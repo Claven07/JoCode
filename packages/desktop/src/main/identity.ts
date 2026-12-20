@@ -3,12 +3,13 @@ import path from "node:path"
 export type Channel = "local" | "dev" | "beta" | "prod"
 
 const appNames: Record<Channel, string> = {
-  local: "OpenCode Dev",
-  dev: "OpenCode Dev",
-  beta: "OpenCode Beta",
-  prod: "OpenCode",
+  local: "JoCode Dev",
+  dev: "JoCode Dev",
+  beta: "JoCode Beta",
+  prod: "JoCode",
 }
 
+// Keep the registered OS IDs so installed JoCode builds retain their shortcuts, notifications, settings, and user data.
 const appIDs: Record<Channel, string> = {
   local: "ai.opencode.desktop.dev",
   dev: "ai.opencode.desktop.dev",
@@ -18,13 +19,13 @@ const appIDs: Record<Channel, string> = {
 
 // Unpackaged dev runs keep the dev profile directory (`appID`), but use a separate Windows
 // AppUserModelID: Electron writes a Start Menu `Electron.lnk` with the active AUMID on the first
-// toast, which would otherwise shadow the installed OpenCode Dev shortcut and route its toast
+// toast, which would otherwise shadow the installed JoCode Dev shortcut and route its toast
 // clicks to bare `electron.exe`.
 const LOCAL_APP_USER_MODEL_ID = "ai.opencode.desktop.local"
 
 export function resolveIdentity(channel: Channel, packaged: boolean) {
   return {
-    appName: packaged ? appNames[channel] : "OpenCode Dev",
+    appName: packaged ? appNames[channel] : "JoCode Dev",
     appID: packaged ? appIDs[channel] : "ai.opencode.desktop.dev",
     appUserModelID: packaged ? appIDs[channel] : LOCAL_APP_USER_MODEL_ID,
   }

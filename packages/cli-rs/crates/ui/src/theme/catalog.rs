@@ -90,19 +90,29 @@ impl Catalog {
         }
     }
 
-    /// The generated `system` theme, or `None` to fall back to a custom `system` theme or `opencode`.
+    /// The generated `system` theme, or `None` to fall back to a custom `system` theme or `jocode`.
     pub fn set_system(&mut self, source: Option<Value>) {
         self.system = source;
     }
 
-    /// Theme names in list order: the built-ins (`opencode` and `opencode-classic` after the V1 defaults), custom themes
-    /// not named like a built-in, then `system`.
+    /// Theme names in list order: the built-ins, custom themes, then `system`. Legacy aliases stay loadable but are
+    /// hidden unless a user theme intentionally uses one of those names.
     pub fn names(&self) -> Vec<String> {
         let mut names = IndexSet::new();
-        names.extend(BUILTINS.themes.iter().map(|theme| theme.name.to_owned()));
+        names.extend(
+            BUILTINS
+                .themes
+                .iter()
+                .filter(|theme| !matches!(theme.name, "opencode" | "opencode-classic"))
+                .map(|theme| theme.name.to_owned()),
+        );
         names.extend(self.custom.keys().cloned());
         names.insert("system".to_owned());
         names.into_iter().collect()
+    }
+
+    pub fn has_custom(&self, name: &str) -> bool {
+        self.custom.contains_key(name)
     }
 
     pub fn has(&self, name: &str) -> bool {
@@ -112,7 +122,7 @@ impl Catalog {
     pub fn source(&self, name: &str) -> Option<ThemeSource<'_>> {
         if name == "system" {
             let system = self.system.as_ref().or_else(|| self.custom.get("system"));
-            return system.map(ThemeSource::Custom).or_else(|| self.source("opencode"));
+            return system.map(ThemeSource::Custom).or_else(|| self.source("jocode"));
         }
         if let Some(custom) = self.custom.get(name) {
             return Some(ThemeSource::Custom(custom));

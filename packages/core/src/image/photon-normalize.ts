@@ -36,8 +36,10 @@ export const available = photonWasm !== ""
 
 export async function load(): Promise<Photon> {
   if (!available) throw new Error("photon wasm is unavailable")
-  ;(globalThis as typeof globalThis & { __OPENCODE_PHOTON_WASM_PATH?: string }).__OPENCODE_PHOTON_WASM_PATH =
-    path.isAbsolute(photonWasm) ? photonWasm : fileURLToPath(new URL(photonWasm, import.meta.url))
+  const wasmPath = path.isAbsolute(photonWasm) ? photonWasm : fileURLToPath(new URL(photonWasm, import.meta.url))
+  const globals = globalThis as typeof globalThis & { __JOCODE_PHOTON_WASM_PATH?: string; __OPENCODE_PHOTON_WASM_PATH?: string }
+  globals.__JOCODE_PHOTON_WASM_PATH = wasmPath
+  globals.__OPENCODE_PHOTON_WASM_PATH = wasmPath
   return await import("@silvia-odwyer/photon-node")
 }
 

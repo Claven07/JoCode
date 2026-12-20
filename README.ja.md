@@ -9,8 +9,6 @@
 </p>
 <p align="center">オープンソースのAIコーディングエージェント。</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ JoCode に貢献したい場合は、Pull Request を送る前に [contributing 
 JoCode に関連するプロジェクトで、名前に "jocode"（例: "jocode-dashboard" や "jocode-mobile"）を含める場合は、そのプロジェクトが JoCode チームによって作られたものではなく、いかなる形でも関係がないことを README に明記してください。
 
 ---
-
-**コミュニティに参加** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

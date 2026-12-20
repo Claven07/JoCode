@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { TextareaRenderable } from "@opentui/core"
-import type { OpenCodeEvent, PermissionRequest, SessionInfo } from "@opencode/client"
+import type { JoCodeEvent, PermissionRequest, SessionInfo } from "@jocode/client"
 import fs from "node:fs"
 import path from "node:path"
 import { takeDraft } from "../../../src/component/prompt/draft-stash"
@@ -94,7 +94,7 @@ for (const viewport of viewports) {
     await setup.waitFor(() => prompts.length === 1)
 
     let seq = 0
-    const emit = (type: OpenCodeEvent["type"], data: Record<string, unknown>) => {
+    const emit = (type: JoCodeEvent["type"], data: Record<string, unknown>) => {
       seq += 1
       setup.events.emit({
         id: `evt_tui_${viewport.name}_${seq}`,
@@ -102,7 +102,7 @@ for (const viewport of viewports) {
         type,
         durable: { aggregateID: session.id, seq, version: 1 },
         data,
-      } as unknown as OpenCodeEvent)
+      } as unknown as JoCodeEvent)
     }
 
     const msgID = "msg_tui_exec_1"

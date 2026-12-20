@@ -7,7 +7,7 @@ on:
       - .github/actions/prefetch-ghostty/**
       - .github/workflows/check-process-daemon.yml
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - packages/process-daemon/**
       - .github/actions/prefetch-ghostty/**

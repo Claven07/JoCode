@@ -1,12 +1,12 @@
 ---
 title: SDK Effect
-description: Hébergez OpenCode dans un programme Effect avec @opencode/sdk/effect, le SDK embarqué natif Effect.
+description: Hébergez OpenCode dans un programme Effect avec @jocode/sdk/effect, le SDK embarqué natif Effect.
 ---
 
-`@opencode/sdk/effect` est le SDK embarqué natif Effect. Les opérations renvoient des Effects et Streams typés, et la fermeture du Scope qui gère l’hôte libère le routeur, les services de Location, les fibres et les enregistrements de plugins.
+`@jocode/sdk/effect` est le SDK embarqué natif Effect. Les opérations renvoient des Effects et Streams typés, et la fermeture du Scope qui gère l’hôte libère le routeur, les services de Location, les fibres et les enregistrements de plugins.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Créer un hôte
@@ -14,7 +14,7 @@ bun add @opencode/sdk effect@4.0.1
 Créez l’hôte dans `Effect.scoped`, puis utilisez ses groupes d’API générés ou l’alias `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -34,7 +34,7 @@ const program = Effect.scoped(
 const session = await Effect.runPromise(program)
 ```
 
-L’hôte embarqué utilise les mêmes valeurs de schéma, erreurs déclarées, options de requête et Streams que `@opencode/client/effect`.
+L’hôte embarqué utilise les mêmes valeurs de schéma, erreurs déclarées, options de requête et Streams que `@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -59,7 +59,7 @@ yield* opencode.events.subscribe().pipe(
 Personnalisez votre instance OpenCode en enregistrant des plugins Effect. Utilisez l’hôte embarqué pour personnaliser les agents, modèles, outils et autres comportements :
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -85,7 +85,7 @@ Consultez la [documentation complète des plugins Effect](/build/plugins/effect)
 Utilisez `OpenCode.layer()` lorsque l’hôte embarqué doit être un service d’application.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

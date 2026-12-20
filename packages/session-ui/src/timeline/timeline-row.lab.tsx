@@ -3,7 +3,7 @@ import type {
   SessionMessageAssistant,
   SessionMessageInfo,
   SessionMessageUser,
-} from "@opencode/client/promise"
+} from "@jocode/client/promise"
 import { createEffect, createMemo, For, onCleanup, onMount } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import { createStore } from "solid-js/store"
@@ -35,7 +35,7 @@ import {
 } from "../lab/current-session-fixtures"
 
 export default {
-  title: "OpenCode/Conversation/Message states",
+  title: "JoCode/Conversation/Message states",
   id: "current-session-timeline-rows",
   component: SessionTimeline,
   parameters: {

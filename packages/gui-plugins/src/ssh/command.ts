@@ -236,6 +236,7 @@ export function commandFailureDetail(code: number | null, output: { stdout: stri
   // The CLI may report failures on stdout. Never include its private bootstrap
   // response in diagnostic text, even if shutdown fails after printing it.
   const stdout = output.stdout
+    .replace(/JOCODE_SSH_REGISTRATION_BEGIN[\s\S]*?(?:JOCODE_SSH_REGISTRATION_END|$)/g, "")
     .replace(/OPENCODE_SSH_REGISTRATION_BEGIN[\s\S]*?(?:OPENCODE_SSH_REGISTRATION_END|$)/g, "")
     .trim()
 

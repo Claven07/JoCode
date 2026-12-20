@@ -88,16 +88,14 @@ function toReleases(releases: Release[]): ChangelogRelease[] {
 
 async function fetchReleasePage(page: number): Promise<Release[] | undefined> {
   const { githubFetch } = await githubApi()
-  const response = await githubFetch(
-    `https://api.github.com/repos/anomalyco/opencode/releases?per_page=100&page=${page}`,
-    {
+  const repository = new URL(config.github.repoUrl).pathname.replace(/^\//, "")
+  const response = await githubFetch(`https://api.github.com/repos/${repository}/releases?per_page=100&page=${page}`, {
       cf: {
         // best-effort edge caching (ignored outside Cloudflare)
         cacheTtl: 60 * 15,
         cacheEverything: true,
       },
-    } as RequestInit,
-  )
+    } as RequestInit)
 
   if (!response?.ok) return
 

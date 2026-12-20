@@ -1,4 +1,4 @@
-import type { IntegrationInfo, PluginInfo, UsageLimitsInfo } from "@opencode/client/promise"
+import type { IntegrationInfo, PluginInfo, UsageLimitsInfo } from "@jocode/client/promise"
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
 import type { ParentProps } from "solid-js"
 import { LocalProvider } from "@/providers/models/selection"
@@ -16,11 +16,11 @@ import { LocationProvider } from "@/workspaces/location"
 
 const LAB_SERVER_URL = "http://localhost:0"
 
-const LAB_UNAUTHORIZED_URL = "http://locked.opencode.local:4096"
+const LAB_UNAUTHORIZED_URL = "http://locked.jocode.local:4096"
 
 const LAB_HOME = "/Users/alex"
 
-export const LAB_DIRECTORY = "/Users/alex/work/opencode"
+export const LAB_DIRECTORY = "/Users/alex/work/jocode"
 
 export const LAB_SERVER: ServerConnection.Http = {
   type: "http",
@@ -47,7 +47,7 @@ const directoryTree = {
     { name: "notes", type: "directory" },
   ],
   "/Users/alex/work": [
-    { name: "opencode", type: "directory" },
+    { name: "jocode", type: "directory" },
     { name: "docs", type: "directory" },
     { name: "website", type: "directory" },
   ],
@@ -84,12 +84,12 @@ const directoryTree = {
 
 export const LAB_PROJECTS = [
   {
-    id: "prj_opencode",
+    id: "prj_jocode",
     worktree: LAB_DIRECTORY,
     canonical: LAB_DIRECTORY,
-    name: "opencode",
+    name: "jocode",
     vcs: "git" as const,
-    sandboxes: ["/Users/alex/work/opencode-dialogs"],
+    sandboxes: ["/Users/alex/work/jocode-dialogs"],
     time: { created: Date.UTC(2026, 8, 1), updated: Date.UTC(2026, 9, 28), active: Date.UTC(2026, 9, 28) },
   },
   {
@@ -413,7 +413,7 @@ function jsonResponse<T>(body: T, status = 200) {
 }
 
 function errorResponse(tag: string, message: string, status: number) {
-  // SAFETY: the server's HTTP wire body for a tagged error, decoded at the OpenCode client boundary.
+  // SAFETY: the server's HTTP wire body for a tagged error, decoded at the JoCode client boundary.
   // oxlint-disable-next-line anti-slop-effect/no-manual-tagged-construction -- see SAFETY above
   return jsonResponse({ _tag: tag, message }, status)
 }
@@ -581,7 +581,7 @@ export function createLabFetch(
         pid: 1,
         hostname: "MacBook-Pro",
         urls: [LAB_SERVER_URL],
-        paths: { tmp: "/tmp/opencode" },
+        paths: { tmp: "/tmp/jocode" },
       })
     }
 

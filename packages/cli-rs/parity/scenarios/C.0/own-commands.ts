@@ -1,14 +1,14 @@
-// opencode-native's own subcommand, `plugin types`, which the TypeScript CLI does not have
+// jocode-native's own subcommand, `plugin types`, which the TypeScript CLI does not have
 // (`parity/deviations/F16-script-plugins.md`): each shell's completion script lists it under `plugin` and defines its
 // handler, which these masks take out of both sides before they are compared. Every other command keeps its place.
 export const ownCommands = {
   bash: [
     {
-      pattern: /^      types\)\n        _opencode_plugin_types "\$i"\n        return\n        ;;\n/gm,
+      pattern: /^      types\)\n        _jocode_plugin_types "\$i"\n        return\n        ;;\n/gm,
       replacement: "",
     },
     { pattern: /(compgen -W 'list add check update remove) types'/g, replacement: "$1'" },
-    { pattern: /\n_opencode_plugin_types\(\)\n\{[\s\S]*?\n\}\n/g, replacement: "" },
+    { pattern: /\n_jocode_plugin_types\(\)\n\{[\s\S]*?\n\}\n/g, replacement: "" },
   ],
   fish: [
     {
@@ -30,7 +30,7 @@ export const ownCommands = {
   ],
   zsh: [
     { pattern: /^    'types:[^']*'\n/gm, replacement: "" },
-    { pattern: /^        types\)\n          _opencode_plugin_types\n          ;;\n/gm, replacement: "" },
-    { pattern: /\n_opencode_plugin_types\(\) \{[\s\S]*?\n\}\n/g, replacement: "" },
+    { pattern: /^        types\)\n          _jocode_plugin_types\n          ;;\n/gm, replacement: "" },
+    { pattern: /\n_jocode_plugin_types\(\) \{[\s\S]*?\n\}\n/g, replacement: "" },
   ],
 }

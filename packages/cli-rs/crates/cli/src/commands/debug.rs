@@ -1,14 +1,14 @@
-use opencode_api::client::Client;
-use opencode_api::error::Error as ApiError;
-use opencode_api::generated::types::{AgentListInput, ConfigGetInput, DebugHeapDumpInput};
-use opencode_api::transport::{Reqwest, Transport};
-use opencode_local::channel::Channels;
-use opencode_local::paths::Paths;
-use opencode_service::connect::{self, Env, Options};
-use opencode_service::discover;
-use opencode_service::probe::Endpoint;
-use opencode_util::path::{Flavor, strip_verbatim};
-use opencode_util::{bail, err, error};
+use jocode_api::client::Client;
+use jocode_api::error::Error as ApiError;
+use jocode_api::generated::types::{AgentListInput, ConfigGetInput, DebugHeapDumpInput};
+use jocode_api::transport::{Reqwest, Transport};
+use jocode_local::channel::Channels;
+use jocode_local::paths::Paths;
+use jocode_service::connect::{self, Env, Options};
+use jocode_service::discover;
+use jocode_service::probe::Endpoint;
+use jocode_util::path::{Flavor, strip_verbatim};
+use jocode_util::{bail, err, error};
 use regex::Regex;
 use serde_json::Value;
 use std::path::Path;
@@ -74,7 +74,7 @@ fn redact_entry(key: &str, item: &Value, headers: bool) -> Value {
         }
         let lower = text.get(..8).unwrap_or(text).to_ascii_lowercase();
         if lower.starts_with("http://") || lower.starts_with("https://") {
-            let Ok(url) = opencode_api::js::parse_url(text) else { return hidden() };
+            let Ok(url) = jocode_api::js::parse_url(text) else { return hidden() };
             if !url.username().is_empty()
                 || url.password().is_some()
                 || url.query_pairs().any(|(name, _)| SECRET_NAME.is_match(&name))
@@ -206,7 +206,7 @@ fn paths(args: &PathsArgs) -> error::Result<()> {
         std::fs::create_dir_all(directory)?;
     }
     paths.tmp = strip_verbatim(&paths.tmp.canonicalize()?.to_string_lossy()).as_ref().into();
-    let db = database(&paths.data);
+    let db = database(&paths.data, &paths.legacy_data);
     let show = |path: &Path| path.display().to_string();
     let entries = [
         ("home", show(&paths.home)),
@@ -239,12 +239,15 @@ fn paths(args: &PathsArgs) -> error::Result<()> {
     print(&format!("{value}\n"))
 }
 
-fn database(data: &Path) -> String {
-    let filename = std::env::var("OPENCODE_DB").unwrap_or_else(|_| {
+fn database(data: &Path, legacy_data: &Path) -> String {
+    let explicit = std::env::var("JOCODE_DB").or_else(|_| std::env::var("OPENCODE_DB"));
+    let filename = explicit.clone().unwrap_or_else(|_| {
         let channel = Channels::from_env().channel;
-        let disabled = matches!(std::env::var("OPENCODE_DISABLE_CHANNEL_DB").as_deref(), Ok("1" | "true"));
+        let disabled = std::env::var("JOCODE_DISABLE_CHANNEL_DB")
+            .or_else(|_| std::env::var("OPENCODE_DISABLE_CHANNEL_DB"))
+            .is_ok_and(|value| matches!(value.as_str(), "1" | "true"));
         if disabled || matches!(channel.as_str(), "latest" | "dev" | "beta" | "next" | "prod") {
-            return "opencode.db".to_owned();
+            return "jocode.db".to_owned();
         }
         let safe: String = channel
             .chars()
@@ -253,12 +256,23 @@ fn database(data: &Path) -> String {
                 false => '-',
             })
             .collect();
-        format!("opencode-{safe}.db")
+        format!("jocode-{safe}.db")
     });
     if filename == ":memory:" {
         return filename;
     }
-    Flavor::NATIVE.resolve(&[&data.to_string_lossy(), &filename])
+    let current = Flavor::NATIVE.resolve(&[&data.to_string_lossy(), &filename]);
+    if explicit.is_none() && !Path::new(&current).exists() {
+        let legacy = filename
+            .strip_prefix("jocode")
+            .map(|suffix| format!("opencode{suffix}"))
+            .unwrap_or(filename);
+        let previous = Flavor::NATIVE.resolve(&[&legacy_data.to_string_lossy(), &legacy]);
+        if Path::new(&previous).exists() {
+            return previous;
+        }
+    }
+    current
 }
 
 #[cfg(test)]

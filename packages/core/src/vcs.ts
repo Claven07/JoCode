@@ -2,13 +2,13 @@ export * as Vcs from "./vcs.js"
 
 import path from "path"
 import { Cause, Context, Effect, FiberSet, Layer, Schema, Semaphore, Stream } from "effect"
-import type { VcsDefinition, VcsEditor } from "@opencode/plugin/effect/vcs"
-import { FileDiff } from "@opencode/schema/file-diff"
-import { FileSystem } from "@opencode/schema/filesystem"
-import { Base, BranchList, FileStatus, Info, Mode, Untracked } from "@opencode/schema/vcs"
-import { VcsEvent } from "@opencode/schema/vcs-event"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
+import type { VcsDefinition, VcsEditor } from "@jocode/plugin/effect/vcs"
+import { FileDiff } from "@jocode/schema/file-diff"
+import { FileSystem } from "@jocode/schema/filesystem"
+import { Base, BranchList, FileStatus, Info, Mode, Untracked } from "@jocode/schema/vcs"
+import { VcsEvent } from "@jocode/schema/vcs-event"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
+import { FSUtil } from "@jocode/util/fs-util"
 import { Environment } from "./environment/index.js"
 import { Location } from "./location.js"
 import { Project } from "./project.js"
@@ -55,7 +55,7 @@ interface Data {
   selection?: string
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Vcs") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/Vcs") {}
 
 const layer = Layer.effect(
   Service,

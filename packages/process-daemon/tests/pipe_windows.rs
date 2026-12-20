@@ -15,7 +15,7 @@ use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use opencode_pty::service::{
+use jocode_pty::service::{
     CreatePipe, MAX_METADATA_BYTES, PipeMetadata, ProcessExit, ProcessInfo, ProcessMode,
     ProcessSignal, TerminalId, TerminalLifecycle, TerminalService,
 };
@@ -30,14 +30,14 @@ struct TempPath(PathBuf);
 impl TempPath {
     fn new(name: &str) -> Self {
         Self(env::temp_dir().join(format!(
-            "opencode-pty-pipe-{name}-{:032x}",
+            "jocode-pty-pipe-{name}-{:032x}",
             rand::random::<u128>()
         )))
     }
 
     fn script(name: &str, extension: &str) -> Self {
         Self(env::temp_dir().join(format!(
-            "opencode-pty-pipe-{name}-{:032x}.{extension}",
+            "jocode-pty-pipe-{name}-{:032x}.{extension}",
             rand::random::<u128>()
         )))
     }

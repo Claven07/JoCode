@@ -81,7 +81,7 @@ claude auth login
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -217,7 +217,7 @@ HTTP 请求等待响应头的时间最长为五分钟，流式响应中两个数
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -231,29 +231,29 @@ HTTP 请求等待响应头的时间最长为五分钟，流式响应中两个数
 
 可用的原生包包括：
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 你也可以使用 npm 包（例如 `@acme/opencode-provider`），或者用绝对 `file://` URL 指向本地包。
 
@@ -297,7 +297,7 @@ HTTP 请求等待响应头的时间最长为五分钟，流式响应中两个数
 | `family` | 模型系列，用于对相关模型分组。 |
 | `type` | 模型产出的内容：`chat`、`decision`、`image`、`video`、`realtime`、`embedding` 或 `transcription`。默认为 `chat`，只有对话模型会提供给会话使用。以语音作答的实时模型会提供给语音使用，将其设为 `disabled: true` 则不会提供。 |
 | `releaseDate` | 发布日期，格式为 `YYYY-MM-DD` 或 `YYYY-MM`。 |
-| `package` | 为该模型覆盖运行时。转写模型需指定其转写协议，例如 `@opencode/ai/protocols/openai-transcription`；实时模型无需指定，因为语音会话通过其 API 启动。 |
+| `package` | 为该模型覆盖运行时。转写模型需指定其转写协议，例如 `@jocode/ai/protocols/openai-transcription`；实时模型无需指定，因为语音会话通过其 API 启动。 |
 | `settings` | 模型级的 OpenCode 控制项，以及特定于包的 JSON 设置。 |
 | `headers` | 额外的字符串类型请求头。 |
 | `body` | 额外的 JSON 请求体字段。 |
@@ -580,7 +580,7 @@ OpenRouter 使用其原生运行时和目录。向 OpenCode 服务器提供 `OPE
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

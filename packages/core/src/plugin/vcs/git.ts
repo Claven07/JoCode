@@ -4,12 +4,12 @@ import { randomUUID } from "crypto"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
-import { define } from "@opencode/plugin/effect/plugin"
+import { define } from "@jocode/plugin/effect/plugin"
 import { Effect } from "effect"
 import { ChildProcess } from "effect/process"
-import { FileDiff } from "@opencode/schema/file-diff"
-import { Base, BranchList, FileStatus, Info, Mode } from "@opencode/schema/vcs"
-import { AppProcess } from "@opencode/util/process"
+import { FileDiff } from "@jocode/schema/file-diff"
+import { Base, BranchList, FileStatus, Info, Mode } from "@jocode/schema/vcs"
+import { AppProcess } from "@jocode/util/process"
 import { Environment } from "../../environment/index.js"
 import { Location } from "../../location.js"
 import type { Adapter, BranchOptions, DiffOptions, Untracked } from "../../vcs.js"
@@ -26,7 +26,7 @@ import {
 import type { Patch } from "../../vcs/patch.js"
 
 export const Plugin = define({
-  id: "opencode.vcs.git",
+  id: "jocode.vcs.git",
   effect: Effect.fn("VcsGitPlugin")(function* (ctx) {
     const environment = yield* Environment.Service
     if (!environment.local) return

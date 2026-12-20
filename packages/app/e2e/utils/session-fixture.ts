@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test"
-import type { JsonValue, SessionMessageAssistant, SessionMessageInfo } from "@opencode/client/promise"
-import { base64Encode } from "@opencode/util/encode"
+import type { JsonValue, SessionMessageAssistant, SessionMessageInfo } from "@jocode/client/promise"
+import { base64Encode } from "@jocode/util/encode"
 import { createTwoFilesPatch } from "diff"
 import { SERVER, pageMessagesFrom } from "./app"
-import { mockOpenCodeServer, type MockServerConfig } from "./mock-server"
+import { mockJoCodeServer, type MockServerConfig } from "./mock-server"
 
 // A long stress transcript: source (12 turns, links a child), target (72 mixed turns), and child (4 turns).
 
@@ -36,7 +36,7 @@ const targetID = "ses_smoke_target"
 
 const childID = "ses_smoke_child"
 
-const directory = "C:/OpenCode/SmokeProject"
+const directory = "C:/JoCode/SmokeProject"
 
 const projectID = "proj_smoke_timeline"
 
@@ -434,7 +434,7 @@ export async function installTimelineSettings(page: Page) {
 
 // Each call serves its own copies of the sessions, so creates and renames never leak into other tests.
 export function mockStressTimeline(page: Page, input: Partial<MockServerConfig> = {}) {
-  return mockOpenCodeServer(page, {
+  return mockJoCodeServer(page, {
     sessions: fixture.sessions.map((item) => ({ ...item })),
     provider: fixture.provider,
     directory: fixture.directory,

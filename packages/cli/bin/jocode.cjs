@@ -33,10 +33,10 @@ function run(target, args) {
 
 const scriptDir = path.dirname(fs.realpathSync(__filename))
 const cliRoot = path.dirname(scriptDir)
-const envPath = process.env.OPENCODE_BIN_PATH
+const envPath = process.env.JOCODE_BIN_PATH || process.env.OPENCODE_BIN_PATH
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
-const base = `@opencode/cli-${platform}-${arch}`
+const base = `@jocode/cli-${platform}-${arch}`
 const binaries = platform === "windows" ? ["jocode.exe", "opencode.exe"] : ["jocode", "opencode"]
 const cached = path.join(scriptDir, ".jocode")
 const legacyCached = path.join(scriptDir, ".opencode")

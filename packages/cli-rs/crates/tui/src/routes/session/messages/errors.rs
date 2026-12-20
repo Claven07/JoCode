@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use opencode_api::generated::{SessionMessageAssistant, SessionMessageAssistantRetry, SessionStructuredError};
-use opencode_util::time::{self, Zone};
+use jocode_api::generated::{SessionMessageAssistant, SessionMessageAssistantRetry, SessionStructuredError};
+use jocode_util::time::{self, Zone};
 
 use super::list::Context;
 use crate::dialogs::{go_upsell, usage};

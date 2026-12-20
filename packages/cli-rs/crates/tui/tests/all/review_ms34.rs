@@ -4,10 +4,10 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_local::model_pref::Model;
-use opencode_tui::{Args, Deps, Route, Tui};
+use jocode_api::memory::{Memory, Route as MemoryRoute};
+use jocode_api::transport::{BoxFuture, Request, Response, Transport};
+use jocode_local::model_pref::Model;
+use jocode_tui::{Args, Deps, Route, Tui};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -292,7 +292,7 @@ fn session_new_keeps_the_location_agent_and_model_and_closes_dialogs() {
     // The worktree's catalog loads after the session moves the location there: until then the agent and model are not
     // valid there, and the new session's home, in the worktree too, would drop them.
     h.wait("the worktree's catalog", || {
-        opencode_tui::features::location::current(&h.tui).is_some_and(|location| location.directory == WORKTREE)
+        jocode_tui::features::location::current(&h.tui).is_some_and(|location| location.directory == WORKTREE)
             && h.tui.local.catalog_ready()
             && !h.tui.local.agents().is_empty()
     });
@@ -306,7 +306,7 @@ fn session_new_keeps_the_location_agent_and_model_and_closes_dialogs() {
     h.wait("home", || *h.tui.route() == Route::Home);
     assert!(!h.tui.dialogs.is_open(), "the dialog stayed open");
     assert_eq!(
-        opencode_tui::features::location::current(&h.tui).map(|location| location.directory),
+        jocode_tui::features::location::current(&h.tui).map(|location| location.directory),
         Some(WORKTREE.to_owned()),
         "`inherit` keeps the session's location"
     );

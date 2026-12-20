@@ -1,8 +1,8 @@
 import { createMemo, Show } from "solid-js"
-import { providerErrorRecoveryHint } from "@opencode/util/provider-error"
-import { redactSecrets } from "@opencode/util/redact"
-import { Card } from "@opencode/ui/card"
-import { Icon } from "@opencode/ui/icon"
+import { providerErrorRecoveryHint } from "@jocode/util/provider-error"
+import { redactSecrets } from "@jocode/util/redact"
+import { Card } from "@jocode/ui/card"
+import { Icon } from "@jocode/ui/icon"
 import { LinkedText } from "./linked-text"
 
 export function SessionErrorMessage(props: { message: string; links?: boolean }) {

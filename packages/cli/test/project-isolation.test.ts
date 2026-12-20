@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { Service } from "@opencode/client/effect/service"
-import { OpenCode } from "@opencode/client/promise"
+import { Service } from "@jocode/client/effect/service"
+import { JoCode } from "@jocode/client/promise"
 import { Effect } from "effect"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs/promises"
@@ -92,7 +92,7 @@ describe("CLI multi-project isolation and -C/--cwd security", () => {
             const endpoint = yield* Standalone.start({
               command: [process.execPath, `--preload=${solidPreload}`, indexEntry, "-C", relAlphaFromRepo, "serve"],
             })
-            const client = OpenCode.make({
+            const client = JoCode.make({
               baseUrl: endpoint.url,
               headers: Service.headers(endpoint),
             })

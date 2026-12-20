@@ -1,7 +1,7 @@
 //! Headless simulation endpoint.
 
 use crate::app::{Launch, Tui};
-use opencode_drive::Manifest;
+use jocode_drive::Manifest;
 use opentui::app::HeadlessOptions;
 use opentui::{App, AppOptions};
 use std::net::SocketAddr;
@@ -9,7 +9,7 @@ use std::path::Path;
 use std::rc::Rc;
 
 pub fn manifest() -> Option<opentui::Result<Manifest>> {
-    opencode_drive::manifest::resolve(|name| std::env::var(name).ok())
+    jocode_drive::manifest::resolve(|name| std::env::var(name).ok())
         .map(|manifest| manifest.map_err(opentui::Error::other))
 }
 
@@ -35,6 +35,6 @@ pub fn start(
     addr: SocketAddr,
     version: String,
     recording: Option<&Path>,
-) -> std::io::Result<opencode_drive::Server> {
-    opencode_drive::start(&tui.app, addr, version, recording)
+) -> std::io::Result<jocode_drive::Server> {
+    jocode_drive::start(&tui.app, addr, version, recording)
 }

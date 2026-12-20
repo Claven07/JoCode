@@ -1,9 +1,9 @@
 ---
 title: "Огляд SDK"
-description: "Розмістіть OpenCode усередині свого застосунку за допомогою @opencode/sdk, який обслуговує API в пам'яті без HTTP-слухача."
+description: "Розмістіть OpenCode усередині свого застосунку за допомогою @jocode/sdk, який обслуговує API в пам'яті без HTTP-слухача."
 ---
 
-`@opencode/sdk` розміщує OpenCode безпосередньо у вашому застосунку. На відміну від
+`@jocode/sdk` розміщує OpenCode безпосередньо у вашому застосунку. На відміну від
 [мережевого клієнта](/build/client), він збирає сервер OpenCode й маршрутизує виклики
 API через його HTTP-маршрутизатор у пам'яті. Він не відкриває HTTP-слухач і не додає
 мережевого переходу між клієнтом і сервером.
@@ -13,7 +13,7 @@ API через його HTTP-маршрутизатор у пам'яті. Він
 Встановіть SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Створення хоста
@@ -22,7 +22,7 @@ bun add @opencode/sdk
 звільнити його маршрутизатор, служби Location, файбери й реєстрації плагінів зі Scope:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -39,7 +39,7 @@ await opencode.sessions.prompt({
 недоступне.
 
 Вбудований хост використовує ті самі Promise-значення, оголошені помилки, параметри
-запитів і потоки `AsyncIterable`, що й `@opencode/client`. Він надає
+запитів і потоки `AsyncIterable`, що й `@jocode/client`. Він надає
 повний згенерований клієнт і додає зручні псевдоніми `sessions` та `events`
 для груп сесій і подій.
 
@@ -77,8 +77,8 @@ for await (const event of opencode.events.subscribe()) {
 вбудований хост запускається:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

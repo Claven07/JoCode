@@ -55,7 +55,7 @@ pub fn create(descending: bool, timestamp: i64) -> String {
 /// The same clock the client shows and the store times optimistic rows by: the P-TUI runner pins it
 /// (`OPENCODE_DRIVE_NOW`), and client-minted IDs must sort against the server's IDs minted on that clock.
 fn now() -> i64 {
-    opencode_util::time::now_ms()
+    jocode_util::time::now_ms()
 }
 
 #[cfg(test)]

@@ -2,7 +2,12 @@ export function getLastActiveUrl(windowID: string) {
   if (typeof localStorage !== "object") return "/"
 
   try {
-    return acceptedLastActiveUrl(localStorage.getItem(windowLastActiveUrlKey(windowID)))
+    const key = windowLastActiveUrlKey(windowID)
+    const value = localStorage.getItem(key)
+    if (value !== null) return acceptedLastActiveUrl(value)
+    const legacy = localStorage.getItem(legacyWindowLastActiveUrlKey(windowID))
+    if (legacy !== null) localStorage.setItem(key, legacy)
+    return acceptedLastActiveUrl(legacy)
   } catch {
     return "/"
   }
@@ -30,5 +35,9 @@ export function acceptedLastActiveUrl(value: string | null | undefined) {
 }
 
 function windowLastActiveUrlKey(windowID: string) {
+  return `jocode.desktop.window.${windowID}.last-active-url`
+}
+
+function legacyWindowLastActiveUrlKey(windowID: string) {
   return `opencode.desktop.window.${windowID}.last-active-url`
 }

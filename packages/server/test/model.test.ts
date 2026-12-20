@@ -30,7 +30,7 @@ it.live("lists configured models filtered by type", () =>
       models: { fetch: false },
     })
     yield* server.pluginsLoaded(tmp.path)
-    const url = new URL("/api/model", "http://opencode.local")
+    const url = new URL("/api/model", "http://jocode.local")
     url.searchParams.set("location[directory]", tmp.path)
     const response = yield* Effect.promise(() => server.fetch(url))
 

@@ -1,31 +1,31 @@
 import { Option, Schema } from "effect"
 
-declare const OPENCODE_VERSION: string
-declare const OPENCODE_CHANNEL: string
-declare const OPENCODE_ARTIFACT: string
-declare const OPENCODE_CLI_NAME: string
-declare const OPENCODE_RELEASE_HIGHLIGHTS: string
+declare const JOCODE_VERSION: string
+declare const JOCODE_CHANNEL: string
+declare const JOCODE_ARTIFACT: string
+declare const JOCODE_CLI_NAME: string
+declare const JOCODE_RELEASE_HIGHLIGHTS: string
 
-const version = typeof OPENCODE_VERSION === "string" ? OPENCODE_VERSION : "local"
-const channel = typeof OPENCODE_CHANNEL === "string" ? OPENCODE_CHANNEL : "local"
-const artifact = typeof OPENCODE_ARTIFACT === "string" ? OPENCODE_ARTIFACT : "cli"
-const cliName = typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "jocode"
+const version = typeof JOCODE_VERSION === "string" ? JOCODE_VERSION : "local"
+const channel = typeof JOCODE_CHANNEL === "string" ? JOCODE_CHANNEL : "local"
+const artifact = typeof JOCODE_ARTIFACT === "string" ? JOCODE_ARTIFACT : "cli"
+const cliName = typeof JOCODE_CLI_NAME === "string" ? JOCODE_CLI_NAME : "jocode"
 // Stable release builds embed the release notes' Highlights; every other build has none.
 const highlights =
-  typeof OPENCODE_RELEASE_HIGHLIGHTS === "string"
+  typeof JOCODE_RELEASE_HIGHLIGHTS === "string"
     ? Option.getOrElse(
         Schema.decodeUnknownOption(
           Schema.fromJsonString(Schema.Array(Schema.Struct({ title: Schema.String, body: Schema.String }))),
-        )(OPENCODE_RELEASE_HIGHLIGHTS),
+        )(JOCODE_RELEASE_HIGHLIGHTS),
         () => [],
       )
     : []
 
 export {
-  version as OPENCODE_VERSION,
-  channel as OPENCODE_CHANNEL,
-  artifact as OPENCODE_ARTIFACT,
-  cliName as OPENCODE_CLI_NAME,
-  highlights as OPENCODE_HIGHLIGHTS,
+  version as JOCODE_VERSION,
+  channel as JOCODE_CHANNEL,
+  artifact as JOCODE_ARTIFACT,
+  cliName as JOCODE_CLI_NAME,
+  highlights as JOCODE_HIGHLIGHTS,
 }
-export const OPENCODE_LOCAL = channel === "local"
+export const JOCODE_LOCAL = channel === "local"

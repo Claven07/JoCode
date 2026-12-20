@@ -266,7 +266,7 @@ impl Connection {
         if pid != server_pid {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
-                "named pipe server is not the registered opencode-pty daemon",
+                "named pipe server is not the registered jocode-pty daemon",
             ));
         }
         Ok(connection)
@@ -586,7 +586,7 @@ fn endpoint_name(endpoint: &Path) -> io::Result<Vec<u16>> {
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "expected a local opencode-pty named-pipe endpoint",
+            "expected a local JoCode PTY named-pipe endpoint (legacy pipe name)",
         ));
     }
     Ok(value.into_iter().chain([0]).collect())

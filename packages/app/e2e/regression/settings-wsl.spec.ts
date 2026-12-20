@@ -1,13 +1,13 @@
-import { base64Encode } from "@opencode/util/encode"
+import { base64Encode } from "@jocode/util/encode"
 import { expect, test, type Locator } from "@playwright/test"
 import { NO_PROVIDER, REMOTE_SERVER, SERVER, holdRoute, project, provider, session } from "../utils/app"
-import { mockOpenCodeServer, mockServers } from "../utils/mock-server"
+import { mockJoCodeServer, mockServers } from "../utils/mock-server"
 import { expectSessionTitle } from "../utils/waits"
 
 test.use({ viewport: { width: 1280, height: 900 } })
 
 test("WSL distribution radios stay inset and aligned in both add-server lists", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     directory: "/repo",
     project: project({ id: "proj_wsl_alignment", directory: "/repo", name: "WSL project" }),
     provider: NO_PROVIDER,
@@ -88,7 +88,7 @@ async function expectDistroLayout(dialog: Locator) {
 
 for (const mode of ["failed", "stopped", "ready"] as const) {
   test(`manages a ${mode} configured WSL server from the Servers page`, async ({ page }) => {
-    await mockOpenCodeServer(page, {
+    await mockJoCodeServer(page, {
       directory: "/repo",
       project: project({ id: "proj_wsl_settings", directory: "/repo", name: "WSL project" }),
       provider: NO_PROVIDER,
@@ -131,7 +131,7 @@ for (const mode of ["failed", "stopped", "ready"] as const) {
 }
 
 test("adding a WSL server while the WSL plugin is down shows that WSL is unavailable", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     directory: "/repo",
     project: project({ id: "proj_wsl_unavailable", directory: "/repo", name: "WSL project" }),
     provider: NO_PROVIDER,
@@ -153,7 +153,7 @@ test("adding a WSL server while the WSL plugin is down shows that WSL is unavail
 })
 
 test("adding an SSH server while the SSH plugin is down fails instead of connecting forever", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     directory: "/repo",
     project: project({ id: "proj_ssh_unavailable", directory: "/repo", name: "SSH project" }),
     provider: NO_PROVIDER,
@@ -176,7 +176,7 @@ test("adding an SSH server while the SSH plugin is down fails instead of connect
 })
 
 test("adding an SSH server closes the dialog when the connection is ready", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     directory: "/repo",
     project: project({ id: "proj_ssh_add", directory: "/repo" }),
     provider: NO_PROVIDER,
@@ -201,7 +201,7 @@ test("adding an SSH server closes the dialog when the connection is ready", asyn
 })
 
 test("SSH asks for the account password after a rejected key passphrase", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     directory: "/repo",
     project: project({ id: "proj_ssh_fallback", directory: "/repo" }),
     provider: NO_PROVIDER,

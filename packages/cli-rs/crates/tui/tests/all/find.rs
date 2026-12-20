@@ -5,10 +5,10 @@ use crate::support::{self, DIRECTORY, Harness, Seen, WAIT};
 
 use std::sync::Arc;
 
-use opencode_api::generated::V2Event;
-use opencode_local::cli_config::{Info, Markdown as MarkdownMode, Session as SessionConfig, Tabs, TabsMode};
-use opencode_tui::Deps;
-use opencode_ui::markdown::{CodeBlockKind, CodeBlockRenderers, MarkdownParser, ShownBlock};
+use jocode_api::generated::V2Event;
+use jocode_local::cli_config::{Info, Markdown as MarkdownMode, Session as SessionConfig, Tabs, TabsMode};
+use jocode_tui::Deps;
+use jocode_ui::markdown::{CodeBlockKind, CodeBlockRenderers, MarkdownParser, ShownBlock};
 use opentui::style::Color;
 use serde_json::{Value, json};
 
@@ -16,7 +16,7 @@ const SESSION: &str = "ses_find_test";
 
 fn mount_session(width: u16, height: u16, messages: Vec<Value>, enabled: bool) -> Harness {
     let experimental = if enabled { json!({ "session-find": true }) } else { json!({}) };
-    let mut info: Info = opencode_local::cli_config::decode_text(
+    let mut info: Info = jocode_local::cli_config::decode_text(
         &json!({ "animations": false, "experimental": experimental }).to_string(),
     )
     .unwrap();
@@ -260,7 +260,7 @@ fn table_find_highlights_keep_the_theme_border_color_across_restyle() {
 }
 
 fn mount_session_with(width: u16, height: u16, messages: Vec<Value>, markdown_mode: MarkdownMode) -> Harness {
-    let mut info: Info = opencode_local::cli_config::decode_text(
+    let mut info: Info = jocode_local::cli_config::decode_text(
         &json!({ "animations": false, "experimental": { "session-find": true } }).to_string(),
     )
     .unwrap();
@@ -329,18 +329,18 @@ fn parser_count(
     conceal: bool,
     renderers: &CodeBlockRenderers,
 ) -> Option<usize> {
-    let pattern = opencode_tui::routes::session::find::find_pattern(query);
+    let pattern = jocode_tui::routes::session::find::find_pattern(query);
     let mut parser = MarkdownParser::new(h.app.app()).unwrap();
-    let syntax = opencode_ui::code::syntax_theme(&h.tui.page());
+    let syntax = jocode_ui::code::syntax_theme(&h.tui.page());
     let parsed = parser.parse(h.app.app(), source.trim(), renderers, conceal, &syntax, |spans, icx| {
-        opencode_tui::features::session_links::transform_readonly(&h.tui, spans, icx)
+        jocode_tui::features::session_links::transform_readonly(&h.tui, spans, icx)
     });
     let mut total = 0usize;
     for block in &parsed.blocks {
         if matches!(block, ShownBlock::Code { kind: CodeBlockKind::Drawn, .. }) {
             continue;
         }
-        let count = opencode_tui::routes::session::find::find_ranges(block.text(), pattern.as_ref()).len();
+        let count = jocode_tui::routes::session::find::find_ranges(block.text(), pattern.as_ref()).len();
         if block.is_dynamic_claimed() && count > 0 {
             return None;
         }
@@ -403,7 +403,7 @@ fn unmounted_and_mounted_find_counts_match_across_markdown_corpus() {
             }
             let h = mount_session_with(100, 30, messages, mode);
             assert!(h.app.wait_until(WAIT, || h.app.text().contains("Filler 49")), "{mode_name}/{name}");
-            let renderers = opencode_tui::plugins::host::code_blocks(&h.tui);
+            let renderers = jocode_tui::plugins::host::code_blocks(&h.tui);
             let static_count = parser_count(&h, doc, query, conceal, &renderers);
 
             h.app.press("ctrl+x");
@@ -592,7 +592,7 @@ fn consecutive_identical_unmounted_messages_and_session_links_match_mounted_coun
     for index in 0..50 {
         messages.push(user_msg(&format!("fill_{index:03}"), &format!("Filler {index}"), index as u64 + 10));
     }
-    let mut info: Info = opencode_local::cli_config::decode_text(
+    let mut info: Info = jocode_local::cli_config::decode_text(
         &json!({ "animations": false, "experimental": { "session-find": true } }).to_string(),
     )
     .unwrap();
@@ -615,9 +615,9 @@ fn consecutive_identical_unmounted_messages_and_session_links_match_mounted_coun
     let h = support::mount(100, 30, deps);
     assert!(h.app.wait_until(WAIT, || h.app.text().contains("Filler 49")));
     // Sync the linked session into the store before opening Find so session_links resolves it.
-    drop(h.tui.data.session_sync(&opencode_api::generated::SessionID(linked_id.into()), false));
+    drop(h.tui.data.session_sync(&jocode_api::generated::SessionID(linked_id.into()), false));
     assert!(h.app.wait_until(WAIT, || {
-        h.tui.data.read(|state| state.session(&opencode_api::generated::SessionID(linked_id.into())).is_some())
+        h.tui.data.read(|state| state.session(&jocode_api::generated::SessionID(linked_id.into())).is_some())
     }));
 
     h.app.press("ctrl+x");
@@ -638,7 +638,7 @@ fn consecutive_identical_unmounted_messages_and_session_links_match_mounted_coun
 fn plugin_fence_find_never_makes_throwaway_calls_and_keeps_counts_stable() {
     use std::sync::Mutex;
 
-    use opencode_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
+    use jocode_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
 
     #[derive(Default)]
     struct Log {
@@ -717,7 +717,7 @@ fn plugin_fence_find_never_makes_throwaway_calls_and_keeps_counts_stable() {
     }
     messages.push(user_msg("m_tail", "Tail prompt needle", 300));
 
-    let mut info: Info = opencode_local::cli_config::decode_text(
+    let mut info: Info = jocode_local::cli_config::decode_text(
         &json!({ "animations": false, "experimental": { "session-find": true } }).to_string(),
     )
     .unwrap();
@@ -846,7 +846,7 @@ fn find_unmounts_plugin_fences_on_query_change_and_close_and_keeps_builtins_stat
     use std::collections::{HashMap, HashSet};
     use std::sync::Mutex;
 
-    use opencode_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
+    use jocode_plugin_abi::{Fenced, Plugin, Setup, Span as AbiSpan};
     use opentui::widget::Widget;
 
     #[derive(Default)]
@@ -905,7 +905,7 @@ fn find_unmounts_plugin_fences_on_query_change_and_close_and_keeps_builtins_stat
     messages.push(assistant_msg("m_tail_fence", "```drawfence\nxyz end\n```", 199));
     messages.push(assistant_msg("m_tail", "Tail prompt alpha", 200));
 
-    let mut info: Info = opencode_local::cli_config::decode_text(
+    let mut info: Info = jocode_local::cli_config::decode_text(
         &json!({ "animations": false, "experimental": { "session-find": true } }).to_string(),
     )
     .unwrap();
@@ -924,8 +924,8 @@ fn find_unmounts_plugin_fences_on_query_change_and_close_and_keeps_builtins_stat
         config: support::config(info),
         route: support::session_route(SESSION),
         builtins: vec![
-            opencode_mermaid::plugin().into(),
-            opencode_latex::plugin().into(),
+            jocode_mermaid::plugin().into(),
+            jocode_latex::plugin().into(),
             Plugin { id: "test.unmount", setup }.into(),
         ],
         ..support::deps(Arc::new(fake))

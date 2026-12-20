@@ -1,7 +1,7 @@
 import path from "node:path"
 import { $ } from "bun"
 import { describe, expect } from "bun:test"
-import { SdkPlugins } from "@opencode/core/plugin/sdk"
+import { SdkPlugins } from "@jocode/core/plugin/sdk"
 import { Effect, Layer, Schedule } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -22,10 +22,10 @@ it.live(
         models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
-      const url = new URL("/api/vcs/init", "http://opencode.local")
+      const url = new URL("/api/vcs/init", "http://jocode.local")
       url.searchParams.set("location[directory]", tmp.path)
       const before = yield* Effect.promise(() =>
-        server.fetch(new URL(`/api/location${url.search}`, "http://opencode.local")),
+        server.fetch(new URL(`/api/location${url.search}`, "http://jocode.local")),
       )
       expect(before.status).toBe(200)
       const original = yield* Effect.promise(() => before.json())
@@ -39,7 +39,7 @@ it.live(
       expect(refreshed).toMatchObject({ project: { directory: tmp.path } })
       expect(refreshed.project.id).toBe(original.project.id)
       expect(refreshed.project.id).not.toBe("global")
-      const projects = yield* Effect.promise(() => server.fetch(new URL("/api/project", "http://opencode.local")))
+      const projects = yield* Effect.promise(() => server.fetch(new URL("/api/project", "http://jocode.local")))
       expect(yield* Effect.promise(() => projects.json())).toContainEqual(
         expect.objectContaining({ id: refreshed.project.id, vcs: "git" }),
       )
@@ -98,7 +98,7 @@ it.live(
         models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
-      const url = new URL("/api/vcs/init", "http://opencode.local")
+      const url = new URL("/api/vcs/init", "http://jocode.local")
       url.searchParams.set("location[directory]", tmp.path)
       url.searchParams.set("provider", "unknown")
       const unsupported = yield* Effect.promise(() => server.fetch(url, { method: "POST" }))
@@ -158,7 +158,7 @@ it.live("returns 501 when a registered VCS provider has no initializer", () =>
       ],
     )
     yield* server.pluginsLoaded(tmp.path)
-    const url = new URL("http://opencode.local/api/vcs/init")
+    const url = new URL("http://jocode.local/api/vcs/init")
     url.searchParams.set("location[directory]", tmp.path)
     url.searchParams.set("provider", "read-only")
     const response = yield* Effect.promise(() => server.handler(new Request(url, { method: "POST" })))
@@ -188,7 +188,7 @@ describeHg("Mercurial initialization", () => {
           models: { fetch: false },
         })
         yield* server.pluginsLoaded(tmp.path)
-        const url = new URL("/api/vcs/init", "http://opencode.local")
+        const url = new URL("/api/vcs/init", "http://jocode.local")
         url.searchParams.set("location[directory]", tmp.path)
         url.searchParams.set("provider", "hg")
         const initialized = yield* Effect.promise(() => server.fetch(url, { method: "POST" }))
@@ -336,7 +336,7 @@ it.live("maps a failing base provider to HTTP 503 instead of null metadata", () 
         ],
       },
     )
-    const url = new URL("http://opencode.local/api/vcs/base")
+    const url = new URL("http://jocode.local/api/vcs/base")
     url.searchParams.set("location[directory]", tmp.path)
     const response = yield* Effect.promise(() => handler(new Request(url))).pipe(
       Effect.filterOrFail((response) => response.status === 503),

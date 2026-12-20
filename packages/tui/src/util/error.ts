@@ -1,6 +1,6 @@
 import { isRecord } from "./record"
-import { classifyProviderError, formatProviderSessionError } from "@opencode/util/provider-error"
-import { redactSecrets } from "@opencode/util/redact"
+import { classifyProviderError, formatProviderSessionError } from "@jocode/util/provider-error"
+import { redactSecrets } from "@jocode/util/redact"
 
 type ConfigIssue = { message: string; path: string[] }
 
@@ -27,7 +27,7 @@ export function cliErrorMessage(input: unknown): string | undefined {
       `Model not found: ${field(model, "providerID")}/${field(model, "modelID")}`,
       ...(suggestions.length ? ["Did you mean: " + suggestions.join(", ")] : []),
       "Try: `jocode models` to list available models",
-      "Or check your config (opencode.json) provider/model names",
+      "Or check your config (jocode.json or legacy opencode.json) provider/model names",
     ].join("\n")
   }
 

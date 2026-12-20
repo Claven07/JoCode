@@ -1,9 +1,9 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { UsageLimits } from "@opencode/core/usage-limits"
-import { Money } from "@opencode/schema/money"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { UsageLimits } from "@jocode/core/usage-limits"
+import { Money } from "@jocode/schema/money"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { Effect, Layer } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -34,7 +34,7 @@ const request = (get: UsageLimits.Interface["get"]) =>
         ],
       },
     )
-    const url = new URL("/api/experimental/usage/limits", "http://opencode.local")
+    const url = new URL("/api/experimental/usage/limits", "http://jocode.local")
     url.searchParams.set("location[directory]", tmp.path)
     const response = yield* Effect.promise(() => handler(new Request(url)))
     return { status: response.status, body: yield* Effect.promise(() => response.json()) }

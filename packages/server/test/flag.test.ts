@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { Flag } from "@opencode/core/flag"
+import { Flag } from "@jocode/core/flag"
 import { Effect } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -24,7 +24,7 @@ const request = (input: { channel: "dev" | "latest"; overrides?: string; project
       fs: { filewatcher: false },
       models: { fetch: false },
     }).pipe(Effect.provideService(Flag.Overrides, input.overrides))
-    const url = new URL("/api/experimental/flag", "http://opencode.local")
+    const url = new URL("/api/experimental/flag", "http://jocode.local")
     url.searchParams.set("location[directory]", project)
     const response = yield* Effect.promise(() => handler(new Request(url)))
     return { status: response.status, body: yield* Effect.promise(() => response.json()), project }

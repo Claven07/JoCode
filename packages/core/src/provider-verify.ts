@@ -1,6 +1,6 @@
 export * as ProviderVerify from "./provider-verify.js"
 
-import { redactSecrets } from "@opencode/util/redact"
+import { redactSecrets } from "@jocode/util/redact"
 import { Effect, Option, Schema } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { App } from "./app.js"
@@ -172,7 +172,7 @@ function buildProbeSpec(input: {
       },
     }
   }
-  if (input.integrationID === "google" || pkg === "@opencode/ai/providers/google") {
+  if (input.integrationID === "google" || pkg === "@jocode/ai/providers/google") {
     return {
       url: input.baseURL.endsWith("/models") ? input.baseURL : `${input.baseURL}/models`,
       headers: {

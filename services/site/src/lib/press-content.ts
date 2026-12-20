@@ -67,9 +67,8 @@ export function pressContent(t: Translate, route: (path: string) => string) {
       // Both versions name the products in the site's order (products in product-data.ts): desktop,
       // terminal, mobile, SDK.
       boilerplate: {
-        long: `OpenCode is an open source coding agent. It comes as a desktop app, a terminal UI, a mobile app and an SDK, and it works with models from any provider, including Claude, GPT and Gemini. OpenCode is MIT licensed and made by Anomaly. It has over ${config.github.starsFormatted.full} GitHub stars and more than ${config.stats.contributors.replace("+", "")} contributors, and over ${config.stats.monthlyUsers.replace("M", " million")} developers use it every month.`,
-        short:
-          "OpenCode is an open source coding agent by Anomaly, with apps for desktop, the terminal and mobile, and an SDK.",
+        long: "JoCode is an open source coding agent. Its source code and MIT license are available in the JoCode repository.",
+        short: "JoCode is an open source coding agent. Its source code is available in the JoCode repository.",
       },
       // More products, checked on 2026-11-04 against the live opencode.ai/console, /console/go and /data pages,
       // the Console docs (/docs/go, /docs/zen and the Console section's SSO, SCIM and Budgets pages)
@@ -101,12 +100,7 @@ export function pressContent(t: Translate, route: (path: string) => string) {
       // from the site config (config.stats), the same numbers as the home page. License: LICENSE (MIT).
       // First release: the v0.0.1 tag, 2025-04-21.
       items: [
-        { label: t("home.growth.githubStars"), value: config.github.starsFormatted.compact },
-        { label: t("home.growth.contributors"), value: config.stats.contributorsCompact },
-        { label: t("home.growth.monthlyDevs"), value: config.stats.monthlyUsers },
         { label: "License", value: "MIT" },
-        { label: "First release", value: "2025" },
-        { label: "Made by", value: "Anomaly" },
       ],
     },
     milestones: {
@@ -115,15 +109,7 @@ export function pressContent(t: Translate, route: (path: string) => string) {
       // 2025-10-19, 10,190,453 on 2026-01-29); the v1.0.0 GitHub release (2025-10-31); the v1.0.147
       // GitHub release (2025-12-11), the first with a desktop installer (OpenCode_1.0.146_aarch64.dmg);
       // and the GitHub API star count on 2026-11-02. Each line fits on one line at 1280 and 1440 wide.
-      items: [
-        { date: "Apr 2025", text: "First release, v0.0.1" },
-        { date: "Oct 2025", text: "1 million+ downloads" },
-        { date: "Oct 2025", text: "OpenCode 1.0" },
-        { date: "Dec 2025", text: "Desktop app ships" },
-        { date: "Jan 2026", text: "10 million+ downloads" },
-        { date: "Sep 2026", text: "OpenCode 2.0" },
-        { date: "Nov 2026", text: `${config.github.starsFormatted.full}+ GitHub stars` },
-      ],
+      items: [] as { date: string; text: string }[],
     },
     news: {
       title: "Latest releases",
@@ -235,7 +221,7 @@ export function pressContent(t: Translate, route: (path: string) => string) {
           body: "For help with OpenCode, open an issue or ask the community. For account and billing questions, email us.",
           links: [
             { text: "GitHub issues", href: `${config.github.repoUrl}/issues` },
-            { text: "Discord", href: config.social.discord },
+            ...(config.social.discord ? [{ text: "Discord", href: config.social.discord }] : []),
             { text: "help@anoma.ly", href: "mailto:help@anoma.ly" },
           ],
         },

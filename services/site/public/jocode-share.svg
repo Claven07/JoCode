@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#101114"/>
+  <rect x="64" y="64" width="1072" height="502" rx="4" fill="#17191d" stroke="#353941" stroke-width="2"/>
+  <text x="112" y="230" fill="#f4f4f5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="112" font-weight="700">JoCode</text>
+  <text x="116" y="315" fill="#b6bbc4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36">An independent open-source coding agent</text>
+  <text x="116" y="487" fill="#858b96" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="24">github.com/Claven07/JoCode</text>
+</svg>

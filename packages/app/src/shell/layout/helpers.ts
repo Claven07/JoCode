@@ -1,6 +1,6 @@
 import { Option, Schema } from "effect"
-import { redactSecrets } from "@opencode/util/redact"
-import type { SessionInfo } from "@opencode/client/promise"
+import { redactSecrets } from "@jocode/util/redact"
+import type { SessionInfo } from "@jocode/client/promise"
 import { pathKey } from "@/workspaces/path-key"
 import { isProjectDirectory } from "@/workspaces/paths"
 import type { ServerConnection } from "@/runtime/server/registry"

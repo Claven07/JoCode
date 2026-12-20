@@ -8,7 +8,7 @@ description: "ابنِ جزء الخادم من ملحق OpenCode: الأدوا�
 وتحميلها ونشرها.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,7 +23,7 @@ export default Plugin.define({
 يعمل `setup` عند تحميل الملحق. وقد يعيد دالة لتحرير الموارد تُستدعى عند إلغاء تحميله.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -80,7 +80,7 @@ setup(ctx) {
 واقرأ تلك القيم من `ctx.options` أثناء `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -101,7 +101,7 @@ export default Plugin.define({
 وتسهم المصادر بمزوّدين وتعريفات نماذج غير قابلة للتغيير عبر `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -114,7 +114,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -135,7 +135,7 @@ export default Plugin.define({
 التي حُدّثت مؤخرًا.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -157,7 +157,7 @@ export default Plugin.define({
 إدخالات `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -894,7 +894,7 @@ const skills = await ctx.skill.list()
 عندما تغيب المهارة.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1176,7 +1176,7 @@ interface VcsDefinition {
 التحقّق من الخيارات وعمليات `create` و`remove` و`list` في الواجهة الخلفية.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1242,7 +1242,7 @@ await ctx.worktree.remove({
 ```
 
 إذا تعذّر العثور على الاستراتيجية المسجّلة، تفشل الإزالة بدلًا من الرجوع إلى Git. ويمكن للاستراتيجية إطلاق الخطأ `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`، مع استيراد `Worktree` من `@opencode/plugin`، لطلب
+message: "Uncommitted changes", forceRequired: true })`، مع استيراد `Worktree` من `@jocode/plugin`، لطلب
 تأكيد الإزالة القسرية دون الاعتماد على أخطاء Core أو Git.
 
 والتحديث يحمّل الإعداد الأساسي ويطلب من كل الاستراتيجيات المتاحة إيجاد worktrees عبر جذور نسخ السحب المعروفة.
@@ -1364,13 +1364,13 @@ return () => controller.abort()
 المخطّط: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1645,7 +1645,7 @@ await ctx.session.hook("retry", (event) => {
 #### مرجع الجلسة
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1855,7 +1855,7 @@ interface ToolHookContext {
 يحتوي على دالة `server()` لـ V1 ودالة `setup()` لـ V2:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

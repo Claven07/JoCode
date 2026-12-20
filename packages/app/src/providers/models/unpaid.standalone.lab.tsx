@@ -1,5 +1,5 @@
-import { Button } from "@opencode/ui/button"
-import { useDialog } from "@opencode/ui/context/dialog"
+import { Button } from "@jocode/ui/button"
+import { useDialog } from "@jocode/ui/context/dialog"
 import { createMemo, createSignal, onMount } from "solid-js"
 import { DialogLabRuntime } from "@/lab/dialog-runtime"
 import { isFreeModel } from "./models"

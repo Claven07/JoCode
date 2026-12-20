@@ -1,6 +1,6 @@
 import { createEffect, For, on, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
-import { prefersReducedMotion } from "@opencode/ui/motion"
+import { prefersReducedMotion } from "@jocode/ui/motion"
 
 const target = ["j", "o", "c", "o", "d", "e"] as const
 

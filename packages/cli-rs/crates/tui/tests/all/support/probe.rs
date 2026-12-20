@@ -72,7 +72,7 @@ impl Probe {
 }
 
 /// Prints the sampled allocation sites, the most frequent first, as `PERF-SITE` lines: the share of the samples, the
-/// innermost client function on the stack (a function of a crate `opencode_*`, or a method of its type), and the
+/// innermost client function on the stack (a function of a crate `jocode_*`, or a method of its type), and the
 /// innermost function outside the standard library, which allocated for it.
 fn print_sites(samples: Vec<std::backtrace::Backtrace>) {
     let total = samples.len();
@@ -89,7 +89,7 @@ fn print_sites(samples: Vec<std::backtrace::Backtrace>) {
             .collect();
         let standard = ["alloc::", "<alloc::", "core::", "<core::", "std::", "<std::", "hashbrown::", "<hashbrown::"];
         let via = frames.iter().find(|name| !standard.iter().any(|prefix| name.starts_with(prefix)));
-        let client = frames.iter().find(|name| name.trim_start_matches('<').starts_with("opencode_"));
+        let client = frames.iter().find(|name| name.trim_start_matches('<').starts_with("jocode_"));
         let key = (client.unwrap_or(&"?").to_string(), via.unwrap_or(&"?").to_string());
         *sites.entry(key).or_default() += 1;
     }

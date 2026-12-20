@@ -1,10 +1,11 @@
-# opencode-pty
+# JoCode PTY service
 
 Moved from [anomalyco/opencode-pty](https://github.com/anomalyco/opencode-pty)
-(at 443945a, v0.3.1). It lives in the OpenCode monorepo at
+(at 443945a, v0.3.1). This original source and package name are retained here
+as historical attribution. JoCode maintains the service in this repository at
 `packages/process-daemon`; run the commands below from that directory.
 
-Experimental threaded PTY service core for OpenCode.
+Experimental threaded PTY service core for JoCode.
 
 It uses `portable-pty` to own terminal child processes and `libghostty-vt` to
 maintain authoritative terminal state and answer terminal protocol queries.
@@ -17,7 +18,8 @@ terminals. Observer commands connect to an existing daemon without taking owners
 The service uses a private authenticated local byte stream (Unix socket or Windows
 named pipe) and an atomic registration file.
 
-Integrations launch `opencode-pty daemon --name NAME [--runtime-dir DIR]` (protocol 9).
+Integrations launch `jocode-pty daemon --name NAME [--runtime-dir DIR]` (protocol 9).
+The `opencode-pty` command remains a compatibility alias for existing scripts.
 The server must claim the daemon within 5 seconds by sending the authenticated
 framed envelope `{"token":"...","request":{"op":"own","instance_id":"..."}}`.
 The response is `{"type":"owned"}`; that connection stays open as the sole
@@ -39,18 +41,21 @@ current owner, stops the daemon even during handoff. No ownership or handoff sta
 is persisted.
 
 Every command requires `--name NAME`, which selects the runtime directory
-`DIR/NAME`. `--runtime-dir DIR` is optional and defaults to OpenCode's state
-directory, `${XDG_STATE_HOME:-~/.local/state}/opencode/pty`. Names are a single
+`DIR/NAME`. `--runtime-dir DIR` is optional and defaults to JoCode's legacy
+state directory, `${XDG_STATE_HOME:-~/.local/state}/opencode/pty`. That stored
+path is retained so an upgraded client can find an already running service.
+Names are a single
 path component of letters, digits, `.`, `_`, or `-`. The registration
 (`service.json`) and lock (`service.lock`) live in that directory. They only
 default to a temporary directory when no home directory exists, because macOS deletes unaccessed regular files
-there after three days. The socket defaults to `/tmp/opencode-pty-<uid>/` to fit
+there after three days. The socket keeps `/tmp/opencode-pty-<uid>/` to fit
 socket path limits; temporary cleaners skip sockets. A stopping daemon removes
 its own files and runtime directory, and a starting daemon removes abandoned
 sibling runtime directories older than ten minutes.
 
-On Unix, set `OPENCODE_PTY_SOCKET_DIR` to use a different socket directory. The
-value must be an absolute path without `..` components. Sockets go in an
+On Unix, set `JOCODE_PTY_SOCKET_DIR` to use a different socket directory;
+`OPENCODE_PTY_SOCKET_DIR` remains a compatibility alias. The value must be an
+absolute path without `..` components. Sockets go in an
 `opencode-pty-<uid>` child of that directory, which gets the existing ownership
 and symlink checks and mode `0700`; the directory itself is left unchanged.
 Socket path length limits still apply. Registration and lock files continue to
@@ -72,8 +77,8 @@ polls every 25 ms.
 
 The Windows named-pipe backend uses protocol 9 and the registration fields
 `instance_id`, `pid`, `protocol`, `socket`, `token`, and `features`. Treat `socket` as an opaque
-local endpoint: on Windows it is `\\.\pipe\opencode-pty-<instance_id>`, not a
-filesystem socket. A random per-instance name, exclusive first pipe instance,
+local endpoint: on Windows it keeps the legacy `\\.\pipe\opencode-pty-<instance_id>`
+pipe name so upgraded clients can attach to a running daemon. A random per-instance name, exclusive first pipe instance,
 current-user access control, and rejection of remote clients protect the endpoint;
 the private registration file remains the discovery and authentication source.
 The pipe is full-duplex and byte-mode, with overlapped reads/writes capped at
@@ -92,10 +97,10 @@ it never calls the potentially unbounded `FlushFileBuffers`. Stopping acceptance
 retains a pipe instance until registration is removed, preventing namespace
 squatting during cleanup.
 
-On Windows, `opencode-pty daemon --name NAME [--runtime-dir DIR]` uses the same
+On Windows, `jocode-pty daemon --name NAME [--runtime-dir DIR]` uses the same
 `DIR/NAME` runtime directory; the default `DIR` resolves through `XDG_STATE_HOME`
-or the user profile's `.local\state\opencode\pty`, matching OpenCode's state
-directory. The runtime directory must be absolute. Storage entries must not be
+or the user profile's `.local\state\opencode\pty`. This legacy path is
+preserved so a new client can find an already running daemon. The runtime directory must be absolute. Storage entries must not be
 reparse points or owned by another user; the directory, lock, and registration
 use protected current-user-only ACLs, and clients verify the registration's owner
 and ACL before trusting it. The held directory/lock handles deny delete sharing,
@@ -121,7 +126,7 @@ sending the token. Discard a connection after any read/write timeout.
 ## Architecture
 
 ```text
-opencode-pty process
+jocode-pty process
 ├── atomic private service registration
 ├── authenticated framed IPC
 ├── terminal registry
@@ -296,10 +301,10 @@ job uses x64-hosted compilers targeting ARM64 because native ARM64 Zig 0.16
 crashes while building Ghostty; the tests themselves remain native ARM64.
 The job also applies a guarded one-line alignment fix to Zig 0.16's Windows
 stack-trace helper, which otherwise fails to compile for ARM64.
-The workflow runs on pull requests and pushes to `dev` that touch
+The workflow runs on pull requests and pushes to `main` that touch
 `packages/process-daemon`, independently of the release workflow.
 It checks formatting, builds the executable, runs all enabled tests, and checks
-`opencode-pty.exe --version`. It also copies the library test executable out of
+`jocode-pty.exe --version`. It also copies the library test executable out of
 the build tree and runs it without Cargo's DLL search paths, verifying that
 libghostty is statically linked. It does not publish packages or releases.
 
@@ -349,21 +354,23 @@ forced-exit deadline does not prove that those worker threads were joined.
 The workflow can also be run manually against a branch:
 
 ```sh
-gh workflow run check-process-daemon.yml --repo anomalyco/opencode --ref BRANCH
-gh run list --repo anomalyco/opencode --workflow check-process-daemon.yml --branch BRANCH
-gh run view RUN_ID --repo anomalyco/opencode --log-failed
+gh workflow run check-process-daemon.yml --repo Claven07/JoCode --ref main
+gh run list --repo Claven07/JoCode --workflow check-process-daemon.yml --branch main
+gh run view RUN_ID --repo Claven07/JoCode --log-failed
 ```
 
 ## Releases
 
 Releases are built by
 [`.github/workflows/release-process-daemon.yml`](../../.github/workflows/release-process-daemon.yml)
-in anomalyco/opencode. To release version `X.Y.Z`:
+in the JoCode repository. Configure npm trusted publishing for `Claven07/JoCode`
+before publishing; that external npm configuration is not verified here. To
+release version `X.Y.Z`:
 
 1. Bump `version` in `Cargo.toml` (and `Cargo.lock`), and `version` plus every
    `optionalDependencies` entry in `npm/package.json`, to `X.Y.Z`. The workflow
    fails if any of them disagree.
-2. Merge the bump to `dev`.
+2. Merge the bump to `main`.
 3. Push a `process-daemon-vX.Y.Z` tag at the merged commit:
 
 ```sh
@@ -372,28 +379,29 @@ git push origin process-daemon-vX.Y.Z
 ```
 
 The tag creates an unsigned GitHub release titled `process-daemon vX.Y.Z`. It
-is never marked Latest, because the monorepo's Latest release drives
-OpenCode's own update paths. The release contains x86-64 and arm64 binaries
+is never marked Latest because this service release does not drive the desktop
+or CLI update feed. The release contains x86-64 and arm64 binaries
 for Linux GNU, Linux musl, macOS, and Windows (MSVC, statically linked C
 runtime), plus `SHA256SUMS`, a machine-readable `release-manifest.json`, and
 GitHub build-provenance attestations. Release builds force Ghostty's Zig code
 generation to its baseline CPU target so artifacts do not inherit
 instruction-set extensions from CI runners (Windows builds set
-`OPENCODE_ZIG_CPU=baseline`, since the Unix Zig wrapper is a shell script).
+`JOCODE_ZIG_CPU=baseline`, since the Unix Zig wrapper is a shell script).
+`OPENCODE_ZIG_CPU` and `OPENCODE_REAL_ZIG` remain build-time compatibility aliases.
 Linux GNU artifacts support glibc 2.30 and newer.
 
-Tagged releases also publish `@opencode/pty` to npm with optional,
+Tagged releases also publish `@jocode/pty` to npm with optional,
 platform-specific binary packages. Installing the npm package selects the native
-binary for the current platform (`opencode-pty.exe` on Windows) and exposes
+binary for the current platform (`jocode-pty.exe` on Windows) and exposes
 its path as `binaryPath`:
 
 ```js
-import { binaryPath } from "@opencode/pty"
+import { binaryPath } from "@jocode/pty"
 ```
 
 npm publishing uses trusted publishing with provenance. Each of the nine
-packages (`@opencode/pty` and the eight `@opencode/pty-<platform>`
-packages) must list anomalyco/opencode with workflow
+packages (`@jocode/pty` and the eight `@jocode/pty-<platform>`
+packages) must list `Claven07/JoCode` with workflow
 `release-process-daemon.yml` as its trusted publisher, with no environment
 (the release job does not use one).
 
@@ -408,7 +416,7 @@ Platform signing will be added later.
   TerminalClient/play/watch CLI.
 - Ordinary API operations use one framed JSON request per connection;
   subscriptions keep the authenticated connection open for ordered live events.
-- The OpenCode backend proxy and ordered group APIs are implemented, but the
+- The JoCode backend proxy and ordered group APIs are implemented, but the
   OpenTUI client integration is not.
 - Windows uses portable-pty's published ConPTY backend and is not hardened yet.
 - Child process-tree cleanup is not complete beyond portable-pty's root killer.

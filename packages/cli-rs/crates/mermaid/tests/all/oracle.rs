@@ -1,7 +1,7 @@
-use opencode_mermaid::{Palette, Rendered, render};
-use opencode_plugin::node::Reader;
-use opencode_plugin_abi::Rgba;
-use opencode_ui::theme::{Catalog, ThemeMode};
+use jocode_mermaid::{Palette, Rendered, render};
+use jocode_plugin::node::Reader;
+use jocode_plugin_abi::Rgba;
+use jocode_ui::theme::{Catalog, ThemeMode};
 
 const CORPUS: &str = include_str!("../../../../parity/fixtures/P.3/corpus.json");
 
@@ -130,7 +130,7 @@ fn diagrams_match_typescript() {
     }
     eprintln!("P.3 oracle: {} of {total} cases equal", total - failures.len());
     if !failures.is_empty() {
-        let directory = std::env::temp_dir().join("opencode-parity/P.3");
+        let directory = std::env::temp_dir().join("jocode-parity/P.3");
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(directory.join("failures.txt"), failures.join("\n\n========\n\n")).unwrap();
         panic!(

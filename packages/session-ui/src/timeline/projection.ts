@@ -6,8 +6,8 @@ import type {
   SessionMessageShell,
   SessionMessageUser,
   SessionStatus,
-} from "@opencode/client/promise"
-import { redactSecrets } from "@opencode/util/redact"
+} from "@jocode/client/promise"
+import { redactSecrets } from "@jocode/util/redact"
 import { Effect, Option, Predicate, Schema } from "effect"
 import { createComputed, createMemo, createSignal, mapArray, untrack, type Accessor } from "solid-js"
 import { currentContentDefaultOpen, currentToolHasLoadedFiles } from "../message/current-tool-state"

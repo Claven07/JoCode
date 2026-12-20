@@ -3,10 +3,10 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use opencode_api::client::Client;
-use opencode_local::cli_config::Info;
-use opencode_store::target::TargetInput;
-use opencode_util::error;
+use jocode_api::client::Client;
+use jocode_local::cli_config::Info;
+use jocode_store::target::TargetInput;
+use jocode_util::error;
 
 pub mod footers;
 mod prelude;
@@ -46,10 +46,10 @@ pub struct Input {
     pub replay_limit: Option<u32>,
     pub config: Info,
     /// The global paths: `cli.json` for `/settings` and `model.json` for saved variants.
-    pub paths: opencode_local::paths::Paths,
+    pub paths: jocode_local::paths::Paths,
     pub version: String,
     pub trace: Option<signals::Trace>,
-    /// When the command started, for `OPENCODE_SHOW_TTFD`.
+    /// When the command started, for `JOCODE_SHOW_TTFD`.
     pub start: Instant,
 }
 

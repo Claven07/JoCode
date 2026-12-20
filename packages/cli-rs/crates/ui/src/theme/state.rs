@@ -110,12 +110,12 @@ impl ThemeState {
             mode = lock.or(options.terminal).or_else(|| terminal_mode(palette)).unwrap_or(mode);
         }
         let catalog = Catalog::default();
-        let current = catalog.load("opencode", mode).expect("the built-in opencode theme loads");
+        let current = catalog.load("jocode", mode).expect("the built-in JoCode theme loads");
         let mut state = Self {
             catalog,
             mode,
             lock,
-            active: options.name.filter(|name| !name.is_empty()).unwrap_or_else(|| "opencode".to_owned()),
+            active: options.name.filter(|name| !name.is_empty()).unwrap_or_else(|| "jocode".to_owned()),
             terminal: options.terminal,
             palette,
             current,
@@ -132,8 +132,8 @@ impl ThemeState {
         &self.current.theme
     }
 
-    /// The configured theme name, which may differ from the loaded one until a failed theme falls back. The old name
-    /// `opencode2` reads as `opencode`.
+    /// The configured theme name, which may differ from the loaded one until a failed theme falls back. Legacy
+    /// built-in names read as their JoCode theme unless a user theme uses the old name.
     pub fn selected(&self) -> &str {
         self.alias(&self.active)
     }
@@ -174,9 +174,17 @@ impl ThemeState {
         true
     }
 
-    /// `opencode2` was the new theme's name before it became `opencode`; a custom theme of that name keeps it.
+    /// Legacy built-in IDs resolve to JoCode unless the user has a custom theme with that ID.
     fn alias<'a>(&self, name: &'a str) -> &'a str {
-        if name == "opencode2" && !self.catalog.has(name) { "opencode" } else { name }
+        if self.catalog.has_custom(name) {
+            return name;
+        }
+
+        match name {
+            "opencode" | "opencode2" => "jocode",
+            "opencode-classic" => "jocode-classic",
+            _ => name,
+        }
     }
 
     /// Locks `mode` (the current mode when `None`); false when the theme does not support it.
@@ -237,13 +245,13 @@ impl ThemeState {
 
     /// Custom theme discovery failed: TypeScript falls back to `opencode` without a toast.
     pub fn discovery_failed(&mut self) {
-        self.active = "opencode".to_owned();
+        self.active = "jocode".to_owned();
         self.reload();
     }
 
     /// `cli.json` changed `theme.name`.
     pub fn config_name(&mut self, name: &str) {
-        self.active = if name.is_empty() { "opencode" } else { name }.to_owned();
+        self.active = if name.is_empty() { "jocode" } else { name }.to_owned();
         self.refresh_palette();
         self.reload();
     }
@@ -304,18 +312,18 @@ impl ThemeState {
         }
     }
 
-    /// Loads the active theme, falling back to `opencode` with a [`ThemeError`] when it fails.
+    /// Loads the active theme, falling back to `jocode` with a [`ThemeError`] when it fails.
     fn reload(&mut self) {
-        let name = if self.has(&self.active) { self.alias(&self.active).to_owned() } else { "opencode".to_owned() };
+        let name = if self.has(&self.active) { self.alias(&self.active).to_owned() } else { "jocode".to_owned() };
         match self.catalog.load(&name, self.mode) {
             Ok(loaded) => self.current = loaded,
             Err(message) => {
                 self.error = Some(ThemeError { name, message });
-                self.active = "opencode".to_owned();
-                // If a custom `opencode` theme fails to load, fall back to the bundled one.
-                self.current = self.catalog.load("opencode", self.mode).unwrap_or_else(|message| {
-                    log::warn!("custom theme opencode: {message}; using the built-in opencode theme");
-                    Catalog::default().load("opencode", self.mode).expect("the built-in opencode theme loads")
+                self.active = "jocode".to_owned();
+                // If a custom theme fails to load, fall back to the bundled JoCode theme.
+                self.current = self.catalog.load("jocode", self.mode).unwrap_or_else(|message| {
+                    log::warn!("custom theme failed: {message}; using the built-in JoCode theme");
+                    Catalog::default().load("jocode", self.mode).expect("the built-in JoCode theme loads")
                 });
             }
         }
@@ -441,20 +449,25 @@ mod tests {
             (Some("aura"), Some("system"))
         );
         assert_eq!(names.len(), 35);
-        let opencode = names.iter().position(|name| name == "opencode");
-        assert_eq!(names.get(opencode.unwrap() + 1).map(String::as_str), Some("opencode-classic"));
+        assert!(names.iter().any(|name| name == "jocode"));
+        assert!(names.iter().any(|name| name == "jocode-classic"));
+        assert!(!names.iter().any(|name| name == "opencode"));
+        assert!(!names.iter().any(|name| name == "opencode-classic"));
     }
 
     #[test]
-    fn opencode2_reads_as_opencode_unless_a_custom_theme_takes_the_name() {
+    fn legacy_theme_names_read_as_jocode_unless_a_custom_theme_takes_the_name() {
         let builtin = ThemeState::new(options());
+        assert_eq!(builtin.selected(), "jocode");
+        assert!(builtin.has("opencode"));
+        assert!(builtin.has("opencode-classic"));
         let mut state = ThemeState::new(ThemeStateOptions { name: Some("opencode2".to_owned()), ..options() });
-        assert_eq!(state.selected(), "opencode");
+        assert_eq!(state.selected(), "jocode");
         assert_eq!(**state.theme(), **builtin.theme());
         assert!(state.take_error().is_none());
         assert!(state.has("opencode2"));
         assert!(state.set("opencode2"));
-        assert_eq!(state.take_effects(), [Effect::PersistName("opencode".to_owned())]);
+        assert_eq!(state.take_effects(), [Effect::PersistName("jocode".to_owned())]);
 
         let Some(super::super::ThemeSource::Builtin(aura)) = Catalog::default().source("aura") else {
             panic!("aura is built in");
@@ -466,7 +479,7 @@ mod tests {
     }
 
     #[test]
-    fn a_broken_custom_theme_falls_back_to_opencode_with_an_error() {
+    fn a_broken_custom_theme_falls_back_to_jocode_with_an_error() {
         let mut state = ThemeState::new(ThemeStateOptions { name: Some("mine".to_owned()), ..options() });
         let broken = serde_json::json!({ "theme": { "primary": "missing" } });
         state
@@ -474,13 +487,13 @@ mod tests {
         let error = state.take_error().unwrap();
         assert_eq!(error.name, "mine");
         assert_eq!(error.message, "Color reference \"missing\" not found in defs or theme");
-        assert_eq!(state.selected(), "opencode");
+        assert_eq!(state.selected(), "jocode");
         assert!(!state.has("notes"), "values that are not themes are dropped");
         assert!(state.take_error().is_none());
     }
 
     #[test]
-    fn a_broken_custom_opencode_falls_back_to_the_built_in_opencode() {
+    fn a_broken_legacy_named_custom_theme_falls_back_to_the_built_in_jocode_theme() {
         let builtin = ThemeState::new(options());
         let broken = serde_json::json!({ "base": {} });
         for name in ["opencode", "mine", "system"] {
@@ -488,7 +501,7 @@ mod tests {
             let mine = serde_json::json!({ "theme": { "primary": "missing" } });
             state.custom_themes(IndexMap::from([("opencode".to_owned(), broken.clone()), ("mine".to_owned(), mine)]));
             assert_eq!(**state.theme(), **builtin.theme(), "{name}");
-            assert_eq!(state.selected(), "opencode", "{name}");
+            assert_eq!(state.selected(), "jocode", "{name}");
         }
     }
 
@@ -513,25 +526,25 @@ mod tests {
     }
 
     #[test]
-    fn without_a_palette_system_is_opencode() {
+    fn without_a_palette_system_uses_jocode() {
         let state = ThemeState::new(ThemeStateOptions { name: Some("system".to_owned()), ..options() });
-        let opencode = ThemeState::new(options());
-        assert_eq!(**state.theme(), **opencode.theme());
+        let jocode = ThemeState::new(options());
+        assert_eq!(**state.theme(), **jocode.theme());
     }
 
     #[test]
-    fn empty_config_name_falls_back_to_opencode() {
-        let opencode = ThemeState::new(options());
+    fn empty_config_name_falls_back_to_jocode() {
+        let jocode = ThemeState::new(options());
         let mut state = ThemeState::new(ThemeStateOptions { name: Some(String::new()), ..options() });
-        assert_eq!(state.selected(), "opencode");
-        assert_eq!(**state.theme(), **opencode.theme());
+        assert_eq!(state.selected(), "jocode");
+        assert_eq!(**state.theme(), **jocode.theme());
 
         state.config_name("gruvbox");
         assert_eq!(state.selected(), "gruvbox");
-        assert_ne!(**state.theme(), **opencode.theme());
+        assert_ne!(**state.theme(), **jocode.theme());
 
         state.config_name("");
-        assert_eq!(state.selected(), "opencode");
-        assert_eq!(**state.theme(), **opencode.theme());
+        assert_eq!(state.selected(), "jocode");
+        assert_eq!(**state.theme(), **jocode.theme());
     }
 }

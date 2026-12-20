@@ -20,8 +20,8 @@ activation. Script plugins replaced the former Luau carrier.
 - **On by default.** A script plugin loads unless `OPENCODE_PLUGIN_SCRIPT=0`. When turned off it is listed
   `Skipped`. A legacy directory whose only entry is `init.luau` is listed `Skipped` with a notice to port it to a
   script plugin. A build without the cargo feature
-  `script` says "this build of opencode-native has no script plugin support (built without the script feature)".
-- **The directory is the script plugin's.** A `tui.tsx` beside the `plugin.toml` does not run in opencode-native; TS
+  `script` says "this build of jocode-native has no script plugin support (built without the script feature)".
+- **The directory is the script plugin's.** A `tui.tsx` beside the `plugin.toml` does not run in jocode-native; TS
   runs it and ignores the rest. `parity/scenarios/P.script/hello.script-pty.ts` uses this to compare the quick start
   with its TypeScript twin from one directory.
 - **The API is the contract, not the TS plugin API.** The plugin imports `opencode:plugin`, registers data in
@@ -40,16 +40,16 @@ activation. Script plugins replaced the former Luau carrier.
   alone, with a line in the log.
 - **A wait gives the thread back.** `await host.fetch(..)` returns to the host, and the rest of the handler runs in
   the host call that brings the answer. A render, a view, a code block renderer and `setup` cannot wait.
-- **A project's script plugin waits for approval**, as every project plugin does in opencode-native
+- **A project's script plugin waits for approval**, as every project plugin does in jocode-native
   (`F16-project-plugin-approval`). The approval is the script plugin's own: it does not approve the same directory as
   a TypeScript plugin.
 - **Text is UTF-16 inside the VM and UTF-8 outside.** A string with an unpaired surrogate crosses with the
   replacement character in its place.
 - **`console` writes to the client's log**, one line a call (`plugin <id> printed: …`), with control characters
   escaped and cut at 4 KiB.
-- **Two forms of `plugin` are opencode-native's own.** `opencode-native plugin types [dir]` prints the type
+- **Two forms of `plugin` are jocode-native's own.** `jocode-native plugin types [dir]` prints the type
   declarations of `opencode:plugin`, or writes them and the language's into `dir`.
-  `opencode-native plugin check <dir>` checks the script plugin in a local directory: one that holds a `plugin.toml`,
+  `jocode-native plugin check <dir>` checks the script plugin in a local directory: one that holds a `plugin.toml`,
   or a path that is absolute or starts with `./` or `../`. Any other argument goes to the TypeScript CLI's
   `plugin check` as before. The tests that hold the command table and the help to TypeScript's recordings leave
   `types` out (`Spec::own`, as `D01-no-plugins` does for its flag), and the P-CLI completions cases mask its entries on
@@ -59,7 +59,7 @@ The script plugins are held to their frozen traces from the former Luau carrier 
 
 ## Reason
 
-The TypeScript plugin API needs a JavaScript runtime with OpenTUI and Solid. opencode-native runs that out of
+The TypeScript plugin API needs a JavaScript runtime with OpenTUI and Solid. jocode-native runs that out of
 process, a frame late, and only where Bun is found (`F16-typescript-plugins-skipped`, `F16-v2-compat-layer`). A plugin
 that draws inside the frame, loads with no install and runs where there is no Bun needs a language the client
 carries. That was Luau. psychoscript replaces it because it is a confined JavaScript: authors write the language of

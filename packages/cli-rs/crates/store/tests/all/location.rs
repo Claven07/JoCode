@@ -3,8 +3,8 @@ use crate::common;
 use std::sync::{Arc, Mutex};
 
 use common::*;
-use opencode_api::generated::*;
-use opencode_store::{Catalog, CreateSession, Location, Options};
+use jocode_api::generated::*;
+use jocode_store::{Catalog, CreateSession, Location, Options};
 use serde_json::{Value, json};
 
 fn at(directory: &str) -> Location {

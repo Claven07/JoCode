@@ -2,12 +2,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_api::generated::{ModelInfo, ModelInfoStatus, ProviderInfo};
-use opencode_api::js::locale_compare;
-use opencode_local::model_pref::Model;
-use opencode_ui::fuzzy;
-use opencode_ui::keymap::Slash;
-use opencode_ui::select::{ActionRun, SelectAction};
+use jocode_api::generated::{ModelInfo, ModelInfoStatus, ProviderInfo};
+use jocode_api::js::locale_compare;
+use jocode_local::model_pref::Model;
+use jocode_ui::fuzzy;
+use jocode_ui::keymap::Slash;
+use jocode_ui::select::{ActionRun, SelectAction};
 
 use crate::local::{Local, ModelIndex};
 use crate::prelude::*;
@@ -90,7 +90,7 @@ fn open(local: &Rc<Local>, integration: Option<String>, filter: String) {
     );
 }
 
-fn build(cx: &Rc<opencode_ui::dialog::DialogCx>, local: &Rc<Local>, integration: Option<String>, filter: &str) -> View {
+fn build(cx: &Rc<jocode_ui::dialog::DialogCx>, local: &Rc<Local>, integration: Option<String>, filter: &str) -> View {
     // Favoriting does not reorder the list until the dialog is reopened, which a build in a new theme is not.
     let favorites = Rc::new(local.favorite());
     let saved = favorites.clone();

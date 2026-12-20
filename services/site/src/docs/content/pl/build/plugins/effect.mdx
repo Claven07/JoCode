@@ -3,21 +3,21 @@ title: "Pluginy Effect"
 description: "Pisz pluginy serwera za pomocą natywnego dla Effect API pluginów."
 ---
 
-`@opencode/plugin/effect` to natywna dla Effect wersja API pluginów OpenCode. Jego operacje kontekstu zwracają Effecty
+`@jocode/plugin/effect` to natywna dla Effect wersja API pluginów OpenCode. Jego operacje kontekstu zwracają Effecty
 lub strumienie, wywołania zwrotne zwracają Effecty, a czas życia pluginu jest reprezentowany przez `Scope`.
 
-OpenCode udostępnia `effect` (w tym eksportowane podścieżki `effect/*`) i `@opencode/plugin` w czasie działania przy
+OpenCode udostępnia `effect` (w tym eksportowane podścieżki `effect/*`) i `@jocode/plugin` w czasie działania przy
 wczytywaniu pluginów i ich zależności z `node_modules`. Zainstaluj je jako zależności peer/dev do lokalnego
 sprawdzania typów i testowania, zamiast dołączać je do pakietu pluginu.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 Wyeksportuj plugin Effect z `.opencode/plugins/`, aby wczytywał się automatycznie.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -52,7 +52,7 @@ pluginy serwera.
 Zobacz [Konfiguracja pluginów](/plugins), aby poznać włączanie, rozwiązywanie pakietów i pierwszeństwo konfiguracji.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 rejestracje, fibry w zakresie i finalizatory są zwalniane razem.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -169,7 +169,7 @@ Przekazuj opcje w formie obiektowej w `opencode.json(c)`.
 Odczytuj opcje z `ctx.options`. Zawęź nieznane wartości przed użyciem.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -189,7 +189,7 @@ rejestracji. Najpierw źródła udostępniają dostawców i niezmienne definicje
 modyfikują modele brane pod uwagę u aktywnych dostawców. Wykonanie efektu rejestracji wiąże ją z zakresem pluginu.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1257,12 +1257,12 @@ effect: (ctx) =>
 Schemat: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1559,7 +1559,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 Plugin pakietowy używa tego samego eksportu domyślnego co lokalny plugin Effect. Eksportuj implementację Effect
 z głównego punktu wejścia i zadeklaruj `effect` jako `peerDependency`. W `devDependencies` przypnij wersję używaną przez
-`@opencode/plugin`, aby instalacje deweloperskie miały tylko jedną kopię.
+`@jocode/plugin`, aby instalacje deweloperskie miały tylko jedną kopię.
 
 ```json title="package.json"
 {
@@ -1570,7 +1570,7 @@ z głównego punktu wejścia i zadeklaruj `effect` jako `peerDependency`. W `dev
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1581,7 +1581,7 @@ z głównego punktu wejścia i zadeklaruj `effect` jako `peerDependency`. W `dev
 }
 ```
 
-OpenCode przekierowuje importy `effect`, eksportowane podścieżki `effect/*` i `@opencode/plugin` (w tym importy
+OpenCode przekierowuje importy `effect`, eksportowane podścieżki `effect/*` i `@jocode/plugin` (w tym importy
 z zależności w `node_modules` pluginu) do instancji środowiska uruchomieniowego hosta, aby fibry, loggery i parsery
 `Schema` współdzieliły jedną kopię środowiska.
 
@@ -1598,7 +1598,7 @@ z zależności w `node_modules` pluginu) do instancji środowiska uruchomieniowe
 Punkt wejścia pakietu eksportuje `Plugin.define` z funkcją `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

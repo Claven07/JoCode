@@ -1,9 +1,9 @@
 ---
 title: "JavaScript"
-description: "اربط تطبيقك بخادم OpenCode باستخدام @opencode/client، عميل TypeScript لواجهة HTTP API في OpenCode."
+description: "اربط تطبيقك بخادم OpenCode باستخدام @jocode/client، عميل TypeScript لواجهة HTTP API في OpenCode."
 ---
 
-`@opencode/client` هو عميل TypeScript لواجهة HTTP API في OpenCode.
+`@jocode/client` هو عميل TypeScript لواجهة HTTP API في OpenCode.
 استخدمه عندما يتصل تطبيقك بخادم OpenCode عبر
 الشبكة. وتُولَّد أنواعه الأصلية وطرقه من العقد نفسه الذي يولّد
 [مرجع API](/api). وتأتي أنواع RPC للملحقات من تعريفات RPC المستوردة.
@@ -11,7 +11,7 @@ description: "اربط تطبيقك بخادم OpenCode باستخدام @openco
 ## التثبيت
 
 ```sh
-bun add @opencode/client
+bun add @jocode/client
 ```
 
 ## إنشاء عميل
@@ -19,9 +19,9 @@ bun add @opencode/client
 أنشئ عميلًا باستخدام عنوان URL للخادم. ستجد الطرق مجمّعة حسب موارد API:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -37,14 +37,14 @@ await client.session.prompt({
 
 ## الترويسات والطلبات
 
-مرّر ترويسات المصادقة أو التطبيق الافتراضية إلى `OpenCode.make` بـ
+مرّر ترويسات المصادقة أو التطبيق الافتراضية إلى `JoCode.make` بـ
 `headers`. ويمكنك أيضًا تمرير تنفيذ مخصّص لـ `fetch`. وتقبل كل عملية
 خيارات طلب كوسيطها الأخير لـ`AbortSignal` أو ترويسات
 خاصة بالطلب. أما اشتراكات الأحداث فلا تقبل سوى إلغاء اشتراك المتلقّي نفسه،
 وتستخدم ترويسات العميل الأساسي.
 
 ```ts
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "https://opencode.example.com",
   headers: {
     authorization: `Bearer ${process.env.OPENCODE_TOKEN}`,
@@ -91,7 +91,7 @@ for await (const event of client.event.subscribe({ types: ["config.updated"] }))
 استورد العقد المشترك لملحق ومرّره إلى `client.rpc`:
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 const acme = client.rpc(Acme)
@@ -149,7 +149,7 @@ for await (const event of acme.events.subscribe("updated")) {
 
 نقاط دخول العميل الرئيسية متوافقة مع المتصفح ولا تتضمن إدارة
 العمليات المحلية. وفي تطبيق Node، استورد واجهة خدمة Promise
-الأصلية من `@opencode/client/service`.
+الأصلية من `@jocode/client/service`.
 
 - يعيد `Service.discover()` نقطة نهاية مسجّلة سليمة دون بدء
   عملية.
@@ -158,11 +158,11 @@ for await (const event of acme.events.subscribe("updated")) {
 - وينشئ `Service.headers(endpoint)` ترويسات المصادقة لعميل.
 
 ```ts
-import { OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/service"
+import { JoCode } from "@jocode/client"
+import { Service } from "@jocode/client/service"
 
 const endpoint = await Service.ensure()
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: endpoint.url,
   headers: Service.headers(endpoint),
 })

@@ -1,9 +1,9 @@
 ---
 title: "SDK'ya genel bakış"
-description: "OpenCode'u @opencode/sdk ile uygulamanızın içinde barındırın; API'yi HTTP dinleyicisi olmadan bellekte sunar."
+description: "OpenCode'u @jocode/sdk ile uygulamanızın içinde barındırın; API'yi HTTP dinleyicisi olmadan bellekte sunar."
 ---
 
-`@opencode/sdk`, OpenCode'u doğrudan uygulamanızın içinde barındırır. [Ağ istemcisinden](/build/client) farklı olarak
+`@jocode/sdk`, OpenCode'u doğrudan uygulamanızın içinde barındırır. [Ağ istemcisinden](/build/client) farklı olarak
 OpenCode sunucusunu uygulama içinde kurar ve API çağrılarını bellekteki HTTP yönlendiricisi üzerinden işler. HTTP bağlantılarını dinleyen bir port açmaz; istemci ile sunucu arasında ağ iletişimi gerekmez.
 
 Cloudflare Durable Objects için [Cloudflare rehberine](/build/sdk/cloudflare) bakın.
@@ -11,7 +11,7 @@ Cloudflare Durable Objects için [Cloudflare rehberine](/build/sdk/cloudflare) b
 SDK'yı kurun:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Gömülü sunucu oluşturma
@@ -19,7 +19,7 @@ bun add @opencode/sdk
 `OpenCode.create()`, yaşam döngüsünden çağıran kodun sorumlu olduğu bir gömülü sunucu döndürür. Yönlendiriciyi, Location hizmetlerini, fiber'ları ve kapsama bağlı eklenti kayıtlarını serbest bırakmak için `await using` kullanın:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -34,7 +34,7 @@ await opencode.sessions.prompt({
 
 Kaynakları açıkça yönetme özelliği kullanılamıyorsa `await opencode.close()` çağrısını doğrudan yapın.
 
-Gömülü sunucu, `@opencode/client` ile aynı Promise değerlerini, tanımlı hataları, istek seçeneklerini ve `AsyncIterable` akışlarını kullanır. Üretilen istemcinin tamamını sunar ve oturum ile olay gruplarına kolayca erişmek için `sessions` ve `events` takma adlarını ekler.
+Gömülü sunucu, `@jocode/client` ile aynı Promise değerlerini, tanımlı hataları, istek seçeneklerini ve `AsyncIterable` akışlarını kullanır. Üretilen istemcinin tamamını sunar ve oturum ile olay gruplarına kolayca erişmek için `sessions` ve `events` takma adlarını ekler.
 
 ## Worktree'ler
 
@@ -68,8 +68,8 @@ bırakın.
 OpenCode örneğinizi eklenti kaydederek özelleştirin. Gömülü sunucu başlatılırken agent'ları, modelleri, araçları ve diğer davranışları özelleştirmek için eklentileri `OpenCode.create()` çağrısına iletin:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

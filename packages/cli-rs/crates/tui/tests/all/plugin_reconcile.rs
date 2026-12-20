@@ -7,13 +7,13 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_plugin::abi::{self, v2};
-use opencode_plugin::node::{self, Act};
-use opencode_plugin::reconcile::{self, Env, Refused, Tree, Work};
-use opencode_plugin::{Host, SlotMount};
-use opencode_ui::dialog::DialogKeymap;
-use opencode_ui::keymap::{Keybinds, Options};
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
+use jocode_plugin::abi::{self, v2};
+use jocode_plugin::node::{self, Act};
+use jocode_plugin::reconcile::{self, Env, Refused, Tree, Work};
+use jocode_plugin::{Host, SlotMount};
+use jocode_ui::dialog::DialogKeymap;
+use jocode_ui::keymap::{Keybinds, Options};
+use jocode_ui::theme::{Catalog, Theme, ThemeMode};
 use opentui::prelude::*;
 use opentui::testing::{Capture, TestApp};
 
@@ -107,12 +107,12 @@ fn apply_in(
         slot: &slot,
         source: &source,
         measure: &|source| match source {
-            v2::Source::Text(text) => opencode_plugin::reconcile::measure(text),
-            _ => opencode_plugin::reconcile::Measure::default(),
+            v2::Source::Text(text) => jocode_plugin::reconcile::measure(text),
+            _ => jocode_plugin::reconcile::Measure::default(),
         },
         content: &|_| false,
         dropped: &|_| false,
-        image: &|_| opencode_plugin::image::Picture::Pending,
+        image: &|_| jocode_plugin::image::Picture::Pending,
         full: false,
         draw: None,
         owner: None,
@@ -239,12 +239,12 @@ impl Twin<'_> {
                 Some(view.as_any())
             }
             v2::Node::Diff { content: v2::Source::Text(patch), view, filetype, .. } => {
-                let syntax = opencode_ui::code::syntax_theme(&self.theme);
+                let syntax = jocode_ui::code::syntax_theme(&self.theme);
                 let view = match view {
                     v2::DiffView::Unified => opentui::widget::DiffView::Unified,
                     v2::DiffView::Split => opentui::widget::DiffView::Split,
                 };
-                let patch = opencode_ui::diff::view(
+                let patch = jocode_ui::diff::view(
                     app,
                     &self.theme,
                     &syntax,

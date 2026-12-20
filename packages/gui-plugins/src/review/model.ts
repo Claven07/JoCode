@@ -1,9 +1,9 @@
-import type { FileDiffInfo } from "@opencode/client/promise"
-import type { SessionReviewLineComment } from "@opencode/session-ui/session-review"
-import { previewSelectedLines } from "@opencode/session-ui/pierre/selection-bridge"
-import { artifactMime } from "@opencode/util/artifact"
-import { bytesToBase64 } from "@opencode/util/base64"
-import { checksum } from "@opencode/util/encode"
+import type { FileDiffInfo } from "@jocode/client/promise"
+import type { SessionReviewLineComment } from "@jocode/session-ui/session-review"
+import { previewSelectedLines } from "@jocode/session-ui/pierre/selection-bridge"
+import { artifactMime } from "@jocode/util/artifact"
+import { bytesToBase64 } from "@jocode/util/base64"
+import { checksum } from "@jocode/util/encode"
 import { focusManager, useQueryClient } from "@tanstack/solid-query"
 import { debounce } from "@solid-primitives/scheduled"
 import { createMemo, createSignal, on, onCleanup, untrack, type Accessor } from "solid-js"
@@ -13,7 +13,7 @@ import {
   type MountedSession,
   type SessionScreen,
   type SetupContext,
-} from "@opencode/plugin/gui"
+} from "@jocode/plugin/gui"
 import type Review from "./index"
 import {
   filterRenderableDiff,

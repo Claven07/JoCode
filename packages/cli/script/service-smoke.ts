@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 
 import { NodeFileSystem } from "@effect/platform-node"
-import { Service } from "@opencode/client/effect/service"
-import { MCP_CLIENT_PATH } from "@opencode/protocol/groups/mcp"
-import { ServerInfo } from "@opencode/protocol/groups/server"
+import { Service } from "@jocode/client/effect/service"
+import { MCP_CLIENT_PATH } from "@jocode/protocol/groups/mcp"
+import { ServerInfo } from "@jocode/protocol/groups/server"
 import { Effect, Schema } from "effect"
 import { existsSync } from "node:fs"
 import fs from "node:fs/promises"
@@ -15,14 +15,14 @@ const archSlug = `${process.platform === "win32" ? "windows" : process.platform}
 const target = `cli${nodeBuild ? "-node" : ""}-${archSlug}`
 const directory = path.join(import.meta.dir, "..", "dist", ...(nodeBuild ? ["node"] : []), target, "bin")
 const candidates = nodeBuild
-  ? [path.join(directory, `opencode2-node${process.platform === "win32" ? ".exe" : ""}`)]
+  ? [path.join(directory, `jocode-node${process.platform === "win32" ? ".exe" : ""}`)]
   : process.platform === "win32"
     ? [
         path.join(import.meta.dir, "..", "dist", archSlug, "jocode.exe"),
         path.join(directory, "jocode.exe"),
-        path.join(directory, "opencode.exe"),
+        path.join(directory, "jocode.exe"),
       ]
-    : [path.join(directory, "opencode")]
+    : [path.join(directory, "jocode")]
 const matched = candidates.find((candidate) => existsSync(candidate))
 if (!matched) throw new Error(`Missing compiled CLI in ${directory}`)
 const binary = matched

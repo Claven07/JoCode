@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test"
-import { AI, ai, AIError, Message } from "@opencode/ai/effect"
+import { AI, ai, AIError, Message } from "@jocode/ai/effect"
 import {
   RequestExecutor,
   WebSocketTransport,
   type ChannelObservation,
   type WebSocketChannelExchange,
-} from "@opencode/ai/internal"
-import { model as openai } from "@opencode/ai/providers/openai"
-import { SessionModelTransport } from "@opencode/core/session/model-transport"
-import { WebSocketConstructor } from "@opencode/core/effect/websocket-constructor"
-import { Session } from "@opencode/schema/session"
+} from "@jocode/ai/internal"
+import { model as openai } from "@jocode/ai/providers/openai"
+import { SessionModelTransport } from "@jocode/core/session/model-transport"
+import { WebSocketConstructor } from "@jocode/core/effect/websocket-constructor"
+import { Session } from "@jocode/schema/session"
 import { Effect, Fiber, Layer, Stream } from "effect"
 import { Headers } from "effect/http"
 import { Socket } from "effect/socket"

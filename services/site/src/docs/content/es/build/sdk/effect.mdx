@@ -1,13 +1,13 @@
 ---
 title: "SDK de Effect"
-description: "Aloja OpenCode en un programa de Effect con @opencode/sdk/effect, el SDK integrado nativo de Effect."
+description: "Aloja OpenCode en un programa de Effect con @jocode/sdk/effect, el SDK integrado nativo de Effect."
 ---
 
-`@opencode/sdk/effect` es el SDK integrado nativo de Effect. Las operaciones devuelven Effects y Streams tipados, y cerrar
+`@jocode/sdk/effect` es el SDK integrado nativo de Effect. Las operaciones devuelven Effects y Streams tipados, y cerrar
 el Scope al que pertenece el host libera el router, los servicios de Location, las fibras y los registros de plugins.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Crear un host
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 Crea el host dentro de `Effect.scoped` y luego usa sus grupos de API generados o el alias `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -36,7 +36,7 @@ const session = await Effect.runPromise(program)
 ```
 
 El host integrado usa los mismos valores de esquema, errores declarados, opciones de solicitud y Streams que
-`@opencode/client/effect`.
+`@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -63,7 +63,7 @@ Personaliza tu instancia de OpenCode registrando plugins de Effect. Usa el host 
 para personalizar agentes, modelos, herramientas y otro comportamiento:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -90,7 +90,7 @@ transformaciones, las herramientas y el contexto completo de plugins.
 Usa `OpenCode.layer()` cuando el host integrado deba ser un servicio de la aplicación.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

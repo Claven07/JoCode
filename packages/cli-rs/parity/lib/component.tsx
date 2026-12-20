@@ -2,7 +2,7 @@
 // P-COMP, TypeScript side: renders one TUI component in createTestRenderer at a fixed size and theme and
 // writes its cells to parity/fixtures/<fixture>.json (format in cells.ts). Run each component script
 // from parity/ so bun picks up parity/bunfig.toml, for example `bun run component/H.1-alert.tsx`.
-// The Rust side compares a TestApp capture with the file through opencode_parity::assert_fixture.
+// The Rust side compares a TestApp capture with the file through jocode_parity::assert_fixture.
 import { testRender } from "@opentui/solid"
 import { onMount, type JSX } from "solid-js"
 import { ConfigProvider } from "../../../tui/src/config"

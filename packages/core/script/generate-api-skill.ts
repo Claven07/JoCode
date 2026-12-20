@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 
-// Writes the `opencode` skill's API reference (`skill://opencode/api.md` and `api/<group>.md`) from the protocol's
-// OpenAPI document. Protocol's `bun run generate` runs it after writing openapi.json; `bun run generate:api-skill` from
-// packages/core runs it alone. test/opencode-api-skill.test.ts fails when the files are stale.
+// Writes JoCode's API reference (`api.md` and `api/<group>.md`) from the protocol's OpenAPI document. The wire URLs in
+// the reference keep their `opencode://` compatibility scheme. Protocol generation runs this after writing openapi.json;
+// `bun run generate:api-skill` from packages/core runs it alone. The jocode-api-skill test checks for stale files.
 
 import fs from "node:fs/promises"
 import path from "node:path"
@@ -104,9 +104,10 @@ const SHOWN = [
 const INDEX_HEADER = [
   "# JoCode HTTP API",
   "",
-  'Call any endpoint below from Code Mode with `fetch("opencode:///api/...")`. Each group\'s file lists its parameters, bodies and responses.',
+  'Call any endpoint below from Code Mode with `fetch("jocode:///api/...")`. Each group\'s file lists its parameters, bodies and responses.',
   "",
-  "- `current` in place of a session ID names the calling session, as in `opencode:///api/session/current`.",
+  "- `current` in place of a session ID names the calling session, as in `jocode:///api/session/current`.",
+  "- The legacy `opencode:///api/...` URI remains accepted.",
   "- Requests use the session's directory unless the `location[directory]` query or `x-opencode-directory` header sets one.",
   "- Failed requests return a non-2xx status with `{ _tag, message }`.",
   "",
@@ -118,7 +119,7 @@ const COMPACT = 240
 // Groups larger than this split into a folder by their next literal path segment.
 const SPLIT_BYTES = 8192
 
-export const directory = path.join(import.meta.dir, "../src/plugin/skill/opencode")
+export const directory = path.join(import.meta.dir, "../src/plugin/skill/jocode")
 
 export async function render(): Promise<Record<string, string>> {
   const document: Document = await Bun.file(path.join(import.meta.dir, "../../protocol/openapi.json")).json()

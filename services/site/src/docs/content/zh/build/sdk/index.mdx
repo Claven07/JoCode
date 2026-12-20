@@ -1,16 +1,16 @@
 ---
 title: "SDK 概览"
-description: "用 @opencode/sdk 在应用内部托管 OpenCode，它在内存中提供 API，不开启 HTTP 监听。"
+description: "用 @jocode/sdk 在应用内部托管 OpenCode，它在内存中提供 API，不开启 HTTP 监听。"
 ---
 
-`@opencode/sdk` 可以将 OpenCode 直接托管在你的应用内部。与[网络客户端](/build/client)不同，它会组装出 OpenCode 服务器，并在内存中通过其 HTTP 路由器转发 API 调用。它不会开启 HTTP 监听，客户端与服务器之间也没有额外的网络跳转。
+`@jocode/sdk` 可以将 OpenCode 直接托管在你的应用内部。与[网络客户端](/build/client)不同，它会组装出 OpenCode 服务器，并在内存中通过其 HTTP 路由器转发 API 调用。它不会开启 HTTP 监听，客户端与服务器之间也没有额外的网络跳转。
 
 Cloudflare Durable Objects 请参阅 [Cloudflare 指南](/build/sdk/cloudflare)。
 
 安装 SDK：
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## 创建宿主
@@ -18,7 +18,7 @@ bun add @opencode/sdk
 `OpenCode.create()` 返回一个由你显式持有所有权的宿主。使用 `await using` 释放其路由器、Location 服务、fiber 和作用域内的插件注册：
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -33,7 +33,7 @@ await opencode.sessions.prompt({
 
 当无法使用显式资源管理时，请显式调用 `await opencode.close()`。
 
-嵌入式宿主使用与 `@opencode/client` 相同的 Promise 值、声明的错误、请求选项和 `AsyncIterable` 流。它对外提供完整的生成客户端，并为会话和事件分组添加便捷别名 `sessions` 和 `events`。
+嵌入式宿主使用与 `@jocode/client` 相同的 Promise 值、声明的错误、请求选项和 `AsyncIterable` 流。它对外提供完整的生成客户端，并为会话和事件分组添加便捷别名 `sessions` 和 `events`。
 
 ## Worktree
 
@@ -63,8 +63,8 @@ for await (const event of opencode.events.subscribe()) {
 通过注册插件来自定义你的 OpenCode 实例。将插件传给 `OpenCode.create()`，即可在嵌入式宿主启动时自定义 agent、模型、工具及其他行为：
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

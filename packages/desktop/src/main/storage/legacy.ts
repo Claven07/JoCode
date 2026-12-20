@@ -88,10 +88,11 @@ export const importLegacyStores = Effect.fn("DesktopStorage.importLegacyStores")
   return { imported: rows.length, removed: candidates.map((file) => file.name) }
 })
 
+// The old namespaces remain the SQLite state keys after import so existing renderer data keeps its identity.
 function isStoreFile(name: string) {
-  return name === "default.dat" || /^opencode\..+\.dat$/.test(name)
+  return name === "default.dat" || /^(?:jocode|opencode)\..+\.dat$/.test(name)
 }
 
 function isDraft(name: string) {
-  return name.startsWith("opencode.draft.")
+  return name.startsWith("jocode.draft.") || name.startsWith("opencode.draft.")
 }

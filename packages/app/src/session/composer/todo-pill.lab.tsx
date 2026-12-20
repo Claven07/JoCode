@@ -1,7 +1,7 @@
-import type { SessionMessageInfo } from "@opencode/client/promise"
-import type { SessionDocument } from "@opencode/session-ui/document"
-import { CURRENT_SESSION_ID, LAB_MODEL, LAB_TIME, editThenTestDocument } from "@opencode/session-ui/lab"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
+import type { SessionMessageInfo } from "@jocode/client/promise"
+import type { SessionDocument } from "@jocode/session-ui/document"
+import { CURRENT_SESSION_ID, LAB_MODEL, LAB_TIME, editThenTestDocument } from "@jocode/session-ui/lab"
+import { timelinePresets } from "@jocode/session-ui/timeline/detail"
 import { createMemo, onMount } from "solid-js"
 import { SessionPreview } from "@/session/lab-model"
 import type { SessionActivityItem } from "./activity-chips"
@@ -122,7 +122,7 @@ function Preview(props: PreviewArgs) {
 }
 
 export default {
-  title: "OpenCode/Session/Todo pill",
+  title: "JoCode/Session/Todo pill",
   id: "session-todo-pill",
   render: (args: PreviewArgs) => <Preview {...args} />,
   args: { progress: 3, scenario: "plan", open: false, activity: true },

@@ -1,6 +1,6 @@
-use opencode_parity::{Fixture, compare, fixtures_dir};
-use opencode_ui::code;
-use opencode_ui::theme::{Catalog, ThemeMode};
+use jocode_parity::{Fixture, compare, fixtures_dir};
+use jocode_ui::code;
+use jocode_ui::theme::{Catalog, ThemeMode};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 
@@ -30,7 +30,7 @@ fn default_grammars_match_typescript() {
         let actual = Fixture::from_capture(&app.render());
         let comparison = compare(&expected, &actual);
         if !comparison.is_equal() {
-            let path = std::env::temp_dir().join("opencode-parity").join(format!("{name}.json"));
+            let path = std::env::temp_dir().join("jocode-parity").join(format!("{name}.json"));
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(&path, actual.to_json()).unwrap();
             failed.push(format!("{name}: {comparison} ({})", path.display()));

@@ -1,13 +1,13 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from "cloudflare:workers"
-import { R2Sql } from "@opencode/data-core/r2-sql"
-import { layer } from "@opencode/data-core/runtime"
+import { R2Sql } from "@jocode/data-core/r2-sql"
+import { layer } from "@jocode/data-core/runtime"
 import {
   deterministicFailureAsResult,
   planDataSync,
   syncRetentionCohort,
   syncStatPeriod,
   type DataSyncError,
-} from "@opencode/data-core/stat-sync"
+} from "@jocode/data-core/stat-sync"
 import { Effect, Layer } from "effect"
 import type { DataSyncParams } from "./schedule"
 

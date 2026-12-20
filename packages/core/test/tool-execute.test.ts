@@ -1,21 +1,21 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
-import { CodeModeDiffs } from "@opencode/core/codemode/diffs"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { CodeModeTool } from "@opencode/core/codemode/tool"
-import { ai, LanguageModel } from "@opencode/ai/effect"
-import { openai } from "@opencode/ai/providers"
-import { compileRequest } from "@opencode/ai/testing"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Permission } from "@opencode/core/permission"
-import { Tool } from "@opencode/core/tool"
-import { definition, execute } from "@opencode/core/tool/runtime"
-import { Agent } from "@opencode/schema/agent"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
-import type { Info } from "@opencode/schema/tool"
+import { CodeModeDiffs } from "@jocode/core/codemode/diffs"
+import { CodeModeApi } from "@jocode/core/codemode/api"
+import { CodeModeTool } from "@jocode/core/codemode/tool"
+import { ai, LanguageModel } from "@jocode/ai/effect"
+import { openai } from "@jocode/ai/providers"
+import { compileRequest } from "@jocode/ai/testing"
+import { Location } from "@jocode/core/location"
+import { AbsolutePath } from "@jocode/core/schema"
+import { Permission } from "@jocode/core/permission"
+import { Tool } from "@jocode/core/tool"
+import { definition, execute } from "@jocode/core/tool/runtime"
+import { Agent } from "@jocode/schema/agent"
+import { Session } from "@jocode/schema/session"
+import { SessionMessage } from "@jocode/schema/session-message"
+import type { Info } from "@jocode/schema/tool"
 import { Cause, Context, Deferred, Effect, Fiber, Schema } from "effect"
 import { TestClock } from "effect/testing"
 import { codeModeServices } from "./fixture/codemode"
@@ -853,8 +853,8 @@ describe("fetch permissions", () => {
   })
 })
 
-describe("Code Mode opencode:// fetch", () => {
-  // Only the API and a Location, without the full_codemode file services: opencode:// doesn't need them.
+describe("Code Mode jocode:// fetch", () => {
+  // Only the API and a Location, without the full_codemode file services: jocode:// doesn't need them.
   const api = (handle: CodeModeApi.Interface["fetch"]) =>
     Context.make(CodeModeApi.Service, { fetch: handle }).pipe(
       Context.add(Location.Service, Location.Service.of(location({ directory: AbsolutePath.make("/workspace/demo") }))),
@@ -880,13 +880,13 @@ describe("Code Mode opencode:// fetch", () => {
         ),
       ).execute(
         {
-          code: `const a = await (await fetch("opencode:///api/session/current/message?limit=1")).json()
-            const b = await (await fetch("opencode:///api/session", {
+          code: `const a = await (await fetch("jocode:///api/session/current/message?limit=1")).json()
+            const b = await (await fetch("jocode:///api/session", {
               method: "POST",
               headers: { "x-opencode-directory": encodeURIComponent("/custom/dir") },
               body: JSON.stringify({ title: "demo" }),
             })).json()
-            const c = await (await fetch("opencode:///api/vcs/status?location[directory]=/query/dir")).json()
+            const c = await (await fetch("jocode:///api/vcs/status?location[directory]=/query/dir")).json()
             return [a.ok, b.ok, c.ok]`,
         },
         context,
@@ -897,19 +897,19 @@ describe("Code Mode opencode:// fetch", () => {
     expect(received).toEqual([
       {
         method: "GET",
-        url: `http://opencode.local/api/session/${context.sessionID}/message?limit=1`,
+        url: `http://jocode.local/api/session/${context.sessionID}/message?limit=1`,
         directory: encodeURIComponent("/workspace/demo"),
         body: "",
       },
       {
         method: "POST",
-        url: "http://opencode.local/api/session",
+        url: "http://jocode.local/api/session",
         directory: encodeURIComponent("/custom/dir"),
         body: JSON.stringify({ title: "demo" }),
       },
       {
         method: "GET",
-        url: "http://opencode.local/api/vcs/status?location[directory]=/query/dir",
+        url: "http://jocode.local/api/vcs/status?location[directory]=/query/dir",
         directory: null,
         body: "",
       },
@@ -924,7 +924,7 @@ describe("Code Mode opencode:// fetch", () => {
       Effect.runPromise(
         createCodeMode(new Map(), permission, undefined, handle).execute(
           {
-            code: `try { await fetch("opencode:///api/session/current/prompt", { method: "POST", body: "{}" }); return "sent" } catch (e) { return e.message }`,
+            code: `try { await fetch("jocode:///api/session/current/prompt", { method: "POST", body: "{}" }); return "sent" } catch (e) { return e.message }`,
           },
           context,
         ),
@@ -946,22 +946,24 @@ describe("Code Mode opencode:// fetch", () => {
     expect(sent).toHaveLength(1)
   })
 
-  test("accepts only opencode:///api/... URLs, reports a disabled API, and fails without one", async () => {
+  test("accepts JoCode and legacy API URLs, reports a disabled API, and fails without one", async () => {
     const run = (code: string, api?: Context.Context<CodeModeTool.Api>) =>
       Effect.runPromise(createCodeMode(new Map(), allowAll, undefined, api).execute({ code }, context)).then(
         (result) => result.output.output,
       )
     const never = api(() => Effect.die("never sent"))
-    for (const url of ["opencode://api/session", "opencode:x@evil.com/api/info", "opencode:///openapi.json"])
+    for (const url of ["jocode://api/session", "jocode:x@evil.com/api/info", "jocode:///openapi.json"])
       expect(await run(`try { await fetch(${JSON.stringify(url)}) } catch (e) { return e.message }`, never)).toContain(
-        "use opencode:///api/...",
+        "use jocode:///api/...",
       )
+    const legacy = api(() => Effect.succeed(Response.json({ ok: true })))
+    expect(await run('return await (await fetch("opencode:///api/info")).json().then((value) => value.ok)', legacy)).toBe("true")
     const disabled = Context.add(never, CodeModeApi.Service, CodeModeApi.disabled)
-    expect(await run(`try { await fetch("opencode:///api/info") } catch (e) { return e.message }`, disabled)).toContain(
-      "OPENCODE_FLAGS=opencode_api",
+    expect(await run(`try { await fetch("jocode:///api/info") } catch (e) { return e.message }`, disabled)).toContain(
+      "JOCODE_FLAGS=jocode_api",
     )
-    expect(await run(`try { await fetch("opencode:///api/info") } catch (e) { return e.message }`)).toContain(
-      "opencode:// URLs are unavailable",
+    expect(await run(`try { await fetch("jocode:///api/info") } catch (e) { return e.message }`)).toContain(
+      "jocode:// URLs are unavailable",
     )
   })
 })

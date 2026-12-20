@@ -3,9 +3,10 @@ import path from "node:path"
 
 const require = createRequire(import.meta.url)
 const resolve = (name: string) => {
-  const key = `@opencode/ui/audio/${name}`
-  return process.env.OPENCODE_NODE_ASSETS_DIR
-    ? path.join(process.env.OPENCODE_NODE_ASSETS_DIR, key)
+  const key = `@jocode/ui/audio/${name}`
+  const root = process.env.JOCODE_NODE_ASSETS_DIR ?? process.env.OPENCODE_NODE_ASSETS_DIR
+  return root
+    ? path.join(root, key)
     : require.resolve(key)
 }
 

@@ -8,7 +8,7 @@ hooks, integrasjoner, kommandoer og agenter. Se [Oversikten](/build/plugins) for
 lastet og publisert.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -23,7 +23,7 @@ export default Plugin.define({
 `setup` kjører når pluginen lastes inn. Funksjonen kan returnere en oppryddingsfunksjon som kjøres når pluginen lastes ut.
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -80,7 +80,7 @@ Send pluginalternativer med objektformen i `opencode.json(c)`.
 Les verdiene fra `ctx.options` under `setup`.
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -101,7 +101,7 @@ fullført.
 Kilder bidrar med leverandører og uforanderlige modelldefinisjoner gjennom `ctx.provider.transform`.
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -114,7 +114,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -135,7 +135,7 @@ hver modelltransform i rekkefølge. En modellpolicy kan inspisere hele kandidats
 kilder.
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -157,7 +157,7 @@ Fangede inndata overvåkes ikke automatisk. Last eksterne data før den synkrone
 oppføringene `{ info: Provider.Info, models: readonly Model.Info[] }`.
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -894,7 +894,7 @@ Registrer en transform for å inspisere, legge til, oppdatere eller fjerne skill
 når skillen mangler.
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1177,7 +1177,7 @@ Registrer en lokal worktree-strategi med normal plugin-livssyklus. Implementasjo
 validering av alternativer og backendens `create`-, `remove`- og `list`-operasjoner.
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1243,7 +1243,7 @@ await ctx.worktree.remove({
 ```
 
 Manglende eiere gjør at fjerning mislykkes i stedet for å falle tilbake til Git. En strategi kan kaste `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })`, med `Worktree` importert fra `@opencode/plugin`, for å be om bekreftelse
+message: "Uncommitted changes", forceRequired: true })`, med `Worktree` importert fra `@jocode/plugin`, for å be om bekreftelse
 før en tvungen fjerning, uten å være avhengig av feil fra Core eller Git.
 
 Oppdatering laster kanonisk konfigurasjon og ber alle tilgjengelige strategier finne worktrees på tvers av kjente utsjekkrøtter.
@@ -1365,13 +1365,13 @@ return () => controller.abort()
 Skjema: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1647,7 +1647,7 @@ Beslutninger om nye forsøk følger disse reglene:
 #### Øktreferanse
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1857,7 +1857,7 @@ En plugin kan støtte V1 og V2 fra samme pakkeinngangspunkt. Standardeksporter
 ett objekt med en V1-`server()`-funksjon og en V2-`setup()`-funksjon:
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

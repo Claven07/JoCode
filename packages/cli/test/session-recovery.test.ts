@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
-import { OpenCode, type LocationGetOutput, type ModelRef, type SessionInfo } from "@opencode/client/promise"
+import { JoCode, type LocationGetOutput, type ModelRef, type SessionInfo } from "@jocode/client/promise"
 import { resolveSessionTarget } from "../src/session-target"
 
 function location(directory: string): LocationGetOutput {
@@ -28,7 +28,7 @@ afterEach(() => mock.restore())
 
 describe("CLI session continuation & recovery", () => {
   test("continues latest matching non-archived session with --continue and forks cleanly with --fork", async () => {
-    const client = OpenCode.make({ baseUrl: "https://opencode.test" })
+    const client = JoCode.make({ baseUrl: "https://opencode.test" })
     const latest = session("ses_latest", "/workspace/app", { providerID: "test", id: "model-a" })
     const forked = session("ses_forked", "/workspace/app", { providerID: "test", id: "model-a" })
     spyOn(client.location, "get").mockResolvedValue(location("/workspace/app"))
@@ -58,7 +58,7 @@ describe("CLI session continuation & recovery", () => {
   })
 
   test("falls back cleanly to creating a new session when --continue finds no existing session", async () => {
-    const client = OpenCode.make({ baseUrl: "https://opencode.test" })
+    const client = JoCode.make({ baseUrl: "https://opencode.test" })
     spyOn(client.location, "get").mockResolvedValue(location("/workspace/empty"))
     spyOn(client.session, "list").mockResolvedValue({ data: [], cursor: {} })
     const create = spyOn(client.session, "create").mockResolvedValue(session("ses_new", "/workspace/empty"))
@@ -75,7 +75,7 @@ describe("CLI session continuation & recovery", () => {
   })
 
   test("surfaces Location unavailable error when resuming a session whose project directory is missing", async () => {
-    const client = OpenCode.make({ baseUrl: "https://opencode.test" })
+    const client = JoCode.make({ baseUrl: "https://opencode.test" })
     const missing = session("ses_missing_dir", "/nonexistent/moved-project")
     spyOn(client.session, "get").mockResolvedValue(missing)
     spyOn(client.location, "get").mockRejectedValue(new Error("Location not found: /nonexistent/moved-project"))

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { QueryClient } from "@tanstack/solid-query"
-import { OpenCode, type LocationGetInput } from "@opencode/client/promise"
+import { JoCode, type LocationGetInput } from "@jocode/client/promise"
 import { createStore } from "solid-js/store"
 import { bootstrapGlobal, inferHomeDirectory, loadPathQuery, loadProjectsQuery } from "./bootstrap"
 import { ServerScope } from "@/runtime/server/scope"
@@ -10,8 +10,8 @@ import type { ServerSync } from "@/runtime/server/sync"
 import { worktreeInventoryKey } from "@/workspaces/inventory"
 
 test("bootstraps projects through the native store setter and preserves subsequent updates", async () => {
-  const api = OpenCode.make({
-    baseUrl: "http://opencode.local",
+  const api = JoCode.make({
+    baseUrl: "http://jocode.local",
     fetch: Object.assign(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = new URL(new Request(input, init).url)
@@ -141,7 +141,7 @@ describe("query keys", () => {
   test("loads project metadata in server order without enumerating any project's worktrees", async () => {
     const requests: string[] = []
 
-    const api = OpenCode.make({
+    const api = JoCode.make({
       baseUrl: "http://localhost:3000",
       fetch: Object.assign(
         async (input: RequestInfo | URL, init?: RequestInit) => {

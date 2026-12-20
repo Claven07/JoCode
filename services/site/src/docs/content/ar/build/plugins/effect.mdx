@@ -3,21 +3,21 @@ title: "ملحقات Effect"
 description: "اكتب ملحقات الخادم باستخدام API الملحقات الأصلية في Effect."
 ---
 
-`@opencode/plugin/effect` هو الإصدار الأصلي في Effect من API ملحقات OpenCode. تعيد عمليات السياق
+`@jocode/plugin/effect` هو الإصدار الأصلي في Effect من API ملحقات OpenCode. تعيد عمليات السياق
 Effects أو Streams، وتعيد دوال ردّ النداء Effects، ويمثّل `Scope` مدّة عمل الملحق.
 
-ويوفّر OpenCode `effect` (بما في ذلك المسارات الفرعية المصدّرة `effect/*`) و`@opencode/plugin` وقت التشغيل عند تحميل
+ويوفّر OpenCode `effect` (بما في ذلك المسارات الفرعية المصدّرة `effect/*`) و`@jocode/plugin` وقت التشغيل عند تحميل
 الملحقات وتبعياتها في `node_modules`. ثبّتهما ضمن التبعيات النظيرة وتبعيات التطوير للتحقّق من الأنواع والاختبار محليًا
 بدل تضمينهما في ملحقك.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 وصدّر ملحق Effect من `.opencode/plugins/` ليُحمَّل تلقائيًا.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -52,7 +52,7 @@ export default Plugin.define({
 راجع [إعداد الملحقات](/plugins) للتفعيل وتحليل الحزم وأسبقية الإعداد.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -70,7 +70,7 @@ export default Plugin.define({
 المرتبطة به وتشغيل دوال الإنهاء، ضمن عملية التنظيف نفسها.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -169,7 +169,7 @@ interface Plugin<R = Scope.Scope> {
 واقرأ الخيارات من `ctx.options`. وضيِّق القيم غير المعروفة قبل استخدامها.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -189,7 +189,7 @@ export default Plugin.define({
 المزوّدين النشطين. ويبقى التسجيل في نطاق الملحق عند إرجاعه إلى Effect عبر المُولِّد.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -204,7 +204,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1242,12 +1242,12 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1542,7 +1542,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 ## النشر
 
 ويستخدم ملحق الحزمة التصدير الافتراضي نفسه الذي يستخدمه ملحق Effect محلي. فصدّر تطبيق Effect من نقطة الدخول
-الرئيسية وأعلن `effect` كـ`peerDependency`. وتحت `devDependencies`، ثبّت الإصدار الذي يستخدمه `@opencode/plugin`
+الرئيسية وأعلن `effect` كـ`peerDependency`. وتحت `devDependencies`، ثبّت الإصدار الذي يستخدمه `@jocode/plugin`
 ليثبّت التطوير نسخة واحدة فقط.
 
 ```json title="package.json"
@@ -1554,7 +1554,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1565,7 +1565,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-ويعيد OpenCode توجيه استيرادات `effect` والمسارات الفرعية المصدّرة `effect/*` و`@opencode/plugin` (بما في ذلك الاستيرادات من
+ويعيد OpenCode توجيه استيرادات `effect` والمسارات الفرعية المصدّرة `effect/*` و`@jocode/plugin` (بما في ذلك الاستيرادات من
 التبعيات في `node_modules` الخاصة بالملحق) إلى نسخ وقت التشغيل في المضيف، لكي تتشارك وحدات التنفيذ الخفيفة وأدوات التسجيل ومحلّلات `Schema`
 نسخة وقت تشغيل واحدة.
 
@@ -1582,7 +1582,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 وتصدّر نقطة دخول الحزمة `Plugin.define` بدالة `effect`.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

@@ -1,11 +1,11 @@
 export * as SdkInstances from "./instances"
 
-import { Instance } from "@opencode/core/instance"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Plugin } from "@opencode/core/plugin"
-import type { InstancePlugins } from "@opencode/core/plugin/instance"
-import type { Session } from "@opencode/schema/session"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Instance } from "@jocode/core/instance"
+import { LocationServiceMap } from "@jocode/core/location-service-map"
+import { Plugin } from "@jocode/core/plugin"
+import type { InstancePlugins } from "@jocode/core/plugin/instance"
+import type { Session } from "@jocode/schema/session"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
 import { Context, Effect, Layer, Scope } from "effect"
 
 export interface Configuration {

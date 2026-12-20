@@ -61,7 +61,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -73,7 +73,7 @@ export default Plugin.define({
 ```
 
 ทุกปลั๊กอิน V2 ต้องมี `id` ที่คงที่ ที่เก็บข้อมูลของปลั๊กอินผูกกับ ID นี้ และ ID ยังระบุปลั๊กอินในสถานะ
-และการวินิจฉัย ปลั๊กอินที่เผยแพร่ควรพึ่ง `@opencode/plugin` เวอร์ชันที่เข้ากันได้กับรุ่น OpenCode
+และการวินิจฉัย ปลั๊กอินที่เผยแพร่ควรพึ่ง `@jocode/plugin` เวอร์ชันที่เข้ากันได้กับรุ่น OpenCode
 ที่กำหนดเป้าหมาย
 
 ## ย้ายบริบท
@@ -144,7 +144,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -321,7 +321,7 @@ await ctx.model.transform((editor) => {
 ที่ `setup` คืน
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -359,7 +359,7 @@ const settings = await ctx.storage.get("settings")
 `setup()` API ยังแยกกัน รูปแบบนี้ไม่ได้แปลงฮุกอัตโนมัติ
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

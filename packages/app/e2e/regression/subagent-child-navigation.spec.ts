@@ -1,5 +1,5 @@
-import type { OpenCodeEvent, SessionMessageInfo } from "@opencode/client/promise"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
+import type { JoCodeEvent, SessionMessageInfo } from "@jocode/client/promise"
+import { timelinePresets } from "@jocode/session-ui/timeline/detail"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import { expectPath, SERVER, sessionHref } from "../utils/app"
 import { currentSession } from "../utils/mock-server"
@@ -7,9 +7,9 @@ import { assistantMessage, session, sessionID, setupTimeline, textPart, userMess
 import { storedStrips } from "../utils/side-panel"
 import { expectSessionTitle } from "../utils/waits"
 import { mockWorkspace, type WorkspaceInput } from "../utils/workspace"
-import { base64Encode } from "@opencode/util/encode"
+import { base64Encode } from "@jocode/util/encode"
 
-const directory = "C:/OpenCode/SubagentNavigation"
+const directory = "C:/JoCode/SubagentNavigation"
 
 const projectID = "proj_subagentnavigation"
 
@@ -341,7 +341,7 @@ test("keeps the parent tab selected while a loaded child session resolves", asyn
 })
 
 test("shows the not found fallback when the viewed session is deleted", async ({ page }) => {
-  const events: OpenCodeEvent[] = []
+  const events: JoCodeEvent[] = []
   await setup(page, () => events.splice(0, 1))
   await openChildFromParent(page)
   await expectSessionTitle(page, taskDescription)
@@ -425,7 +425,7 @@ test.describe("session ID links", () => {
 
 async function setup(
   page: Page,
-  events?: () => OpenCodeEvent[],
+  events?: () => JoCodeEvent[],
   nestedDepth: 0 | 1 | 2 = 0,
   input: Partial<WorkspaceInput> = {},
 ) {

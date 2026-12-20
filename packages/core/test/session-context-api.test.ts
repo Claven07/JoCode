@@ -1,27 +1,27 @@
 import { describe, expect } from "bun:test"
-import { Agent } from "@opencode/core/agent"
-import { CodeModeApi } from "@opencode/core/codemode/api"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Environment } from "@opencode/core/environment/index"
-import { FileMutation } from "@opencode/core/file-mutation"
-import { FileWrite } from "@opencode/core/file-write"
-import { Flag } from "@opencode/core/flag"
-import { Formatter } from "@opencode/core/formatter"
-import { InstructionBuiltIns } from "@opencode/core/instructions/builtins"
-import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
-import { Instructions } from "@opencode/core/instructions/index"
-import { Location } from "@opencode/core/location"
-import { Mcp } from "@opencode/core/mcp/index"
-import { Model } from "@opencode/core/model"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { ReferenceInstructions } from "@opencode/core/reference/instructions"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { SessionContext } from "@opencode/core/session/context"
-import { SkillInstructions } from "@opencode/core/skill/instructions"
-import { Workspace } from "@opencode/core/workspace"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Agent } from "@jocode/core/agent"
+import { CodeModeApi } from "@jocode/core/codemode/api"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { Environment } from "@jocode/core/environment/index"
+import { FileMutation } from "@jocode/core/file-mutation"
+import { FileWrite } from "@jocode/core/file-write"
+import { Flag } from "@jocode/core/flag"
+import { Formatter } from "@jocode/core/formatter"
+import { InstructionBuiltIns } from "@jocode/core/instructions/builtins"
+import { InstructionDiscovery } from "@jocode/core/instruction-discovery"
+import { Instructions } from "@jocode/core/instructions/index"
+import { Location } from "@jocode/core/location"
+import { Mcp } from "@jocode/core/mcp/index"
+import { Model } from "@jocode/core/model"
+import { Project } from "@jocode/core/project"
+import { Provider } from "@jocode/core/provider"
+import { ReferenceInstructions } from "@jocode/core/reference/instructions"
+import { AbsolutePath } from "@jocode/core/schema"
+import { Session } from "@jocode/core/session"
+import { SessionContext } from "@jocode/core/session/context"
+import { SkillInstructions } from "@jocode/core/skill/instructions"
+import { Workspace } from "@jocode/core/workspace"
+import { LayerNode } from "@jocode/util/effect/layer-node"
 import { Effect, Layer } from "effect"
 import { testEffect } from "./lib/effect"
 import { toolIdentity } from "./lib/tool"
@@ -104,8 +104,9 @@ const localRef = Location.Ref.make({ directory: AbsolutePath.make("/project") })
 const sandboxRef = Location.Ref.make({ directory, workspaceID })
 
 describe("SessionContext Code Mode API", () => {
-  local.effect("reaches the server's API through opencode:// fetch on the local environment", () =>
+  local.effect("reaches the server's API through jocode:// fetch on the local environment", () =>
     Effect.gen(function* () {
+      expect(yield* run(localRef, 'return await (await fetch("jocode:///api/info")).text()')).toBe("api-ok")
       expect(yield* run(localRef, 'return await (await fetch("opencode:///api/info")).text()')).toBe("api-ok")
     }),
   )
@@ -113,8 +114,8 @@ describe("SessionContext Code Mode API", () => {
   sandbox.effect("makes CodeModeApi unavailable in a wrk_ workspace environment", () =>
     Effect.gen(function* () {
       expect(
-        yield* run(sandboxRef, 'try { await fetch("opencode:///api/info") } catch (error) { return error.message }'),
-      ).toContain("opencode:// URLs are unavailable in this environment.")
+        yield* run(sandboxRef, 'try { await fetch("jocode:///api/info") } catch (error) { return error.message }'),
+      ).toContain("jocode:// URLs are unavailable in this environment.")
     }),
   )
 })

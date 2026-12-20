@@ -769,7 +769,7 @@ export const dict = {
     "Rekomenduojama: 128 × 128 pikselių. Spustelėkite arba vilkite, kad įkeltumėte vaizdą.",
   "project.settings.color.description": "Naudojama projekto piktogramai, kai nenustatytas joks pasirinktinis vaizdas",
   "project.settings.worktree.startup.description": "Paleidžiama vieną kartą sukūrus naują darbo medį",
-  "project.settings.worktree.startup.hint.base": "Naudokite $OPENCODE_WORKTREE_BASE pagrindiniam darbo medžiui.",
+  "project.settings.worktree.startup.hint.base": "Naudokite $JOCODE_WORKTREE_BASE pagrindiniam darbo medžiui.",
   "project.settings.worktree.startup.hint.new": "Naujam darbiniam medžiui naudokite $OPENCODE_WORKTREE_PATH.",
   "project.settings.extensions.empty.mcps.title": "Dar nėra MCPs",
   "project.settings.extensions.empty.mcps.description": "MCPs, pasiekiamas JoCode, bus rodomas čia",

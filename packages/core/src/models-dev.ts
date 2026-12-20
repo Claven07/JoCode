@@ -1,16 +1,16 @@
 import { Cause, Clock, Context, Duration, Effect, Layer, Option, Result, Schedule, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { MaxTokensField, MediaInput } from "@opencode/schema/model-compatibility"
-import { ModelsDev } from "@opencode/schema/models-dev"
-import { Money } from "@opencode/schema/money"
-import { FreeformFormat } from "@opencode/schema/tool"
+import { ConfigProvider } from "@jocode/schema/config/provider"
+import { MaxTokensField, MediaInput } from "@jocode/schema/model-compatibility"
+import { ModelsDev } from "@jocode/schema/models-dev"
+import { Money } from "@jocode/schema/money"
+import { FreeformFormat } from "@jocode/schema/tool"
 import { App } from "./app.js"
-import { Hash } from "@opencode/util/hash"
-import { FSUtil } from "@opencode/util/fs-util"
+import { Hash } from "@jocode/util/hash"
+import { FSUtil } from "@jocode/util/fs-util"
 import { Bus } from "./bus.js"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { httpClient } from "@opencode/util/effect/app-node-platform"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
+import { httpClient } from "@jocode/util/effect/app-node-platform"
 import { Model } from "./model.js"
 import { AISDKNative } from "./aisdk-native.js"
 import { Provider } from "./provider.js"
@@ -200,19 +200,19 @@ type Route = {
 // These packages build their URL from provider settings (region, resource, account, project…), which
 // only happens when no baseURL is set. The catalog's URL for them is a template or SDK default.
 const BUILDS_OWN_URL = new Set([
-  "@opencode/ai/providers/amazon-bedrock",
-  "@opencode/ai/providers/azure/chat",
-  "@opencode/ai/providers/azure/images",
-  "@opencode/ai/providers/azure/messages",
-  "@opencode/ai/providers/azure/responses",
-  "@opencode/ai/providers/cloudflare-ai-gateway",
-  "@opencode/ai/providers/cloudflare-ai-gateway/decisions",
-  "@opencode/ai/providers/cloudflare-workers-ai",
-  "@opencode/ai/providers/cloudflare-workers-ai/decisions",
-  "@opencode/ai/providers/cloudflare-workers-ai/images",
-  "@opencode/ai/providers/google-vertex/gemini",
-  "@opencode/ai/providers/google-vertex/images",
-  "@opencode/ai/providers/google-vertex/messages",
+  "@jocode/ai/providers/amazon-bedrock",
+  "@jocode/ai/providers/azure/chat",
+  "@jocode/ai/providers/azure/images",
+  "@jocode/ai/providers/azure/messages",
+  "@jocode/ai/providers/azure/responses",
+  "@jocode/ai/providers/cloudflare-ai-gateway",
+  "@jocode/ai/providers/cloudflare-ai-gateway/decisions",
+  "@jocode/ai/providers/cloudflare-workers-ai",
+  "@jocode/ai/providers/cloudflare-workers-ai/decisions",
+  "@jocode/ai/providers/cloudflare-workers-ai/images",
+  "@jocode/ai/providers/google-vertex/gemini",
+  "@jocode/ai/providers/google-vertex/images",
+  "@jocode/ai/providers/google-vertex/messages",
   ...AISDKNative.SAP_AI_CORE_PACKAGES.map(Provider.aisdk),
   "aisdk:watsonx-ai-provider",
 ])
@@ -284,7 +284,7 @@ const normalize = Effect.fnUntraced(function* (
       )
       const modes = entries(source.model.experimental?.modes, decodeMode)
       // Each service tier is a model of its own ("gpt-5.5-fast"), marked as a speed of this one. Only the request
-      // code of an @opencode/ai package knows where a tier goes in the request.
+      // code of an @jocode/ai package knows where a tier goes in the request.
       const tiers =
         speeds && !Provider.isAISDK(source.route.package)
           ? [...(source.model.capabilities.service_tier ?? [])].sort((a, b) => tierRank(a) - tierRank(b))
@@ -438,10 +438,10 @@ function route(
   }
 }
 
-// Newer catalogs may name @opencode/ai entrypoints that older builds don't ship, so those count as no package.
+// Newer catalogs may name @jocode/ai entrypoints that older builds don't ship, so those count as no package.
 function loadable(opencodeai: string | undefined, unknown: Set<string>) {
   const name = Provider.packageName(opencodeai)
-  if (!name?.startsWith("@opencode/ai/") || Provider.builtinPackages.has(name)) return opencodeai
+  if (!name?.startsWith("@jocode/ai/") || Provider.builtinPackages.has(name)) return opencodeai
   unknown.add(name)
   return undefined
 }
@@ -460,7 +460,7 @@ function released(date: string) {
   return Number.isFinite(time) ? time : 0
 }
 
-const COMPATIBLE = new Set(["@opencode/ai/providers/openai-compatible", "@opencode/ai/providers/anthropic-compatible"])
+const COMPATIBLE = new Set(["@jocode/ai/providers/openai-compatible", "@jocode/ai/providers/anthropic-compatible"])
 
 const zero = Money.USDPerMillionTokens.zero
 
@@ -732,7 +732,7 @@ function modelInfo(
   }
 }
 
-export { Event } from "@opencode/schema/models-dev"
+export { Event } from "@jocode/schema/models-dev"
 
 export interface Interface {
   /** `speeds` also lists each of a model's service tiers as a model of its own, marked as a speed of it. */
@@ -748,7 +748,7 @@ export const Options = Schema.Struct({
 })
 export type Options = typeof Options.Type
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ModelsDev") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/ModelsDev") {}
 
 const Catalog = Schema.Record(Schema.String, Schema.Unknown)
 const CatalogJson = Schema.fromJsonString(Catalog)

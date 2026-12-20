@@ -9,8 +9,6 @@
 </p>
 <p align="center">开源的 AI Coding Agent。</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -108,5 +106,3 @@ JoCode 内置两种 Agent，可用 `Tab` 键快速切换：
 如果你在项目名中使用了 “jocode”（如 “jocode-dashboard” 或 “jocode-mobile”），请在 README 里注明该项目不是 JoCode 团队官方开发，且不存在隶属关系。
 
 ---
-
-**加入我们的社区** [飞书](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=a53kb082-3aff-41fb-b412-b3e669334f16&qr_code=true) | [X.com](https://x.com/opencode)

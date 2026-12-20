@@ -1,8 +1,8 @@
 import { Effect, Layer, Stream } from "effect"
-import { Config } from "@opencode/core/config"
-import { Location } from "@opencode/core/location"
-import { Mcp } from "@opencode/core/mcp/index"
-import { AbsolutePath } from "@opencode/core/schema"
+import { Config } from "@jocode/core/config"
+import { Location } from "@jocode/core/location"
+import { Mcp } from "@jocode/core/mcp/index"
+import { AbsolutePath } from "@jocode/core/schema"
 import { location } from "./location"
 
 // Plugins may register MCP transforms at startup; with no servers there is nothing to rebuild.

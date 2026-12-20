@@ -1,7 +1,7 @@
 import { expect } from "bun:test"
 import fs from "node:fs/promises"
 import path from "node:path"
-import { Global } from "@opencode/util/global"
+import { Global } from "@jocode/util/global"
 import { Effect } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -26,7 +26,7 @@ const server = Effect.fnUntraced(function* (root: string) {
     Effect.promise(() =>
       handler(
         new Request(
-          `http://opencode.local/api/debug/heap-dump${directory === undefined ? "" : `?directory=${encodeURIComponent(directory)}`}`,
+          `http://jocode.local/api/debug/heap-dump${directory === undefined ? "" : `?directory=${encodeURIComponent(directory)}`}`,
           {
             method: "POST",
             headers,

@@ -92,7 +92,7 @@ claude auth login
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -240,7 +240,7 @@ OpenCode чекає до п'яти хвилин на заголовки HTTP-в�
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -254,29 +254,29 @@ OpenCode чекає до п'яти хвилин на заголовки HTTP-в�
 
 Варіанти нативних пакетів:
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 Ви також можете використати npm-пакет, як-от `@acme/opencode-provider`, або абсолютну URL-адресу `file://` для
 локального пакета.
@@ -322,7 +322,7 @@ OpenCode чекає до п'яти хвилин на заголовки HTTP-в�
 | `family` | Родина моделей для групування споріднених моделей. |
 | `type` | Тип моделі: `chat`, `decision`, `image`, `video`, `realtime`, `embedding` або `transcription`. За замовчуванням — `chat`. Для сесій доступні лише чат-моделі. Для голосових сесій доступні моделі, що відповідають голосом у реальному часі, якщо для них не задано `disabled: true`. |
 | `releaseDate` | Дата випуску у форматі `YYYY-MM-DD` або `YYYY-MM`. |
-| `package` | Пакет середовища виконання для окремої моделі. Для моделі транскрипції вкажіть її протокол, наприклад `@opencode/ai/protocols/openai-transcription`. Для моделі реального часу пакет не задається, бо голосові сесії запускаються через її API. |
+| `package` | Пакет середовища виконання для окремої моделі. Для моделі транскрипції вкажіть її протокол, наприклад `@jocode/ai/protocols/openai-transcription`. Для моделі реального часу пакет не задається, бо голосові сесії запускаються через її API. |
 | `settings` | Налаштування OpenCode для окремої моделі й параметри JSON для її пакета. |
 | `headers` | Додаткові заголовки запитів із рядковими значеннями. |
 | `body` | Додаткові поля тіла JSON-запиту. |
@@ -647,7 +647,7 @@ OpenRouter використовує власне середовище викон
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

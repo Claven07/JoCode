@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "@opencode/sdk/effect로 Effect 프로그램에서 OpenCode를 호스팅하세요. Effect 네이티브 내장 SDK입니다."
+description: "@jocode/sdk/effect로 Effect 프로그램에서 OpenCode를 호스팅하세요. Effect 네이티브 내장 SDK입니다."
 ---
 
-`@opencode/sdk/effect`는 Effect 네이티브 내장 SDK입니다. 각 작업은 타입이 지정된 Effect와 Stream을 반환합니다.
+`@jocode/sdk/effect`는 Effect 네이티브 내장 SDK입니다. 각 작업은 타입이 지정된 Effect와 Stream을 반환합니다.
 호스트를 관리하는 Scope를 닫으면 라우터, Location 서비스, 파이버, 플러그인 등록이 해제됩니다.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## 호스트 만들기
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 `Effect.scoped` 안에서 호스트를 만든 다음 생성된 API 그룹이나 `sessions` 별칭을 사용하세요.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -35,7 +35,7 @@ const program = Effect.scoped(
 const session = await Effect.runPromise(program)
 ```
 
-내장 호스트는 `@opencode/client/effect`와 같은 스키마 값, 선언된 오류, 요청 옵션, Stream을 사용합니다.
+내장 호스트는 `@jocode/client/effect`와 같은 스키마 값, 선언된 오류, 요청 옵션, Stream을 사용합니다.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -62,7 +62,7 @@ Effect 플러그인을 등록해 OpenCode 인스턴스를 커스터마이즈하�
 동작을 커스터마이즈합니다.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -90,7 +90,7 @@ yield* opencode.plugin(plugin)
 
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

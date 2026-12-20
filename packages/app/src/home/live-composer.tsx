@@ -22,7 +22,7 @@ import type { LocalProject } from "@/shell/state/layout"
 import { useTabs } from "@/shell/tabs/tabs"
 import { FileProvider } from "@/workspaces/files/model"
 import { LocationProvider } from "@/workspaces/location"
-import { uuid } from "@opencode/util/uuid"
+import { uuid } from "@jocode/util/uuid"
 
 export function HomeLaunchpadLiveBridge(props: {
   conn: ServerConnection.Any

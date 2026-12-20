@@ -1,11 +1,11 @@
 export * as ShellTool from "./shell.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { ShellCreateBefore } from "@opencode/plugin/effect/shell"
-import { ID } from "@opencode/schema/shell"
-import type { Shell as ShellSchema } from "@opencode/schema/shell"
-import { Tool } from "@opencode/schema/tool"
+import { ToolFailure } from "@jocode/ai/effect"
+import type { Context } from "@jocode/plugin/effect/plugin"
+import type { ShellCreateBefore } from "@jocode/plugin/effect/shell"
+import { ID } from "@jocode/schema/shell"
+import type { Shell as ShellSchema } from "@jocode/schema/shell"
+import { Tool } from "@jocode/schema/tool"
 import path from "path"
 import { Clock, Deferred, Effect, Exit, Fiber, Option, Schema, Stream, Struct } from "effect"
 import { Agent } from "../../agent.js"
@@ -58,7 +58,7 @@ const description = (shell?: string, codeMode = false) =>
           "Commands still running after their timeout move to the background.",
           "Background commands return immediately, and you will be notified when they complete.",
         ]),
-    "The current session ID is available in the OPENCODE_SESSION_ID environment variable.",
+    "The current session ID is available in the JOCODE_SESSION_ID environment variable. OPENCODE_SESSION_ID remains available for compatibility.",
   ].join(" ")
 
 export const Input = Schema.Struct({
@@ -336,7 +336,7 @@ export const reattach = Effect.fnUntraced(function* (input: {
 })
 
 export const Plugin = {
-  id: "opencode.tool.shell",
+  id: "jocode.tool.shell",
   effect: Effect.fn("ShellTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const agents = yield* Agent.Service
@@ -556,6 +556,7 @@ export const Plugin = {
                   invocation.env.AGENT = "1"
                   invocation.env.OPENCODE = "1"
                   invocation.env.AI_AGENT ||= "opencode"
+                  invocation.env.JOCODE_SESSION_ID = context.sessionID
                   invocation.env.OPENCODE_SESSION_ID = context.sessionID
                   // Appended, so an rg already on the user's PATH still wins, as it does for the search tools.
                   if (rg) {
@@ -602,7 +603,7 @@ export const Plugin = {
       ).pipe(
         Effect.annotateSpans({
           "gen_ai.tool.call.id": context.id,
-          ...(background ? { "opencode.shell.background": true } : {}),
+          ...(background ? { "jocode.shell.background": true } : {}),
         }),
         Effect.mapError(toolFailure(`Unable to execute command: ${input.command}`)),
         Effect.onExit((exit) => (data === undefined || Exit.isSuccess(exit) ? Effect.void : cancel(data))),
@@ -622,7 +623,7 @@ export const Plugin = {
         // Shell spans, including the job that waits for a backgrounded command, name the call that started them.
         Effect.annotateSpans({
           "gen_ai.tool.call.id": context.id,
-          ...(data.background ? { "opencode.shell.background": true } : {}),
+          ...(data.background ? { "jocode.shell.background": true } : {}),
         }),
         Effect.mapError(toolFailure(`Unable to execute command: ${data.command}`)),
       )

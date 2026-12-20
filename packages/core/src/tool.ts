@@ -9,7 +9,7 @@ export {
   idempotent,
   isIdempotent,
   TextContent,
-} from "@opencode/schema/tool"
+} from "@jocode/schema/tool"
 export type {
   Calls,
   Context,
@@ -22,15 +22,15 @@ export type {
   Namespace,
   Options,
   Result,
-} from "@opencode/schema/tool"
+} from "@jocode/schema/tool"
 
-import { ToolDefinition, type ToolCall } from "@opencode/ai/effect"
-import { CodeMode } from "@opencode/codemode"
-import { Tool } from "@opencode/schema/tool"
-import { Identifier } from "@opencode/schema/identifier"
-import { isRecord } from "@opencode/util/record"
+import { ToolDefinition, type ToolCall } from "@jocode/ai/effect"
+import { CodeMode } from "@jocode/codemode"
+import { Tool } from "@jocode/schema/tool"
+import { Identifier } from "@jocode/schema/identifier"
+import { isRecord } from "@jocode/util/record"
 import { Cause, Context, Effect, Exit, Layer, Option, Ref, Result, Schema, SchemaIssue, Stream, Types } from "effect"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import type { Agent } from "./agent.js"
 import { Bus } from "./bus.js"
 import { CodeModeCatalog } from "./codemode/catalog.js"
@@ -100,7 +100,7 @@ export interface SnapshotOptions {
   readonly mode?: CodeModeTool.Mode
   /** The session's Location and file services, which full Code Mode's `path` and `Bun` globals act through. */
   readonly services?: Context.Context<CodeModeTool.Services>
-  /** What `opencode://` fetch sends requests through; see the `opencode_api` flag. */
+  /** What `jocode://` fetch sends requests through; see the `jocode_api` flag. */
   readonly api?: Context.Context<CodeModeTool.Api>
   /** What runs Code Mode's agent() and llm() with `mode.agents`. */
   readonly agents?: Context.Context<CodeModeTool.Agents>
@@ -163,7 +163,7 @@ export interface Snapshot {
   }) => Effect.Effect<NormalizedResult, Tool.Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Tool") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/Tool") {}
 
 const layer = Layer.effect(
   Service,

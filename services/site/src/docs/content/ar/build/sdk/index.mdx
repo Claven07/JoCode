@@ -1,9 +1,9 @@
 ---
 title: "نظرة عامة على SDK"
-description: "استضف OpenCode داخل تطبيقك بـ@opencode/sdk، الذي يقدّم API في الذاكرة بلا مستمع HTTP."
+description: "استضف OpenCode داخل تطبيقك بـ@jocode/sdk، الذي يقدّم API في الذاكرة بلا مستمع HTTP."
 ---
 
-يستضيف `@opencode/sdk` تطبيق OpenCode مباشرةً داخل تطبيقك. وخلافًا
+يستضيف `@jocode/sdk` تطبيق OpenCode مباشرةً داخل تطبيقك. وخلافًا
 [لعميل الشبكة](/build/client)، فإنه يجمّع خادم OpenCode ويوجّه
 استدعاءات API عبر موجّه HTTP في الذاكرة، من دون فتح مستمع HTTP أو تمرير الاتصالات
 بين العميل والخادم عبر الشبكة.
@@ -13,7 +13,7 @@ description: "استضف OpenCode داخل تطبيقك بـ@opencode/sdk، ال
 ثبّت SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## إنشاء مضيف
@@ -22,7 +22,7 @@ bun add @opencode/sdk
 لتحرير الموجّه وخدمات Location ووحدات التنفيذ الخفيفة (fibers) وتسجيلات الملحقات المرتبطة بالنطاق:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -39,7 +39,7 @@ await opencode.sessions.prompt({
 الصريحة.
 
 ويستخدم المضيف المضمّن قيم Promise نفسها والأخطاء المعلنة وخيارات
-الطلب وتدفقات `AsyncIterable` التي يستخدمها `@opencode/client`. ويعرض
+الطلب وتدفقات `AsyncIterable` التي يستخدمها `@jocode/client`. ويعرض
 العميل المولّد كاملًا ويضيف الاسمين الميسّرين `sessions` و`events`
 لمجموعتي الجلسات والأحداث.
 
@@ -77,8 +77,8 @@ for await (const event of opencode.events.subscribe()) {
 بدء المضيف المضمّن:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

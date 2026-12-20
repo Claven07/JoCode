@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime};
 
-use opencode_local::channel;
-use opencode_local::lock::{self, Options};
-use opencode_local::paths::Paths;
-use opencode_local::registration::Registration;
-use opencode_local::service_config::{Edit, ServiceConfig};
+use jocode_local::channel;
+use jocode_local::lock::{self, Options};
+use jocode_local::paths::Paths;
+use jocode_local::registration::Registration;
+use jocode_local::service_config::{Edit, ServiceConfig};
 use serde_json::Value;
 
 fn ts_root() -> PathBuf {
@@ -68,7 +68,7 @@ fn lock_try(dir: &Path, key: &str, stale_ms: u64) -> Option<String> {
 
 #[test]
 fn typescript_holds_rust_waits() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let Some(mut command) = bun(&["lock-hold", dir.path().to_str().unwrap(), "shared-key", "60000"]) else { return };
     let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     let mut out = BufReader::new(child.stdout.take().unwrap());
@@ -89,7 +89,7 @@ fn typescript_holds_rust_waits() {
 
 #[test]
 fn rust_holds_typescript_waits() {
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let held = lock::acquire(dir.path(), "shared-key", &quick(60_000)).unwrap();
     let Some(result) = lock_try(dir.path(), "shared-key", 60_000) else { return };
     assert_eq!(result, "timeout");
@@ -100,7 +100,7 @@ fn rust_holds_typescript_waits() {
 #[test]
 fn stale_locks_are_broken_across_clients() {
     // A TypeScript owner killed while holding the lock.
-    let dir = opencode_util::temp::tempdir().unwrap();
+    let dir = jocode_util::temp::tempdir().unwrap();
     let Some(mut command) = bun(&["lock-hold", dir.path().to_str().unwrap(), "k", "300"]) else { return };
     let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     let mut line = String::new();
@@ -152,12 +152,12 @@ fn channel_and_registration_match_typescript() {
 
 // A temporary home whose XDG roots both clients use. TypeScript run from source is channel `local`.
 struct Home {
-    dir: opencode_util::temp::TempDir,
+    dir: jocode_util::temp::TempDir,
 }
 
 impl Home {
     fn new() -> Self {
-        Self { dir: opencode_util::temp::tempdir().unwrap() }
+        Self { dir: jocode_util::temp::tempdir().unwrap() }
     }
 
     fn var(&self, name: &str) -> Option<OsString> {

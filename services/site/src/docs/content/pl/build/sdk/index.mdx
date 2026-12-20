@@ -1,9 +1,9 @@
 ---
 title: "Przegląd SDK"
-description: "Osadź OpenCode w swojej aplikacji przez @opencode/sdk, który udostępnia API w pamięci bez nasłuchu HTTP."
+description: "Osadź OpenCode w swojej aplikacji przez @jocode/sdk, który udostępnia API w pamięci bez nasłuchu HTTP."
 ---
 
-`@opencode/sdk` osadza OpenCode bezpośrednio w Twojej aplikacji. W przeciwieństwie do
+`@jocode/sdk` osadza OpenCode bezpośrednio w Twojej aplikacji. W przeciwieństwie do
 [klienta sieciowego](/build/client) składa serwer OpenCode i kieruje wywołania API przez jego router HTTP w pamięci.
 Nie otwiera nasłuchu HTTP, a wywołania między klientem a serwerem nie przechodzą przez sieć.
 
@@ -12,7 +12,7 @@ W przypadku Cloudflare Durable Objects zobacz [przewodnik po Cloudflare](/build/
 Zainstaluj SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Tworzenie hosta
@@ -21,7 +21,7 @@ bun add @opencode/sdk
 router, usługi Location, fibry i rejestracje pluginów związane z jego zakresem:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -37,7 +37,7 @@ await opencode.sessions.prompt({
 Wywołaj jawnie `await opencode.close()`, gdy jawne zarządzanie zasobami nie jest dostępne.
 
 Osadzony host używa tych samych wartości Promise, deklarowanych błędów, opcji żądań i strumieni `AsyncIterable` co
-`@opencode/client`. Udostępnia pełny wygenerowany klient i dodaje wygodne aliasy `sessions` i `events` dla grup sesji
+`@jocode/client`. Udostępnia pełny wygenerowany klient i dodaje wygodne aliasy `sessions` i `events` dla grup sesji
 i zdarzeń.
 
 ## Worktree
@@ -72,8 +72,8 @@ Dostosuj instancję OpenCode, rejestrując pluginy. Przekaż pluginy do `OpenCod
 modele, narzędzia i inne zachowania przy starcie osadzonego hosta:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

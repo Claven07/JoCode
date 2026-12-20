@@ -3,20 +3,20 @@ title: "Effect-plugins"
 description: "Skriv serverplugins med det Effect-native plugin-API."
 ---
 
-`@opencode/plugin/effect` er versionen af OpenCodes plugin-API, der er skrevet til Effect. Metoderne på konteksten returnerer Effects eller Streams, callbacks returnerer Effects, og `Scope` repræsenterer pluginets levetid.
+`@jocode/plugin/effect` er versionen af OpenCodes plugin-API, der er skrevet til Effect. Metoderne på konteksten returnerer Effects eller Streams, callbacks returnerer Effects, og `Scope` repræsenterer pluginets levetid.
 
-OpenCode leverer `effect` (inklusive eksporterede `effect/*`-understier) og `@opencode/plugin` ved kørsel, når plugins
+OpenCode leverer `effect` (inklusive eksporterede `effect/*`-understier) og `@jocode/plugin` ved kørsel, når plugins
 og deres `node_modules`-afhængigheder indlæses. Installér dem som peer-/dev-afhængigheder til lokal typecheck og test
 i stedet for at bundle dem ind i dit plugin.
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 Eksportér et Effect-plugin fra `.opencode/plugins/` for at indlæse det automatisk.
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -51,7 +51,7 @@ plugins.
 Se [Konfigurer plugins](/plugins) for aktivering, opslag af pakker og konfigurationsprioritet.
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -68,7 +68,7 @@ export default Plugin.define({
 `effect` kører, når pluginet indlæses. Dets scope lukkes, når pluginet genindlæses eller afindlæses, så registreringer, fibers knyttet til scopet og finalizers frigives sammen.
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -166,7 +166,7 @@ Send indstillinger med objektformen i `opencode.json(c)`.
 Læs indstillinger fra `ctx.options`. Indsnævr ukendte værdier før brug.
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -184,7 +184,7 @@ export default Plugin.define({
 Transforms redigerer tilstand synkront via en editor. OpenCode anvender transforms i registreringsrækkefølge inden for hvert domæne. Kilderne tilføjer først udbydere og uforanderlige modeldefinitioner; derefter redigerer modeltransforms de modeller, der kan vælges hos de aktive udbydere. Når du bruger registreringen med yield, bliver den i pluginets scope.
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -199,7 +199,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1232,12 +1232,12 @@ effect: (ctx) =>
 Schema: [`V2EventEncoded`](/api#schema-V2EventEncoded).
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1527,7 +1527,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 ## Publicering
 
-Et plugin i en pakke bruger samme standardeksport som et lokalt Effect-plugin. Eksportér Effect-implementeringen fra pakkens hovedindgangspunkt, og angiv `effect` som `peerDependency`. Under `devDependencies` skal du fastlåse den version, `@opencode/plugin` bruger, så der kun installeres én kopi under udvikling.
+Et plugin i en pakke bruger samme standardeksport som et lokalt Effect-plugin. Eksportér Effect-implementeringen fra pakkens hovedindgangspunkt, og angiv `effect` som `peerDependency`. Under `devDependencies` skal du fastlåse den version, `@jocode/plugin` bruger, så der kun installeres én kopi under udvikling.
 
 ```json title="package.json"
 {
@@ -1538,7 +1538,7 @@ Et plugin i en pakke bruger samme standardeksport som et lokalt Effect-plugin. E
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1549,7 +1549,7 @@ Et plugin i en pakke bruger samme standardeksport som et lokalt Effect-plugin. E
 }
 ```
 
-OpenCode omdirigerer imports af `effect`, eksporterede `effect/*`-understier og `@opencode/plugin` (inklusive imports fra
+OpenCode omdirigerer imports af `effect`, eksporterede `effect/*`-understier og `@jocode/plugin` (inklusive imports fra
 afhængigheder i pluginets `node_modules`) til værtens runtimeinstanser, så fibers, loggere og `Schema`-parsere
 deler én runtimekopi.
 
@@ -1566,7 +1566,7 @@ deler én runtimekopi.
 Pakkens entrypoint eksporterer `Plugin.define` med en `effect`-funktion.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

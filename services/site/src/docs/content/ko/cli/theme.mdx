@@ -60,7 +60,7 @@ OpenCode는 `.json` 파일만 읽습니다. 현재 디렉터리에 가까운 테
 [TUI 플러그인](/build/plugins/cli)은 `context.theme`으로 해석된 색상을, `context.themeMode`로 활성 모드를 읽습니다. 플러그인이 선택한 테마를 따르도록 시맨틱 토큰을 사용하세요.
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()

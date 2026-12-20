@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
-// Captures the official product screenshots from the real product with demo data, in light and dark,
-// at 2x, and writes a manifest (OpenCode version, date, size and hash of each file) next to them.
-// See script/assets/README.md. Run from packages/console/app:
+// Captures JoCode CLI screenshots with demo data, in light and dark, at 2x, and writes a manifest
+// (JoCode version, date, size and hash of each file) next to them.
+// See script/assets/README.md. Run from services/site:
 //   bun script/capture-assets.ts [--out ../../../../fresh-assets] [--surface terminal] [--surface terminal-film]
-// Needs: opencode (or OPENCODE_BIN), vhs, bun, git, zip. Only the terminal surfaces are automated so far.
-// Track the TUI on dev: OPENCODE_BIN=<a build of origin/dev's packages/cli> (bun run script/build.ts
+// Needs: JOCODE_BIN pointing to a locally built JoCode CLI, vhs, bun, git, zip. Only the terminal surfaces are automated so far.
+// Capture the current JoCode checkout: JOCODE_BIN=<a build of packages/cli> (bun run script/build.ts
 // --single), plus --experiment for any TUI design behind a flag there.
 // terminal-film records the same run as video at the product video sizes, with a fixed frame (no camera),
 // for the locked-off product video cuts (see product-videos/cinematic next to the checkout).
@@ -34,7 +34,8 @@ const args = parseArgs({
   },
 }).values
 const out = path.resolve(args.out)
-const opencode = process.env.OPENCODE_BIN ?? "opencode"
+const jocode = process.env.JOCODE_BIN
+if (!jocode) throw new Error("Set JOCODE_BIN to a locally built JoCode CLI before capturing site assets")
 const modes = ["dark", "light"] as const
 
 // Logical window 1600x1000, rendered at 2x.
@@ -56,7 +57,7 @@ const films = [
 type Asset = { surface: string; id: string; mode: string; file: string; width?: number; height?: number }
 
 await mkdir(out, { recursive: true })
-const version = (await $`${opencode} --version`.text()).trim().replace(/^opencode\s+/, "")
+const version = (await $`${jocode} --version`.text()).trim().replace(/^jocode\s+/i, "")
 const assets = (
   await Array.fromAsync(args.surface, (surface) => {
     const capture = surfaces[surface]
@@ -67,7 +68,7 @@ const assets = (
 
 const manifest = {
   schema: 1,
-  opencodeVersion: version.replace(/^v/, ""),
+  jocodeVersion: version.replace(/^v/, ""),
   capturedAt: new Date().toISOString(),
   generator: {
     script: "packages/console/app/script/capture-assets.ts",
@@ -95,12 +96,12 @@ const manifest = {
 await Bun.write(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
 await Promise.all(
   args.surface.map(async (surface) => {
-    await rm(path.join(out, `opencode-${surface}-screenshots.zip`), { force: true })
+    await rm(path.join(out, `jocode-${surface}-screenshots.zip`), { force: true })
     if (surface === "terminal-film") return
-    await $`zip -q -X -j opencode-${surface}-screenshots.zip ${surface}/*.png manifest.json`.cwd(out)
+    await $`zip -q -X -j jocode-${surface}-screenshots.zip ${surface}/*.png manifest.json`.cwd(out)
   }),
 )
-console.log(`Captured ${manifest.assets.length} files from OpenCode ${manifest.opencodeVersion} into ${out}`)
+console.log(`Captured ${manifest.assets.length} files from JoCode ${manifest.jocodeVersion} into ${out}`)
 
 // Terminal: the real TUI in VHS (ttyd + headless Chrome), with an isolated HOME, a fixture repo and the
 // scripted model. Three beats per mode: the home screen with the prompt typed, the diff with the
@@ -179,7 +180,7 @@ function filmTape(home: string, film: (typeof films)[number], file: string) {
     `Set CursorBlink false`,
     `Set TypingSpeed 55ms`,
     `Hide`,
-    `Type "export ${env} && cd ~/my-app && clear && ${opencode} --standalone"`,
+    `Type "export ${env} && cd ~/my-app && clear && ${jocode} --standalone"`,
     `Enter`,
     `Wait+Screen@60s /Claude Opus 5.5/`,
     `Sleep 1200ms`,
@@ -226,7 +227,7 @@ function terminalTape(home: string, mode: (typeof modes)[number], file: (id: str
     `Set CursorBlink false`,
     `Set TypingSpeed 15ms`,
     `Hide`,
-    `Type "export ${env} && cd ~/my-app && clear && ${opencode} --standalone"`,
+    `Type "export ${env} && cd ~/my-app && clear && ${jocode} --standalone"`,
     `Enter`,
     `Wait+Screen@60s /Claude Opus 5.5/`,
     `Sleep 1500ms`,
@@ -258,7 +259,7 @@ function isolatedEnv(home: string) {
     PS1: "$ ",
     TERM: "xterm-256color",
     COLORTERM: "truecolor",
-    OPENCODE_DISABLE_AUTOUPDATE: "1",
+    JOCODE_DISABLE_AUTOUPDATE: "1",
     BASH_SILENCE_DEPRECATION_WARNING: "1",
     TZ: "UTC",
     LANG: "en_US.UTF-8",
@@ -268,15 +269,14 @@ function isolatedEnv(home: string) {
 async function writeTerminalFixture(home: string, mode: string, port: number) {
   const repo = path.join(home, "my-app")
   const files: Record<string, string> = {
-    ".config/opencode/opencode.json": JSON.stringify(
+    ".config/jocode/jocode.json": JSON.stringify(
       {
-        $schema: "https://opencode.ai/config.json",
         autoupdate: false,
         model: "demo/claude-opus-5-5",
         providers: {
           demo: {
-            name: "OpenCode",
-            package: "@opencode/ai/providers/openai-compatible",
+            name: "JoCode Demo",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: `http://127.0.0.1:${port}/v1`, apiKey: "demo" },
             models: { "claude-opus-5-5": { name: "Claude Opus 5.5" } },
           },
@@ -285,9 +285,8 @@ async function writeTerminalFixture(home: string, mode: string, port: number) {
       null,
       2,
     ),
-    ".config/opencode/cli.json": JSON.stringify(
+    ".config/jocode/cli.json": JSON.stringify(
       {
-        $schema: "https://opencode.ai/v2/cli.json",
         theme: { name: args.theme, mode },
         ...(args.experiment.length
           ? { experimental: Object.fromEntries(args.experiment.map((name) => [name, true])) }
@@ -297,11 +296,10 @@ async function writeTerminalFixture(home: string, mode: string, port: number) {
       2,
     ),
     // Dismisses the sidebar's "Getting started" card (it shows while no real provider is connected).
-    ".local/state/opencode/latest/tui/plugin.opencode.sidebar.footer.getting-started.json": JSON.stringify({
+    ".local/state/jocode/latest/tui/plugin.opencode.sidebar.footer.getting-started.json": JSON.stringify({
       dismissed: true,
     }),
-    "my-app/opencode.json": JSON.stringify({
-      $schema: "https://opencode.ai/config.json",
+    "my-app/jocode.json": JSON.stringify({
       permissions: [{ action: "shell", resource: "*", effect: "ask" }],
     }),
     "my-app/AGENTS.md": "- Keep changes small and focused.\n- Run `bun test` once, after editing.\n",

@@ -158,7 +158,7 @@ test("a new terminal opens focused, takes control, and streams input and output"
     "true",
   )
   expect(persistentPty.created.map((info) => ({ title: info.title, cwd: info.cwd }))).toEqual([
-    { title: "Terminal 1", cwd: "C:/OpenCode/Terminals" },
+    { title: "Terminal 1", cwd: "C:/JoCode/Terminals" },
   ])
   const id = persistentPty.created[0]!.id
   await expect(terminalScreen(page, id).locator("textarea")).toBeFocused()

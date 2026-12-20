@@ -17,17 +17,17 @@ export function resolveWindowsBuildEnv(
 } {
   const targetArg = args.find((arg) => arg.startsWith("--target="))?.slice("--target=".length).trim()
   const hasBaselineArg = args.includes("--baseline")
-  const rawVersion = env.OPENCODE_VERSION?.trim()
+  const rawVersion = env.JOCODE_VERSION?.trim()
   const version = (rawVersion || fallbackVersion).replace(/^v/, "")
   if (!SEMVER_PATTERN.test(version)) {
     throw new Error(`Invalid JoCode Windows build version: "${rawVersion ?? fallbackVersion}"`)
   }
-  const rawChannel = env.OPENCODE_CHANNEL?.trim()
+  const rawChannel = env.JOCODE_CHANNEL?.trim()
   const channel = rawChannel || (version.startsWith("0.0.0-") ? "dev" : "latest")
   if (!/^[a-zA-Z0-9._-]+$/.test(channel)) {
     throw new Error(`Invalid JoCode Windows build channel: "${channel}"`)
   }
-  const target = targetArg || env.OPENCODE_TARGET?.trim() || (hasBaselineArg ? "windows-x64-baseline" : "windows-x64")
+  const target = targetArg || env.JOCODE_TARGET?.trim() || env.OPENCODE_TARGET?.trim() || (hasBaselineArg ? "windows-x64-baseline" : "windows-x64")
   if (!target.startsWith("windows-")) {
     throw new Error(`build-windows.ts only supports Windows targets, got "${target}"`)
   }
@@ -38,9 +38,9 @@ export function resolveWindowsBuildEnv(
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const resolved = resolveWindowsBuildEnv(process.env, args)
-  process.env.OPENCODE_VERSION = resolved.version
-  process.env.OPENCODE_CHANNEL = resolved.channel
-  process.env.OPENCODE_TARGET = resolved.target
+  process.env.JOCODE_VERSION = resolved.version
+  process.env.JOCODE_CHANNEL = resolved.channel
+  process.env.JOCODE_TARGET = resolved.target
   if (resolved.addSkipInstall) {
     // Host-native Windows builds use workspace-installed packages without mutating lockfiles.
     process.argv.push("--skip-install")

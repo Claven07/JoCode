@@ -9,8 +9,6 @@
 </p>
 <p align="center">เอเจนต์การเขียนโค้ดด้วย AI แบบโอเพนซอร์ส</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -109,5 +107,3 @@ JoCode รวมเอเจนต์ในตัวสองตัวที่�
 หากคุณทำงานในโปรเจกต์ที่เกี่ยวข้องกับ JoCode และใช้ "jocode" เป็นส่วนหนึ่งของชื่อ เช่น "jocode-dashboard" หรือ "jocode-mobile" โปรดเพิ่มหมายเหตุใน README ของคุณเพื่อชี้แจงว่าไม่ได้สร้างโดยทีม JoCode และไม่ได้เกี่ยวข้องกับเราในทางใด
 
 ---
-
-**ร่วมชุมชนของเรา** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)

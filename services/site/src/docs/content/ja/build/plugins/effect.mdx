@@ -3,18 +3,18 @@ title: "Effect プラグイン"
 description: "Effect ネイティブのプラグイン API でサーバープラグインを作成します。"
 ---
 
-`@opencode/plugin/effect` は OpenCode プラグイン API の Effect ネイティブ版です。コンテキストの操作は Effect または Stream を返し、コールバックは Effect を返し、プラグインのライフタイムは `Scope` で表現されます。
+`@jocode/plugin/effect` は OpenCode プラグイン API の Effect ネイティブ版です。コンテキストの操作は Effect または Stream を返し、コールバックは Effect を返し、プラグインのライフタイムは `Scope` で表現されます。
 
-OpenCode は、プラグインとその `node_modules` の依存関係を読み込むときに、`effect`（エクスポートされた `effect/*` サブパスを含む）と `@opencode/plugin` を実行時に提供します。プラグインにバンドルするのではなく、ローカルの型チェックとテストのために peer/dev 依存関係としてインストールしてください。
+OpenCode は、プラグインとその `node_modules` の依存関係を読み込むときに、`effect`（エクスポートされた `effect/*` サブパスを含む）と `@jocode/plugin` を実行時に提供します。プラグインにバンドルするのではなく、ローカルの型チェックとテストのために peer/dev 依存関係としてインストールしてください。
 
 ```sh
-bun add --peer @opencode/plugin effect@4.0.1
+bun add --peer @jocode/plugin effect@4.0.1
 ```
 
 `.opencode/plugins/` から Effect プラグインをエクスポートすると、自動的に読み込まれます。
 
 ```ts title=".opencode/plugins/concise/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -48,7 +48,7 @@ export default Plugin.define({
 有効化、パッケージの解決、設定の優先順位については[プラグインの設定](/plugins)を参照してください。
 
 ```ts title="plugins/local-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -65,7 +65,7 @@ export default Plugin.define({
 `effect` はプラグインの読み込み時に実行されます。スコープはプラグインの再読み込みまたはアンロード時に閉じられるため、登録、スコープ付きファイバー、ファイナライザーがまとめて解放されます。
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -163,7 +163,7 @@ interface Plugin<R = Scope.Scope> {
 オプションは `ctx.options` から読み取ります。不明な値は使用前に型を絞ってください。
 
 ```ts title="plugins/company-effect/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -181,7 +181,7 @@ export default Plugin.define({
 Transform はエディタを通じて同期的に状態を編集します。OpenCode は各ドメイン内で登録順に transform を適用します。最初にソースがプロバイダーと不変のモデル定義を提供し、次にモデルの transform がアクティブなプロバイダーの候補を編集します。登録を yield するとプラグインのスコープに保持されます。
 
 ```ts title="plugins/models-effect/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin/effect"
+import { Model, Plugin, Provider } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({
@@ -196,7 +196,7 @@ export default Plugin.define({
             ...Provider.Info.empty(providerID),
             name: "Acme",
             activation: "enabled",
-            package: "@opencode/ai/providers/openai-compatible",
+            package: "@jocode/ai/providers/openai-compatible",
             settings: { baseURL: "http://127.0.0.1:8000/v1" },
           },
           models,
@@ -1193,12 +1193,12 @@ effect: (ctx) =>
 スキーマ：[`V2EventEncoded`](/api#schema-V2EventEncoded)。
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventDomain {
   readonly subscribe: <Type extends EventType = EventType>(input?: {
     readonly types?: ReadonlyArray<Type>
-  }) => Stream.Stream<Extract<OpenCodeEvent, { type: Type }>, unknown>
+  }) => Stream.Stream<Extract<JoCodeEvent, { type: Type }>, unknown>
 }
 ```
 
@@ -1472,7 +1472,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 
 ## 公開
 
-パッケージのプラグインは、ローカルの Effect プラグインと同じデフォルトエクスポートを使用します。Effect の実装をメインのエントリポイントからエクスポートし、`effect` を `peerDependency` として宣言します。`devDependencies` では `@opencode/plugin` が使用するバージョンに固定し、開発時に 1 つのコピーだけがインストールされるようにします。
+パッケージのプラグインは、ローカルの Effect プラグインと同じデフォルトエクスポートを使用します。Effect の実装をメインのエントリポイントからエクスポートし、`effect` を `peerDependency` として宣言します。`devDependencies` では `@jocode/plugin` が使用するバージョンに固定し、開発時に 1 つのコピーだけがインストールされるようにします。
 
 ```json title="package.json"
 {
@@ -1483,7 +1483,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "effect": "^4.0.1"
@@ -1494,7 +1494,7 @@ type Transform<Input> = (callback: (input: Input) => void) => Effect.Effect<Regi
 }
 ```
 
-OpenCode は、`effect`、エクスポートされた `effect/*` サブパス、`@opencode/plugin` のインポート（プラグインの `node_modules` 内の依存関係からのインポートを含む）をホストのランタイムインスタンスにリダイレクトし、ファイバー、ロガー、`Schema` パーサーが 1 つのランタイムコピーを共有するようにします。
+OpenCode は、`effect`、エクスポートされた `effect/*` サブパス、`@jocode/plugin` のインポート（プラグインの `node_modules` 内の依存関係からのインポートを含む）をホストのランタイムインスタンスにリダイレクトし、ファイバー、ロガー、`Schema` パーサーが 1 つのランタイムコピーを共有するようにします。
 
 - `effect` を公開するプラグインの成果物にバンドルしないでください。バンドラーでビルドする場合は、`effect` と `effect/*` を external に指定します。
 - プラグインとその `node_modules` の依存関係は、常にホストの OpenCode リリースの `effect` インスタンスに対して実行されます。対象とする OpenCode のリリースと互換性のある `effect` の API とモジュールパスを使用してください。別の `effect` メジャー（Effect 3 など）で構築された依存関係もホストの `effect` を受け取り、サポートされません。
@@ -1504,7 +1504,7 @@ OpenCode は、`effect`、エクスポートされた `effect/*` サブパス、
 パッケージのエントリポイントは、`effect` 関数を持つ `Plugin.define` をエクスポートします。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 export default Plugin.define({

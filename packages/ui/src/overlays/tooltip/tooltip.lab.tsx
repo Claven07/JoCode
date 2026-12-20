@@ -1,8 +1,8 @@
 import { createSignal } from "solid-js"
 import { Tooltip, TooltipText } from "./tooltip"
-import { Button } from "@opencode/ui/button"
-import { Keybind } from "@opencode/ui/keybind"
-import { Menu } from "@opencode/ui/menu"
+import { Button } from "@jocode/ui/button"
+import { Keybind } from "@jocode/ui/keybind"
+import { Menu } from "@jocode/ui/menu"
 
 const docs = `### Overview
 Floating tooltip built on Kobalte's tooltip primitive.

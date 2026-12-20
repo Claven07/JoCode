@@ -21,14 +21,14 @@ export function renderLlmsTxt(site: URL, set: DocsSet = latestDocs, navigation: 
   return [
     ...(set.id === "latest"
       ? [
-          "# OpenCode V2 Documentation",
+          "# JoCode Documentation",
           "",
-          "> Official documentation for using, configuring, and building with OpenCode V2.",
+          "> Official documentation for using, configuring, and building JoCode.",
         ]
       : [
           "# OpenCode V1 Documentation",
           "",
-          "> Documentation for OpenCode V1. The latest docs, for OpenCode V2, are at https://opencode.ai/docs/llms.txt.",
+          `> Historical OpenCode V1 documentation. Current JoCode docs: ${new URL(`${latestDocs.base}llms.txt`, site)}.`,
         ]),
     "",
     ...sections,

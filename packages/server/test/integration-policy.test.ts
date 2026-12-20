@@ -22,7 +22,7 @@ it.live("integration policy filters /connect and blocks denied integrations and 
             providers: {
               custom: {
                 name: "Configured Custom Provider",
-                package: "@opencode/ai/providers/openai-compatible",
+                package: "@jocode/ai/providers/openai-compatible",
                 settings: { apiKey: "secret" },
                 models: { chat: {} },
               },
@@ -43,7 +43,7 @@ it.live("integration policy filters /connect and blocks denied integrations and 
       .pipe(HttpEffect.toWebHandlerWith(context))
     const request = (method: "GET" | "POST", route: string, body?: unknown) =>
       Effect.promise(async (signal) => {
-        const url = new URL(route, "http://opencode.local")
+        const url = new URL(route, "http://jocode.local")
         url.searchParams.set("location[directory]", tmp.path)
         const response = await handler(
           new Request(url, {

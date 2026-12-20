@@ -17,7 +17,7 @@ export const content = {
       body: "Ein schnelles Terminal-UI für jede Shell, jeden Editor und jeden Remote-Server.",
       action: "Installieren",
     },
-    sdk: { body: "Steuere OpenCode aus deinen eigenen Skripten, CI-Jobs und Tools.", action: "Doku lesen" },
+    sdk: { body: "Steuere JoCode aus deinen eigenen Skripten, CI-Jobs und Tools.", action: "Doku lesen" },
     mini: {
       body: "Eine schlanke Terminal-Oberfläche. Die Antworten landen im Scrollback, darunter steht der Prompt.",
       action: "Installieren",
@@ -25,9 +25,9 @@ export const content = {
   },
   productDetails: {
     desktop: {
-      title: "OpenCode | Desktop-App für macOS, Windows und Linux",
+      title: "JoCode | Desktop-App für macOS, Windows und Linux",
       description:
-        "Lass beliebig viele OpenCode-Agenten parallel laufen, sieh jede Änderung im Browser nebenan und arbeite auf jedem Gerät weiter. Für macOS, Windows und Linux.",
+        "Lass beliebig viele JoCode-Agenten parallel laufen, sieh jede Änderung im Browser nebenan und arbeite auf jedem Gerät weiter. Für macOS, Windows und Linux.",
       intro:
         "Lass mehrere Agenten parallel laufen, mit einem Tab pro Session. Prüfe jede Änderung als Diff, kommentiere beliebige Zeilen und sieh dir das Ergebnis im integrierten Browser an. Für macOS, Windows und Linux.",
       showcase: {
@@ -45,16 +45,16 @@ export const content = {
         },
         "extend-it": {
           title: "Erweitern",
-          body: "Verbinde deine Tools und Dienste, damit der Agent sie nutzen kann. Oder lass OpenCode eigene Plugins bauen, mit eigener Oberfläche in der Seitenleiste.",
+          body: "Verbinde deine Tools und Dienste, damit der Agent sie nutzen kann. Oder lass JoCode eigene Plugins bauen, mit eigener Oberfläche in der Seitenleiste.",
         },
       },
     },
     mobile: {
-      title: "OpenCode | Mobile: deine Coding-Sessions auf dem Handy",
+      title: "JoCode | Mobile: deine Coding-Sessions auf dem Handy",
       description:
-        "Starte und steuere OpenCode-Sessions vom Handy aus. Sprich mit dem Agenten, während er auf deinem Rechner läuft.",
+        "Starte und steuere JoCode-Sessions vom Handy aus. Sprich mit dem Agenten, während er auf deinem Rechner läuft.",
       intro:
-        "Starte und steuere Sessions von unterwegs. Ruf eine Session an und sprich mit dem Agenten oder öffne eine Session und mach da weiter, wo du aufgehört hast. OpenCode läuft dabei auf deinem eigenen Rechner.",
+        "Starte und steuere Sessions von unterwegs. Ruf eine Session an und sprich mit dem Agenten oder öffne eine Session und mach da weiter, wo du aufgehört hast. JoCode läuft dabei auf deinem eigenen Rechner.",
       features: {
         "notify-when-done": {
           title: "Benachrichtigung",
@@ -76,7 +76,7 @@ export const content = {
           title: "Mitverfolgen",
           body: "Sieh zu, wie sich die Timeline aktualisiert, während der Agent arbeitet.",
         },
-        "your-computer": { title: "Dein Computer", body: "Verbindet sich mit OpenCode auf deinem eigenen Rechner." },
+        "your-computer": { title: "Dein Computer", body: "Verbindet sich mit JoCode auf deinem eigenen Rechner." },
         "share-sheet": { title: "Teilen-Menü", body: "Teile alles mit einer Session, ohne die App zu öffnen." },
         "mute-sessions": {
           title: "Stummschalten",
@@ -93,9 +93,9 @@ export const content = {
       },
     },
     terminal: {
-      title: "OpenCode | Terminal-UI für den Open-Source-Coding-Agenten",
+      title: "JoCode | Terminal-UI für den Open-Source-Coding-Agenten",
       description:
-        "Ein schnelles Terminal-UI für OpenCode, das in jeder Shell, jedem Editor und auf jedem Remote-Server läuft. Beschreib, was du brauchst, prüf Änderungen als Diffs und gib Befehle frei.",
+        "Ein schnelles Terminal-UI für JoCode, das in jeder Shell, jedem Editor und auf jedem Remote-Server läuft. Beschreib, was du brauchst, prüf Änderungen als Diffs und gib Befehle frei.",
       intro:
         "Ein schnelles Terminal-UI für jede Shell, jeden Editor und jeden Remote-Server. Beschreib in einfachen Worten, was du brauchst, verfolg Änderungen live als Diffs und leg fest, welche Befehle automatisch laufen.",
       features: {
@@ -123,7 +123,7 @@ export const content = {
           title: "Automatische Freigabe",
           body: "Mit --auto erlaubst du alle Aktionen, außer denen, die du verweigert hast.",
         },
-        "any-server": { title: "Jeder Server", body: "Verbinde dich mit --server per URL mit einem OpenCode-Server." },
+        "any-server": { title: "Jeder Server", body: "Verbinde dich mit --server per URL mit einem JoCode-Server." },
         "usage-stats": { title: "Nutzungsstatistik", body: "opencode stats zeigt Nutzungsstatistiken, die du teilen kannst." },
       },
       showcase: {
@@ -143,28 +143,28 @@ export const content = {
       },
     },
     sdk: {
-      title: "OpenCode | TypeScript-SDK für Skripte, CI-Jobs und Tools",
+      title: "JoCode | TypeScript-SDK für Skripte, CI-Jobs und Tools",
       description:
-        "Steuere OpenCode aus deinen eigenen Skripten, CI-Jobs und Tools. Der typisierte TypeScript-Client erstellt Sessions, sendet Prompts und streamt jedes Event in Echtzeit.",
+        "Steuere JoCode aus deinen eigenen Skripten, CI-Jobs und Tools. Der typisierte TypeScript-Client erstellt Sessions, sendet Prompts und streamt jedes Event in Echtzeit.",
       intro:
-        "Steuere OpenCode aus eigenen Skripten, CI-Jobs und Tools. Das SDK führt OpenCode mit deiner Konfiguration und deinen Modellen direkt in deinem Prozess aus. Der typisierte Client erstellt Sessions, sendet Prompts und streamt jedes Event.",
+        "Steuere JoCode aus eigenen Skripten, CI-Jobs und Tools. Das SDK führt JoCode mit deiner Konfiguration und deinen Modellen direkt in deinem Prozess aus. Der typisierte Client erstellt Sessions, sendet Prompts und streamt jedes Event.",
       features: {
         "typescript-client": {
           title: "TypeScript-Client",
-          body: "Typisierte Anfragen und Events mit denselben Werten wie @opencode/client.",
+          body: "Typisierte Anfragen und Events mit denselben Werten wie @jocode/client.",
         },
         "sessions-from-code": {
           title: "Sessions aus Code",
           body: "Erstelle Sessions und sende Prompts aus jedem Skript.",
         },
-        "any-model": { title: "Jedes Modell", body: "Nutzt alle Modelle aus deiner OpenCode-Konfiguration." },
+        "any-model": { title: "Jedes Modell", body: "Nutzt alle Modelle aus deiner JoCode-Konfiguration." },
         "npm-or-bun": {
           title: "npm oder bun",
-          body: "Installiere es mit npm i @opencode/sdk oder bun add @opencode/sdk.",
+          body: "Installiere es mit npm i @jocode/sdk oder bun add @jocode/sdk.",
         },
         "in-process-host": {
           title: "In-Process-Host",
-          body: "Führt OpenCode im Speicher aus, ohne Umweg übers Netzwerk.",
+          body: "Führt JoCode im Speicher aus, ohne Umweg übers Netzwerk.",
         },
         "your-plugins": {
           title: "Deine Plugins",
@@ -176,13 +176,13 @@ export const content = {
         },
         "cloudflare-workers": {
           title: "Cloudflare Workers",
-          body: "Führe OpenCode in einem Cloudflare Durable Object auf Workers aus.",
+          body: "Führe JoCode in einem Cloudflare Durable Object auf Workers aus.",
         },
       },
       showcase: {
         "fix-ci-from-code": {
           title: "CI per Code reparieren",
-          body: "Ein kurzes Skript bittet OpenCode, fehlgeschlagene Tests zu reparieren, und führt sie erneut aus.",
+          body: "Ein kurzes Skript bittet JoCode, fehlgeschlagene Tests zu reparieren, und führt sie erneut aus.",
         },
         "follow-every-step": {
           title: "Jeden Schritt verfolgen",
@@ -190,20 +190,20 @@ export const content = {
         },
         "build-your-own-tools": {
           title: "Eigene Tools bauen",
-          body: "Binde OpenCode mit wenigen Zeilen in Bots, Dashboards und Workflows ein.",
+          body: "Binde JoCode mit wenigen Zeilen in Bots, Dashboards und Workflows ein.",
         },
         "in-your-process": {
           title: "In deinem Prozess",
-          body: "OpenCode läuft mit deiner Konfiguration und deinen Modellen direkt in deinem Prozess.",
+          body: "JoCode läuft mit deiner Konfiguration und deinen Modellen direkt in deinem Prozess.",
         },
       },
     },
     mini: {
-      title: "OpenCode | Mini: eine schlanke Terminal-Oberfläche für den Agenten",
+      title: "JoCode | Mini: eine schlanke Terminal-Oberfläche für den Agenten",
       description:
-        "Mini führt OpenCode in einer schlanken Terminal-Oberfläche aus. Antworten landen im Scrollback deines Terminals. Unten bleiben nur ein Prompt und eine Statuszeile.",
+        "Mini führt JoCode in einer schlanken Terminal-Oberfläche aus. Antworten landen im Scrollback deines Terminals. Unten bleiben nur ein Prompt und eine Statuszeile.",
       intro:
-        "Die schlanke Terminal-Oberfläche für OpenCode. Mit opencode mini landen Antworten direkt im Scrollback deines Terminals. Dort kannst du wie bei jeder anderen Ausgabe scrollen, suchen und kopieren. Unten bleiben nur der Prompt und eine Statuszeile.",
+        "Die schlanke Terminal-Oberfläche für JoCode. Mit opencode mini landen Antworten direkt im Scrollback deines Terminals. Dort kannst du wie bei jeder anderen Ausgabe scrollen, suchen und kopieren. Unten bleiben nur der Prompt und eine Statuszeile.",
       features: {
         "your-scrollback": { title: "Dein Scrollback", body: "Antworten erscheinen wie jede andere Ausgabe im Scrollback." },
         "one-prompt": { title: "Ein Prompt", body: "Agent, Modell, Kontext und Kosten in einer Statuszeile." },
@@ -217,7 +217,7 @@ export const content = {
           body: "Setz mit -c die letzte Session fort, mit -s eine beliebige.",
         },
         "same-opencode": {
-          title: "Dasselbe OpenCode",
+          title: "Dasselbe JoCode",
           body: "Derselbe Server, dieselben Agenten und dieselben Modelle wie in den anderen Apps.",
         },
         agents: { title: "Agenten", body: "Wechsle den Agenten direkt im Prompt." },
@@ -227,15 +227,15 @@ export const content = {
   },
   extensionCard: {
     name: "Erweiterungen",
-    body: "Nutze OpenCode in VS Code oder über ACP in Zed und anderen Editoren.",
+    body: "Nutze JoCode in VS Code oder über ACP in Zed und anderen Editoren.",
     action: "Installieren",
   },
   extensions: {
     browse: {
       body: "Lass Agenten in deinem eigenen Browser arbeiten.",
-      title: "OpenCode | Browse: dein Browser für Coding-Agenten",
+      title: "JoCode | Browse: dein Browser für Coding-Agenten",
       description:
-        "Mit Browse nutzen OpenCode und andere MCP-Clients deinen eigenen Browser. Agenten lesen, klicken und tippen, erstellen Screenshots und zeichnen Tabs auf. Für die Anmeldung oder 2FA übernimmst du.",
+        "Mit Browse nutzen JoCode und andere MCP-Clients deinen eigenen Browser. Agenten lesen, klicken und tippen, erstellen Screenshots und zeichnen Tabs auf. Für die Anmeldung oder 2FA übernimmst du.",
       intro:
         "Mit dem MCP-Server und der Chromium-Erweiterung arbeiten deine Agenten in deinem eigenen Browser, mit deinen Tabs, Anmeldungen und Erweiterungen. Sie öffnen eigene Tab-Gruppen im Hintergrund, lesen Seiten, klicken und tippen, erstellen Screenshots und zeichnen Tabs auf. Bei Anmeldungen, 2FA oder Zahlungen geben sie dir den Tab zurück. Sobald du auf „Continue“ klickst, machen sie weiter.",
       features: {
@@ -258,7 +258,7 @@ export const content = {
         },
         "any-mcp-client": {
           title: "Jeder MCP-Client",
-          body: "OpenCode, Claude Code, Cursor, Codex, Zed und viele mehr.",
+          body: "JoCode, Claude Code, Cursor, Codex, Zed und viele mehr.",
         },
         "all-your-logins": {
           title: "Deine Anmeldungen",
@@ -281,9 +281,9 @@ export const content = {
   },
   getStarted: {
     title: "Loslegen",
-    lead: "Am einfachsten startest du, indem du OpenCode herunterlädst und die kostenlosen Modelle nutzt. Ohne Konto. Für mehr Modelle nutzt du dein eigenes Abo oder OpenCode Go.",
+    lead: "Am einfachsten startest du, indem du JoCode herunterlädst und die kostenlosen Modelle nutzt. Ohne Konto. Für mehr Modelle nutzt du dein eigenes Abo oder OpenCode Go.",
     phrases: {
-      "download-opencode": { text: "OpenCode herunterlädst" },
+      "download-opencode": { text: "JoCode herunterlädst" },
       "free-models": { text: "kostenlosen Modelle" },
       "your-own-subscription": { text: "dein eigenes Abo" },
       "a-subscription-you-already-have": { text: "ein Abo, das du schon hast" },
@@ -293,7 +293,7 @@ export const content = {
       download: { title: "Download", line: "Desktop, Terminal oder Mobile." },
       "use-free-models": {
         title: "Kostenlose Modelle nutzen",
-        line: "OpenCode bringt kostenlose Modelle mit. Ohne Konto.",
+        line: "JoCode bringt kostenlose Modelle mit. Ohne Konto.",
       },
       "add-more-models": {
         title: "Mehr Modelle",
@@ -301,21 +301,21 @@ export const content = {
       },
     },
     sentence:
-      "Lade OpenCode herunter und starte mit kostenlosen Modellen. Wenn du mehr Modelle willst, nutze dein Abo oder OpenCode Go.",
+      "Lade JoCode herunter und starte mit kostenlosen Modellen. Wenn du mehr Modelle willst, nutze dein Abo oder OpenCode Go.",
   },
   byos: {
     title: "Eigenes Abo nutzen",
     headline: "Nutze die Abos, die du schon hast.",
-    line: "Melde dich mit ChatGPT Plus oder Pro oder mit GitHub Copilot an. Oder nutze ein OpenCode-Abo.",
+    line: "Melde dich mit ChatGPT Plus oder Pro oder mit GitHub Copilot an. Oder nutze ein JoCode-Abo.",
     yours: { label: "Dein Abo", items: { "chatgpt-plus-pro": { name: "ChatGPT Plus/Pro" } } },
-    planLinks: ["OpenCode-Abo"],
-    ours: { label: "OpenCode-Tarife" },
+    planLinks: ["JoCode-Abo"],
+    ours: { label: "JoCode-Tarife" },
   },
   brand: {
     hero: { copy: { text: "Regeln für Agenten", copied: "Regeln kopiert" } },
     naming: {
       title: "Name",
-      body: "Schreib OpenCode als ein Wort, mit großem O und großem C. Schreib nicht Opencode, Open Code, OpenCode AI oder Open-Code.",
+      body: "Schreib JoCode als ein Wort, mit großem O und großem C. Schreib nicht Opencode, Open Code, JoCode AI oder Open-Code.",
       code: "Nutze das kleingeschriebene `opencode` nur in Code und Paketnamen, etwa `opencode-figma` oder `@acme/opencode-plugin`.",
     },
     families: {
@@ -331,7 +331,7 @@ export const content = {
       },
       wordmark: {
         title: "Wortmarke",
-        body: "Der ausgeschriebene Name im OpenCode-Schriftzug. Nutze die Wortmarke überall, wo dafür genug Platz ist.",
+        body: "Der ausgeschriebene Name im JoCode-Schriftzug. Nutze die Wortmarke überall, wo dafür genug Platz ist.",
         assets: { light: { name: "Hell" }, dark: { name: "Dunkel" } },
       },
       "simple-wordmark": {
@@ -442,7 +442,7 @@ export const content = {
     },
     integrations: {
       title: "Integrationen",
-      body: "Du kannst kenntlich machen, dass dein Plugin, Anbieter oder Tool mit OpenCode funktioniert oder dass dein Projekt damit entstanden ist. Verwende ein Badge oder ein Partner-Lockup und mach im Namen deutlich, dass es dein eigenes Projekt ist.",
+      body: "Du kannst kenntlich machen, dass dein Plugin, Anbieter oder Tool mit JoCode funktioniert oder dass dein Projekt damit entstanden ist. Verwende ein Badge oder ein Partner-Lockup und mach im Namen deutlich, dass es dein eigenes Projekt ist.",
       badges: {
         body: "Setz ein Badge in dein README, in deine Doku oder auf deine Website und verlinke es mit opencode.ai. Wähl die helle oder dunkle Datei passend zum Hintergrund. In HTML wechselt die Variante automatisch. Lass Farben und Text unverändert.",
         sizes: "Alle Stile gibt es in 20, 32 und 44 px (Shields nur in 20 px), als SVG und als PNG mit doppelter Auflösung.",
@@ -450,41 +450,41 @@ export const content = {
         groups: {
           "works-with": {
             title: "Läuft mit",
-            alt: "Funktioniert mit OpenCode",
-            body: "Für Plugins, Anbieter und Tools, die mit OpenCode laufen.",
+            alt: "Funktioniert mit JoCode",
+            body: "Für Plugins, Anbieter und Tools, die mit JoCode laufen.",
           },
           "built-with": {
             title: "Gebaut mit",
-            alt: "Gebaut mit OpenCode",
-            body: "Für Projekte, die mit OpenCode entstanden sind.",
+            alt: "Gebaut mit JoCode",
+            body: "Für Projekte, die mit JoCode entstanden sind.",
           },
         },
         styles: { a: { name: "Rahmen" }, c: { name: "Zellen" }, f: { name: "Vollfarbe" }, g: { name: "Shields" } },
       },
       lockup: {
         title: "Partner-Lockup",
-        body: "Stell das OpenCode-Logo und das Partnerlogo nebeneinander, mit einem × dazwischen. Lass auf jeder Seite des × 3 Striche Platz, skaliere das Partnerlogo so, dass es so hoch wirkt wie das OpenCode-Logo, und halte Schutzraum um das ganze Lockup.",
+        body: "Stell das JoCode-Logo und das Partnerlogo nebeneinander, mit einem × dazwischen. Lass auf jeder Seite des × 3 Striche Platz, skaliere das Partnerlogo so, dass es so hoch wirkt wie das JoCode-Logo, und halte Schutzraum um das ganze Lockup.",
       },
       naming: {
         title: "Dein Projekt benennen",
         body: "Stell deinen eigenen Namen voran, damit klar ist, dass das Projekt deins ist.",
-        rule: "Schreib `Linear for OpenCode` oder nenne das Paket `opencode-linear`. Schreib nicht `OpenCode Linear` oder `Linear by OpenCode`.",
+        rule: "Schreib `Linear for JoCode` oder nenne das Paket `opencode-linear`. Schreib nicht `JoCode Linear` oder `Linear by JoCode`.",
       },
     },
     trademarks: {
       title: "Marken",
-      body: "OpenCode und das OpenCode-Logo sind Marken von Anomaly. Nutze sie nicht, um zu suggerieren, dass Anomaly dich unterstützt oder sponsert, nicht in deinem Produkt- oder Firmennamen und nicht ohne Erlaubnis auf Merchandise.",
+      body: "JoCode und das JoCode-Logo sind Marken von Anomaly. Nutze sie nicht, um zu suggerieren, dass Anomaly dich unterstützt oder sponsert, nicht in deinem Produkt- oder Firmennamen und nicht ohne Erlaubnis auf Merchandise.",
       contact: { before: "Bei Fragen schreib an " },
     },
   },
   press: {
-    title: "OpenCode | Pressekit mit Fakten zum Unternehmen und Marken-Assets",
+    title: "JoCode | Pressekit mit Fakten zum Unternehmen und Marken-Assets",
     description:
-      "Das Pressekit bietet Fakten zu OpenCode und Anomaly, dem Unternehmen dahinter, dazu Logos und Wortmarken zum Download und einen Kontakt für Presseanfragen.",
-    hero: { title: "Presse", body: "Fakten, Marken-Assets und Kontakte für Berichte über OpenCode und Anomaly." },
+      "Das Pressekit bietet Fakten zu JoCode und Anomaly, dem Unternehmen dahinter, dazu Logos und Wortmarken zum Download und einen Kontakt für Presseanfragen.",
+    hero: { title: "Presse", body: "Fakten, Marken-Assets und Kontakte für Berichte über JoCode und Anomaly." },
     company: {
       title: "Über Anomaly",
-      lead: "Anomaly ist das Unternehmen hinter OpenCode. Es baut Open-Source-Tools für Entwickler.",
+      lead: "Anomaly ist das Unternehmen hinter JoCode. Es baut Open-Source-Tools für Entwickler.",
       more: "Weitere Projekte sind SST und OpenTUI, alle als Open Source auf [GitHub](github).",
       learnMore: "Mehr erfährst du auf [anoma.ly](site).",
       projects: {
@@ -496,7 +496,7 @@ export const content = {
         },
         opentui: {
           name: "OpenTUI",
-          body: "Eine Bibliothek für Terminal-UIs in TypeScript, React oder Solid, mit einem Kern in Zig. OpenCode nutzt sie in Produktion. Über 13.000 GitHub-Sterne.",
+          body: "Eine Bibliothek für Terminal-UIs in TypeScript, React oder Solid, mit einem Kern in Zig. JoCode nutzt sie in Produktion. Über 13.000 GitHub-Sterne.",
         },
         "models-dev": {
           body: "Eine Open-Source-Datenbank mit Spezifikationen, Preisen und Fähigkeiten von KI-Modellen und einer öffentlichen API. Sie listet über 8.900 Modelle von über 200 Anbietern.",
@@ -510,30 +510,30 @@ export const content = {
       },
     },
     about: {
-      title: "Über OpenCode",
-      body: "Beschreibungen von OpenCode und seinen Produkten in langer und kurzer Fassung, bereit zum Kopieren.",
+      title: "Über JoCode",
+      body: "Beschreibungen von JoCode und seinen Produkten in langer und kurzer Fassung, bereit zum Kopieren.",
       boilerplate: {
-        long: "OpenCode ist ein Open-Source-Coding-Agent. Es gibt ihn als Desktop-App, Terminal-UI, Mobile-App und SDK, und er funktioniert mit Modellen jedes Anbieters, darunter Claude, GPT und Gemini. OpenCode ist MIT-lizenziert und wird von Anomaly entwickelt. Es hat über 220.000 GitHub-Sterne und mehr als 1.000 Mitwirkende, und über 22 Millionen Entwickler nutzen es jeden Monat.",
+        long: "JoCode ist ein Open-Source-Coding-Agent. Es gibt ihn als Desktop-App, Terminal-UI, Mobile-App und SDK, und er funktioniert mit Modellen jedes Anbieters, darunter Claude, GPT und Gemini. JoCode ist MIT-lizenziert und wird von Anomaly entwickelt. Es hat über 220.000 GitHub-Sterne und mehr als 1.000 Mitwirkende, und über 22 Millionen Entwickler nutzen es jeden Monat.",
         short:
-          "OpenCode ist ein Open-Source-Coding-Agent von Anomaly, mit Apps für Desktop, Terminal und Mobile sowie einem SDK.",
+          "JoCode ist ein Open-Source-Coding-Agent von Anomaly, mit Apps für Desktop, Terminal und Mobile sowie einem SDK.",
       },
       products: {
         "opencode-console": {
           name: "OpenCode Console",
-          long: "OpenCode Console ist die Web-App, in der Entwickler und Teams Zugang zu KI-Modellen für OpenCode und andere Coding-Agenten kaufen und verwalten. Sie bietet Abos für OpenCode Go und nutzungsbasierte Inference für Frontier- und Open-Weight-Modelle. Die Kosten werden pro Anfrage vom vorausbezahlten Guthaben abgezogen. Teams erhalten Workspaces mit den Rollen Member, Admin und Owner, Ausgabenlimits pro Workspace und Nutzer, Single Sign-on mit Okta, Microsoft Entra ID oder Google Workspace sowie SCIM. Console unterstützt über 30 Anbieter. Teams können ihre vorhandenen Anbieterkonten verbinden und müssen die Inference der Console nicht nutzen. Die App findest du unter opencode.ai/console.",
+          long: "OpenCode Console ist die Web-App, in der Entwickler und Teams Zugang zu KI-Modellen für JoCode und andere Coding-Agenten kaufen und verwalten. Sie bietet Abos für OpenCode Go und nutzungsbasierte Inference für Frontier- und Open-Weight-Modelle. Die Kosten werden pro Anfrage vom vorausbezahlten Guthaben abgezogen. Teams erhalten Workspaces mit den Rollen Member, Admin und Owner, Ausgabenlimits pro Workspace und Nutzer, Single Sign-on mit Okta, Microsoft Entra ID oder Google Workspace sowie SCIM. Console unterstützt über 30 Anbieter. Teams können ihre vorhandenen Anbieterkonten verbinden und müssen die Inference der Console nicht nutzen. Die App findest du unter opencode.ai/console.",
           short:
             "OpenCode Console ist die Web-App von Anomaly für nutzungsbasierten Zugang zu KI-Modellen, Abos für OpenCode Go und Team-Funktionen wie Budgets und Single Sign-on.",
         },
         "opencode-go": {
-          long: "OpenCode Go ist ein Abo für Entwickler, die Coding-Modelle zum festen Monatspreis nutzen wollen. Go kostet 10 $ im Monat, Go Plus mit höheren Limits 40 $ und Go Teams 20 $ pro Mitglied und Monat. Jeder Tarif enthält ausgewählte Modelle, die für Coding-Agenten getestet wurden. Die Nutzungslimits sind monatliche Dollarbeträge pro Modell. In rollierenden Zeitfenstern stehen 20 % des Monatslimits pro 5 Stunden und 50 % pro Woche zur Verfügung. Abonnenten können Guthaben aufladen, bei Bedarf nach Nutzung aus dem Guthaben zahlen und jederzeit kündigen. Go funktioniert mit OpenCode und anderen Agenten. Mehr unter opencode.ai/console/go.",
+          long: "OpenCode Go ist ein Abo für Entwickler, die Coding-Modelle zum festen Monatspreis nutzen wollen. Go kostet 10 $ im Monat, Go Plus mit höheren Limits 40 $ und Go Teams 20 $ pro Mitglied und Monat. Jeder Tarif enthält ausgewählte Modelle, die für Coding-Agenten getestet wurden. Die Nutzungslimits sind monatliche Dollarbeträge pro Modell. In rollierenden Zeitfenstern stehen 20 % des Monatslimits pro 5 Stunden und 50 % pro Woche zur Verfügung. Abonnenten können Guthaben aufladen, bei Bedarf nach Nutzung aus dem Guthaben zahlen und jederzeit kündigen. Go funktioniert mit JoCode und anderen Agenten. Mehr unter opencode.ai/console/go.",
           short:
             "OpenCode Go ist ein Abo von Anomaly mit monatlichen Nutzungslimits für ausgewählte Coding-Modelle, ab 10 $ im Monat.",
         },
         "opencode-data": {
           name: "OpenCode Data",
-          long: "OpenCode Data ist ein öffentliches Dashboard, das zeigt, welche KI-Modelle Entwickler in OpenCode nutzen und wie sich diese Verteilung über die Zeit verändert. Es veröffentlicht eine Rangliste der Top-Modelle, Token-Nutzung, Kosten pro Session und Token, Cache-Quoten, Marktanteile und eine Aufschlüsselung nach Ländern. Die Zahlen werden stündlich aggregiert, Tage und Wochen in UTC. Nutzer- und Session-Zahlen sind Näherungswerte, und Kosten basieren auf Listenpreisen aus dem OpenCode-Modellkatalog. Journalisten können es als OpenCode Data (opencode.ai/data) mit dem auf der Seite angezeigten Aktualisierungszeitpunkt zitieren.",
+          long: "OpenCode Data ist ein öffentliches Dashboard, das zeigt, welche KI-Modelle Entwickler in JoCode nutzen und wie sich diese Verteilung über die Zeit verändert. Es veröffentlicht eine Rangliste der Top-Modelle, Token-Nutzung, Kosten pro Session und Token, Cache-Quoten, Marktanteile und eine Aufschlüsselung nach Ländern. Die Zahlen werden stündlich aggregiert, Tage und Wochen in UTC. Nutzer- und Session-Zahlen sind Näherungswerte, und Kosten basieren auf Listenpreisen aus dem JoCode-Modellkatalog. Journalisten können es als OpenCode Data (opencode.ai/data) mit dem auf der Seite angezeigten Aktualisierungszeitpunkt zitieren.",
           short:
-            "OpenCode Data ist ein öffentliches Dashboard unter opencode.ai/data. Es zeigt eine Rangliste der KI-Modelle nach tatsächlicher Nutzung in OpenCode. Zahlen zu Tokens, Kosten und Marktanteilen werden stündlich aktualisiert.",
+            "OpenCode Data ist ein öffentliches Dashboard unter opencode.ai/data. Es zeigt eine Rangliste der KI-Modelle nach tatsächlicher Nutzung in JoCode. Zahlen zu Tokens, Kosten und Marktanteilen werden stündlich aktualisiert.",
         },
       },
     },
@@ -559,14 +559,14 @@ export const content = {
     },
     news: {
       title: "Neueste Releases",
-      intro: "OpenCode erhält regelmäßig Updates. Hier findest du die neuesten Releases mit neuen Funktionen.",
+      intro: "JoCode erhält regelmäßig Updates. Hier findest du die neuesten Releases mit neuen Funktionen.",
       changelog: { text: "Vollständiger Changelog" },
       feed: { text: "RSS-Feed" },
     },
     media: {
       title: "Medien",
       intro:
-        "Standbilder und kurze Videos jeder App, aufgenommen im echten Produkt. Du kannst sie für Berichte über OpenCode verwenden.",
+        "Standbilder und kurze Videos jeder App, aufgenommen im echten Produkt. Du kannst sie für Berichte über JoCode verwenden.",
       note: "Alle Aufnahmen zeigen das dunkle Theme. Standbilder und Poster sind JPGs bis 1920 × 1080 oder 1080 × 1350 im Hochformat. Videos sind MP4-Clips ohne Ton.",
       products: {
         desktop: {
@@ -648,10 +648,10 @@ export const content = {
     brand: {
       title: "Marke",
       before:
-        "Lade die OpenCode-Logos und -Wortmarken in einer ZIP-Datei herunter. Einzelne Dateien, Varianten und Regeln zur Verwendung findest du auf der ",
+        "Lade die JoCode-Logos und -Wortmarken in einer ZIP-Datei herunter. Einzelne Dateien, Varianten und Regeln zur Verwendung findest du auf der ",
       link: { text: "Markenseite" },
       usage:
-        "Du kannst diese Dateien für Berichte über OpenCode verwenden. Ändere sie nicht und erwecke nicht den Eindruck, dass OpenCode deine Arbeit unterstützt.",
+        "Du kannst diese Dateien für Berichte über JoCode verwenden. Ändere sie nicht und erwecke nicht den Eindruck, dass JoCode deine Arbeit unterstützt.",
     },
     product: {
       title: "Produkt",
@@ -662,7 +662,7 @@ export const content = {
         },
         mobile: {
           name: "Mobile",
-          body: "Die neueste OpenCode-App. Ruf eine Session an und sprich mit dem Agenten. Seine Änderungen kannst du überall auf dem Handy prüfen und freigeben.",
+          body: "Die neueste JoCode-App. Ruf eine Session an und sprich mit dem Agenten. Seine Änderungen kannst du überall auf dem Handy prüfen und freigeben.",
         },
         terminal: {
           name: "Terminal",
@@ -679,7 +679,7 @@ export const content = {
         press: { title: "Presse", body: "Für Journalisten und Analysten. Wir antworten nur auf Medienanfragen." },
         support: {
           title: "Support",
-          body: "Wenn du Hilfe mit OpenCode brauchst, erstell ein Issue oder frag die Community. Bei Fragen zu Konto und Abrechnung schreib uns eine E-Mail.",
+          body: "Wenn du Hilfe mit JoCode brauchst, erstell ein Issue oder frag die Community. Bei Fragen zu Konto und Abrechnung schreib uns eine E-Mail.",
           links: { "github-issues": { text: "GitHub-Issues" }, "help-anoma-ly": { text: "help@anoma.ly" } },
         },
         security: {
@@ -712,18 +712,18 @@ export const content = {
     sdk: { more: { label: "SDK-Doku lesen" } },
     mini: {
       commands: { curl: { name: "Skript" } },
-      lead: "Mini ist Teil der OpenCode CLI. Installiere sie auf einem dieser Wege und führe dann opencode mini aus.",
+      lead: "Mini ist Teil der JoCode CLI. Installiere sie auf einem dieser Wege und führe dann opencode mini aus.",
     },
   },
   pair: {
     title: "Smartphone verbinden",
     cardTitle: "Verbinde dein Smartphone mit einem Befehl",
     intro:
-      "Mit OpenCode Mobile steuerst du OpenCode auf deinem Rechner aus der Ferne. Deine Sessions laufen dort weiter. In der App siehst und steuerst du sie.",
+      "Mit JoCode Mobile steuerst du JoCode auf deinem Rechner aus der Ferne. Deine Sessions laufen dort weiter. In der App siehst und steuerst du sie.",
     steps: {
       "get-the-app": {
         title: "App holen",
-        body: "Installier OpenCode aus dem App Store auf deinem iPhone oder über Google Play auf deinem Android-Handy.",
+        body: "Installier JoCode aus dem App Store auf deinem iPhone oder über Google Play auf deinem Android-Handy.",
       },
       "run-this-on-your-computer": {
         title: "Auf dem Computer ausführen",
@@ -754,7 +754,7 @@ export const content = {
     "agents-can-now-generate-images": { text: "Agenten können jetzt Bilder erzeugen.", link: "v2.2.1 ansehen" },
     "steer-your-sessions-from-your-phone": {
       text: "Steuere deine Sessions vom Smartphone aus.",
-      link: "OpenCode Mobile entdecken",
+      link: "JoCode Mobile entdecken",
     },
     "a-refreshed-desktop-app": { text: "Eine überarbeitete Desktop-App.", link: "Neu in 2.2 ansehen" },
   },

@@ -1,8 +1,8 @@
-import { BlobStore } from "@opencode/schema/blob-store"
-import { Session } from "@opencode/schema/session"
+import { BlobStore } from "@jocode/schema/blob-store"
+import { Session } from "@jocode/schema/session"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api"
-import { PositiveInt } from "@opencode/schema/schema"
+import { PositiveInt } from "@jocode/schema/schema"
 import {
   BlobNotFoundError,
   InvalidCursorError,

@@ -1,5 +1,5 @@
 // The JS host is on by default. A TypeScript TUI plugin in the global `plugins` directory, with no variable set,
-// loads in both clients: TS runs it in its own process, opencode-native on the JS host (Bun on the path), and
+// loads in both clients: TS runs it in its own process, jocode-native on the JS host (Bun on the path), and
 // `/plugins` lists `parity.energy` active, with no notice (`F16-typescript-plugins-skipped`).
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"

@@ -26,7 +26,7 @@ it.live("lists configured skills and reads their files", () =>
       models: { fetch: false },
     })
     yield* server.pluginsLoaded(tmp.path)
-    const url = new URL("/api/skill", "http://opencode.local")
+    const url = new URL("/api/skill", "http://jocode.local")
     url.searchParams.set("location[directory]", tmp.path)
     const response = yield* Effect.promise(() => server.fetch(url))
 
@@ -36,7 +36,7 @@ it.live("lists configured skills and reads their files", () =>
     expect(body["data"].some((skill) => isRecord(skill) && skill["name"] === "demo")).toBeTrue()
 
     const file = (id: string, name: string) => {
-      const url = new URL(`/api/experimental/skill/${id}/file/${name}`, "http://opencode.local")
+      const url = new URL(`/api/experimental/skill/${id}/file/${name}`, "http://jocode.local")
       url.searchParams.set("location[directory]", tmp.path)
       return Effect.promise(() => server.fetch(url))
     }

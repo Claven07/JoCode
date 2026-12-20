@@ -1,15 +1,15 @@
 # Plugins
 
-A plugin adds commands, keys, parts of the screen, pages, dialogs and renderers to `opencode-native`. This guide
+A plugin adds commands, keys, parts of the screen, pages, dialogs and renderers to `jocode-native`. This guide
 covers the model, writing a plugin as a script or in TypeScript, waiting, limits, and how the client finds
-and runs plugins. [`plugin-abi.md`](plugin-abi.md) is the reference, and `cargo doc -p opencode-plugin-abi --open`
+and runs plugins. [`plugin-abi.md`](plugin-abi.md) is the reference, and `cargo doc -p jocode-plugin-abi --open`
 documents every type. Paths are relative to `packages/cli-rs`.
 
 ## The model
 
 A plugin never holds a widget, the TUI or the store. It registers what it adds in a `setup` function, reads through
 a read handle, asks for effects through a host handle, and returns trees of nodes that the host draws. That interface
-is the *contract*: the crate `crates/plugin-abi` (`opencode-plugin-abi`, ABI 2.0), whose messages have one JSON
+is the *contract*: the crate `crates/plugin-abi` (`jocode-plugin-abi`, ABI 2.0), whose messages have one JSON
 Schema, `crates/plugin-abi/schema/v2.json`. A *carrier* runs a plugin against it:
 
 | Carrier | A plugin is | A call crosses as | Host code |
@@ -25,8 +25,8 @@ Schema, `crates/plugin-abi/schema/v2.json`. A *carrier* runs a plugin against it
 - **A TS plugin gets the context the TypeScript client gives it** from a compatibility layer, which turns its JSX
   into contract trees. [`F16-v2-compat-layer.md`](../parity/deviations/F16-v2-compat-layer.md) lists what does not
   map.
-- **The JS host and script plugins are cargo features**, `ts` and `script` (of `opencode-cli`, `opencode-tui` and
-  `opencode-plugin`), both on by default. `OPENCODE_PLUGIN_JS=0` and `OPENCODE_PLUGIN_SCRIPT=0` turn them off at
+- **The JS host and script plugins are cargo features**, `ts` and `script` (of `jocode-cli`, `jocode-tui` and
+  `jocode-plugin`), both on by default. `OPENCODE_PLUGIN_JS=0` and `OPENCODE_PLUGIN_SCRIPT=0` turn them off at
   run time. `--no-plugins` loads no external plugin at all for one run ([Failures](#failures)). A
   plugin whose carrier is missing or off is listed as skipped.
 - **Native plugin libraries do not load.** A `plugin.so` (`plugin.dylib`, `plugin.dll`) or a configured library is
@@ -76,7 +76,7 @@ runs it. The built-ins are the same contract in Rust (`abi::Plugin { id, setup }
 ```js
 // @ts-check
 // The quick start: a command in the palette and as `/hello`, and a line in the home footer that runs it.
-import { click, define, show, span, text } from "opencode:plugin"
+import { click, define, show, span, text } from "jocode:plugin"
 
 export default define((setup) => {
   // A command in the palette and as `/hello`.
@@ -111,7 +111,7 @@ Copy the directory to `~/.config/opencode/plugins/hello/`. There is no build, an
 ```tsx
 /** @jsxImportSource @opentui/solid */
 // The quick start as a TypeScript TUI plugin, which the JS host runs.
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "example.ts-hello",
@@ -143,7 +143,7 @@ export default Plugin.define({
 ```
 
 Copy the file to `~/.config/opencode/plugins/hello/tui.tsx`, or publish it to npm and run
-`opencode-native plugin add <name>`. It needs Bun ([TypeScript plugins](#typescript-plugins)).
+`jocode-native plugin add <name>`. It needs Bun ([TypeScript plugins](#typescript-plugins)).
 
 ### Examples
 
@@ -161,10 +161,13 @@ tool results, with a tick that runs only while the sidebar shows).
 
 ## Script plugins
 
-A script plugin is a set of JavaScript ES modules written against the host's module `opencode:plugin`. Its
+A script plugin is a set of JavaScript ES modules written against the host's module `jocode:plugin`. Its
 language is psychoscript, a confined JavaScript. The carrier is `crates/plugin/src/script`, and `prelude.js` there
-is `opencode:plugin`. A script plugin is not a TypeScript TUI plugin: it has no JSX, no npm packages and no Bun,
+is `jocode:plugin`. A script plugin is not a TypeScript TUI plugin: it has no JSX, no npm packages and no Bun,
 and it speaks the contract directly.
+
+New plugins should import `jocode:plugin`. Existing plugins that import `opencode:plugin` remain supported through
+a compatibility alias.
 
 ### The files
 
@@ -202,8 +205,8 @@ capitals. Its `init.js`:
 // @ts-check
 // A counter in the sidebar that `/count` and a click raise and storage keeps,
 // `/count-reset` asks before it clears it, a toast on a finished session, and a `shout` fence.
-import { KEEP, click, column, command, define, show, span, text } from "opencode:plugin"
-/** @import { Read } from "opencode:plugin" */
+import { KEEP, click, column, command, define, show, span, text } from "jocode:plugin"
+/** @import { Read } from "jocode:plugin" */
 import shout from "./shout.js"
 
 const COUNT = "count"
@@ -263,7 +266,7 @@ The counter's fence renderer is a module of its own, `shout.js`, which `init.js`
 ```js
 // @ts-check
 // The `shout` fence: each line of the block in capitals, bold. A module of its own, which `init.js` imports.
-/** @import { Fence, Fenced, Read } from "opencode:plugin" */
+/** @import { Fence, Fenced, Read } from "jocode:plugin" */
 
 /**
  * @param {Read} _read
@@ -280,7 +283,7 @@ export default function shout(_read, fence) {
 ```
 
 - **A specifier names a file of the plugin**, relative to the importer and with its extension: `./shout.js`,
-  `../lib/util.js`. `opencode:plugin` is the host's module. Anything else is a load error: a package name, an
+  `../lib/util.js`. `jocode:plugin` is the host's module. Anything else is a load error: a package name, an
   absolute path, a path that leaves the plugin, a path without its extension.
 - **Modules are linked as the plugin loads**, from the bytes read then. Each runs once, before the modules that
   import it, and a cycle is a load error that names its files.
@@ -291,14 +294,14 @@ export default function shout(_read, fence) {
 Types are checked, not compiled: `// @ts-check` at the top of a file makes `tsc` check it, and JSDoc gives a type
 where the checker needs one (`/** @param {Read} read */`).
 
-The client embeds both declaration files: `opencode-plugin.d.ts` (generated into
-`crates/plugin/src/script/opencode-plugin.d.ts` from `v2.json`, `openapi.json` and `operations.json`) and
+The client embeds both declaration files: `jocode-plugin.d.ts` (generated into
+`crates/plugin/src/script/jocode-plugin.d.ts` from `v2.json`, `openapi.json` and `operations.json`) and
 `psychoscript.d.ts` (`psychoscript::GLOBALS_DTS`, replacing TypeScript's default libs under `noLib`).
 
 | Command | What it does |
 | --- | --- |
-| `opencode-native plugin types [dir]` | Prints `opencode-plugin.d.ts`, or writes both `.d.ts` files into `dir` |
-| `opencode-native plugin check <dir>` | Validates manifest/sources, runs `tsc` (`PATH` or `OPENCODE_TSC`), and compiles the plugin |
+| `jocode-native plugin types [dir]` | Prints `jocode-plugin.d.ts`, or writes both `.d.ts` files into `dir` |
+| `jocode-native plugin check <dir>` | Validates manifest/sources, runs `tsc` (`PATH` or `OPENCODE_TSC`), and compiles the plugin |
 | `bun run check:plugin-types` | In-repo: type-checks every script plugin and verifies `script/script-expect/*.ts` refusals |
 
 `plugin check` runs `tsc` with these options (use the same in a plugin's `tsconfig.json` for editor checks):
@@ -310,7 +313,7 @@ The client embeds both declaration files: `opencode-plugin.d.ts` (generated into
     "target": "es2023", "types": [],
     "module": "preserve", "moduleResolution": "bundler"
   },
-  "files": ["psychoscript.d.ts", "opencode-plugin.d.ts", "init.js"]
+  "files": ["psychoscript.d.ts", "jocode-plugin.d.ts", "init.js"]
 }
 ```
 
@@ -320,7 +323,7 @@ and JSDoc types that do not match the value. Unsupported JS syntax (`#x`) is cau
 
 ### Errors and locations
 
-Errors name the plugin, file, line, column and plugin frames (host frames in `opencode:plugin` are omitted; messages
+Errors name the plugin, file, line, column and plugin frames (host frames in `jocode:plugin` are omitted; messages
 are one escaped line ≤ 4 KiB; tracebacks over 20 frames keep the first 10 and last 10):
 
 ```text
@@ -475,7 +478,7 @@ plugin and 256 KiB a value. At most 1,024 effects run in one frame for all plugi
 
 The time limits are `Limits` in `crates/plugin/src/contain/mod.rs`, and `OPENCODE_PLUGIN_LIMITS` overrides them, as
 in `frame=2ms,overrun=250ms`. A script plugin has nothing to take away: its language has no file
-system, network, process or `eval`, and `import` reaches only the plugin's own files and `opencode:plugin`.
+system, network, process or `eval`, and `import` reaches only the plugin's own files and `jocode:plugin`.
 
 ### What stops a script plugin
 
@@ -514,7 +517,7 @@ Targets merge by local path; a later entry replaces an earlier one in its place.
 
 An npm spec (`name`, `name@1.2.3`, a range, a tag, `@scope/name`, a git spec) resolves to the package the TypeScript
 client installed in its cache. The client installs nothing: a spec missing from the cache is skipped with a hint to
-run `opencode-native plugin add <spec>`.
+run `jocode-native plugin add <spec>`.
 
 **Enabling and disabling.** A `plugins` entry `-<id>` disables plugins by ID; `*` and `prefix.*` select several, and a
 later entry without `-` enables them again. The entries after a plugin's own (all of them, for a discovered plugin)
@@ -585,12 +588,12 @@ and routes draw empty or the host's fallback. Enabling it again in `/plugins` st
 pending or declined; `ctrl+a` shows the built-ins. Enter enables or disables a plugin, or asks about a pending one. A
 failed plugin has an `x`, and Space ("view error") shows its error (Enter, on a target that did not load). A toast
 "Plugin failed: <id>" offers "Open plugins", and the home footer counts failed plugins. The log (`opencode.log` in the
-directory `opencode-native debug paths` prints) has every failure.
+directory `jocode-native debug paths` prints) has every failure.
 
 A crash of the process ends the client, and there is no crash guard. The script VM is safe Rust but for its read of
 the thread's CPU clock, so a fault in it is a panic, which fails the plugin as any panic does.
 
-If a plugin keeps the client from starting, `opencode-native --no-plugins` starts the TUI with no external plugin
+If a plugin keeps the client from starting, `jocode-native --no-plugins` starts the TUI with no external plugin
 for that run: no script, TypeScript or local plugin, and the built-ins as always. It is not in the TypeScript CLI
 ([`D01-no-plugins.md`](../parity/deviations/D01-no-plugins.md)). `OPENCODE_PLUGIN_SCRIPT=0` and
 `OPENCODE_PLUGIN_JS=0` turn off one carrier for as long as they are set.

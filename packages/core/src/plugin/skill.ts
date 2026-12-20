@@ -2,49 +2,55 @@
 
 export * as SkillPlugin from "./skill.js"
 
-import { define, type Context } from "@opencode/plugin/effect/plugin"
-import { Document } from "@opencode/schema/config"
+import { define, type Context } from "@jocode/plugin/effect/plugin"
+import { Document } from "@jocode/schema/config"
 import { Effect } from "effect"
 import { AbsolutePath } from "../schema.js"
 import { Skill } from "../skill.js"
 import { Config } from "../config.js"
 import { Environment } from "../environment/index.js"
 import { Flag } from "../flag.js"
-import { Global } from "@opencode/util/global"
+import { Global } from "@jocode/util/global"
 import os from "os"
-import opencodeContent from "./skill/opencode.md" with { type: "text" }
+import jocodeContent from "./skill/jocode.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
-import apiContent from "./skill/opencode-api.md" with { type: "text" }
-import { files } from "./skill/opencode/api.js"
+import apiContent from "./skill/jocode-api.md" with { type: "text" }
+import { files } from "./skill/jocode/api.js"
 
-export const OpencodeContent = opencodeContent
+export const JoCodeContent = jocodeContent
+/** @deprecated Use JoCodeContent. Retained for integrations that imported the old name. */
+export const OpencodeContent = JoCodeContent
 export const ReportContent = reportContent
 
-export const OpencodeDescription =
+export const JoCodeDescription =
   "Use this skill for any question about JoCode itself, including how JoCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the JoCode SDK, clients, server, or API, and contributing to the JoCode codebase. Also use it for JoCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
+/** @deprecated Use JoCodeDescription. */
+export const OpencodeDescription = JoCodeDescription
 const REPORT_DESCRIPTION =
   "Use when the user wants to report a JoCode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
 
 export const Plugin = define({
-  id: "opencode.skill",
+  id: "jocode.skill",
   effect: Effect.fn(function* (ctx) {
     const reportContent = yield* reportContentWithDiagnostics(ctx.app)
     const environment = yield* Environment.Service
-    // The API section and its files describe `opencode://` fetch, which only a local environment has.
-    const api = environment.id === Environment.localID && (yield* Flag.enabled("opencode_api"))
+    // The API section and its files describe `jocode://` fetch, which only a local environment has.
+    // The flag resolver accepts persisted `opencode_api` config and environment names for existing installs.
+    const api = environment.id === Environment.localID && (yield* Flag.enabled("jocode_api"))
     const skills = yield* Skill.Service
     // Skill.Service rather than ctx.skill, whose editor can't add a skill's files.
     yield* skills.transform((editor) => {
       editor.add(
         Skill.Info.make({
+          // Existing sessions address this built-in skill as `opencode`; keep its stored ID while presenting JoCode.
           id: Skill.ID.make("opencode"),
           name: Skill.Name.make("JoCode"),
-          description: OpencodeDescription,
+          description: JoCodeDescription,
           path: AbsolutePath.make("skill://opencode/SKILL.md"),
           // With opencode:// fetch, its API section points there instead of `jocode api` (or legacy `opencode api`).
           content: api
-            ? OpencodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
-            : OpencodeContent,
+            ? JoCodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
+            : JoCodeContent,
         }),
         api ? files : undefined,
       )

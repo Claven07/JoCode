@@ -6,7 +6,7 @@ numbers), `ui.snapshot`, `ui.focus` and `ui.click` work, and a recording holds t
 
 Rust: the handshake offers every capability except `ui.click.semantic`, `ui.recording.pointer` and `ui.snapshot`.
 Action results and `ui.state` report `focused.editor` and an empty `elements` list. `ui.focus` and `ui.click` are
-offered, because opencode-drive requires them, but always answer with a JSON-RPC error that names the alternative
+offered, because jocode-drive requires them, but always answer with a JSON-RPC error that names the alternative
 (`ui.mouse` with coordinates); `ui.snapshot` answers with the same error. A recording writes each presented frame
 that differs from the last as a full repaint, so its video shows the same screens without the renderer's own
 partial updates. `CapturedFrame.images` is always empty. `parity/scenarios/H.4/drive.ts` shows the difference in the

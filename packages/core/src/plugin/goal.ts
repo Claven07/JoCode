@@ -1,11 +1,11 @@
 export * as GoalPlugin from "./goal.js"
 
-import { AIError, Message } from "@opencode/ai/effect"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { SessionIdleBackground } from "@opencode/plugin/effect/session"
-import { Goal } from "@opencode/schema/goal"
-import { Session } from "@opencode/schema/session"
-import { isExactRootFallback } from "@opencode/util/session-title-fallback"
+import { AIError, Message } from "@jocode/ai/effect"
+import { define } from "@jocode/plugin/effect/plugin"
+import type { SessionIdleBackground } from "@jocode/plugin/effect/session"
+import { Goal } from "@jocode/schema/goal"
+import { Session } from "@jocode/schema/session"
+import { isExactRootFallback } from "@jocode/util/session-title-fallback"
 import { Cause, Clock, DateTime, Duration, Effect, FiberMap, Option, Schema, Stream } from "effect"
 import { KV } from "../kv.js"
 import CONTINUATION from "./goal/continuation.txt"
@@ -39,7 +39,7 @@ const decodeVerdict = Schema.decodeUnknownOption(Schema.fromJsonString(Verdict))
 const USAGE = "Usage: /goal <objective> | pause | resume | clear"
 
 export const Plugin = define({
-  id: "opencode.goal",
+  id: "jocode.goal",
   effect: Effect.fn(function* (ctx) {
     const read = Effect.fn("GoalPlugin.read")(function* (sessionID: string) {
       return Option.getOrUndefined(decodeState(yield* ctx.storage.get(PREFIX + sessionID)))

@@ -1,4 +1,3 @@
-import { navMenusOnIntent } from "~/component/site/nav-intent"
 import { addMenuCloser, runMenuClosers } from "~/component/site/menu-closers"
 import type { SheetControl } from "~/component/site/sheet-motion"
 import { browserPlatform, touchDevice } from "~/lib/user-agent"
@@ -6,10 +5,9 @@ import { placeMenu } from "~/component/site/place-menu"
 import { keepUnderHeader } from "~/component/site/under-header"
 import { $, $$, html, on, t, target } from "./dom"
 
-// The site's menus on the static pages: the phone menu, the language picker (a popover, or the bottom
-// sheet on touch phones), and the shared logo menu. Escape closes what's open and gives focus back to
-// its button; any link chosen in one, a wider window or a page restored from the back/forward cache
-// closes them all.
+// The site's menus on the static pages: the phone menu and the language picker (a popover, or the
+// bottom sheet on touch phones). Escape closes what's open and gives focus back to its button; any
+// link chosen in one, a wider window or a page restored from the back/forward cache closes them all.
 
 /** Registers a menu's close with closeMenus: islands' menus too, and the Solid overlays' (menu-closers.ts). */
 export function onCloseMenus(close: () => void) {
@@ -29,21 +27,7 @@ export function startMenus() {
   phoneMenu()
   languagePicker()
   siteMenus()
-  // The logo menu (packages/nav-menus), loaded on first use (nav-intent.ts); home, Brand and Press
-  // stay in the page's language. Opening it closes the site's own menus.
-  const locale = html.dataset.locale
-  const navMenus = navMenusOnIntent({
-    link: (path) =>
-      locale && locale !== "en" && ["/", "/brand", "/press"].includes(path)
-        ? `/${locale}${path === "/" ? "" : path}`
-        : path,
-  })
-  const closeNav = () => navMenus.close()
-  onCloseMenus(closeNav)
-  on("opencode-nav-menu-open" as keyof DocumentEventMap, () => runMenuClosers(closeNav))
-
-  // One highlighted row per menu: keyboard focus follows the pointer into another row (as Site and the
-  // docs' lockup do, src/docs/client.ts).
+  // One highlighted row per menu: keyboard focus follows the pointer into another row.
   on("pointerover", (event) => {
     if (event.pointerType !== "mouse") return
     const row = target(event).closest<HTMLElement>(

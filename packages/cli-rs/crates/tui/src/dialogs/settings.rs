@@ -3,12 +3,12 @@
 use std::cell::Ref;
 use std::collections::VecDeque;
 
-use opencode_api::js::number_to_string;
-use opencode_local::cli_config::{CliConfig, Info, Permissions, Resolved, merge};
-use opencode_local::serial::Serial;
-use opencode_local::watch::Watch;
-use opencode_ui::select::{Choice, Detail, select};
-use opencode_ui::theme::ModeSetting;
+use jocode_api::js::number_to_string;
+use jocode_local::cli_config::{CliConfig, Info, Permissions, Resolved, merge};
+use jocode_local::serial::Serial;
+use jocode_local::watch::Watch;
+use jocode_ui::select::{Choice, Detail, select};
+use jocode_ui::theme::ModeSetting;
 use serde_json::Map;
 
 use super::scroll_config;
@@ -123,7 +123,7 @@ pub const SETTINGS: &[Setting] = &[
         "Appearance",
         &["theme", "name"],
         "Color theme used across the interface",
-        S("opencode"),
+        S("jocode"),
         &[],
         &[],
         &["color scheme", "colors"],
@@ -601,7 +601,7 @@ fn apply(tui: &Tui, info: Info) {
     {
         let mut state = tui.theme.borrow_mut();
         if new.name != old.name {
-            state.config_name(new.name.as_deref().unwrap_or("opencode"));
+            state.config_name(new.name.as_deref().unwrap_or("jocode"));
             changed = true;
         }
         if new.mode != old.mode
@@ -614,16 +614,16 @@ fn apply(tui: &Tui, info: Info) {
     if changed {
         tui.theme_changed();
     }
-    opencode_ui::motion::set_running(&tui.app, opencode_ui::motion::enabled(info.animations));
+    jocode_ui::motion::set_running(&tui.app, jocode_ui::motion::enabled(info.animations));
     tui.dialogs.set_scroll(scroll_config(&info));
     let leader = tui.settings.config().leader_timeout;
     tui.keymap.set_leader_timeout(leader);
     let keybinds = tui.settings.config().keybinds();
     if keybinds != before.keybinds() {
-        tui.keymap.set_keybinds(opencode_ui::keymap::Keybinds::resolve(&keybinds, !cfg!(windows)).unwrap_or_else(
+        tui.keymap.set_keybinds(jocode_ui::keymap::Keybinds::resolve(&keybinds, !cfg!(windows)).unwrap_or_else(
             |error| {
                 log::warn!("invalid keybinds config: {error}");
-                opencode_ui::keymap::Keybinds::defaults()
+                jocode_ui::keymap::Keybinds::defaults()
             },
         ));
     }
@@ -789,7 +789,7 @@ pub fn show(tui: &Tui, current: Option<&str>) {
 }
 
 /// Calls `refresh` after each config change while the dialog of `cx` is open.
-pub(crate) fn refresh_on_change(tui: &Tui, cx: Weak<opencode_ui::dialog::DialogCx>, refresh: impl Fn(&Tui) + 'static) {
+pub(crate) fn refresh_on_change(tui: &Tui, cx: Weak<jocode_ui::dialog::DialogCx>, refresh: impl Fn(&Tui) + 'static) {
     if let Some(cx) = cx.upgrade() {
         cx.on_close(tui.settings.subscribe(refresh));
     }

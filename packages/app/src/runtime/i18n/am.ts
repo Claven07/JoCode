@@ -752,7 +752,7 @@ export const dict = {
   "project.settings.icon.description": "የሚመከር 128×128 ፒክስል. ምስል ለመስቀል ጠቅ ያድርጉ ወይም ይጎትቱ።",
   "project.settings.color.description": "ምንም ብጁ ምስል በማይዘጋጅበት ጊዜ ለፕሮጀክት አዶ ጥቅም ላይ ይውላል",
   "project.settings.worktree.startup.description": "አዲስ የስራ ዛፍ ከፈጠረ በኋላ አንድ ጊዜ ይሰራል",
-  "project.settings.worktree.startup.hint.base": "$OPENCODE_WORKTREE_BASE ለ መሰረታዊ የስራ ዛፍ ይጠቀሙ።",
+  "project.settings.worktree.startup.hint.base": "$JOCODE_WORKTREE_BASE ለ መሰረታዊ የስራ ዛፍ ይጠቀሙ።",
   "project.settings.worktree.startup.hint.new": "ለአዲሱ የስራ ዛፍ $OPENCODE_WORKTREE_PATH ይጠቀሙ።",
   "project.settings.extensions.empty.mcps.title": "እስካሁን ምንም MCPs የሉም\nለJoCode የሚገኙ",
   "project.settings.extensions.empty.mcps.description": "ለJoCode የሚገኙ MCP-ዎች እዚህ ይታያሉ",

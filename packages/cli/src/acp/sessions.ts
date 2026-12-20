@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util"
 import type { McpServer, SessionConfigOption } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@opencode/client/effect"
-import { Mcp } from "@opencode/schema/mcp"
-import type { Model } from "@opencode/schema/model"
-import type { Session } from "@opencode/schema/session"
-import { FSUtil } from "@opencode/util/fs-util"
+import type { JoCodeClient, JoCodeEvent } from "@jocode/client/effect"
+import { Mcp } from "@jocode/schema/mcp"
+import type { Model } from "@jocode/schema/model"
+import type { Session } from "@jocode/schema/session"
+import { FSUtil } from "@jocode/util/fs-util"
 import { Cause, Deferred, Effect, Exit, Queue, Ref, Scope, Stream } from "effect"
 import type { ACPCatalog, Catalog } from "./catalog"
 import { ACPClient } from "./client"
@@ -50,11 +50,11 @@ type McpState = {
   readonly registered: Map<string, Mcp.ServerConfig>
 }
 
-type SelectedEvent = Extract<OpenCodeEvent, { type: "session.model.selected" | "session.agent.selected" }>
-type ForwardedEvent = Extract<OpenCodeEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
+type SelectedEvent = Extract<JoCodeEvent, { type: "session.model.selected" | "session.agent.selected" }>
+type ForwardedEvent = Extract<JoCodeEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: JoCodeClient
   readonly connection: ACPConnection.Interface
   readonly catalog: ACPCatalog.Interface
 }) {

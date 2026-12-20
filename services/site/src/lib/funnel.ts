@@ -4,6 +4,8 @@
 // This module is the only part in a page's first JavaScript: it loads the tracker, with the page's config, on the first
 // pointer or key press or once the page is idle, and keeps the events a page reports itself until then. Nothing a
 // visitor types is ever sent.
+import { config } from "~/config"
+
 export * as Funnel from "./funnel"
 
 type Value = string | number | boolean | null
@@ -46,8 +48,8 @@ let started = false
  * press or when the page is next idle (within a second). A page in a frame (the device preview) reports nothing.
  * Failures, such as a host without the Console, leave the page as it is.
  */
-export function start(config: () => Promise<object>) {
-  if (started || typeof window === "undefined" || window.top !== window) return
+export function start(loadConfig: () => Promise<object>) {
+  if (!config.consoleMarketingEnabled || started || typeof window === "undefined" || window.top !== window) return
   started = true
   window.__ocFunnel ??= []
   let waiting = true
@@ -57,7 +59,7 @@ export function start(config: () => Promise<object>) {
     waiting = false
     inputs.forEach((type) => removeEventListener(type, begin, true))
     // The tracker's URL is a public contract of the Console's: a breaking change ships as v2.js.
-    Promise.all([config(), load("/console/funnel/v1.js")])
+    Promise.all([loadConfig(), load("/console/funnel/v1.js")])
       .then(([options, module]) => module.start(options))
       .catch(() => undefined)
   }

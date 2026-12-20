@@ -60,7 +60,7 @@ OpenCode læser kun `.json`-filer. Et tema tættere på den aktuelle mappe ersta
 [TUI-plugins](/build/plugins/cli) læser de beregnede farver via `context.theme` og den aktive tilstand via `context.themeMode`. Brug semantiske tokens, så dit plugin følger det valgte tema:
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()

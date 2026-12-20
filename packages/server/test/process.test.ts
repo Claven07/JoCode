@@ -202,16 +202,18 @@ it.live("pairing links sign in browsers with a cookie and API clients with a tok
     expect(redirect.status).toBe(302)
     expect(redirect.headers.get("location")).toBe("/")
     const setCookie = redirect.headers.get("set-cookie") ?? ""
-    expect(setCookie).toContain(`opencode_session_${new URL(base).port}=`)
+    expect(setCookie).toContain(`jocode_session_${new URL(base).port}=`)
     expect(setCookie).toContain("HttpOnly")
     expect(setCookie).toContain("SameSite=Lax")
     const cookie = setCookie.split(";")[0]
+    const legacyCookie = cookie.replace("jocode_session_", "opencode_session_")
 
     const reused = yield* request(`/auth/connect/${browser.code}`, { headers: { accept: "text/html" } })
     expect(reused.status).toBe(401)
     expect(yield* Effect.promise(() => reused.text())).toContain("jocode pair")
 
     expect((yield* request("/api/info", { headers: { cookie } })).status).toBe(200)
+    expect((yield* request("/api/info", { headers: { cookie: legacyCookie } })).status).toBe(200)
     expect((yield* request("/api/info", { headers: { cookie, origin: base } })).status).toBe(200)
     expect((yield* request("/api/info", { headers: { cookie, origin: "http://127.0.0.1:1" } })).status).toBe(401)
     expect((yield* request("/api/info", { headers: { cookie: `${cookie}x` } })).status).toBe(401)

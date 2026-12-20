@@ -1,16 +1,16 @@
 ---
 title: "Обзор SDK"
-description: "Разместите OpenCode внутри приложения с @opencode/sdk, который обслуживает API в памяти без HTTP-слушателя."
+description: "Разместите OpenCode внутри приложения с @jocode/sdk, который обслуживает API в памяти без HTTP-слушателя."
 ---
 
-`@opencode/sdk` размещает OpenCode прямо внутри приложения. В отличие от [сетевого клиента](/build/client), он собирает сервер OpenCode и направляет вызовы API через его HTTP-маршрутизатор в памяти. Он не открывает HTTP-слушатель и не добавляет сетевой переход между клиентом и сервером.
+`@jocode/sdk` размещает OpenCode прямо внутри приложения. В отличие от [сетевого клиента](/build/client), он собирает сервер OpenCode и направляет вызовы API через его HTTP-маршрутизатор в памяти. Он не открывает HTTP-слушатель и не добавляет сетевой переход между клиентом и сервером.
 
 О Cloudflare Durable Objects см. [руководство по Cloudflare](/build/sdk/cloudflare).
 
 Установите SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Создание хоста
@@ -18,7 +18,7 @@ bun add @opencode/sdk
 `OpenCode.create()` возвращает хост, жизненным циклом которого управляет вызывающий код. Используйте `await using`, чтобы при выходе из области видимости освободить маршрутизатор, сервисы Location и файберы и отменить регистрацию плагинов:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -33,7 +33,7 @@ await opencode.sessions.prompt({
 
 Вызывайте `await opencode.close()` явно, когда явное управление ресурсами недоступно.
 
-Встроенный хост использует те же Promise-значения, объявленные ошибки, параметры запросов и потоки `AsyncIterable`, что и `@opencode/client`. Он предоставляет полный сгенерированный клиент и добавляет удобные псевдонимы `sessions` и `events` для групп сессий и событий.
+Встроенный хост использует те же Promise-значения, объявленные ошибки, параметры запросов и потоки `AsyncIterable`, что и `@jocode/client`. Он предоставляет полный сгенерированный клиент и добавляет удобные псевдонимы `sessions` и `events` для групп сессий и событий.
 
 ## Worktree
 
@@ -63,8 +63,8 @@ for await (const event of opencode.events.subscribe()) {
 Настройте экземпляр OpenCode, регистрируя плагины. Передайте плагины в `OpenCode.create()`, чтобы настроить агентов, модели, инструменты и другое поведение при запуске встроенного хоста:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

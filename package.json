@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "opencode",
+  "name": "jocode",
   "description": "JoCode — independent open-source AI coding agent",
   "version": "2.4.4",
   "private": true,
@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "bun --preload ./packages/cli/node_modules/@opentui/solid/scripts/preload.js packages/cli/src/index.ts",
     "jocode": "bun --preload ./packages/cli/node_modules/@opentui/solid/scripts/preload.js packages/cli/src/index.ts",
-    "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(jocode service get password)\" exec bun run dev \"$@\" --server \"$(jocode service status)\"' --",
+    "dev:live": "sh -c 'JOCODE_TUI_CHANNEL=dev JOCODE_PASSWORD=\"$(jocode service get password)\" exec bun run dev \"$@\" --server \"$(jocode service status)\"' --",
     "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
-    "dev:vite:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(jocode service get password)\" exec bun run dev:vite \"$@\" --server \"$(jocode service status)\"' --",
+    "dev:vite:live": "sh -c 'JOCODE_TUI_CHANNEL=dev JOCODE_PASSWORD=\"$(jocode service get password)\" exec bun run dev:vite \"$@\" --server \"$(jocode service status)\"' --",
     "dev:desktop": "bun --cwd packages/desktop dev",
     "dev:web": "bun --cwd packages/app dev",
     "dev:site": "bun run --cwd services/site dev",
@@ -38,6 +38,7 @@
     "packages": [
       "packages/*",
       "packages/plugins/*",
+      "packages/process-daemon/npm",
       "services/*",
       "packages/data/*"
     ],
@@ -112,7 +113,7 @@
     "@anomaly/tear": "catalog:",
     "@ast-grep/cli": "0.44.0",
     "@hona/strobe": "catalog:",
-    "@opencode/client": "workspace:*",
+    "@jocode/client": "workspace:*",
     "@oxlint/plugins": "1.93.0",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
@@ -127,8 +128,8 @@
     "turbo": "2.10.2"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/script": "workspace:*",
+    "@jocode/plugin": "workspace:*",
+    "@jocode/script": "workspace:*",
     "typescript": "catalog:"
   },
   "repository": {

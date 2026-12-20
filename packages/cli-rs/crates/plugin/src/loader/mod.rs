@@ -162,10 +162,10 @@ fn real(path: &Path) -> Option<PathBuf> {
     std::fs::canonicalize(path).ok().map(plain)
 }
 
-/// `path` without a verbatim prefix ([`opencode_util::path::strip_verbatim`]).
+/// `path` without a verbatim prefix ([`jocode_util::path::strip_verbatim`]).
 fn plain(path: PathBuf) -> PathBuf {
     match path.to_str() {
-        Some(text) => PathBuf::from(opencode_util::path::strip_verbatim(text).into_owned()),
+        Some(text) => PathBuf::from(jocode_util::path::strip_verbatim(text).into_owned()),
         None => path,
     }
 }
@@ -1066,7 +1066,7 @@ fn identity(file: &Path) -> Option<(u64, u64)> {
     }
     #[cfg(windows)]
     {
-        opencode_util::win::file_index(file).ok().map(|index| (0, index))
+        jocode_util::win::file_index(file).ok().map(|index| (0, index))
     }
     #[cfg(not(any(unix, windows)))]
     {
@@ -1131,7 +1131,7 @@ pub fn discover(directories: &[PathBuf]) -> Vec<PathBuf> {
 /// absolute too and takes `directory`'s drive.
 pub fn local_source(target: &str, directory: &Path) -> Option<PathBuf> {
     let path = if target.starts_with("file://") {
-        opencode_api_types::js::parse_url(target).ok()?.to_file_path().ok()?
+        jocode_api_types::js::parse_url(target).ok()?.to_file_path().ok()?
     } else if target.starts_with("./")
         || target.starts_with("../")
         || (cfg!(windows) && (target.starts_with(".\\") || target.starts_with("..\\")))

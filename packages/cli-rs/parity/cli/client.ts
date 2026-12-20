@@ -1,4 +1,4 @@
-// How P-CLI and P-PTY start the two clients: the TS CLI from source and the Rust `opencode-native`, each
+// How P-CLI and P-PTY start the two clients: the TS CLI from source and the Rust `jocode-native`, each
 // in a fresh home with its own XDG roots, so neither reads or writes the user's config, state, or service.
 
 import { mkdir, mkdtemp } from "node:fs/promises"
@@ -28,20 +28,20 @@ export function command(side: Side, args: string[]) {
       path.join(cli, "src/index.ts"),
       ...args,
     ]
-  return [process.env.OPENCODE_RS_BIN ?? path.join(rs, "target/debug/opencode-native"), ...args]
+  return [process.env.OPENCODE_RS_BIN ?? path.join(rs, "target/debug/jocode-native"), ...args]
 }
 
-// Builds the debug `opencode-native` (and the other debug binaries scenarios run) once per run, unless
+// Builds the debug `jocode-native` (and the other debug binaries scenarios run) once per run, unless
 // OPENCODE_RS_BIN names a binary.
 export async function buildRust(sides: Side[]) {
   if (!sides.includes("rs") || process.env.OPENCODE_RS_BIN) return
   // The package script `cargo` runs first: OpenTUI's native library for the pin, when it is missing.
-  const proc = Bun.spawn(["bun", "run", "--silent", "cargo", "build", "--quiet", "-p", "opencode-cli", "--bins"], {
+  const proc = Bun.spawn(["bun", "run", "--silent", "cargo", "build", "--quiet", "-p", "jocode-cli", "--bins"], {
     cwd: rs,
     stdout: "inherit",
     stderr: "inherit",
   })
-  if ((await proc.exited) !== 0) throw new Error("cargo build -p opencode-cli failed")
+  if ((await proc.exited) !== 0) throw new Error("cargo build -p jocode-cli failed")
 }
 
 export type Sandbox = { root: string; cwd: string; env: Record<string, string> }
@@ -53,7 +53,7 @@ export type Sandbox = { root: string; cwd: string; env: Record<string, string> }
 // `.opencode` in every ancestor of the working directory and watches them, so a sandbox under
 // `~/.cache/tmp` watched `~/.agents/skills` and `~/.opencode`. PARITY_SANDBOX_DIR moves it.
 //
-// The root is private to its run, never inside the shared `/tmp/opencode-parity` tree: that tree holds
+// The root is private to its run, never inside the shared `/tmp/jocode-parity` tree: that tree holds
 // the runners' test reports and the leftovers of failed runs, and a cleanup of it (or a recursive
 // removal still walking it) deleted live clients' working directory mid-run (C.15/enum and
 // D131/plugins, 20261122-004827: the wizard's second instance failed `current_dir`, and TS died on
@@ -83,7 +83,7 @@ export async function sandbox(env: Record<string, string> = {}): Promise<Sandbox
       PATH: process.env.PATH ?? "/usr/bin:/bin",
       LANG: "C.UTF-8",
       HOME: paths.home,
-      // The TS home for discovery and the global skill folders (`@opencode/util/global`).
+      // The TS home for discovery and the global skill folders (`@jocode/util/global`).
       OPENCODE_TEST_HOME: paths.home,
       XDG_CONFIG_HOME: paths.config,
       XDG_DATA_HOME: paths.data,

@@ -1,6 +1,6 @@
 export * as ClaudeAISDK from "./aisdk.js"
 
-import type { Context } from "@opencode/plugin/effect/plugin"
+import type { Context } from "@jocode/plugin/effect/plugin"
 import { Effect } from "effect"
 import { ClaudeAccounts } from "./claude/accounts.js"
 import { ClaudeQueryOptions } from "./claude/query-options.js"
@@ -16,7 +16,7 @@ export const register = Effect.fn("ClaudeAISDK.register")(function* (ctx: Contex
     "sdk",
     (evt) =>
       Effect.sync(() => {
-        if (evt.package !== ClaudeProvider.PACKAGE) return
+        if (evt.package !== ClaudeProvider.PACKAGE && evt.package !== ClaudeProvider.LEGACY_PACKAGE) return
         // opencode spreads the model's settings into options, next to the configured headers and body
         const connection = ClaudeQueryOptions.connectionEnv({
           settings: evt.options,

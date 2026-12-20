@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "โฮสต์ OpenCode ในโปรแกรม Effect ด้วย @opencode/sdk/effect ซึ่งเป็น SDK แบบฝังที่ใช้ Effect โดยตรง"
+description: "โฮสต์ OpenCode ในโปรแกรม Effect ด้วย @jocode/sdk/effect ซึ่งเป็น SDK แบบฝังที่ใช้ Effect โดยตรง"
 ---
 
-`@opencode/sdk/effect` เป็น SDK แบบฝังที่ใช้ Effect โดยตรง การดำเนินการคืน Effect และ Stream ที่มีชนิด และการปิด
+`@jocode/sdk/effect` เป็น SDK แบบฝังที่ใช้ Effect โดยตรง การดำเนินการคืน Effect และ Stream ที่มีชนิด และการปิด
 Scope ที่เป็นเจ้าของจะคืนทรัพยากรของเราเตอร์ บริการ Location และ Fiber รวมถึงยกเลิกการลงทะเบียนปลั๊กอิน
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## สร้างโฮสต์
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 สร้างโฮสต์ภายใน `Effect.scoped` แล้วใช้กลุ่ม API ที่สร้างขึ้นหรือนามแฝง `sessions`
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -36,7 +36,7 @@ const session = await Effect.runPromise(program)
 ```
 
 โฮสต์แบบฝังใช้ค่าตาม schema ข้อผิดพลาดที่ประกาศไว้ ตัวเลือกคำขอ และ Stream แบบเดียวกับ
-`@opencode/client/effect`
+`@jocode/client/effect`
 
 ```ts
 const info = yield* opencode.server.info()
@@ -62,7 +62,7 @@ yield* opencode.events.subscribe().pipe(
 แบบฝังเพื่อปรับแต่งเอเจนต์ โมเดล เครื่องมือ และพฤติกรรมอื่น
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -89,7 +89,7 @@ yield* opencode.plugin(plugin)
 ใช้ `OpenCode.layer()` เมื่อโฮสต์แบบฝังควรเป็นบริการของแอป
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

@@ -7,7 +7,6 @@ import { downloadOf, surfaceOf, targetOf } from "../lib/funnel-config"
 import { startContents } from "../component/site/contents-spy"
 import { copyHeadingLinks, copyWithFeedback } from "../component/site/copy-feedback"
 import { holdOpenMenu } from "../component/site/menu-hold"
-import { navMenusOnIntent } from "../component/site/nav-intent"
 import { isSearchShortcut } from "../component/site/search-key"
 import { cookie, parseLocale } from "../lib/language"
 import { sectionNavScroll } from "../component/site/site-frame"
@@ -107,9 +106,6 @@ function toggleSection(open?: boolean) {
 }
 
 phone.addEventListener("change", () => toggleSection(false))
-
-// The shared logo right-click menu (packages/nav-menus), loaded on first use (nav-intent.ts).
-navMenusOnIntent({ link: (path) => path })
 
 on("pointerdown", (event) => {
   const target = event.target as Element

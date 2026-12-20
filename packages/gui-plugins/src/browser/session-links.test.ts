@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@opencode/client/promise"
+import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@jocode/client/promise"
 import type { Visit } from "./history/visits"
 import {
   cachedSessionLinks,
@@ -223,7 +223,7 @@ describe("sessionLinks", () => {
     const visits: Visit[] = [
       {
         url: "http://localhost:3000/",
-        title: "OpenCode App",
+        title: "JoCode App",
         icon: "data:image/png;base64,AAA",
       },
     ]

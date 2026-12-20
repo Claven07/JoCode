@@ -1,60 +1,31 @@
-# SolidStart
+# JoCode site
 
-Everything you need to build a Solid project, powered by [`solid-start`](https://start.solidjs.com);
+`services/site` contains JoCode's source-information website and the source setup page at `/docs`.
+It does not publish installers, package-manager artifacts, hosted model services, or a production
+website until JoCode-owned infrastructure is configured.
 
-## Creating a project
+## Develop
 
-```bash
-# create a new project in the current directory
-npm init solid@latest
+From this directory, run `bun run dev`. The dev server listens on port 3001. Large media has no
+default upstream proxy; set `JOCODE_FILES_PROXY_URL` only to a JoCode-owned files service origin.
 
-# create a new project in my-app
-npm init solid@latest my-app
-```
+## Build and deploy
 
-## Developing
+`bun run build` builds the site and checks its generated pages. A production build requires
+`VITE_JOCODE_SITE_URL` to match the configured JoCode worker domain. Deployment also requires
+`JOCODE_SITE_DEV_DOMAIN` or `JOCODE_SITE_PRODUCTION_DOMAIN` and `JOCODE_CF_ACCOUNT_ID`.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Do not deploy until the site domain, Cloudflare zone, files service, and release dependencies are
+owned and configured for JoCode. The site config rejects the known upstream OpenCode domains.
 
-```bash
-npm run dev
+## GitHub data
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-### GitHub API
-
-The Worker holds no GitHub token. Stars, contributors and avatars come from the build-time snapshot
-(`script/github-snapshot.ts`, `src/lib/github-snapshot.json`). The changelog reads releases from the
-GitHub API without a token (`src/lib/changelog.ts`, `src/lib/github-api.ts`), cached for 15 minutes in
-memory and at the edge, with the snapshot as fallback. Without a token GitHub allows 60 calls an hour
-per IP; in dev the last good releases are kept in `$TMPDIR/opencode-site-github/`, so a restart while
-rate limited still has them. The snapshot script uses `GITHUB_TOKEN` when it is set (CI passes the
-workflow's own token):
-
-```bash
-GITHUB_TOKEN=$(gh auth token) bun ./script/github-snapshot.ts
-```
-
+The site reads public repository data from the JoCode repository configured in `src/config.ts`.
+`script/github-snapshot.ts` can refresh the development snapshot with an optional `GITHUB_TOKEN`.
 Never commit a token.
 
-## Building and deploying
+## Documentation
 
-`bun run build -- --mode dev` builds the site (Nitro's `cloudflare-module` preset) into the Build Output
-Specification tree in `.cloudflare/output`; `bun run deploy:dev` builds and runs
-`cf deploy --prebuilt --mode dev`. `cloudflare.config.ts` defines the Worker (`opencode-site-dev` on
-dev.opencode.ai, `opencode-site-production` on opencode.ai), its bindings and its routes. CI deploys on
-pushes to `dev` and `production` (`.github/workflows/deploy-site.yml`). Production takes no routes until
-`productionOwnsRoot` is switched on.
-
-Each build also carries the hashed scripts and stylesheets of the last 20 builds it replaces (for up to a
-week), downloaded from the live site's `/_build/retained.json`, so pages already open keep loading their
-code after a deploy (`script/retain-assets.ts`). A rollback in the Cloudflare dashboard restores the older
-version's assets only, so tabs opened on the rolled-back build reload once.
-
-The V2 docs at `/docs` and the V1 docs at `/v1/docs` are part of this app (`src/docs/`, see `src/docs/AGENTS.md`).
-`script/build.ts` prerenders them into the Worker's assets after `vite build`. A `/docs` URL without a V2 page
-redirects to the same path on the V1 docs.
-
-## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+The active `/docs` page explains source setup. `/v1/docs` is retained as noindex historical
+documentation and must not be presented as current JoCode guidance. Old product, legal, release,
+brand, and press pages return `410` until JoCode publishes its own materials.

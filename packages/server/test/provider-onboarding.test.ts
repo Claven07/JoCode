@@ -49,7 +49,7 @@ it.live("validates API keys via upstream probe, allows offline fallback on outag
                 providers: {
                   custom: {
                     name: "Mock OpenAI",
-                    package: "@opencode/ai/providers/openai-compatible",
+                    package: "@jocode/ai/providers/openai-compatible",
                     settings: { baseURL: upstreamBaseURL },
                     models: { "gpt-4.1": {} },
                   },
@@ -65,7 +65,7 @@ it.live("validates API keys via upstream probe, allows offline fallback on outag
 
         const request = (method: "GET" | "POST" | "PATCH" | "DELETE", route: string, body?: unknown) =>
           Effect.promise(async (signal) => {
-            const url = new URL(route, "http://opencode.local")
+            const url = new URL(route, "http://jocode.local")
             url.searchParams.set("location[directory]", tmp.path)
             const response = await handler(
               new Request(url, {

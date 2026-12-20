@@ -1,18 +1,18 @@
 import { describe, expect, test } from "bun:test"
 import { Clock, Effect, Schema } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
-import { Bus } from "@opencode/core/bus"
-import { Config } from "@opencode/core/config"
-import { ConfigProviderPlugin } from "@opencode/core/config/plugin/provider"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
-import { Model } from "@opencode/core/model"
-import { Plugin } from "@opencode/core/plugin"
-import { PluginHost } from "@opencode/core/plugin/host"
-import { ProviderPlugins } from "@opencode/core/plugin/provider"
-import { OpenRouterPlugin } from "@opencode/core/plugin/provider/openrouter"
-import { Provider } from "@opencode/core/provider"
-import { Document, Event, Info } from "@opencode/schema/config"
+import { Bus } from "@jocode/core/bus"
+import { Config } from "@jocode/core/config"
+import { ConfigProviderPlugin } from "@jocode/core/config/plugin/provider"
+import { Credential } from "@jocode/core/credential"
+import { Integration } from "@jocode/core/integration"
+import { Model } from "@jocode/core/model"
+import { Plugin } from "@jocode/core/plugin"
+import { PluginHost } from "@jocode/core/plugin/host"
+import { ProviderPlugins } from "@jocode/core/plugin/provider"
+import { OpenRouterPlugin } from "@jocode/core/plugin/provider/openrouter"
+import { Provider } from "@jocode/core/provider"
+import { Document, Event, Info } from "@jocode/schema/config"
 import { withEnv } from "../fixture/env"
 import { drain, trackSleeps } from "../lib/clock"
 import { testEffect } from "../lib/effect"
@@ -54,7 +54,7 @@ const discovery = Effect.gen(function* () {
   })
   yield* providers.transform((draft) => {
     draft.update(Provider.ID.openrouter, (provider) => {
-      provider.package = "@opencode/ai/providers/openrouter"
+      provider.package = "@jocode/ai/providers/openrouter"
       provider.integrationID = integrationID
     })
     draft.models.update(Provider.ID.openrouter, Model.ID.make("anthropic/claude-sonnet-4-6"), (model) => {
@@ -67,7 +67,7 @@ const discovery = Effect.gen(function* () {
     })
     draft.models.update(Provider.ID.openrouter, Model.ID.make("google/imagen-4"), (model) => {
       model.type = "image"
-      model.package = "@opencode/ai/providers/openrouter/images"
+      model.package = "@jocode/ai/providers/openrouter/images"
       model.capabilities = { tools: false, input: ["text"], output: ["image"] }
     })
     draft.update(Provider.ID.openai, (provider) => {
@@ -90,16 +90,16 @@ const discovery = Effect.gen(function* () {
 })
 
 describe("OpenRouterPlugin", () => {
-  test("is registered so legacy OpenRouter behavior can be applied", () => {
-    expect(ProviderPlugins.map((item) => item.id)).toContain("opencode.provider.openrouter")
+  test("is registered so JoCode attribution can be applied", () => {
+    expect(ProviderPlugins.map((item) => item.id)).toContain("jocode.provider.openrouter")
   })
 
-  it.effect("applies legacy referer headers only to openrouter", () =>
+  it.effect("applies JoCode attribution headers only to openrouter", () =>
     Effect.gen(function* () {
       const catalog = yield* Provider.Service
       yield* catalog.transform((catalog) => {
         catalog.update(Provider.ID.openrouter, (provider) => {
-          provider.package = "@opencode/ai/providers/openrouter"
+          provider.package = "@jocode/ai/providers/openrouter"
           provider.headers = { Existing: "value" }
         })
         catalog.update(Provider.ID.make("nvidia"), () => {})
@@ -108,8 +108,8 @@ describe("OpenRouterPlugin", () => {
 
       expect((yield* catalog.get(Provider.ID.openrouter))?.headers).toEqual({
         Existing: "value",
-        "HTTP-Referer": "https://opencode.ai/",
-        "X-Title": "opencode",
+        "HTTP-Referer": "https://github.com/Claven07/JoCode",
+        "X-Title": "JoCode",
       })
       expect((yield* catalog.get(Provider.ID.make("nvidia")))?.headers).toBeUndefined()
     }),
@@ -133,8 +133,8 @@ describe("OpenRouterPlugin", () => {
           headers: {
             authorization: "Bearer sk-or-test",
             accept: "application/json",
-            "http-referer": "https://opencode.ai/",
-            "x-title": "opencode",
+            "http-referer": "https://github.com/Claven07/JoCode",
+            "x-title": "JoCode",
             "user-agent": expect.any(String),
           },
         })

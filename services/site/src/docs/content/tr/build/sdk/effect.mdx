@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "OpenCode'u Effect programında, Effect'e özgü gömülü SDK olan @opencode/sdk/effect ile barındırın."
+description: "OpenCode'u Effect programında, Effect'e özgü gömülü SDK olan @jocode/sdk/effect ile barındırın."
 ---
 
-`@opencode/sdk/effect`, Effect'e özgü gömülü SDK'dır. İşlemler tipli Effect'ler ve Stream'ler döndürür ve sahibi olan
+`@jocode/sdk/effect`, Effect'e özgü gömülü SDK'dır. İşlemler tipli Effect'ler ve Stream'ler döndürür ve sahibi olan
 Scope'u kapatmak yönlendiriciyi, Location hizmetlerini, fiber'ları ve eklenti kayıtlarını serbest bırakır.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Gömülü sunucu oluşturma
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 Gömülü sunucuyu `Effect.scoped` içinde oluşturun, ardından hazır API gruplarını veya `sessions` takma adını kullanın.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -35,7 +35,7 @@ const program = Effect.scoped(
 const session = await Effect.runPromise(program)
 ```
 
-Gömülü sunucu, `@opencode/client/effect` ile aynı şema değerlerini, tanımlı hataları, istek seçeneklerini ve Stream'leri kullanır.
+Gömülü sunucu, `@jocode/client/effect` ile aynı şema değerlerini, tanımlı hataları, istek seçeneklerini ve Stream'leri kullanır.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -61,7 +61,7 @@ OpenCode örneğinizi Effect eklentileri kaydederek özelleştirin. Agent'ları,
 özelleştirmek için gömülü sunucuyu kullanın:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -88,7 +88,7 @@ Eklenti kancaları, dönüşümler, araçlar ve eksiksiz eklenti bağlamı için
 Gömülü sunucuyu bir uygulama hizmeti olarak kullanmak için `OpenCode.layer()` çağırın.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

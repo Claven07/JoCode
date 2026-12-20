@@ -69,7 +69,7 @@ Neutral international Spanish for Spain and Latin America. Address the reader as
 | Docs / Changelog / Support | Docs / Novedades / Soporte | as the site's `es.ts` already does |
 | Terms of service / privacy policy | Términos del servicio / política de privacidad | |
 | composer | campo de entrada | |
-| GUI | GUI | `./gui-experimental` and `@opencode/plugin/gui` stay as written |
+| GUI | GUI | `./gui-experimental` and `@jocode/plugin/gui` stay as written |
 | harness | harness | |
 
 ## Notes

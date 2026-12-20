@@ -10,7 +10,7 @@ describe("Console marketing navigation gate", () => {
     ["missing", undefined, false],
     ["false", "false", false],
     ["invalid", "1", false],
-    ["true", "true", true],
+    ["true", "true", false],
   ] as const)("handles the %s flag", (_name, value, enabled) => {
     const result = Bun.spawnSync({
       cmd: [

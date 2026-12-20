@@ -6,8 +6,8 @@ use std::cell::Cell;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin::abi::{self, v2};
-use opencode_tui::{Deps, Route};
+use jocode_plugin::abi::{self, v2};
+use jocode_tui::{Deps, Route};
 
 const ID: &str = "test.focus";
 
@@ -69,14 +69,14 @@ fn open(carrier: Carrier) -> Harness {
         Carrier::Linked => abi::Plugin { id: ID, setup: probe }.into(),
         #[cfg(script)]
         Carrier::Script => {
-            let sources = opencode_plugin::script::Sources::from_files([
+            let sources = jocode_plugin::script::Sources::from_files([
                 ("plugin.toml", "id = \"test.focus\""),
                 ("init.js", SCRIPT),
             ]);
-            opencode_plugin::script::define(&sources, None).unwrap().0
+            jocode_plugin::script::define(&sources, None).unwrap().0
         }
     };
-    opencode_tui::plugins::host::add(&h.tui, definition);
+    jocode_tui::plugins::host::add(&h.tui, definition);
     h.tui.navigate(Route::Plugin { id: ID.into(), name: "pf".into() });
     h.wait_for("focus page");
     turns(&h, 5);
@@ -84,7 +84,7 @@ fn open(carrier: Carrier) -> Harness {
 }
 
 fn focused(h: &Harness) -> Option<String> {
-    opencode_plugin::behave::mounts(h.app.app(), ID, "pf").pop().and_then(|mount| mount.focused)
+    jocode_plugin::behave::mounts(h.app.app(), ID, "pf").pop().and_then(|mount| mount.focused)
 }
 
 fn turns(h: &Harness, count: usize) {

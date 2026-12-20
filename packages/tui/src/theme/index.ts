@@ -4,11 +4,11 @@ import {
   parseThemeDocument,
   type ThemeDocument,
   type ModeDefinition,
-} from "@opencode/theme/tui"
+} from "@jocode/theme/tui"
 import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
-import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
-import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import jocodeClassic from "./assets/v2/jocode-classic.json" with { type: "json" }
+import jocode from "./assets/v2/jocode.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -27,18 +27,20 @@ let jocodeClassicTheme: BothModes | undefined
 
 /** The default JoCode theme. */
 export function getJoCodeTheme() {
-  jocodeTheme ??= parseThemeDocument(opencode, "jocode") as BothModes
+  jocodeTheme ??= parseThemeDocument(jocode, "jocode") as BothModes
   return jocodeTheme
 }
 
 /** The previous default palette, offered as "jocode-classic". */
 export function getJoCodeClassicTheme() {
-  jocodeClassicTheme ??= parseThemeDocument(opencodeClassic, "jocode-classic") as BothModes
+  jocodeClassicTheme ??= parseThemeDocument(jocodeClassic, "jocode-classic") as BothModes
   return jocodeClassicTheme
 }
 
 // Compatibility exports for integrations that imported the former upstream names.
+/** @deprecated Use getJoCodeTheme instead. Removed in the next minor. */
 export const getOpenCodeTheme = getJoCodeTheme
+/** @deprecated Use getJoCodeClassicTheme instead. Removed in the next minor. */
 export const getOpenCodeClassicTheme = getJoCodeClassicTheme
 
 function listThemes(): Record<string, ThemeDocumentSource> {

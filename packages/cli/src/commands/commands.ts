@@ -36,7 +36,7 @@ export const Server = GlobalFlag.Setting("server")({
 
 const ServerFlags = [Standalone, Server] as const
 
-declare const OPENCODE_CLI_NAME: string | undefined
+declare const JOCODE_CLI_NAME: string | undefined
 
 const ServerParams = {
   standalone: Standalone.flag,
@@ -79,7 +79,7 @@ const LoginParams = {
   ),
 }
 
-const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "jocode", {
+const Root = Spec.make(typeof JOCODE_CLI_NAME === "string" ? JOCODE_CLI_NAME : "jocode", {
   description: "JoCode command line interface",
   params: {
     ...ServerParams,

@@ -1,12 +1,12 @@
 ---
 title: "Effect SDK"
-description: "Разместите OpenCode в программе Effect с @opencode/sdk/effect — встроенным SDK, нативным для Effect."
+description: "Разместите OpenCode в программе Effect с @jocode/sdk/effect — встроенным SDK, нативным для Effect."
 ---
 
-`@opencode/sdk/effect` — SDK для встраивания OpenCode в программы на Effect. Операции возвращают типизированные Effect и Stream. При закрытии Scope, в которой создан хост, освобождаются маршрутизатор, сервисы Location и файберы, а регистрация плагинов отменяется.
+`@jocode/sdk/effect` — SDK для встраивания OpenCode в программы на Effect. Операции возвращают типизированные Effect и Stream. При закрытии Scope, в которой создан хост, освобождаются маршрутизатор, сервисы Location и файберы, а регистрация плагинов отменяется.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## Создание хоста
@@ -14,7 +14,7 @@ bun add @opencode/sdk effect@4.0.1
 Создайте хост внутри `Effect.scoped`, затем используйте его сгенерированные группы API или псевдоним `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -34,7 +34,7 @@ const program = Effect.scoped(
 const session = await Effect.runPromise(program)
 ```
 
-Встроенный хост использует те же значения схем, объявленные ошибки, параметры запросов и Stream, что и `@opencode/client/effect`.
+Встроенный хост использует те же значения схем, объявленные ошибки, параметры запросов и Stream, что и `@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -59,7 +59,7 @@ yield* opencode.events.subscribe().pipe(
 Настройте экземпляр OpenCode, регистрируя Effect-плагины. Используйте встроенный хост, чтобы настроить агентов, модели, инструменты и другое поведение:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -85,7 +85,7 @@ yield* opencode.plugin(plugin)
 Используйте `OpenCode.layer()`, когда встроенный хост должен быть сервисом приложения.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

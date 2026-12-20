@@ -1,12 +1,12 @@
 ---
 title: "TUI プラグインの作成"
-description: "@opencode/plugin/tui を使って、ターミナル UI 向けの OpenCode プラグインの TUI 部分を作成します。"
+description: "@jocode/plugin/tui を使って、ターミナル UI 向けの OpenCode プラグインの TUI 部分を作成します。"
 ---
 
 TUI プラグインは、コマンド、ルート、スロット、Markdown レンダラー、通知、ローカル状態でターミナル UI を拡張します。TUI プラグインは[プラグインパッケージ](/build/plugins)の `./tui` 部分で、通常は[サーバー部分](/build/plugins/server)の隣に置きます。
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -16,7 +16,7 @@ export default Plugin.define({
 })
 ```
 
-`@opencode/plugin/tui` を直接インポートします。OpenCode は実行時にこのインポートを解決するため、ローカルの TUI プラグインに OpenCode のチェックアウトへの絶対パスは不要です。
+`@jocode/plugin/tui` を直接インポートします。OpenCode は実行時にこのインポートを解決するため、ローカルの TUI プラグインに OpenCode のチェックアウトへの絶対パスは不要です。
 
 ## コンテキスト
 
@@ -109,7 +109,7 @@ context.data.session.permission.invalidate(sessionID)
 フォームは location で一覧表示、更新、応答、キャンセルができます。
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -233,7 +233,7 @@ return () => context.renderer.idle().then(() => style.destroy())
 OpenCode は独自の OpenTUI でプラグインを実行します。OpenTUI 0.6 以降は次のとおりです。
 
 - `SyntaxStyle.create()`、`SyntaxStyle.fromStyles()`、`SyntaxStyle.fromTheme()`、`TextBuffer.create()`、`EditBuffer.create()` は、最後の引数で所有者を受け取ります。`OptimizedBuffer.create()` は `owner` オプションで受け取ります。`context.renderer.nativeScene` を渡してください。OpenTUI 0.5 は余分な引数を無視するため、プラグインは古い OpenCode のリリースでも動作します。
-- `@opencode/theme/tui` の `generateSyntax()` は 2 番目の引数で所有者を受け取ります（`generateSyntax(context.theme, context.renderer.nativeScene)`）。古い `@opencode/theme` のバージョンは所有者なしでスタイルを構築するため、パッケージも更新してください。
+- `@jocode/theme/tui` の `generateSyntax()` は 2 番目の引数で所有者を受け取ります（`generateSyntax(context.theme, context.renderer.nativeScene)`）。古い `@jocode/theme` のバージョンは所有者なしでスタイルを構築するため、パッケージも更新してください。
 - `getLayoutNode()` は削除されました。`getLayoutNode().getMaxWidth()` などのスタイルのゲッターは、OpenTUI 0.6.5 以降では同じ名前のレンダラブルのメソッドに置き換えてください。`getComputedLayout()` などの計算済みの位置とサイズのゲッターは `getLayout()` に、`markDirty()` は `invalidateIntrinsicSize()` に置き換えます。計算済みのパディング、マージン、境界線には代替がなく、`getPadding(edge)` はそのエッジに設定されたパディングのみを読み取ります。ゲッターが未設定（`Unit.Undefined`）と報告するスタイルを復元するには、OpenTUI 0.6.6 以降でプロパティに `undefined` を代入します。
 
 [OpenTUI 0.6.0 のリリースノート](https://opentui.com/docs/releases/0.6.0)にすべての変更が記載されています。
@@ -243,7 +243,7 @@ OpenCode は独自の OpenTUI でプラグインを実行します。OpenTUI 0.6
 ルート、ダイアログ、スロットがレンダリングする JSX の内部で現在のコンテキストにアクセスするには `usePlugin` を使用します。
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -568,8 +568,8 @@ context.ui.slot({
 スロットは、リアクティブな `name`、`sessionID`、`width`、`presentation`、`focused` のプロパティと、`focus`、`close`、`toggleFullscreen` のアクションを受け取ります。ホストは狭いターミナルでは全画面を維持し、サイドパネルの余地ができるまで `toggleFullscreen` は効果がありません。
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -615,7 +615,7 @@ TUI プラグインは `./tui` で公開します。プラグインが JSX を�
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -628,7 +628,7 @@ TUI プラグインは `./tui` で公開します。プラグインが JSX を�
 自動読み込みのために、[サーバー部分](/build/plugins/server)または [GUI 部分](/build/plugins/gui)の隣で `./tui` をエクスポートします。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

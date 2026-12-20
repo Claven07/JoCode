@@ -1,5 +1,5 @@
-import type { SessionMessageAssistant } from "@opencode/client/promise"
-import { redactSecrets } from "@opencode/util/redact"
+import type { SessionMessageAssistant } from "@jocode/client/promise"
+import { redactSecrets } from "@jocode/util/redact"
 import { Effect, Option, Schema } from "effect"
 import type { TurnErrorInfo } from "../timeline/turn-phase-machine"
 

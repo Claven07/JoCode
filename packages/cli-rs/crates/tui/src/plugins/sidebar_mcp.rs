@@ -1,9 +1,9 @@
 //! Foldable MCP status list for the session's location.
 
-use opencode_api::generated::{McpServer, McpServerStatus};
-use opencode_plugin::abi::v2::{Node, Place, Surface};
-use opencode_plugin::abi::{self, Click, Command, Layout, Placement, Span, Wrap};
-use opencode_plugin::slot;
+use jocode_api::generated::{McpServer, McpServerStatus};
+use jocode_plugin::abi::v2::{Node, Place, Surface};
+use jocode_plugin::abi::{self, Click, Command, Layout, Placement, Span, Wrap};
+use jocode_plugin::slot;
 use serde_json::json;
 
 use super::{hidden, kept};

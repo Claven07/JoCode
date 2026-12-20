@@ -10,7 +10,7 @@ import { brandSvgs } from "./brand"
  *   logo menu, the brand files to download and the Brand, brand assets and Press links, as on opencode.ai.
  * - `data-nav-name` on the product's name beside the logo: a plain link styled in the shared lockup (nav-menus.css).
  *
- * The `opencode-nav-menu-open` event tells the host to close its own menus. The menu opens 8px under the logo's mark,
+ * The `jocode-nav-menu-open` event tells the host to close its own menus. The menu opens 8px under the logo's mark,
  * its inline-start edge on the logo's, and keeps 16px from the window's sides.
  *
  * The menu is cards on the see-through pop-up surface (nav-menus.css), fixed to the window and appended to the page's
@@ -200,7 +200,7 @@ export function installNavMenus(options: NavMenusOptions = {}) {
     }
     close(false, true)
     document.querySelectorAll("[data-nav-menu][data-closing]").forEach((menu) => menu.remove())
-    document.dispatchEvent(new CustomEvent("opencode-nav-menu-open"))
+    document.dispatchEvent(new CustomEvent("jocode-nav-menu-open"))
     const menu = build(trigger)
     document.body.append(menu)
     current = { trigger, menu, frame: 0 }

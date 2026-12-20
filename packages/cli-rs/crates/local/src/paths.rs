@@ -4,10 +4,11 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use opencode_util::path::Flavor;
+use jocode_util::path::Flavor;
 
-/// The application directory name under each XDG root.
-pub const APP: &str = "opencode";
+/// The JoCode directory name under each XDG root.
+pub const APP: &str = "jocode";
+const LEGACY_APP: &str = "opencode";
 
 /// The global paths of the TypeScript `Global.Service`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +22,11 @@ pub struct Paths {
     pub bin: PathBuf,
     pub log: PathBuf,
     pub repos: PathBuf,
+    pub legacy_data: PathBuf,
+    pub legacy_cache: PathBuf,
+    pub legacy_config: PathBuf,
+    pub legacy_state: PathBuf,
+    pub legacy_tmp: PathBuf,
 }
 
 impl Paths {
@@ -29,31 +35,51 @@ impl Paths {
         Self::from_vars(|name| std::env::var_os(name))
     }
 
-    /// Empty XDG values are unset. `OPENCODE_CONFIG_DIR` replaces only config; locks and registration stay in state.
+    /// Empty XDG values are unset. `JOCODE_CONFIG_DIR` takes priority over its legacy alias and replaces only config;
+    /// locks and registration stay in state.
     /// Roots are joined and normalized as `path.join` does, because the lock of a file is keyed by its path text.
     pub fn from_vars(var: impl Fn(&str) -> Option<OsString>) -> io::Result<Self> {
         let set = |name: &str| var(name).filter(|value| !value.is_empty()).map(PathBuf::from);
         let home = home_dir(Flavor::NATIVE, &var).ok_or_else(|| {
             io::Error::new(io::ErrorKind::NotFound, "cannot find the home directory: HOME is not set")
         })?;
-        let root = |name: &str, fallback: &[&str]| {
-            join(&set(name).unwrap_or_else(|| fallback.iter().fold(home.clone(), |path, part| path.join(part))), APP)
+        let root = |name: &str, fallback: &[&str], app: &str| {
+            join(&set(name).unwrap_or_else(|| fallback.iter().fold(home.clone(), |path, part| path.join(part))), app)
         };
-        let data = root("XDG_DATA_HOME", &[".local", "share"]);
-        let cache = root("XDG_CACHE_HOME", &[".cache"]);
-        let state = root("XDG_STATE_HOME", &[".local", "state"]);
-        let config = set("OPENCODE_CONFIG_DIR").unwrap_or_else(|| root("XDG_CONFIG_HOME", &[".config"]));
+        let data = root("XDG_DATA_HOME", &[".local", "share"], APP);
+        let cache = root("XDG_CACHE_HOME", &[".cache"], APP);
+        let state = root("XDG_STATE_HOME", &[".local", "state"], APP);
+        let legacy_data = root("XDG_DATA_HOME", &[".local", "share"], LEGACY_APP);
+        let legacy_cache = root("XDG_CACHE_HOME", &[".cache"], LEGACY_APP);
+        let legacy_state = root("XDG_STATE_HOME", &[".local", "state"], LEGACY_APP);
+        let jocode_config = set("JOCODE_CONFIG_DIR");
+        let opencode_config = set("OPENCODE_CONFIG_DIR");
+        let default_config = root("XDG_CONFIG_HOME", &[".config"], APP);
+        let legacy_default_config = root("XDG_CONFIG_HOME", &[".config"], LEGACY_APP);
+        let config = jocode_config.clone().or_else(|| opencode_config.clone()).unwrap_or(default_config);
+        let legacy_config = if jocode_config.is_some() {
+            legacy_default_config
+        } else {
+            opencode_config.unwrap_or(legacy_default_config)
+        };
+        let tmp = join(&tmpdir(Flavor::NATIVE, &var), APP);
+        let legacy_tmp = join(&tmpdir(Flavor::NATIVE, &var), LEGACY_APP);
         Ok(Self {
-            // `OPENCODE_TEST_HOME` overrides only the home directory.
-            home: var("OPENCODE_TEST_HOME").map(PathBuf::from).unwrap_or(home),
+            // `JOCODE_TEST_HOME` overrides only the home directory.
+            home: set("JOCODE_TEST_HOME").or_else(|| set("OPENCODE_TEST_HOME")).unwrap_or(home),
             bin: cache.join("bin"),
             log: data.join("log"),
             repos: data.join("repos"),
-            tmp: join(&tmpdir(Flavor::NATIVE, &var), APP),
+            tmp,
             data,
             cache,
             config,
             state,
+            legacy_data,
+            legacy_cache,
+            legacy_config,
+            legacy_state,
+            legacy_tmp,
         })
     }
 
@@ -130,7 +156,7 @@ pub fn enter(root: &Path) -> io::Result<PathBuf> {
 pub fn current_dir() -> io::Result<PathBuf> {
     let dir = std::env::current_dir()?;
     let real = std::fs::canonicalize(&dir).ok().and_then(|real| {
-        real.to_str().map(|text| PathBuf::from(opencode_util::path::strip_verbatim(text).into_owned()))
+        real.to_str().map(|text| PathBuf::from(jocode_util::path::strip_verbatim(text).into_owned()))
     });
     match real.filter(|real| *real == dir || std::env::set_current_dir(real).is_ok()) {
         Some(real) => Ok(real),
@@ -151,14 +177,18 @@ mod tests {
     #[test]
     fn defaults_follow_home() {
         let p = paths(&[("HOME", "/h")]);
-        assert_eq!(p.data, PathBuf::from("/h/.local/share/opencode"));
-        assert_eq!(p.cache, PathBuf::from("/h/.cache/opencode"));
-        assert_eq!(p.config, PathBuf::from("/h/.config/opencode"));
-        assert_eq!(p.state, PathBuf::from("/h/.local/state/opencode"));
-        assert_eq!(p.bin, PathBuf::from("/h/.cache/opencode/bin"));
-        assert_eq!(p.log, PathBuf::from("/h/.local/share/opencode/log"));
-        assert_eq!(p.repos, PathBuf::from("/h/.local/share/opencode/repos"));
-        assert_eq!(p.locks(), PathBuf::from("/h/.local/state/opencode/locks"));
+        assert_eq!(p.data, PathBuf::from("/h/.local/share/jocode"));
+        assert_eq!(p.cache, PathBuf::from("/h/.cache/jocode"));
+        assert_eq!(p.config, PathBuf::from("/h/.config/jocode"));
+        assert_eq!(p.state, PathBuf::from("/h/.local/state/jocode"));
+        assert_eq!(p.bin, PathBuf::from("/h/.cache/jocode/bin"));
+        assert_eq!(p.log, PathBuf::from("/h/.local/share/jocode/log"));
+        assert_eq!(p.repos, PathBuf::from("/h/.local/share/jocode/repos"));
+        assert_eq!(p.locks(), PathBuf::from("/h/.local/state/jocode/locks"));
+        assert_eq!(p.legacy_data, PathBuf::from("/h/.local/share/opencode"));
+        assert_eq!(p.legacy_cache, PathBuf::from("/h/.cache/opencode"));
+        assert_eq!(p.legacy_config, PathBuf::from("/h/.config/opencode"));
+        assert_eq!(p.legacy_state, PathBuf::from("/h/.local/state/opencode"));
         assert_eq!(p.home, PathBuf::from("/h"));
     }
 
@@ -166,9 +196,9 @@ mod tests {
     fn xdg_roots_and_config_dir() {
         // Node reads `TMPDIR` on POSIX only and `TEMP` first on Windows.
         let (tmp, expected_tmp) = if cfg!(windows) {
-            (("TEMP", "C:\\Temp\\"), "C:\\Temp\\opencode")
+            (("TEMP", "C:\\Temp\\"), "C:\\Temp\\jocode")
         } else {
-            (("TMPDIR", "/var/tmp/"), "/var/tmp/opencode")
+            (("TMPDIR", "/var/tmp/"), "/var/tmp/jocode")
         };
         let p = paths(&[
             ("HOME", "/h"),
@@ -181,11 +211,14 @@ mod tests {
             ("OPENCODE_TEST_HOME", "/t"),
             tmp,
         ]);
-        assert_eq!(p.data, PathBuf::from("/d/opencode"));
-        assert_eq!(p.cache, PathBuf::from("/c/opencode"));
+        assert_eq!(p.data, PathBuf::from("/d/jocode"));
+        assert_eq!(p.cache, PathBuf::from("/c/jocode"));
         assert_eq!(p.config, PathBuf::from("/custom"));
         // An empty XDG value is unset.
-        assert_eq!(p.state, PathBuf::from("/h/.local/state/opencode"));
+        assert_eq!(p.state, PathBuf::from("/h/.local/state/jocode"));
+        assert_eq!(p.legacy_data, PathBuf::from("/d/opencode"));
+        assert_eq!(p.legacy_config, PathBuf::from("/custom"));
+        assert_eq!(p.legacy_state, PathBuf::from("/h/.local/state/opencode"));
         assert_eq!(p.home, PathBuf::from("/t"));
         assert_eq!(p.tmp, PathBuf::from(expected_tmp));
     }
@@ -218,7 +251,7 @@ mod tests {
     #[test]
     fn empty_config_dir_is_unset() {
         let p = paths(&[("HOME", "/h"), ("XDG_CONFIG_HOME", "/x"), ("OPENCODE_CONFIG_DIR", "")]);
-        assert_eq!(p.config, PathBuf::from("/x/opencode"));
+        assert_eq!(p.config, PathBuf::from("/x/jocode"));
     }
 
     #[test]
@@ -230,15 +263,15 @@ mod tests {
             ("XDG_CONFIG_HOME", ""),
             ("XDG_STATE_HOME", ""),
         ]);
-        assert_eq!(p.data, PathBuf::from("/h/.local/share/opencode"));
-        assert_eq!(p.cache, PathBuf::from("/h/.cache/opencode"));
-        assert_eq!(p.config, PathBuf::from("/h/.config/opencode"));
-        assert_eq!(p.state, PathBuf::from("/h/.local/state/opencode"));
+        assert_eq!(p.data, PathBuf::from("/h/.local/share/jocode"));
+        assert_eq!(p.cache, PathBuf::from("/h/.cache/jocode"));
+        assert_eq!(p.config, PathBuf::from("/h/.config/jocode"));
+        assert_eq!(p.state, PathBuf::from("/h/.local/state/jocode"));
     }
 
     #[test]
     fn enter_resolves_symlinks_and_reports_failures() {
-        let dir = opencode_util::temp::tempdir().unwrap();
+        let dir = jocode_util::temp::tempdir().unwrap();
         let real = dir.path().join("real");
         std::fs::create_dir(&real).unwrap();
         #[cfg(unix)]
@@ -257,7 +290,7 @@ mod tests {
             let sibling = dir.path().join("Real2");
             std::fs::create_dir(&sibling).unwrap();
             let named =
-                opencode_util::path::strip_verbatim(real.canonicalize().unwrap().to_str().unwrap()).into_owned();
+                jocode_util::path::strip_verbatim(real.canonicalize().unwrap().to_str().unwrap()).into_owned();
             let before = std::env::current_dir().unwrap();
             let spellings = [named.clone(), named.to_uppercase(), named.to_lowercase(), format!(r"\\?\{named}")];
             let entered: Vec<PathBuf> = spellings.iter().map(|spelling| enter(Path::new(spelling)).unwrap()).collect();

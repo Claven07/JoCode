@@ -1,4 +1,4 @@
-import type { ModelInfo } from "@opencode/client"
+import type { ModelInfo } from "@jocode/client"
 import { createMemo, createSignal, Show } from "solid-js"
 import { useClient } from "../context/client"
 import { useLocal } from "../context/local"

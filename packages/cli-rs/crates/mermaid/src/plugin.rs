@@ -4,12 +4,12 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_plugin_abi::{Color, Fenced, Plugin, Rgba, Setup, Span};
+use jocode_plugin_abi::{Color, Fenced, Plugin, Rgba, Setup, Span};
 
 use crate::flowchart::drawing::{bold, italic};
 use crate::{Diagram, Kind, Palette, Rendered, render};
 
-pub const ID: &str = "opencode.merman";
+pub const ID: &str = "jocode.merman";
 
 pub fn plugin() -> Plugin {
     Plugin { id: ID, setup }
@@ -98,9 +98,9 @@ pub fn fenced(diagram: &Diagram) -> Fenced {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_plugin::node::{Fences, Reader};
-    use opencode_ui::markdown::CodeBlockRenderers;
-    use opencode_ui::theme::{Catalog, ThemeMode};
+    use jocode_plugin::node::{Fences, Reader};
+    use jocode_ui::markdown::CodeBlockRenderers;
+    use jocode_ui::theme::{Catalog, ThemeMode};
     use opentui::prelude::*;
     use opentui::testing::TestApp;
 
@@ -109,7 +109,7 @@ mod tests {
         let app = TestApp::new(80, 200);
         let theme = Catalog::default().load("opencode", ThemeMode::Dark).unwrap().theme;
         let kinds: Rc<RefCell<HashMap<u64, Kind>>> = Rc::default();
-        let mut registered = opencode_plugin_abi::Registered::new(ID, None);
+        let mut registered = jocode_plugin_abi::Registered::new(ID, None);
         register(&mut registered.setup(), kinds.clone());
         let registered = Rc::new(registered);
         let gone = registered.clone();
@@ -123,8 +123,8 @@ mod tests {
                     .render(block, &reader_theme, |fence| render(&Reader::new(&reader_theme, ThemeMode::Dark), &fence))
             }),
         );
-        let syntax = opencode_ui::code::syntax_theme(&theme);
-        let view = opencode_ui::markdown::view(&app, &theme, &syntax, &renderers, true, false);
+        let syntax = jocode_ui::code::syntax_theme(&theme);
+        let view = jocode_ui::markdown::view(&app, &theme, &syntax, &renderers, true, false);
         app.root().add(&view);
         let diagrams =
             (0..5).map(|at| format!("```mermaid\nflowchart LR\n  A{at} --> B{at}\n```\n")).collect::<String>();

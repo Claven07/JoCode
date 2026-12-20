@@ -148,10 +148,10 @@ export const productDetails: Record<
     intro:
       "Drive OpenCode from your own scripts, CI jobs and tools. The SDK runs OpenCode inside your process, with your config and models, and its typed client creates sessions, sends prompts and streams every event.",
     features: [
-      { title: "TypeScript client", body: "Typed requests and events, the same values as @opencode/client." },
+      { title: "TypeScript client", body: "Typed requests and events, the same values as @jocode/client." },
       { title: "Sessions from code", body: "Create sessions and send prompts from any script." },
       { title: "Any model", body: "Uses whichever models your OpenCode setup has." },
-      { title: "npm or bun", body: "Install it with npm i @opencode/sdk or bun add @opencode/sdk." },
+      { title: "npm or bun", body: "Install it with npm i @jocode/sdk or bun add @jocode/sdk." },
       { title: "In-process host", body: "Runs OpenCode in memory, with no network hop." },
       { title: "Your plugins", body: "Pass your own plugins in when you create the in-process host." },
       { title: "Promise or Effect", body: "A Promise API and an Effect API with the same values." },

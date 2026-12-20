@@ -1,5 +1,5 @@
 // @ts-check
-// The plugin of the life machine (parity/machines/plugins.json), opencode-native script side, checked against
+// The plugin of the life machine (parity/machines/plugins.json), jocode-native script side, checked against
 // the machine fixture and its frozen trace. A line in home.footer shows A or B, its build,
 // then the pending keys while a sequence is pending. Life flip flips the line, Life throw throws, Life stall spins
 // past the slice (stopped by the script budget), Life arm makes the next setup throw, Life dialog opens a

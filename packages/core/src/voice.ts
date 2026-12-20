@@ -1,6 +1,6 @@
 export * as Voice from "./voice.js"
 
-import { type AIError } from "@opencode/ai/effect"
+import { type AIError } from "@jocode/ai/effect"
 import {
   Realtime,
   type RealtimeEngine,
@@ -8,9 +8,9 @@ import {
   type RealtimeTransport,
   type RealtimeTransportInput,
   type RealtimeTransportType,
-} from "@opencode/ai/experimental"
-import { RequestExecutor } from "@opencode/ai/internal"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
+} from "@jocode/ai/experimental"
+import { RequestExecutor } from "@jocode/ai/internal"
+import { makeLocationNode } from "@jocode/util/effect/app-node"
 import { Context, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { Credential } from "./credential.js"
 import { requestExecutor } from "./effect/app-node-platform.js"
@@ -55,7 +55,7 @@ export interface Interface {
   readonly session: (input: SessionInput) => Effect.Effect<RealtimeTransport, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Voice") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/Voice") {}
 
 export const layer = Layer.effect(
   Service,

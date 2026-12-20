@@ -64,7 +64,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -76,7 +76,7 @@ export default Plugin.define({
 ```
 
 Her V2 eklentisi kararlı bir `id` gerektirir. Eklenti depolaması bu kimliğe göre kapsamlanır ve kimlik eklentiyi durum ile
-tanılamada da tanımlar. Yayımlanmış eklentiler, hedefledikleri OpenCode sürümüyle uyumlu bir `@opencode/plugin`
+tanılamada da tanımlar. Yayımlanmış eklentiler, hedefledikleri OpenCode sürümüyle uyumlu bir `@jocode/plugin`
 sürümüne bağlı olmalıdır.
 
 ## Bağlamı taşıma
@@ -147,7 +147,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -226,7 +226,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -271,7 +271,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -327,7 +327,7 @@ V1'in `event` geri çağırması, genel sunucu olay akışına eşzamansız bir 
 temizleme işlevinden iptal edin.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -365,7 +365,7 @@ Bir paket geçici olarak iki uygulamayı tek varsayılan dışa aktarımdan suna
 çağırır. API'ler ayrı kalır; bu biçim kancaları otomatik olarak çevirmez.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

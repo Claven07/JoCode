@@ -1,9 +1,9 @@
 /** @jsxImportSource @opentui/solid */
 import { expect, test } from "bun:test"
 import { testRender } from "@opentui/solid"
-import type { OpenCodeEvent } from "@opencode/client"
-import { SessionMessage } from "@opencode/core/session/message"
-import { Event } from "@opencode/schema/event"
+import type { JoCodeEvent } from "@jocode/client"
+import { SessionMessage } from "@jocode/core/session/message"
+import { Event } from "@jocode/schema/event"
 import { Expected } from "../../../../core/test/lib/session-message"
 import { createEffect, onMount, type ParentProps } from "solid-js"
 import { ConfigProvider } from "../../../src/config"
@@ -42,7 +42,7 @@ async function wait(fn: () => boolean, timeout = 2000) {
   }
 }
 
-function emitEvent(events: ReturnType<typeof createEventStream>, event: OpenCodeEvent) {
+function emitEvent(events: ReturnType<typeof createEventStream>, event: JoCodeEvent) {
   events.emit({ ...event, location: { directory } })
 }
 

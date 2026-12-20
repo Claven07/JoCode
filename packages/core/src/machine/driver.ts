@@ -1,5 +1,5 @@
-import { Refusal, type Transport } from "@opencode/schema/machine"
-import { CrossSpawnSpawner } from "@opencode/util/cross-spawn-spawner"
+import { Refusal, type Transport } from "@jocode/schema/machine"
+import { CrossSpawnSpawner } from "@jocode/util/cross-spawn-spawner"
 import { posix, win32 } from "node:path"
 import { Cause, Deferred, Duration, Effect, PlatformError, Queue, Redacted, Schema, Sink, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
@@ -36,7 +36,7 @@ export const describeRefusal = (refusal: Refusal) => {
   switch (refusal.type) {
     case "protocol-mismatch":
       return `worker speaks protocol ${refusal.worker}, this server needs ${refusal.server}; ${
-        refusal.worker < refusal.server ? "update opencode-worker on that machine" : "update OpenCode on this server"
+        refusal.worker < refusal.server ? "update opencode-worker on that machine" : "update JoCode on this server"
       }`
     case "protocol-error":
       return "worker sent a first message this server can't read; update opencode-worker on that machine"

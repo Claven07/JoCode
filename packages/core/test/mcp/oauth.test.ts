@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test"
 import path from "node:path"
 import { OAuthError, UnauthorizedError, type AuthProvider } from "@modelcontextprotocol/client"
-import { ConfigMCP } from "@opencode/schema/config/mcp"
-import { Credential } from "@opencode/core/credential"
-import { Database } from "@opencode/core/database/database"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { Integration } from "@opencode/core/integration"
-import { McpClient } from "@opencode/core/mcp/client"
-import { McpOAuth } from "@opencode/core/mcp/oauth"
-import { McpTarget } from "@opencode/core/mcp/target"
+import { ConfigMCP } from "@jocode/schema/config/mcp"
+import { Credential } from "@jocode/core/credential"
+import { Database } from "@jocode/core/database/database"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { Integration } from "@jocode/core/integration"
+import { McpClient } from "@jocode/core/mcp/client"
+import { McpOAuth } from "@jocode/core/mcp/oauth"
+import { McpTarget } from "@jocode/core/mcp/target"
 import { absurd, Cause, Effect, Exit, ManagedRuntime, Result, type Scope } from "effect"
 import { TestClock } from "effect/testing"
-import { isRecord } from "@opencode/util/record"
+import { isRecord } from "@jocode/util/record"
 import { hostEnvironmentLayer } from "../fixture/environment"
 import { tmpdir } from "../fixture/tmpdir"
 
@@ -453,9 +453,7 @@ const signIns: ReadonlyArray<{
         const back = redirect()
         expect(server.state.registrations).toEqual([
           expect.objectContaining({
-            client_name: "opencode",
-            client_uri: "https://opencode.ai",
-            logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+            client_name: "JoCode",
             redirect_uris: [`http://127.0.0.1:${back.port}/callback`, `http://localhost:${back.port}/callback`],
           }),
         ])

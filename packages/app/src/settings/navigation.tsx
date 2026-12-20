@@ -1,9 +1,9 @@
-import { Button } from "@opencode/ui/button"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Menu } from "@opencode/ui/menu"
-import { Tabs } from "@opencode/ui/tabs"
-import { Tooltip } from "@opencode/ui/tooltip"
+import { Button } from "@jocode/ui/button"
+import { Icon } from "@jocode/ui/icon"
+import { IconButton } from "@jocode/ui/icon-button"
+import { Menu } from "@jocode/ui/menu"
+import { Tabs } from "@jocode/ui/tabs"
+import { Tooltip } from "@jocode/ui/tooltip"
 import { createMediaQuery } from "@solid-primitives/media"
 import {
   createEffect,

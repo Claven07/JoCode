@@ -1,10 +1,10 @@
 ---
 title: "GUI"
-description: "Byg GUI-delen af et OpenCode-plugin til OpenCode Desktop med @opencode/plugin/gui."
+description: "Byg GUI-delen af et OpenCode-plugin til OpenCode Desktop med @jocode/plugin/gui."
 ---
 
 Et GUI-plugin tilføjer paneler, kommandoer, indstillingssider og native integrationer til OpenCode Desktop med GUI-plugin-SDK'et,
-`@opencode/plugin/gui`. Det er `./gui-experimental`-delen af en [pluginpakke](/build/plugins), alene eller ved siden af en
+`@jocode/plugin/gui`. Det er `./gui-experimental`-delen af en [pluginpakke](/build/plugins), alene eller ved siden af en
 [serverdel](/build/plugins/server) og en [TUI-del](/build/plugins/cli).
 
 <Callout type="note">
@@ -14,7 +14,7 @@ Et GUI-plugin tilføjer paneler, kommandoer, indstillingssider og native integra
 Filen `./gui-experimental` har `Plugin.define` som standardeksport, ligesom server- og TUI-delene:
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 export default Plugin.define({
@@ -54,7 +54,7 @@ En pluginpakke kan levere server-, TUI- og GUI-kode fra én npm-pakke. Tilføj �
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "devDependencies": {
     "solid-js": "^1.9.0",
@@ -80,7 +80,7 @@ Hver proces evaluerer hele `./gui-experimental`-filen og læser dens standardeks
 
 ```tsx title="src/gui.tsx"
 import { shell } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   setup(ctx) {
@@ -100,15 +100,15 @@ Da begge processer evaluerer samme fil, erstatter hver proces den anden proces' 
 
 På modulniveau accepterer en pladsholder alle læsninger af egenskaber, funktionskald og konstruktioner, f.eks. skabeloner, som Solid løfter op på modulniveau, eller `require`-kald, som en bundler løfter op. Hold koden for hver proces i dens egen opsætningsfunktion: Kode, der kører i den forkerte proces, får pladsholdere i stedet for fungerende værdier.
 
-`Plugin.define` og kontrakthjælperne kommer fra samme SDK i begge processer. I hovedprocessen henviser `@opencode/plugin/gui` til hovedprocessens SDK, som eksporterer de samme `Plugin`, `Store`, `Ipc`, `Contract` og `Registry`. Én definition dækker begge processer. De eksporter, der kun gælder i vinduer, f.eks. `Command`, `bindPlugin` og `createKeyed`, er `undefined` i hovedprocessen, så brug dem kun i `setup`.
+`Plugin.define` og kontrakthjælperne kommer fra samme SDK i begge processer. I hovedprocessen henviser `@jocode/plugin/gui` til hovedprocessens SDK, som eksporterer de samme `Plugin`, `Store`, `Ipc`, `Contract` og `Registry`. Én definition dækker begge processer. De eksporter, der kun gælder i vinduer, f.eks. `Command`, `bindPlugin` og `createKeyed`, er `undefined` i hovedprocessen, så brug dem kun i `setup`.
 
 ## Byg bundlet
 
-`./gui-experimental` skal være én forudbygget CommonJS-fil. Byg den med Vite-presettet fra `@opencode/plugin/gui/vite`:
+`./gui-experimental` skal være én forudbygget CommonJS-fil. Byg den med Vite-presettet fra `@jocode/plugin/gui/vite`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite"
-import { gui } from "@opencode/plugin/gui/vite"
+import { gui } from "@jocode/plugin/gui/vite"
 
 export default defineConfig({ plugins: [gui()] })
 ```
@@ -127,7 +127,7 @@ afhængighed.
 bundlet kopi ville ikke dele appens instans.
 
 ```text
-effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @opencode/plugin/gui, …
+effect/Schema is not a module the OpenCode app provides to plugin GUIs: effect, @jocode/plugin/gui, …
 ```
 
 Importér i stedet fra det delte entry, f.eks. `import { Schema } from "effect"`.
@@ -156,8 +156,8 @@ interface GuiOptions {
 
 ### Afhængigheder
 
-Tilføj byggeværktøjerne som devDependencies. Appen leverer `@opencode/plugin/gui` ved kørsel, så bundlet behøver kun dets
-typer fra `@opencode/plugin`-afhængigheden.
+Tilføj byggeværktøjerne som devDependencies. Appen leverer `@jocode/plugin/gui` ved kørsel, så bundlet behøver kun dets
+typer fra `@jocode/plugin`-afhængigheden.
 
 ```bash
 bun add -d vite vite-plugin-solid solid-js
@@ -179,10 +179,10 @@ import { createSignal } from "solid-js" // Windows; an inert placeholder in the 
 import { readFile } from "node:fs/promises" // The main process; an inert placeholder in windows
 ```
 
-- **Begge processer:** `effect`, `@opencode/plugin/gui`, `@opencode/plugin/gui/main`, `@opencode/plugin/rpc`,
-  `@opencode/schema/rpc`, `@opencode/client` og `@opencode/client/effect`.
-- **Kun vinduer:** `solid-js`, `solid-js/web`, `solid-js/store`, `@opencode/client/solid` og
-  `@opencode/plugin/gui/{file,review,browser}`. Hovedprocessen får inaktive pladsholdere.
+- **Begge processer:** `effect`, `@jocode/plugin/gui`, `@jocode/plugin/gui/main`, `@jocode/plugin/rpc`,
+  `@jocode/schema/rpc`, `@jocode/client` og `@jocode/client/effect`.
+- **Kun vinduer:** `solid-js`, `solid-js/web`, `solid-js/store`, `@jocode/client/solid` og
+  `@jocode/plugin/gui/{file,review,browser}`. Hovedprocessen får inaktive pladsholdere.
 - **Kun hovedprocessen:** `electron` og Nodes indbyggede moduler som `node:fs`. Vinduer får inaktive pladsholdere.
 
 ## Hvor GUI-entries indlæses
@@ -231,7 +231,7 @@ fjerne det, skal du fjerne det fra `opencode.json(c)` eller køre `opencode plug
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   os: ["macos", "linux"],
@@ -288,7 +288,7 @@ Et lille GUI-plugin kan ligge i `src/gui.tsx`. I et større plugin skal du erkl�
 
 ```text
 src/
-├── index.ts            Server part: Plugin.define from @opencode/plugin
+├── index.ts            Server part: Plugin.define from @jocode/plugin
 ├── rpc.ts              RPC contract between the server part and its clients
 ├── gui.tsx             ./gui-experimental entry: export default Plugin.define({ ...definition, setup, main })
 └── gui/
@@ -309,7 +309,7 @@ derefter definere pluginet med funktionerne.
 
 ```ts title="src/gui/definition.ts"
 import { Schema } from "effect"
-import { Plugin, Store } from "@opencode/plugin/gui"
+import { Plugin, Store } from "@jocode/plugin/gui"
 
 export const definition = Plugin.define({
   stores: { notes: Store.global(Schema.Struct({ count: Schema.Number }), { count: 0 }) },
@@ -317,7 +317,7 @@ export const definition = Plugin.define({
 ```
 
 ```tsx title="src/gui/window.tsx"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Notes } from "./contract"
 import type { definition } from "./definition"
 
@@ -327,7 +327,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 ```
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   ctx.log.write("info", "acme started")
@@ -335,7 +335,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 ```
 
 ```tsx title="src/gui.tsx"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { definition } from "./gui/definition"
 import { main } from "./gui/main"
 import { setup } from "./gui/window"
@@ -348,8 +348,8 @@ export default Plugin.define({ ...definition, setup, main })
 - `Plugin.MainSetup` er typen for hovedprocessens opsætningsfunktion, og `Plugin.Cleanup` er typen for den
   oprydningsfunktion, som begge opsætningsfunktioner kan returnere.
 - Importér registre, tokens og hjælpere som `Command`, `SettingsPage`, `Panel`, `Slot`, `Contract`, `Ipc`,
-`Registry`, `Store`, `createKeyed`, `usePlugin` og `bindPlugin` fra `@opencode/plugin/gui`.
-- Importér registre, der kun bruges i hovedprocessen som `MenubarItem` fra `@opencode/plugin/gui/main`.
+`Registry`, `Store`, `createKeyed`, `usePlugin` og `bindPlugin` fra `@jocode/plugin/gui`.
+- Importér registre, der kun bruges i hovedprocessen som `MenubarItem` fra `@jocode/plugin/gui/main`.
 
 ## Delt kontekst
 
@@ -379,7 +379,7 @@ setup(ctx) {
 din serverdel gennem dens [RPC](/build/plugins/rpc).
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 import { Acme } from "./rpc"
 
 ctx.add(Command, () => ({
@@ -445,7 +445,7 @@ Brug `Contract.define`, når et plugins opsætningsfunktion i vinduet stiller et
 
 ```ts title="src/gui/contract.ts"
 import type { JSX } from "solid-js"
-import { Contract } from "@opencode/plugin/gui"
+import { Contract } from "@jocode/plugin/gui"
 
 export interface AcmeBadge {
   Badge(props: { readonly label: string }): JSX.Element
@@ -460,7 +460,7 @@ skal du omslutte komponenten med `bindPlugin` under opsætningen. Så læser `us
 konteksten for det plugin, der leverer den, og ikke for det plugin, der bruger den.
 
 ```tsx title="src/gui.tsx"
-import { bindPlugin, Plugin } from "@opencode/plugin/gui"
+import { bindPlugin, Plugin } from "@jocode/plugin/gui"
 import { AcmeBadge } from "./gui/contract"
 
 export default Plugin.define({
@@ -491,7 +491,7 @@ plugin følger kontrakten med `ctx.use(token)`. Accessorens værdi ændres, når
 genstarter, så læs den der, hvor du bruger den.
 
 ```tsx title="src/gui.tsx"
-import { Plugin, Slot } from "@opencode/plugin/gui"
+import { Plugin, Slot } from "@jocode/plugin/gui"
 import { AcmeBadge } from "opencode-acme-plugin/contract"
 
 export default Plugin.define({
@@ -520,7 +520,7 @@ med `ctx.provide`, og vinduet kalder den gennem `ctx.main`.
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const KeepAwake = Ipc.define({
   id: "acme.awake",
@@ -546,7 +546,7 @@ Brug `Registry.define` til en liste, dit plugin ejer. Andre plugins bidrager med
 dem med `ctx.list`.
 
 ```ts title="src/gui/contract.ts"
-import { Registry } from "@opencode/plugin/gui"
+import { Registry } from "@jocode/plugin/gui"
 
 export interface Exporter {
   readonly id: string
@@ -567,12 +567,12 @@ const exporters = () => ctx.list(Exporter)
 
 ## Vinduet
 
-Et plugins `setup` kører i hvert desktopappvindue. Send den til `Plugin.define` fra `@opencode/plugin/gui` i
+Et plugins `setup` kører i hvert desktopappvindue. Send den til `Plugin.define` fra `@jocode/plugin/gui` i
 pluginets [`./gui-experimental`-fil](#define-the-gui-plugin). `setup` er synkron og kan returnere en
 oprydningsfunktion; se [Levetider og oprydning](#lifetimes-and-cleanup).
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 
 export default Plugin.define({
   i18n: { en: { open: "Open Acme" } },
@@ -593,7 +593,7 @@ Brug deklarationerne i deres egen fil til at angive typen ([opdelt på flere fil
 og definitionen ikke importerer hinanden.
 
 ```tsx title="src/gui/window.tsx"
-import { Slot, usePlugin, type Plugin } from "@opencode/plugin/gui"
+import { Slot, usePlugin, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function StatusLabel() {
@@ -624,7 +624,7 @@ Til grafik, appen ikke har, som dit produkts mærke, skal du beholde SVG-filen i
 `icons`. Importér filen med `?raw`, som `gui()`-presettet bundler som tekst.
 
 ```ts title="src/gui/definition.ts"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import logo from "./icons/logo.svg?raw"
 
 export const definition = Plugin.define({
@@ -635,7 +635,7 @@ export const definition = Plugin.define({
 Send derefter ikonets navn fra `ctx.icons` overalt, hvor et `IconName` bruges.
 
 ```tsx title="src/gui/window.tsx"
-import { ComposerPill, Slot, type Plugin } from "@opencode/plugin/gui"
+import { ComposerPill, Slot, type Plugin } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 export const setup: Plugin.Setup<typeof definition> = (ctx) => {
@@ -754,7 +754,7 @@ og indstillingssider. Læs deres labels fra gettere som `get title() { return ct
 publicerer kommandoen som `<plugin id>.<command id>`.
 
 ```ts
-import { Command } from "@opencode/plugin/gui"
+import { Command } from "@jocode/plugin/gui"
 
 ctx.add(
   Command,
@@ -842,7 +842,7 @@ interface Command {
 `Panel` tilføjer faner til en sessions sideområde (`region: "side"`). Brugeren kan trække en fane til panelet under tidslinjen.
 
 ```tsx
-import { Panel, type PanelTab } from "@opencode/plugin/gui"
+import { Panel, type PanelTab } from "@jocode/plugin/gui"
 
 const mainTab: PanelTab = {
   id: "main",
@@ -1036,7 +1036,7 @@ interface ClosedPanelTab {
 rækker i værtens General-sektion (`page: "general", section: "general"`).
 
 ```tsx
-import { SettingsPage } from "@opencode/plugin/gui"
+import { SettingsPage } from "@jocode/plugin/gui"
 import { AcmeSettings } from "./settings"
 
 ctx.add(SettingsPage, {
@@ -1108,7 +1108,7 @@ interface SettingEntry {
 `Slot` renderer UI i en af fire vindues-slots.
 
 ```tsx
-import { Slot } from "@opencode/plugin/gui"
+import { Slot } from "@jocode/plugin/gui"
 
 ctx.add(Slot, {
   at: "session.header",
@@ -1165,7 +1165,7 @@ interface SlotMap {
 eller hver servers rækkemenu i Settings (`"server.row"`).
 
 ```ts
-import { MenuItem } from "@opencode/plugin/gui"
+import { MenuItem } from "@jocode/plugin/gui"
 
 ctx.add(MenuItem, (): MenuItem => {
   const session = ctx.sessions.current()
@@ -1243,7 +1243,7 @@ interface ServerRowMenuItem {
 `TitlebarItem` renderer en afrundet knap i vinduets titellinje eller fanesidefod. Dens label vises ved hover.
 
 ```ts
-import { TitlebarItem } from "@opencode/plugin/gui"
+import { TitlebarItem } from "@jocode/plugin/gui"
 
 ctx.add(TitlebarItem, (): TitlebarItem | undefined =>
   syncing() ? { id: "sync", label: ctx.t("syncing"), icon: "server", busy: true, run: () => sync() } : undefined,
@@ -1276,7 +1276,7 @@ interface TitlebarItem {
 
 ```tsx
 import { createStore } from "solid-js/store"
-import { ComposerPill, createKeyed } from "@opencode/plugin/gui"
+import { ComposerPill, createKeyed } from "@jocode/plugin/gui"
 import { GitHub, type Pull } from "./rpc"
 
 const [pulls, setPulls] = createStore<Record<string, readonly Pull[]>>({})
@@ -1369,7 +1369,7 @@ formel:
 
 ```tsx
 import { For } from "solid-js"
-import { CodeBlock } from "@opencode/plugin/gui"
+import { CodeBlock } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlock, {
   languages: ["csv"],
@@ -1433,7 +1433,7 @@ når det ankommer.
 samme blok som en `CodeBlock`-render:
 
 ```ts
-import { CodeBlockAction } from "@opencode/plugin/gui"
+import { CodeBlockAction } from "@jocode/plugin/gui"
 
 ctx.add(CodeBlockAction, {
   id: "run",
@@ -1480,7 +1480,7 @@ interface CodeBlockProps {
 `LinkHandler` åbner links til lokale filer eller brugerdefinerede links, som brugeren klikker på i beskeder eller på chips i inputfeltet. Linket åbnes af den handler med højest `priority`, hvis `match` returnerer true.
 
 ```ts
-import { LinkHandler } from "@opencode/plugin/gui"
+import { LinkHandler } from "@jocode/plugin/gui"
 
 ctx.add(LinkHandler, {
   priority: 10,
@@ -1522,7 +1522,7 @@ interface Link {
 `Server` bidrager med en liste over serverforbindelser, f.eks. servere, dit plugin starter på andre maskiner.
 
 ```ts
-import { Server } from "@opencode/plugin/gui"
+import { Server } from "@jocode/plugin/gui"
 
 ctx.add(
   Server,
@@ -1596,7 +1596,7 @@ interface ServerHealth {
 `Style` injicerer en CSS-streng i dokumentet, mens bidraget er aktivt.
 
 ```ts
-import { Style } from "@opencode/plugin/gui"
+import { Style } from "@jocode/plugin/gui"
 import css from "./panel.css?inline"
 
 ctx.add(Style, css)
@@ -1608,7 +1608,7 @@ ctx.add(Style, css)
 en temafil importeres som den er.
 
 ```ts
-import { Theme } from "@opencode/plugin/gui"
+import { Theme } from "@jocode/plugin/gui"
 import midnight from "./midnight.json"
 
 ctx.add(Theme, midnight)
@@ -1686,7 +1686,7 @@ interface SetupContext<D> extends Context {
 interface Context {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   add<T>(registry: Registry<T>, item: () => T | undefined): Cleanup
@@ -2086,7 +2086,7 @@ interface ComposerModel {
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2118,7 +2118,7 @@ interface ServerRef {
   name: string
   url: string
   password?: string
-  client: OpenCodeClient
+  client: JoCodeClient
   data: Data
   local: boolean
   builtin: boolean
@@ -2231,12 +2231,12 @@ interface SelectOptions<T> {
 
 ### Appkomponenter
 
-Et pluginbundle kan ikke importere `@opencode/ui`, så `ctx.ui` giver det appens egne komponenter. De renderes i
+Et pluginbundle kan ikke importere `@jocode/ui`, så `ctx.ui` giver det appens egne komponenter. De renderes i
 brugerens tema, skrifttyper og sprog, så dit plugins UI ser ud og opfører sig som appens.
 
 ```tsx
 import { Show } from "solid-js"
-import { createLatest, Panel } from "@opencode/plugin/gui"
+import { createLatest, Panel } from "@jocode/plugin/gui"
 
 const ui = ctx.ui
 const summary = createLatest(
@@ -2704,7 +2704,7 @@ En sessions token-, omkostnings- og plantal ligger i dens servers data, samme re
 headerens “28k · $0.28”. Læs dem der i stedet for fra opencodes database.
 
 ```ts
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import { lastAssistantWithUsage } from "@jocode/client/solid"
 
 const data = session.server.data
 const info = () => data.session.get(session.id)
@@ -2727,7 +2727,7 @@ frem, når dens kørsel slutter:
 
 ```ts
 import { onCleanup } from "solid-js"
-import { createKeyed } from "@opencode/plugin/gui"
+import { createKeyed } from "@jocode/plugin/gui"
 
 createKeyed(
   () => ctx.servers.get("sidecar")?.data,
@@ -2971,7 +2971,7 @@ mappe eller session.
 
 ```tsx
 import { Schema } from "effect"
-import { usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { usePlugin, type MountedSession } from "@jocode/plugin/gui"
 import type { definition } from "./definition"
 
 function DraftView(props: { readonly session: MountedSession }) {
@@ -3024,8 +3024,8 @@ Brug helst disse hjælpefunktioner frem for direkte kald til `createEffect`, `cr
 
 ```tsx
 import { onCleanup } from "solid-js"
-import { createKeyed, usePlugin, type SessionScreen } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { createKeyed, usePlugin, type SessionScreen } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 function ChangedFiles(props: { readonly screen: SessionScreen }) {
   const ctx = usePlugin()
@@ -3149,11 +3149,11 @@ Appen leverer disse kontrakter til hvert plugin. Følg en med `ctx.use(token)`, 
 
 ### Filer
 
-`@opencode/plugin/gui/file` eksporterer appens filtræ og **Open in**-knap samt `FileViewer`-registeret.
+`@jocode/plugin/gui/file` eksporterer appens filtræ og **Open in**-knap samt `FileViewer`-registeret.
 
 ```tsx
-import { bindPlugin } from "@opencode/plugin/gui"
-import { FileViewer, type FileViewerProps } from "@opencode/plugin/gui/file"
+import { bindPlugin } from "@jocode/plugin/gui"
+import { FileViewer, type FileViewerProps } from "@jocode/plugin/gui/file"
 
 // A viewer for a kind of file the file view does not render itself.
 ctx.add(FileViewer, {
@@ -3216,11 +3216,11 @@ interface FileViewerProps {
 
 ### Gennemgå ændringer
 
-`@opencode/plugin/gui/review` eksporterer `Changes`, appens visning af en sessions ændringer, og `ChangeKind`
+`@jocode/plugin/gui/review` eksporterer `Changes`, appens visning af en sessions ændringer, og `ChangeKind`
 (`"add"`, `"del"` eller `"mix"`).
 
 ```ts
-import { Changes } from "@opencode/plugin/gui/review"
+import { Changes } from "@jocode/plugin/gui/review"
 
 const changes = ctx.use(Changes)
 
@@ -3263,10 +3263,10 @@ type ChangeKind = "add" | "del" | "mix"
 
 ### Browser
 
-`@opencode/plugin/gui/browser` eksporterer `Browser`, en sessions desktop-browserpanel.
+`@jocode/plugin/gui/browser` eksporterer `Browser`, en sessions desktop-browserpanel.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const session = ctx.sessions.current()
 const live = ctx.use(Browser)()
@@ -3298,7 +3298,7 @@ I OpenCode Desktop kører et plugins `main`-opsætning én gang i Electrons hove
 ```tsx title="src/gui.tsx"
 import { Schema } from "effect"
 import { powerSaveBlocker } from "electron"
-import { Plugin } from "@opencode/plugin/gui"
+import { Plugin } from "@jocode/plugin/gui"
 import { KeepAwake } from "./gui/contract"
 
 export default Plugin.define({
@@ -3360,13 +3360,13 @@ derefter; se [Levetider og oprydning](#lifetimes-and-cleanup).
 
 #### Reference
 
-`@opencode/plugin/gui/main` eksporterer `MainStorage` og `MainEmbeds` nedenfor som `Storage` og `Embeds`.
+`@jocode/plugin/gui/main` eksporterer `MainStorage` og `MainEmbeds` nedenfor som `Storage` og `Embeds`.
 
 ```ts
 interface MainContext {
   id: string
   options: PluginOptions
-  client: OpenCodeClient
+  client: JoCodeClient
   app: App
   signal: AbortSignal
   onCleanup(fn: Cleanup): void
@@ -3411,7 +3411,7 @@ En `Ipc`-specifikation kan angive `state` for hvert vindue, `methods`, der kan k
 
 ```ts title="src/gui/contract.ts"
 import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Ipc } from "@jocode/plugin/gui"
 
 export const Counter = Ipc.define({
   id: "acme.counter",
@@ -3451,7 +3451,7 @@ Hver metode modtager det afkodede input og en `Caller` (`{ window, signal }`). K
 hændelse.
 
 ```ts title="src/gui/main.ts"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 
 export const main: Plugin.MainSetup = (ctx) => {
@@ -3508,7 +3508,7 @@ I et vindue returnerer `ctx.main(Counter)` klienten for den `Ipc`, din `main` le
 schema tager kun valgfrie `{ signal }`-kaldindstillinger. Send ikke `undefined` som dens første argument.
 
 ```tsx title="src/gui/window.tsx"
-import { Command, type Plugin } from "@opencode/plugin/gui"
+import { Command, type Plugin } from "@jocode/plugin/gui"
 import { Counter } from "./contract"
 import type { definition } from "./definition"
 
@@ -3577,10 +3577,10 @@ const count = () => {
 ## Native appmenu
 
 `main` tilføjer elementer til de native menuer (macOS-appmenuen, File, Edit, View, Go, Window og Help) og til in-app-
-menuen på Windows og Linux med `MenubarItem` fra `@opencode/plugin/gui/main`:
+menuen på Windows og Linux med `MenubarItem` fra `@jocode/plugin/gui/main`:
 
 ```ts
-import { MenubarItem } from "@opencode/plugin/gui/main"
+import { MenubarItem } from "@jocode/plugin/gui/main"
 
 ctx.add(
   MenubarItem,
@@ -3623,7 +3623,7 @@ For at indlejre en isoleret `WebContentsView` i et panel skal du oprette den i `
 
 ```ts title="src/gui/main.ts"
 import { type BrowserWindow, WebContentsView } from "electron"
-import type { Plugin } from "@opencode/plugin/gui"
+import type { Plugin } from "@jocode/plugin/gui"
 
 export const main: Plugin.MainSetup = (ctx) => {
   const attach = (window: BrowserWindow) => {
@@ -3698,7 +3698,7 @@ leverer tokenet. Dit plugin kører videre, selv når provideren er slået fra, s
 `active`. Undgå betjeningselementer, der ikke reagerer, og indlæsningsindikatorer, der aldrig stopper.
 
 ```ts
-import { Browser } from "@opencode/plugin/gui/browser"
+import { Browser } from "@jocode/plugin/gui/browser"
 
 const browser = ctx.use(Browser)
 
@@ -3757,8 +3757,8 @@ For andre ressourcer som timere eller sockets skal du returnere en oprydningsfun
 Vindues-`setup` skal være synkron. Start asynkront arbejde inde i `createKeyed` eller `createLatest`.
 
 ```tsx title="src/gui.tsx"
-import { Command, createKeyed, Plugin } from "@opencode/plugin/gui"
-import { Changes } from "@opencode/plugin/gui/review"
+import { Command, createKeyed, Plugin } from "@jocode/plugin/gui"
+import { Changes } from "@jocode/plugin/gui/review"
 
 export default Plugin.define({
   i18n: { en: { changes: "Show changes" } },

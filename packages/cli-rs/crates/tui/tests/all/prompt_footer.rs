@@ -5,9 +5,9 @@ use crate::support::{self, DIRECTORY, Harness};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use opencode_api::memory::{Memory, Route as MemoryRoute};
-use opencode_api::transport::{BoxFuture, Request, Response, Transport};
-use opencode_tui::Deps;
+use jocode_api::memory::{Memory, Route as MemoryRoute};
+use jocode_api::transport::{BoxFuture, Request, Response, Transport};
+use jocode_tui::Deps;
 use serde_json::{Value, json};
 
 const GET: &str = "/api/rpc/opencode.goal/get";
@@ -34,7 +34,7 @@ impl Gated {
         self.reads.load(Ordering::SeqCst)
     }
 
-    fn sent(&self, path: &str) -> Vec<opencode_api::memory::Logged> {
+    fn sent(&self, path: &str) -> Vec<jocode_api::memory::Logged> {
         self.memory.requests().into_iter().filter(|logged| logged.path == path).collect()
     }
 

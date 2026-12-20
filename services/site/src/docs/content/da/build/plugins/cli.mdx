@@ -1,6 +1,6 @@
 ---
 title: "Byg TUI-plugins"
-description: "Byg TUI-delen af et OpenCode-plugin til terminalbrugerfladen med @opencode/plugin/tui."
+description: "Byg TUI-delen af et OpenCode-plugin til terminalbrugerfladen med @jocode/plugin/tui."
 ---
 
 TUI-plugins udvider terminalbrugerfladen med kommandoer, ruter, slots, Markdown-renderere, notifikationer og lokal tilstand. Et
@@ -8,7 +8,7 @@ TUI-plugin er `./tui`-delen af en [pluginpakke](/build/plugins), normalt ved sid
 del](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,7 +18,7 @@ export default Plugin.define({
 })
 ```
 
-Importér `@opencode/plugin/tui` direkte. OpenCode finder den importerede pakke ved kørsel, så lokale TUI-plugins ikke behøver en absolut sti til et OpenCode-checkout.
+Importér `@jocode/plugin/tui` direkte. OpenCode finder den importerede pakke ved kørsel, så lokale TUI-plugins ikke behøver en absolut sti til et OpenCode-checkout.
 
 ## Kontekst
 
@@ -112,7 +112,7 @@ context.data.session.permission.invalidate(sessionID)
 Formularer kan listes, opdateres, besvares eller annulleres på en location.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -242,8 +242,8 @@ OpenCode kører plugins med sin egen OpenTUI. Siden OpenTUI 0.6:
   `EditBuffer.create()` tager en ejer som sidste argument. `OptimizedBuffer.create()` tager den i `owner`-indstillingen.
   Send `context.renderer.nativeScene`. OpenTUI 0.5 ignorerer det ekstra argument, så pluginet kører stadig på ældre
   OpenCode-releases.
-- `generateSyntax()` fra `@opencode/theme/tui` tager ejeren som andet argument:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Ældre `@opencode/theme`-versioner bygger stilen
+- `generateSyntax()` fra `@jocode/theme/tui` tager ejeren som andet argument:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Ældre `@jocode/theme`-versioner bygger stilen
   uden en ejer, så opdater også pakken.
 - `getLayoutNode()` er fjernet. Erstat `getLayoutNode().getMaxWidth()` og de øvrige stilgettere med den
   renderable metode med samme navn på OpenTUI 0.6.5 eller nyere. Erstat `getComputedLayout()` og de øvrige beregnede
@@ -259,7 +259,7 @@ OpenCode kører plugins med sin egen OpenTUI. Siden OpenTUI 0.6:
 Brug `usePlugin` til at få adgang til den aktuelle kontekst inde i JSX, der renderes af en rute, dialog eller slot.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -592,8 +592,8 @@ Slotten modtager reaktive egenskaber `name`, `sessionID`, `width`, `presentation
 før der er plads nok til et sidepanel.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -640,7 +640,7 @@ Eksponér TUI-pluginet gennem `./tui`; tilføj OpenTUI-peers, når pluginet rend
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -653,7 +653,7 @@ Eksponér TUI-pluginet gennem `./tui`; tilføj OpenTUI-peers, når pluginet rend
 Eksportér `./tui` ved siden af en [serverdel](/build/plugins/server) eller [GUI-del](/build/plugins/gui) for automatisk indlæsning.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

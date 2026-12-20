@@ -12,9 +12,10 @@
  * Applying what was held is a single reload of the page, which reloads the frames with it.
  */
 
-export const freezeKey = "opencode-site-freeze"
+export const freezeKey = "jocode-site-freeze"
+const legacyFreezeKey = "opencode-site-freeze"
 /** Dispatched on window with the number of held updates. */
-export const freezeEvent = "opencode-site-freeze-pending"
+export const freezeEvent = "jocode-site-freeze-pending"
 
 declare global {
   interface Window {
@@ -25,7 +26,7 @@ declare global {
 export const freezeScript = `(()=>{
 const key=${JSON.stringify(freezeKey)},event=${JSON.stringify(freezeEvent)},Native=window.WebSocket;
 const state=window.__siteFreeze={pending:0};
-const frozen=()=>{try{return sessionStorage.getItem(key)==="1"}catch{return false}};
+const frozen=()=>{try{return sessionStorage.getItem(key)==="1"||sessionStorage.getItem("opencode-site-freeze")==="1"}catch{return false}};
 const held=new Set(["update","full-reload","prune","error"]);
 const hold=()=>{state.pending++;dispatchEvent(new CustomEvent(event,{detail:state.pending}))};
 window.WebSocket=new Proxy(Native,{construct(target,args){
@@ -43,7 +44,7 @@ return socket}});
 })()`
 
 export function isFrozen() {
-  return sessionStorage.getItem(freezeKey) === "1"
+  return sessionStorage.getItem(freezeKey) === "1" || sessionStorage.getItem(legacyFreezeKey) === "1"
 }
 
 export function pendingUpdates() {
@@ -53,6 +54,7 @@ export function pendingUpdates() {
 export function setFrozen(on: boolean) {
   if (on) return sessionStorage.setItem(freezeKey, "1")
   sessionStorage.removeItem(freezeKey)
+  sessionStorage.removeItem(legacyFreezeKey)
   // Unfreezing applies what was held, once.
   if (pendingUpdates() > 0) location.reload()
 }

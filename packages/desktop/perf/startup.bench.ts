@@ -1,5 +1,5 @@
 import { app, bench, command, type LaunchContext, type Milestone } from "@hona/strobe"
-import { Service } from "@opencode/client/service"
+import { Service } from "@jocode/client/service"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
@@ -67,10 +67,10 @@ export default bench({
         OPENCODE_CONFIG_DIR: "{home}/config",
         OPENCODE_DB: "{home}/data/opencode.db",
         OPENCODE_TEST_HOME: "{home}/home",
-        OPENCODE_TEST_ONBOARDING: "0",
-        OPENCODE_DESKTOP_TEST_ROOT: "{home}",
-        OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT: "0",
-        OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION: "1",
+        JOCODE_TEST_ONBOARDING: "0",
+        JOCODE_DESKTOP_TEST_ROOT: "{home}",
+        JOCODE_DESKTOP_REMOTE_DEBUGGING_PORT: "0",
+        JOCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION: "1",
         // The test root moves XDG_CACHE_HOME, which would make every start transpile the source CLI
         // from scratch; a contributor's dev start reuses Bun's own cache.
         BUN_RUNTIME_TRANSPILER_CACHE_PATH: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH ?? bunTranspilerCache(),
@@ -179,7 +179,7 @@ async function warmService(ctx: LaunchContext<unknown>) {
   const resources =
     process.platform === "darwin" ? join(dirname(ctx.exe!), "..", "Resources") : join(dirname(ctx.exe!), "resources")
 
-  const cli = join(resources, process.platform === "win32" ? "opencode-cli.exe" : "opencode-cli")
+  const cli = join(resources, process.platform === "win32" ? "jocode-cli.exe" : "jocode-cli")
   const child = spawn(cli, ["serve", "--service"], { env: ctx.env!, detached: true, stdio: "ignore" })
   child.unref()
 

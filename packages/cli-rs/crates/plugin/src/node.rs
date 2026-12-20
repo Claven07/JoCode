@@ -7,8 +7,8 @@ use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use opencode_plugin_abi::{self as abi, Fence, Fenced, Line, v2};
-use opencode_ui::theme::Theme;
+use jocode_plugin_abi::{self as abi, Fence, Fenced, Line, v2};
+use jocode_ui::theme::Theme;
 use opentui::input::{MouseButton, MouseEventKind};
 use opentui::keymap::Disposer;
 use opentui::prelude::*;
@@ -369,7 +369,7 @@ pub fn add(
         abi::Node::Slot { path } => slot(parent, path),
         abi::Node::Markdown { text } => drop(parent.add(&markdown(text))),
         abi::Node::Spinner { label } => {
-            let spinner = opencode_ui::motion::Spinner::new(app).color(theme.interactive().step(200)).label(label);
+            let spinner = jocode_ui::motion::Spinner::new(app).color(theme.interactive().step(200)).label(label);
             parent.add(&spinner);
         }
         abi::Node::Box {
@@ -978,7 +978,7 @@ pub(crate) fn color(theme: &Theme, value: Option<&abi::Color>) -> Option<Color> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use opencode_ui::theme::{Catalog, ThemeMode};
+    use jocode_ui::theme::{Catalog, ThemeMode};
     use opentui::testing::TestApp;
 
     #[test]

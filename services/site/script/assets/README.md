@@ -93,7 +93,7 @@ The SDK has no UI. Two options:
 1. **Terminal capture (preferred).** Add a second VHS tape that opens the snippet in nvim and runs it in a split. This exists as a recording in `real-cli/term/gen.py` (`sdk2-*`). Move it into `capture-assets.ts` as `surfaces.sdk`, with the same stub model (it already replays the SDK steps) and `Screenshot` instead of video.
 2. **Static render.** Render the snippet from `src/component/site/products.tsx` with Shiki and the OpenCode light and dark syntax themes in headless Chromium at 2×. This is simple and fully deterministic, but it does not show the product running.
 
-The site's `sdkSnippet` shows the v2 `@opencode/sdk` API (`OpenCode.create()`); render that.
+The site's `sdkSnippet` shows the v2 `@jocode/sdk` API (`OpenCode.create()`); render that.
 
 ### Web: Playwright against `packages/app` (not automated yet)
 
@@ -183,7 +183,7 @@ jobs:
       - env: { TAG: "${{ github.event.release.tag_name }}" }
         run: |
           VERSION="${TAG#v}"
-          bun add -g --trust "@opencode/cli@${VERSION:-latest}"
+          bun add -g --trust "@jocode/cli@${VERSION:-latest}"
       - run: bun install
       - name: Capture
         working-directory: packages/console/app
@@ -239,3 +239,10 @@ Show it under the Screenshots title on /brand, next to "Download all" on /press,
 2. **Desktop: launch flags** for user-data folder, theme mode and onboarding.
 3. **App: export the e2e mock server** as a fixture package.
 4. **iOS: a `ScreenshotTests` target** that uses a launch argument for the demo server URL.
+# Retired inherited asset workflow
+
+This file documents the upstream OpenCode site’s screenshot and product-media workflow. It is
+historical source material, not a JoCode release or branding workflow. The current capture helper
+requires `JOCODE_BIN` and writes JoCode-named capture output, but the remaining workflow below still
+contains upstream paths, branches, assets, and publishing steps. Do not follow those steps or publish
+their outputs as JoCode materials until a JoCode-owned media and release workflow replaces them.

@@ -31,9 +31,11 @@ pub fn no_proxy(upper: Option<&str>, lower: Option<&str>) -> String {
     entries.join(",")
 }
 
-/// `OPENCODE_CLIENT` defaults to `opencode-native`. An explicitly empty value is retained.
+/// `JOCODE_CLIENT` defaults to `jocode-native`; the old variable is accepted for existing launchers.
 pub fn client() -> String {
-    std::env::var("OPENCODE_CLIENT").unwrap_or_else(|_| "opencode-native".to_owned())
+    std::env::var("JOCODE_CLIENT")
+        .or_else(|_| std::env::var("OPENCODE_CLIENT"))
+        .unwrap_or_else(|_| "jocode-native".to_owned())
 }
 
 #[cfg(test)]

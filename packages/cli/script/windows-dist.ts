@@ -51,7 +51,7 @@ export function platformTarget(item: BuildTarget) {
 
 /** Returns the user-facing CLI executable base name for a build target. */
 export function targetBinaryName(os: string) {
-  return os === "win32" ? "jocode" : "opencode"
+  return "jocode"
 }
 
 /** Returns the full executable filename including `.exe` on Windows targets. */
@@ -105,7 +105,7 @@ export function renderWindowsReadme(input: { readonly version: string; readonly 
     "- Embedded inside `jocode.exe`: Bun runtime, production Web UI bundle,",
     "  compiled models.dev catalog snapshot, OpenTUI native renderer and tree-sitter",
     "  grammars, Photon image WASM worker, ripgrep 16.0.0 (`rg.exe`),",
-    "  the bundled PTY helper (`opencode-pty.exe`, an upstream-compatible asset name),",
+    "  the bundled JoCode PTY helper (`jocode-pty.exe`),",
     "  `bun-pty` (`rust_pty.dll`), `@parcel/watcher`, and `@number0/iroh`.",
     "- On first use of search or persistent PTY tools, embedded helper binaries are",
     "  verified and extracted under the legacy-compatible",
@@ -230,7 +230,7 @@ export async function renderThirdPartyNotices(repoRoot: string, arch: "x64" | "a
     "",
     "--- Additional Embedded Runtime Components ---",
     "- Bun Runtime: Embedded single-executable runtime (MIT / bundled WebKit/JSC/BoringSSL/zlib/libuv notices per oven-sh/bun).",
-    "- @opencode/pty: MIT License.",
+    "- @jocode/pty: MIT License.",
     "- @number0/iroh (@number0/iroh-win32-*-msvc): Dual-licensed under MIT OR Apache-2.0.",
     "- Web UI runtime libraries (SolidJS / Effect / Shiki / DOMPurify / etc.): MIT, Apache-2.0, and MPL-2.0 where applicable.",
     "- Additional component notices are also accessible inside the Web UI Settings -> About -> Notices view.",
@@ -674,8 +674,8 @@ async function verifyWindowsBinaryIdentity(exePath: string, expectedVersion?: st
       XDG_CONFIG_HOME: path.join(home, "config"),
       XDG_STATE_HOME: path.join(home, "state"),
       XDG_CACHE_HOME: path.join(home, "cache"),
-      OPENCODE_DISABLE_AUTOUPDATE: "1",
-      OPENCODE_DISABLE_MODELS_FETCH: "1",
+      JOCODE_DISABLE_AUTOUPDATE: "1",
+      JOCODE_DISABLE_MODELS_FETCH: "1",
     }
     const ver = spawnSync(exePath, ["--version"], { cwd, env: execEnv, encoding: "utf8" })
     if (ver.status !== 0) {

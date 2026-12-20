@@ -1,4 +1,4 @@
-use opencode_ui::fuzzy;
+use jocode_ui::fuzzy;
 
 use super::menu::{self, Groups, Item, Look};
 use crate::prelude::*;

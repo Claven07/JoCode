@@ -5,7 +5,7 @@ import type {
   MachineInvite,
   MachineStatus,
   MachineUpdateResult,
-} from "@opencode/client/promise"
+} from "@jocode/client/promise"
 import { describe, expect, test } from "bun:test"
 import { Console, Duration, Effect, Option, Stdio } from "effect"
 import { EOL } from "node:os"
@@ -232,12 +232,12 @@ describe("machine output formatting", () => {
       'No machine named "x".',
     )
     expect(formatMachineUpdateError({ _tag: "ForbiddenError", message: "disabled" })).toContain(
-      "OPENCODE_FLAGS=machines",
+      "JOCODE_FLAGS=machines",
     )
   })
 
   test("formats actionable error messages", () => {
-    expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("OPENCODE_FLAGS=machines")
+    expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("JOCODE_FLAGS=machines")
     expect(formatMachineError({ _tag: "ForbiddenError", message: "disabled" })).toContain("experimental.machines: true")
     expect(formatMachineError({ _tag: "InvalidRequestError", kind: "invalid_name", message: "bad" }, "Bad")).toContain(
       "2 to 63",

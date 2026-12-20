@@ -110,7 +110,7 @@ describe("closing", () => {
 
   test("tells the host when it opens, so it can close its own menus", () => {
     const opened: string[] = []
-    document.addEventListener("opencode-nav-menu-open", () => opened.push("open"), { once: true })
+    document.addEventListener("jocode-nav-menu-open", () => opened.push("open"), { once: true })
 
     press(logo(), "ContextMenu")
 

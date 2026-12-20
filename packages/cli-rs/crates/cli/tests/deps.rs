@@ -8,7 +8,7 @@ use std::process::Command;
 use serde_json::Value;
 
 const TARGET: &str = "x86_64-unknown-linux-gnu";
-const ROOT: &str = "opencode-cli";
+const ROOT: &str = "jocode-cli";
 const SECTIONS: [&str; 2] = ["[tests]", "[optional]"];
 
 /// OpenTUI's packages, first-party when they come from where the workspace takes OpenTUI.

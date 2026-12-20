@@ -2,8 +2,8 @@ import { produce, reconcile, unwrap } from "solid-js/store"
 import { createEffect, createMemo } from "solid-js"
 import { createMediaQuery } from "@solid-primitives/media"
 import { Effect, Option, Predicate, Schema, SchemaGetter } from "effect"
-import { createSimpleContext } from "@opencode/ui/context"
-import { timelinePresets, type TimelineCategory, type TimelineDetail } from "@opencode/session-ui/timeline/detail"
+import { createSimpleContext } from "@jocode/ui/context"
+import { timelinePresets, type TimelineCategory, type TimelineDetail } from "@jocode/session-ui/timeline/detail"
 import { persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { usePlatform } from "@/runtime/platform/platform"
@@ -392,7 +392,7 @@ function withFallback<T>(read: () => T | undefined, fallback: T) {
 }
 
 /** Only local/dev desktop builds offer the Recent side-tab organization. */
-export function recentSessionsAvailable(platform: "web" | "desktop", channel: ImportMetaEnv["VITE_OPENCODE_CHANNEL"]) {
+export function recentSessionsAvailable(platform: "web" | "desktop", channel: ImportMetaEnv["VITE_JOCODE_CHANNEL"]) {
   return platform === "desktop" && (channel === "local" || channel === "dev")
 }
 
@@ -400,7 +400,7 @@ export function recentSessionsAvailable(platform: "web" | "desktop", channel: Im
  * Local and dev builds, and any dev server (`bun dev`, which sets no channel), offer the New navigation experiment, on
  * desktop and web alike: unlike the Recent and Consolidated prototypes it needs nothing desktop-only.
  */
-export function newNavigationAvailable(channel: ImportMetaEnv["VITE_OPENCODE_CHANNEL"], dev = false) {
+export function newNavigationAvailable(channel: ImportMetaEnv["VITE_JOCODE_CHANNEL"], dev = false) {
   return channel === "local" || channel === "dev" || dev
 }
 
@@ -426,7 +426,7 @@ export function resolveNavigation(stored: Settings["navigation"]): NavigationSet
 }
 
 /** Only local and dev builds offer the question dock that answers from the composer. */
-export function questionComposerAvailable(channel: ImportMetaEnv["VITE_OPENCODE_CHANNEL"]) {
+export function questionComposerAvailable(channel: ImportMetaEnv["VITE_JOCODE_CHANNEL"]) {
   return channel === "local" || channel === "dev"
 }
 
@@ -445,15 +445,16 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
   gate: false,
   init: () => {
     const [store, setStore, , ready] = persisted({ key: "settings.v3", sync: true }, settingsPersistence, defaultSettings)
+    const channel = import.meta.env.VITE_JOCODE_CHANNEL ?? import.meta.env.VITE_OPENCODE_CHANNEL
+    const fixtures = import.meta.env.VITE_JOCODE_TEST_FIXTURES ?? import.meta.env.VITE_OPENCODE_TEST_FIXTURES
 
-    const prototypes = recentSessionsAvailable(usePlatform().platform, import.meta.env.VITE_OPENCODE_CHANNEL)
+    const prototypes = recentSessionsAvailable(usePlatform().platform, channel)
 
-    const questionComposer = questionComposerAvailable(import.meta.env.VITE_OPENCODE_CHANNEL)
+    const questionComposer = questionComposerAvailable(channel)
 
     // Fixture builds offer it too, so e2e can switch it on. It stays off until switched on.
     const navigationAvailable =
-      newNavigationAvailable(import.meta.env.VITE_OPENCODE_CHANNEL, import.meta.env.DEV) ||
-      import.meta.env.VITE_OPENCODE_TEST_FIXTURES === "1"
+      newNavigationAvailable(channel, import.meta.env.DEV) || fixtures === "1"
 
     const navigation = createMemo(() => resolveNavigation(store.navigation))
 
@@ -471,7 +472,7 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
 
     const tabGroups = withFallback(
       () => store.general?.tabGroups,
-      import.meta.env.DEV && import.meta.env.VITE_OPENCODE_TEST_FIXTURES !== "1",
+      import.meta.env.DEV && fixtures !== "1",
     )
 
     const showCustomAgents = withFallback(
@@ -574,7 +575,7 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         // Test fixtures keep the classic dock unless a test opts in.
         questionComposer: withFallback(
           () => (questionComposer ? store.general?.questionComposer : false),
-          questionComposer && import.meta.env.VITE_OPENCODE_TEST_FIXTURES !== "1",
+          questionComposer && fixtures !== "1",
         ),
         setQuestionComposer(value: boolean) {
           setStore("general", "questionComposer", value)

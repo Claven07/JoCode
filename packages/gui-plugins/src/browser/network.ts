@@ -1,11 +1,11 @@
 import { Duplex } from "node:stream"
 import { net, session, type WebContents } from "electron"
-import type { RpcClient } from "@opencode/client/effect/api"
-import type { ServerEndpoint } from "@opencode/plugin/gui/main"
-import type { Session } from "@opencode/schema/session"
-import { Browser } from "@opencode/plugin-browser/rpc"
-import { BrowserProxy } from "@opencode/plugin-browser/proxy"
-import { BrowserTunnelHost, StreamMux } from "@opencode/plugin-browser/experimental/stream"
+import type { RpcClient } from "@jocode/client/effect/api"
+import type { ServerEndpoint } from "@jocode/plugin/gui/main"
+import type { Session } from "@jocode/schema/session"
+import { Browser } from "@jocode/plugin-browser/rpc"
+import { BrowserProxy } from "@jocode/plugin-browser/proxy"
+import { BrowserTunnelHost, StreamMux } from "@jocode/plugin-browser/experimental/stream"
 import { Effect, Predicate } from "effect"
 import { Base64 } from "effect/encoding"
 import {
@@ -307,7 +307,9 @@ export const createBrowserNetwork = Effect.fn("BrowserNetwork.create")(function*
   const network: BrowserNetwork = {
     activate(capabilities) {
       const advertised = capabilities.includes(BrowserTunnelHost.STREAM_CAPABILITY)
-      const forcedLegacy = process.env.OPENCODE_BROWSER_TUNNEL_TRANSPORT?.trim().toLowerCase() === "legacy"
+      const forcedLegacy =
+        (process.env.JOCODE_BROWSER_TUNNEL_TRANSPORT ?? process.env.OPENCODE_BROWSER_TUNNEL_TRANSPORT)?.trim().toLowerCase() ===
+        "legacy"
       dispatch({ type: "activated", advertised, forcedLegacy })
     },
     async grantPrivateTarget(url, extraPorts) {

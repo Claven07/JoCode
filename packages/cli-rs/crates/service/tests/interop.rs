@@ -7,9 +7,9 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_api::transport::Reqwest;
-use opencode_service::ensure::{self, Options, Timing};
-use opencode_service::ts_command::TsCommand;
+use jocode_api::transport::Reqwest;
+use jocode_service::ensure::{self, Options, Timing};
+use jocode_service::ts_command::TsCommand;
 use rustix::process::{Pid, Signal, kill_process, test_kill_process};
 
 fn ts_root() -> Option<PathBuf> {
@@ -28,7 +28,7 @@ fn ts_root() -> Option<PathBuf> {
 }
 
 struct Isolation {
-    root: opencode_util::temp::TempDir,
+    root: jocode_util::temp::TempDir,
 }
 
 impl Isolation {
@@ -53,7 +53,7 @@ impl Isolation {
             ts_root.display()
         );
         let wrapper = self.path("opencode-ts");
-        opencode_service::ts_command::write_script(&wrapper, &script);
+        jocode_service::ts_command::write_script(&wrapper, &script);
         wrapper
     }
 }
@@ -94,7 +94,7 @@ fn stop(pid: u32) {
 #[tokio::test(flavor = "multi_thread")]
 async fn typescript_service_status_sees_a_service_rust_started() {
     let Some(ts_root) = ts_root() else { return };
-    let isolation = Isolation { root: opencode_util::temp::tempdir().unwrap() };
+    let isolation = Isolation { root: jocode_util::temp::tempdir().unwrap() };
     for dir in ["home", "state/opencode", "config/opencode", "data", "cache"] {
         std::fs::create_dir_all(isolation.path(dir)).unwrap();
     }

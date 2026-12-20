@@ -1,12 +1,20 @@
 interface ImportMetaEnv {
-  /** Vite's `base`, the path the build is served under, such as `/opencode/`; `/` at the root. */
+  /** Vite's `base`, the path the build is served under, such as `/jocode/`; `/` at the root. */
   readonly BASE_URL: string
-  readonly VITE_OPENCODE_SERVER_MODE?: "none" | "origin"
-  readonly VITE_OPENCODE_SERVER_HOST: string
-  readonly VITE_OPENCODE_SERVER_PORT: string
-  readonly VITE_OPENCODE_CHANNEL?: "local" | "dev" | "beta" | "prod"
+  readonly VITE_JOCODE_SERVER_MODE?: "none" | "origin"
+  readonly VITE_JOCODE_SERVER_HOST: string
+  readonly VITE_JOCODE_SERVER_PORT: string
+  readonly VITE_JOCODE_CHANNEL?: "local" | "dev" | "beta" | "prod"
   /** The release of the CLI whose server embeds this build. Absent in the hosted web app. */
+  readonly VITE_JOCODE_VERSION?: string
+  readonly VITE_JOCODE_TEST_FIXTURES?: string
+  /** Legacy environment variables are accepted while existing build scripts migrate. */
+  readonly VITE_OPENCODE_SERVER_MODE?: "none" | "origin"
+  readonly VITE_OPENCODE_SERVER_HOST?: string
+  readonly VITE_OPENCODE_SERVER_PORT?: string
+  readonly VITE_OPENCODE_CHANNEL?: "local" | "dev" | "beta" | "prod"
   readonly VITE_OPENCODE_VERSION?: string
+  readonly VITE_OPENCODE_TEST_FIXTURES?: string
 
   readonly VITE_SENTRY_DSN?: string
   readonly VITE_SENTRY_ENVIRONMENT?: string

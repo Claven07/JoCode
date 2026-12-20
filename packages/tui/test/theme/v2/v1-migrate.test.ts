@@ -9,19 +9,19 @@ import {
   themeModes,
   type HueScale,
   type ResolvedTheme,
-} from "@opencode/theme/tui"
+} from "@jocode/theme/tui"
 import { DEFAULT_THEMES, getOpenCodeClassicTheme, resolveTheme as resolveV1 } from "../../../src/theme"
-import opencodeSource from "../../../src/theme/assets/opencode.json" with { type: "json" }
-import type { ThemeV1Json } from "@opencode/theme/tui/v1"
+import jocodeSource from "../../../src/theme/assets/jocode.json" with { type: "json" }
+import type { ThemeV1Json } from "@jocode/theme/tui/v1"
 
-const opencodeV1 = opencodeSource as ThemeV1Json
+const jocodeV1 = jocodeSource as ThemeV1Json
 const opencodeLight = resolveThemeDocument(getOpenCodeClassicTheme(), "light")
 const opencodeLightHues = allHues(opencodeLight)
 
 test("migrates resolved V1 modes into V2 tokens", () => {
-  const migrated = migrateV1(opencodeV1)
+  const migrated = migrateV1(jocodeV1)
   if (!migrated.light || !migrated.dark) throw new Error("Expected both modes")
-  const legacy = resolveV1(opencodeV1, "light")
+  const legacy = resolveV1(jocodeV1, "light")
   const resolved = resolveThemeDocument(migrated, "light")
 
   expect(migrated.base.categorical?.length).toBeGreaterThan(0)
@@ -61,7 +61,7 @@ test("migrates resolved V1 modes into V2 tokens", () => {
 })
 
 test("references generated hues from matching token colors", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.border = source.theme.primary
   source.theme.borderActive = source.theme.accent
   source.theme.syntaxKeyword = source.theme.error
@@ -77,7 +77,7 @@ test("references generated hues from matching token colors", () => {
 })
 
 test("infers and emits only chromatic hues represented by V1 colors", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   const ambiguous = { light: "#808080", dark: "#808080" }
   source.theme.accent = ambiguous
   source.theme.warning = ambiguous
@@ -110,7 +110,7 @@ test("infers and emits only chromatic hues represented by V1 colors", () => {
 })
 
 test("orders categorical hues by V1 semantic color mapping", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   const colors = {
     light: {
       red: "#fca5a5",
@@ -150,7 +150,7 @@ test("orders categorical hues by V1 semantic color mapping", () => {
 })
 
 test("gives accent and primary ownership of their inferred hues", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.success = hex(opencodeLightHues.orange[700])
   source.theme.accent = hex(opencodeLightHues.orange[600])
   source.theme.info = hex(opencodeLightHues.blue[700])
@@ -177,7 +177,7 @@ test("gives accent and primary ownership of their inferred hues", () => {
 })
 
 test("uses the semantic neutral hue when V1 categorical colors are ambiguous", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.secondary = "transparent"
   source.theme.accent = "transparent"
   source.theme.success = "transparent"
@@ -192,7 +192,7 @@ test("uses the semantic neutral hue when V1 categorical colors are ambiguous", (
 })
 
 test("builds and extrapolates gray from V1 surfaces and text without using menus or borders", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.background = { light: "#eeeeee", dark: "#111111" }
   source.theme.backgroundPanel = { light: "#dddddd", dark: "#222222" }
   source.theme.backgroundElement = { light: "#cccccc", dark: "#333333" }
@@ -231,7 +231,7 @@ test("builds and extrapolates gray from V1 surfaces and text without using menus
 })
 
 test("uses the base text reference for primary actions on transparent backgrounds", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.background = "transparent"
   source.theme.primary = { light: "#ffffff", dark: "#000000" }
   delete source.theme.selectedListItemText
@@ -243,7 +243,7 @@ test("uses the base text reference for primary actions on transparent background
 })
 
 test("retains V1 circular reference errors", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.defs = { ...source.defs, one: "two", two: "one" }
   source.theme.primary = "one"
 
@@ -260,7 +260,7 @@ test("migrates every built-in V1 theme in its supported modes", () => {
 })
 
 test("collapses identical V1 backgrounds when both variants infer one mode", () => {
-  const dark = structuredClone(opencodeV1)
+  const dark = structuredClone(jocodeV1)
   dark.theme.background = "#111111"
   dark.theme.text = "#eeeeee"
   const migratedDark = migrateV1(dark)
@@ -269,7 +269,7 @@ test("collapses identical V1 backgrounds when both variants infer one mode", () 
   expect(themeModes(migratedDark)).toEqual(["dark"])
   expect(selectThemeMode(migratedDark, "light").mode).toBe("dark")
 
-  const light = structuredClone(opencodeV1)
+  const light = structuredClone(jocodeV1)
   light.theme.background = "#eeeeee"
   light.theme.text = "#111111"
   const migratedLight = migrateV1(light)
@@ -290,7 +290,7 @@ test("gives dialogs an opaque background when V1 panels are see-through", () => 
     expect(dialog.background.base.toInts()).toEqual([red, green, blue, 255])
   }
 
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.background = "transparent"
   source.theme.backgroundPanel = "transparent"
   source.theme.backgroundElement = "transparent"
@@ -298,7 +298,7 @@ test("gives dialogs an opaque background when V1 panels are see-through", () => 
   expect(hex(resolveThemeDocument(migrateV1(source), "dark").surface("dialog").background.base)).toBe("#000000")
   expect(hex(resolveThemeDocument(migrateV1(source), "light").surface("dialog").background.base)).toBe("#ffffff")
 
-  const opaque = resolveThemeDocument(migrateV1(opencodeV1), "dark")
+  const opaque = resolveThemeDocument(migrateV1(jocodeV1), "dark")
   expect(hex(opaque.surface("dialog").background.base)).toBe(hex(opaque.background.raised.base))
 })
 
@@ -316,7 +316,7 @@ test("gives new designs dialogs an opaque background when V1 panels are see-thro
 })
 
 test("keeps both modes when a shared background has different contrast", () => {
-  const source = structuredClone(opencodeV1)
+  const source = structuredClone(jocodeV1)
   source.theme.background = "#808080"
   source.theme.text = { light: "#111111", dark: "#eeeeee" }
   const migrated = migrateV1(source)

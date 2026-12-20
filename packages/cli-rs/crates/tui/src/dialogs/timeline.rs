@@ -1,6 +1,6 @@
 //! Browse prompts newest first and jump to the highlighted message.
 
-use opencode_util::time::Zone;
+use jocode_util::time::Zone;
 
 use crate::prelude::*;
 

@@ -19,6 +19,22 @@ describe("settings store", () => {
     expect(createSettingsStore(file).get("backgroundColor")).toBe("#ffffff")
   })
 
+  test("prefers the JoCode file and reads the legacy file without deleting it", () => {
+    const root = dir()
+    const file = path.join(root, "jocode.settings")
+    const legacy = path.join(root, "opencode.settings")
+    writeFileSync(legacy, JSON.stringify({ backgroundColor: "#121212", windowIds: ["old"] }))
+    const migrated = createSettingsStore(file, legacy)
+    expect(migrated.get("windowIds")).toEqual(["old"])
+    expect(existsSync(file)).toBe(false)
+    migrated.set("backgroundColor", "#ffffff")
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ backgroundColor: "#ffffff", windowIds: ["old"] })
+    expect(JSON.parse(readFileSync(legacy, "utf8"))).toEqual({ backgroundColor: "#121212", windowIds: ["old"] })
+    writeFileSync(file, JSON.stringify({ backgroundColor: "#000000" }))
+    expect(createSettingsStore(file, legacy).get("backgroundColor")).toBe("#000000")
+    expect(createSettingsStore(file, legacy).get("windowIds")).toBeUndefined()
+  })
+
   test("starts empty without a file, creates it on the first write, and refuses undefined", () => {
     const file = path.join(dir(), "nested", "opencode.updater")
     const store = createSettingsStore(file)

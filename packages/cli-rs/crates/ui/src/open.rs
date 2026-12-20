@@ -6,8 +6,8 @@ use std::process::Command;
 /// `openUrl`'s check: the normalized `href` of an http or https link, or the error to show. Check a URL with this
 /// before [`command`], which also starts programs and opens files.
 pub fn web_url(input: &str) -> Result<String, String> {
-    match opencode_api_types::js::parse_url(input) {
-        Err(error @ opencode_api_types::js::UrlError::NonAsciiHost(_)) => Err(error.to_string()),
+    match jocode_api_types::js::parse_url(input) {
+        Err(error @ jocode_api_types::js::UrlError::NonAsciiHost(_)) => Err(error.to_string()),
         url => url
             .ok()
             .filter(|url| matches!(url.scheme(), "http" | "https"))

@@ -9,35 +9,46 @@ import { roots } from "#global-roots"
 import { Flock } from "./flock.js"
 import { makeGlobalNode } from "./effect/app-node.js"
 
-const app = "opencode"
-const { data, cache, config, state, tmp } = roots(app)
+const { data, cache, config, state, tmp } = roots("jocode")
+const legacy = roots("opencode")
 
 const paths = {
   get home() {
-    return process.env.OPENCODE_TEST_HOME ?? os.homedir()
+    return process.env.JOCODE_TEST_HOME ?? process.env.OPENCODE_TEST_HOME ?? os.homedir()
   },
   data,
+  legacyData: legacy.data,
   bin: path.join(cache, "bin"),
   log: path.join(data, "log"),
   repos: path.join(data, "repos"),
   cache,
-  config,
+  config: process.env.JOCODE_CONFIG_DIR ?? process.env.OPENCODE_CONFIG_DIR ?? config,
+  legacyConfig: process.env.JOCODE_CONFIG_DIR ? legacy.config : (process.env.OPENCODE_CONFIG_DIR ?? legacy.config),
   state,
+  legacyState: legacy.state,
   tmp,
 }
 
 export const Path = paths
 
+/** Reads the JoCode environment key first and the former OpenCode key as a compatibility fallback. */
+export function env(name: string) {
+  return process.env[`JOCODE_${name}`] ?? process.env[`OPENCODE_${name}`]
+}
+
 Flock.setGlobal({ state })
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Global") {}
+export class Service extends Context.Service<Service, Interface>()("@jocode/Global") {}
 
 export interface Interface {
   readonly home: string
   readonly data: string
+  readonly legacyData?: string
   readonly cache: string
   readonly config: string
+  readonly legacyConfig?: string
   readonly state: string
+  readonly legacyState?: string
   readonly tmp: string
   readonly bin: string
   readonly log: string
@@ -49,9 +60,12 @@ export function make(input: Partial<Interface> = {}): Interface {
   return {
     home: Path.home,
     data: Path.data,
+    legacyData: input.data ? undefined : Path.legacyData,
     cache: Path.cache,
     config: Path.config,
+    legacyConfig: input.config ? input.legacyConfig : Path.legacyConfig,
     state: Path.state,
+    legacyState: input.state ? input.legacyState : Path.legacyState,
     tmp: input.tmp ?? Path.tmp,
     bin: Path.bin,
     log: Path.log,
@@ -76,7 +90,7 @@ const acquire = (input: Partial<Interface>) =>
 
 const layer = Layer.effect(
   Service,
-  Effect.suspend(() => acquire({ config: process.env.OPENCODE_CONFIG_DIR ?? Path.config })),
+  Effect.suspend(() => acquire({ config: Path.config })),
 )
 
 export const node = makeGlobalNode({ service: Service, layer: layer, deps: [] })

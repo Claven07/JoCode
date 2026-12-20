@@ -6,10 +6,10 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_local::cli_config::{CliConfig, Info};
-use opencode_tui::app::Roots;
-use opencode_tui::features::links::testing;
-use opencode_tui::{Deps, Route, Tui};
+use jocode_local::cli_config::{CliConfig, Info};
+use jocode_tui::app::Roots;
+use jocode_tui::features::links::testing;
+use jocode_tui::{Deps, Route, Tui};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -30,7 +30,7 @@ fn mount(app: &TestApp, info: Info, roots: Option<Roots>) -> Rc<Tui> {
         "/api/location/reload" => (204, Value::Null),
         _ => support::not_found(),
     });
-    opencode_tui::mount(
+    jocode_tui::mount(
         app,
         Deps { config: support::config(info), roots, route: Route::Home, ..support::deps(Arc::new(fake)) },
     )
@@ -109,7 +109,7 @@ fn copies_drop_nul() {
     let capture = testing::capture();
     let app = TestApp::new(80, 24);
     let tui = mount(&app, support::component_info(json!({})), None);
-    assert!(opencode_tui::features::selection::copy(&tui, "a\0b", "Copied to clipboard"));
+    assert!(jocode_tui::features::selection::copy(&tui, "a\0b", "Copied to clipboard"));
     assert_eq!(*capture.0.copied.borrow(), ["ab"]);
 }
 
@@ -162,7 +162,7 @@ fn a_plain_click_opens_a_link_and_modified_clicks_and_drags_do_not() {
     app.mouse(MouseEventKind::Up(MouseButton::Left), 1, y);
     app.drag((0, y), (3, y));
     assert!(capture.0.opened.borrow().is_empty());
-    assert_eq!(opencode_tui::features::links::link_at(app.app(), 1, y).as_deref(), Some("https://opencode.ai/docs"));
+    assert_eq!(jocode_tui::features::links::link_at(app.app(), 1, y).as_deref(), Some("https://opencode.ai/docs"));
     app.advance(Duration::from_millis(600));
     app.click(1, y);
     assert_eq!(*capture.0.opened.borrow(), ["https://opencode.ai/docs"]);
@@ -231,7 +231,7 @@ fn toggles_write_cli_json_as_typescript_does_and_typescript_reads_them() {
         "{{\n  // my settings\n  \"keybinds\": {},\n  \"prompt\": {{ \"image_preview\": true }}\n}}\n",
         keybinds()
     );
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let paths = support::xdg_paths(home.path());
     std::fs::create_dir_all(&paths.config).unwrap();
     let file = paths.config.join("cli.json");
@@ -274,7 +274,7 @@ fn toggles_write_cli_json_as_typescript_does_and_typescript_reads_them() {
         assert_eq!(title(id).as_deref(), Some(expected), "{id}");
     }
 
-    let twin = opencode_util::temp::tempdir().unwrap();
+    let twin = jocode_util::temp::tempdir().unwrap();
     let twin_file = support::xdg_paths(twin.path()).config.join("cli.json");
     std::fs::create_dir_all(twin_file.parent().unwrap()).unwrap();
     std::fs::write(&twin_file, &original).unwrap();

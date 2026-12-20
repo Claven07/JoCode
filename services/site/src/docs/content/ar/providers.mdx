@@ -89,7 +89,7 @@ claude auth login
     "acme": {
       "name": "Acme",
       "env": ["ACME_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -235,7 +235,7 @@ claude auth login
   "$schema": "https://opencode.ai/config.json",
   "providers": {
     "acme": {
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://llm.acme.example/v1",
       },
@@ -249,29 +249,29 @@ claude auth login
 
 ومن خيارات الحزم الأصلية:
 
-- `@opencode/ai/providers/openai`
-- `@opencode/ai/providers/openai/chat`
-- `@opencode/ai/providers/openai/responses`
-- `@opencode/ai/providers/openai-compatible`
-- `@opencode/ai/providers/openai-compatible/responses`
-- `@opencode/ai/providers/anthropic`
-- `@opencode/ai/providers/anthropic-compatible`
-- `@opencode/ai/providers/google`
-- `@opencode/ai/providers/google-vertex`
-- `@opencode/ai/providers/google-vertex/gemini`
-- `@opencode/ai/providers/google-vertex/chat`
-- `@opencode/ai/providers/google-vertex/responses`
-- `@opencode/ai/providers/google-vertex/messages`
-- `@opencode/ai/providers/azure`
-- `@opencode/ai/providers/azure/chat`
-- `@opencode/ai/providers/azure/responses`
-- `@opencode/ai/providers/amazon-bedrock`
-- `@opencode/ai/providers/amazon-bedrock/mantle`
-- `@opencode/ai/providers/amazon-bedrock/mantle/chat`
-- `@opencode/ai/providers/amazon-bedrock/mantle/messages`
-- `@opencode/ai/providers/amazon-bedrock/mantle/responses`
-- `@opencode/ai/providers/openrouter`
-- `@opencode/ai/providers/xai`
+- `@jocode/ai/providers/openai`
+- `@jocode/ai/providers/openai/chat`
+- `@jocode/ai/providers/openai/responses`
+- `@jocode/ai/providers/openai-compatible`
+- `@jocode/ai/providers/openai-compatible/responses`
+- `@jocode/ai/providers/anthropic`
+- `@jocode/ai/providers/anthropic-compatible`
+- `@jocode/ai/providers/google`
+- `@jocode/ai/providers/google-vertex`
+- `@jocode/ai/providers/google-vertex/gemini`
+- `@jocode/ai/providers/google-vertex/chat`
+- `@jocode/ai/providers/google-vertex/responses`
+- `@jocode/ai/providers/google-vertex/messages`
+- `@jocode/ai/providers/azure`
+- `@jocode/ai/providers/azure/chat`
+- `@jocode/ai/providers/azure/responses`
+- `@jocode/ai/providers/amazon-bedrock`
+- `@jocode/ai/providers/amazon-bedrock/mantle`
+- `@jocode/ai/providers/amazon-bedrock/mantle/chat`
+- `@jocode/ai/providers/amazon-bedrock/mantle/messages`
+- `@jocode/ai/providers/amazon-bedrock/mantle/responses`
+- `@jocode/ai/providers/openrouter`
+- `@jocode/ai/providers/xai`
 
 ويمكنك أيضًا استخدام حزمة npm مثل `@acme/opencode-provider` أو عنوان `file://` مطلق لحزمة محلية.
 
@@ -316,7 +316,7 @@ claude auth login
 | `family` | عائلة النموذج المستخدمة لتجميع النماذج المرتبطة. |
 | `type` | نوع مخرجات النموذج: `chat` أو `decision` أو `image` أو `video` أو `realtime` أو `embedding` أو `transcription`. القيمة الافتراضية `chat`، ولا تُتاح للجلسات إلا نماذج المحادثة. وتُتاح نماذج الوقت الفعلي التي تردّ بالكلام للمحادثات الصوتية، ما لم تُضبط على `disabled: true`. |
 | `releaseDate` | تاريخ الإصدار بصيغة `YYYY-MM-DD` أو `YYYY-MM`. |
-| `package` | يحدّد حزمة تشغيل بديلة لهذا النموذج. لنموذج التفريغ الصوتي، حدّد بروتوكول التفريغ، مثل `@opencode/ai/protocols/openai-transcription`. ولا يُضبط هذا الحقل لنموذج الوقت الفعلي، إذ تبدأ الجلسات الصوتية عبر واجهة API الخاصة به. |
+| `package` | يحدّد حزمة تشغيل بديلة لهذا النموذج. لنموذج التفريغ الصوتي، حدّد بروتوكول التفريغ، مثل `@jocode/ai/protocols/openai-transcription`. ولا يُضبط هذا الحقل لنموذج الوقت الفعلي، إذ تبدأ الجلسات الصوتية عبر واجهة API الخاصة به. |
 | `settings` | أدوات ضبط OpenCode على مستوى النموذج وإعدادات JSON الخاصة بالحزمة. |
 | `headers` | ترويسات طلب نصية إضافية. |
 | `body` | حقول جسم طلب JSON إضافية. |
@@ -640,7 +640,7 @@ OpenAI، فاتّبع خطوات [المزوّد المخصّص](#custom) وحد
   "providers": {
     "company": {
       "env": ["COMPANY_GATEWAY_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@jocode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "https://gateway.example.com/v1",
       },

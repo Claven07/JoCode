@@ -1033,7 +1033,7 @@ mod tests {
                 .collect(),
             group_id: "test".into(),
             output_path: std::env::temp_dir().join(format!(
-                "opencode-pty-pipe-test-{:032x}.out",
+                "jocode-pty-pipe-test-{:032x}.out",
                 rand::random::<u128>()
             )),
             metadata: PipeMetadata::new(),
@@ -1201,7 +1201,7 @@ mod tests {
         };
         let alias = alias.to_str().unwrap();
         let gate = TempGate(std::env::temp_dir().join(format!(
-            "opencode-pty-store-pwsh-gate-{:032x}",
+            "jocode-pty-store-pwsh-gate-{:032x}",
             rand::random::<u128>()
         )));
         std::fs::write(&gate.0, "").unwrap();

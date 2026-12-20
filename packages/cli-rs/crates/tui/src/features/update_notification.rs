@@ -1,7 +1,7 @@
 //! Register update actions only when an updater is available. Keep dismissed notices in shared storage.
 
-use opencode_api::generated::{EventKind, V2Event};
-use opencode_ui::motion::FadeInText;
+use jocode_api::generated::{EventKind, V2Event};
+use jocode_ui::motion::FadeInText;
 
 use crate::prelude::*;
 
@@ -82,7 +82,7 @@ pub fn set_source(tui: &Rc<Tui>, source: Rc<dyn Source>) {
     *tui.updates.source.borrow_mut() = Some(source);
     let command = TuiCommand::new("opencode.update", bind!(tui, |tui, _, _| open(&tui, Origin::Manual)))
         .bind(Bind::Off)
-        .title("Update OpenCode")
+        .title("Update JoCode")
         .group("System")
         .palette()
         .slash("update");

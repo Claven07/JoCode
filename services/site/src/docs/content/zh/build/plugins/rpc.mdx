@@ -10,7 +10,7 @@ description: "把插件的自定义方法和事件提供给其他插件和客户
 使用 `Rpc.define` 列出 RPC 的方法、错误和事件。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@jocode/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -132,7 +132,7 @@ events: {
 在 `setup` 中注册实现：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -170,10 +170,10 @@ RPC 注册后，可以通过 HTTP 调用，也可以在其他插件中调用。
 创建一个 OpenCode 客户端，然后使用 `client.rpc` 为该 RPC 创建子客户端：
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -186,7 +186,7 @@ const result = await acme.search({ query: "hello" })
 插件本身已经持有一个 OpenCode 客户端。例如，TUI 插件可以通过 `context.client` 创建同样的 RPC 子客户端：
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({
@@ -202,7 +202,7 @@ export default Plugin.define({
 [GUI 插件](/build/plugins/gui)从 `ctx.client` 读取桌面应用自身服务器的客户端：
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({

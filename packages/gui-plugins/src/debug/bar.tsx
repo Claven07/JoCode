@@ -1,13 +1,13 @@
 import { createMemo, createSignal, onCleanup, Show, untrack } from "solid-js"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { showToast } from "@opencode/ui/toast"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { usePlugin } from "@opencode/plugin/gui"
-import { motionGlobals, motionTuning } from "@opencode/ui/motion-tuning"
-import { duration } from "@opencode/util/duration"
-import { SessionTurn } from "@opencode/util/session-turn"
-import { builtinContext } from "@opencode/plugin/gui/builtin"
+import { Icon } from "@jocode/ui/icon"
+import { IconButton } from "@jocode/ui/icon-button"
+import { showToast } from "@jocode/ui/toast"
+import { Tooltip } from "@jocode/ui/tooltip"
+import { usePlugin } from "@jocode/plugin/gui"
+import { motionGlobals, motionTuning } from "@jocode/ui/motion-tuning"
+import { duration } from "@jocode/util/duration"
+import { SessionTurn } from "@jocode/util/session-turn"
+import { builtinContext } from "@jocode/plugin/gui/builtin"
 import {
   initialFocusToggleState,
   isFocusToggleActive,

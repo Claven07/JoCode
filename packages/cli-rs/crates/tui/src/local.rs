@@ -6,18 +6,18 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 
-use opencode_api::client::Client;
-use opencode_api::generated::{
+use jocode_api::client::Client;
+use jocode_api::generated::{
     AgentInfo, AgentInfoMode, IntegrationInfo, LocationQueryInput, ModelInfo, ModelInfoStatus, ModelRef, ModelSpeed,
     ProviderInfo, SessionInfo, UsageLimitsInfo,
 };
-use opencode_local::model_pref::{self, Model, ModelPreferences, Preference};
-use opencode_local::storage::Storage;
-use opencode_local::watch::Watch;
-use opencode_store::location::{Catalog, Location, LocationData};
-use opencode_store::{Data, Parts, Selected};
-use opencode_ui::dialog::Dialogs;
-use opencode_ui::toast::Toasts;
+use jocode_local::model_pref::{self, Model, ModelPreferences, Preference};
+use jocode_local::storage::Storage;
+use jocode_local::watch::Watch;
+use jocode_store::location::{Catalog, Location, LocationData};
+use jocode_store::{Data, Parts, Selected};
+use jocode_ui::dialog::Dialogs;
+use jocode_ui::toast::Toasts;
 
 use crate::prelude::*;
 
@@ -258,7 +258,7 @@ impl Local {
     pub(crate) fn reload(
         &self,
         catalog: Catalog,
-    ) -> impl Future<Output = Result<(), opencode_store::Error>> + Send + use<> {
+    ) -> impl Future<Output = Result<(), jocode_store::Error>> + Send + use<> {
         let remote = self.data.remote();
         let location = self.catalog_location();
         async move {
@@ -370,7 +370,7 @@ impl Local {
     }
 
     // `model.json` writes, in order, off the UI thread.
-    fn write(&self, job: impl FnOnce(&ModelPreferences) -> Result<(), opencode_local::lock::Error> + Send + 'static) {
+    fn write(&self, job: impl FnOnce(&ModelPreferences) -> Result<(), jocode_local::lock::Error> + Send + 'static) {
         let (Some(writer), Some(preferences)) = (&self.writer, self.preferences.clone()) else { return };
         self.writes.set(self.writes.get() + 1);
         let written = self.written.clone();

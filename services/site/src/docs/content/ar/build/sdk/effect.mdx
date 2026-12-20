@@ -1,13 +1,13 @@
 ---
 title: "Effect SDK"
-description: "استضف OpenCode في برنامج Effect بـ@opencode/sdk/effect، وهو SDK المضمّن الأصلي في Effect."
+description: "استضف OpenCode في برنامج Effect بـ@jocode/sdk/effect، وهو SDK المضمّن الأصلي في Effect."
 ---
 
-`@opencode/sdk/effect` هو SDK أصليّ في Effect لتضمين OpenCode. تعيد عملياته Effects وStreams محدّدة الأنواع. وعند إغلاق
+`@jocode/sdk/effect` هو SDK أصليّ في Effect لتضمين OpenCode. تعيد عملياته Effects وStreams محدّدة الأنواع. وعند إغلاق
 النطاق (Scope) الذي يملك المضيف، يتحرّر الموجّه وخدمات Location ووحدات التنفيذ الخفيفة (fibers) وتسجيلات الملحقات.
 
 ```sh
-bun add @opencode/sdk effect@4.0.1
+bun add @jocode/sdk effect@4.0.1
 ```
 
 ## إنشاء مضيف
@@ -15,7 +15,7 @@ bun add @opencode/sdk effect@4.0.1
 أنشئ المضيف داخل `Effect.scoped`، ثم استخدم مجموعات API المولّدة أو الاسم المستعار `sessions`.
 
 ```ts
-import { AbsolutePath, Location, OpenCode } from "@opencode/sdk/effect"
+import { AbsolutePath, Location, OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.scoped(
@@ -36,7 +36,7 @@ const session = await Effect.runPromise(program)
 ```
 
 ويستخدم المضيف المضمّن قيم المخطط نفسها والأخطاء المعلنة وخيارات الطلب وStreams التي يستخدمها
-`@opencode/client/effect`.
+`@jocode/client/effect`.
 
 ```ts
 const info = yield* opencode.server.info()
@@ -63,7 +63,7 @@ yield* opencode.events.subscribe().pipe(
 المضمّن لتخصيص الوكلاء والنماذج والأدوات وغيرها من السلوك:
 
 ```ts
-import { Plugin } from "@opencode/plugin/effect"
+import { Plugin } from "@jocode/plugin/effect"
 import { Effect } from "effect"
 
 const plugin = Plugin.define({
@@ -90,7 +90,7 @@ yield* opencode.plugin(plugin)
 استخدم `OpenCode.layer()` عندما ينبغي أن يكون المضيف المضمّن خدمة تطبيق.
 
 ```ts
-import { OpenCode } from "@opencode/sdk/effect"
+import { OpenCode } from "@jocode/sdk/effect"
 import { Effect } from "effect"
 
 const program = Effect.gen(function* () {

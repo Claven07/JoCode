@@ -11,7 +11,7 @@ import { forHumansRows } from "../src/lib/source-logo-nav"
 const source = await Bun.file(new URL("../src/lib/source-logo.ts", import.meta.url)).text()
 const rows = forHumansRows().split("\n")
 const nav = siteLinks(translator("en"), (path) => path).nav
-const shown = navDefaults.filter((entry) => entry.visible).map((entry) => nav.find((item) => item.id === entry.id)!)
+const shown = navDefaults.filter((entry) => entry.visible).flatMap((entry) => nav.filter((item) => item.id === entry.id))
 
 describe("view-source comment", () => {
   test("FOR HUMANS is built from the nav data", () => {

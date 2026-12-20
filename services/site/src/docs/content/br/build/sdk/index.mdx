@@ -1,9 +1,9 @@
 ---
 title: "Visão geral do SDK"
-description: "Hospede o OpenCode dentro da sua aplicação com o @opencode/sdk, que serve a API na memória sem listener HTTP."
+description: "Hospede o OpenCode dentro da sua aplicação com o @jocode/sdk, que serve a API na memória sem listener HTTP."
 ---
 
-O `@opencode/sdk` hospeda o OpenCode diretamente dentro da sua aplicação. Diferente do
+O `@jocode/sdk` hospeda o OpenCode diretamente dentro da sua aplicação. Diferente do
 [cliente de rede](/build/client), ele monta o servidor do OpenCode e encaminha as chamadas de API
 pelo roteador HTTP dele na memória. Não abre listener HTTP nem adiciona um salto de rede
 entre cliente e servidor.
@@ -13,7 +13,7 @@ Para Cloudflare Durable Objects, consulte o [guia do Cloudflare](/build/sdk/clou
 Instale o SDK:
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 ## Criar um host
@@ -22,7 +22,7 @@ bun add @opencode/sdk
 liberar o roteador, os serviços de Location, as fibras e os registros de plugin vinculados ao escopo do host:
 
 ```ts
-import { OpenCode } from "@opencode/sdk"
+import { OpenCode } from "@jocode/sdk"
 
 await using opencode = await OpenCode.create()
 const session = await opencode.sessions.create({
@@ -39,7 +39,7 @@ Chame `await opencode.close()` explicitamente quando o gerenciamento explícito 
 disponível.
 
 O host incorporado usa os mesmos valores Promise, erros declarados, opções de requisição
-e streams `AsyncIterable` que o `@opencode/client`. Ele expõe o
+e streams `AsyncIterable` que o `@jocode/client`. Ele expõe o
 cliente gerado completo e adiciona os aliases de conveniência `sessions` e `events`
 para os grupos de sessão e de evento.
 
@@ -77,8 +77,8 @@ Personalize a sua instância do OpenCode registrando plugins. Passe plugins para
 o host incorporado iniciar:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCode } from "@opencode/sdk"
+import { Plugin } from "@jocode/plugin"
+import { OpenCode } from "@jocode/sdk"
 
 const plugin = Plugin.define({
   id: "customize-agent",

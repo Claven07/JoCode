@@ -9,10 +9,11 @@ import {
   Provider,
   Reference,
   Skill,
-} from "@opencode/plugin"
+} from "@jocode/plugin"
 
-const key = Symbol.for("opencode.plugin.v2.promise")
-;(globalThis as typeof globalThis & { [key]?: unknown })[key] = {
+const key: unique symbol = Symbol.for("jocode.plugin.v2.promise")
+const legacyKey: unique symbol = Symbol.for("opencode.plugin.v2.promise")
+const sdk = {
   Agent,
   Command,
   Connection,
@@ -24,3 +25,6 @@ const key = Symbol.for("opencode.plugin.v2.promise")
   Reference,
   Skill,
 }
+const runtime = globalThis as typeof globalThis & { [key]?: unknown; [legacyKey]?: unknown }
+runtime[key] = sdk
+runtime[legacyKey] = sdk

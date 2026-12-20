@@ -7,7 +7,7 @@ Eklentiler OpenCode'un davranışını değiştirir ve yeni özellikler ekler. B
 parçası veya bunların herhangi bir birleşimini içeren tek bir pakettir.
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -21,7 +21,7 @@ Mevcut bir OpenCode 1 eklentisini mi taşıyorsunuz? [V1 eklenti geçiş rehberi
 
 ## Parçalar
 
-Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@opencode/plugin` bağımlılığından gelir.
+Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@jocode/plugin` bağımlılığından gelir.
 
 ```json title="package.json"
 {
@@ -36,17 +36,17 @@ Her parça paketin bir dışa aktarımıdır. Her parçanın SDK'sı tek `@openc
   },
   "files": ["src", "dist"],
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   }
 }
 ```
 
-- **Sunucu** (`.` veya `./server`), `@opencode/plugin` ile OpenCode sunucusunda çalışır. Araçlar, kancalar,
+- **Sunucu** (`.` veya `./server`), `@jocode/plugin` ile OpenCode sunucusunda çalışır. Araçlar, kancalar,
   entegrasyonlar, komutlar ve agent'lar ekler. Bkz. [Sunucu](/build/plugins/server) veya Effect API'si için
   [Effect eklentileri](/build/plugins/effect).
-- **TUI** (`./tui`), `@opencode/plugin/tui` ile terminal arayüzünde çalışır. Bkz. [TUI](/build/plugins/cli).
+- **TUI** (`./tui`), `@jocode/plugin/tui` ile terminal arayüzünde çalışır. Bkz. [TUI](/build/plugins/cli).
 - **GUI** (`./gui-experimental`), `setup` bölümünü her OpenCode Desktop penceresinde, `main` bölümünü masaüstü
-  uygulamasının ana sürecinde `@opencode/plugin/gui` ile çalıştırır. Bkz. [GUI](/build/plugins/gui).
+  uygulamasının ana sürecinde `@jocode/plugin/gui` ile çalıştırır. Bkz. [GUI](/build/plugins/gui).
 - **RPC** (`./rpc`), sunucu parçasının uyguladığı ve diğer parçaların ve istemcilerin çağırdığı tipli bir sözleşmedir.
   Bkz. [RPC](/build/plugins/rpc).
 

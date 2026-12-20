@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { ConfigEntry } from "@opencode/client/promise"
+import type { ConfigEntry } from "@jocode/client/promise"
 import { createRoot, createSignal } from "solid-js"
 import { createDefaultModelSelection, extractGlobalDefaultModel, parseDefaultModelRef } from "./default-model"
 

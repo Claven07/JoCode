@@ -3,7 +3,7 @@ import path from "node:path"
 import { readFile, stat, writeFile } from "node:fs/promises"
 import { Effect, Option } from "effect"
 import { applyEdits, modify } from "jsonc-parser"
-import { Global } from "@opencode/util/global"
+import { Global } from "@jocode/util/global"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 
@@ -39,10 +39,18 @@ export default Runtime.handler(
 
 export async function resolveConfigPath(directory: string) {
   const candidates = [
-    path.join(directory, "opencode.json"),
-    path.join(directory, "opencode.jsonc"),
+    path.join(directory, ".jocode", "jocode.json"),
+    path.join(directory, ".jocode", "jocode.jsonc"),
+    path.join(directory, ".jocode", "opencode.json"),
+    path.join(directory, ".jocode", "opencode.jsonc"),
+    path.join(directory, ".opencode", "jocode.json"),
+    path.join(directory, ".opencode", "jocode.jsonc"),
     path.join(directory, ".opencode", "opencode.json"),
     path.join(directory, ".opencode", "opencode.jsonc"),
+    path.join(directory, "jocode.json"),
+    path.join(directory, "jocode.jsonc"),
+    path.join(directory, "opencode.json"),
+    path.join(directory, "opencode.jsonc"),
   ]
   for (const candidate of candidates) {
     if (
@@ -53,7 +61,7 @@ export async function resolveConfigPath(directory: string) {
     )
       return candidate
   }
-  return candidates[0]
+  return path.join(directory, "jocode.json")
 }
 
 async function write(configPath: string, name: string, server: unknown) {

@@ -7,7 +7,7 @@ description: "สร้างส่วนเซิร์ฟเวอร์ขอ
 ฮุก การเชื่อมต่อ คำสั่ง และเอเจนต์ ดูวิธีจัดโครงสร้าง โหลด และเผยแพร่แพ็กเกจปลั๊กอินในหน้า [ภาพรวม](/build/plugins)
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,7 +22,7 @@ export default Plugin.define({
 `setup` ทำงานเมื่อโหลดปลั๊กอิน และอาจคืนฟังก์ชันสำหรับคืนทรัพยากรที่จะทำงานเมื่อเลิกโหลดปลั๊กอิน
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -76,7 +76,7 @@ setup(ctx) {
 อ่านค่าเหล่านั้นจาก `ctx.options` ระหว่าง `setup`
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -96,7 +96,7 @@ export default Plugin.define({
 แหล่งข้อมูลเพิ่มผู้ให้บริการและคำจำกัดความโมเดลที่แก้ไขไม่ได้ผ่าน `ctx.provider.transform`
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -109,7 +109,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -128,7 +128,7 @@ export default Plugin.define({
 การแปลงโมเดลทุกตัวตามลำดับ นโยบายโมเดลตรวจคอลเลกชันตัวเลือกทั้งหมดได้ รวมถึงแหล่งที่รีเฟรชใหม่
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -150,7 +150,7 @@ export default Plugin.define({
 รายการ `{ info: Provider.Info, models: readonly Model.Info[] }`
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -887,7 +887,7 @@ const skills = await ctx.skill.list()
 เมื่อไม่มีสกิลนั้น
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1170,7 +1170,7 @@ interface VcsDefinition {
 การตรวจสอบตัวเลือกและการดำเนินการ `create`, `remove` และ `list` ของแบ็กเอนด์
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1236,7 +1236,7 @@ await ctx.worktree.remove({
 ```
 
 หากไม่พบเจ้าของเดิมของเวิร์กทรี การลบจะไม่สำเร็จและระบบจะไม่สลับไปใช้ Git กลยุทธ์สามารถโยน `new Worktree.OperationError({
-message: "Uncommitted changes", forceRequired: true })` โดยนำเข้า `Worktree` จาก `@opencode/plugin` เพื่อขอให้ผู้ใช้ยืนยันการบังคับลบโดยไม่ต้องพึ่งข้อผิดพลาดจาก Core หรือ Git
+message: "Uncommitted changes", forceRequired: true })` โดยนำเข้า `Worktree` จาก `@jocode/plugin` เพื่อขอให้ผู้ใช้ยืนยันการบังคับลบโดยไม่ต้องพึ่งข้อผิดพลาดจาก Core หรือ Git
 
 การรีเฟรชโหลดการกำหนดค่าหลักและขอให้กลยุทธ์ทั้งหมดที่ใช้ได้ค้นหาเวิร์กทรีในรากเช็กเอาต์ที่รู้จัก
 รวมผลลัพธ์ รักษาความเป็นเจ้าของที่บันทึกไว้ และตัดไดเรกทอรีที่ขาด แหล่งค้นพบที่ล้มเหลวจะถูกบันทึก
@@ -1357,13 +1357,13 @@ return () => controller.abort()
 Schema: [`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1633,7 +1633,7 @@ await ctx.session.hook("retry", (event) => {
 #### Session reference
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1843,7 +1843,7 @@ interface ToolHookContext {
 ออบเจกต์เดียวที่มีฟังก์ชัน `server()` ของ V1 และฟังก์ชัน `setup()` ของ V2
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

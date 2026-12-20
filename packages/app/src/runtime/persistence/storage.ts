@@ -1,6 +1,6 @@
 import { Platform, usePlatform } from "@/runtime/platform/platform"
 import { messageSync, type AsyncStorage, type SyncStorage } from "@solid-primitives/storage"
-import { checksum } from "@opencode/util/encode"
+import { checksum } from "@jocode/util/encode"
 import { createSignal, onCleanup, untrack, type Accessor } from "solid-js"
 import { createStore, type SetStoreFunction, type Store } from "solid-js/store"
 import { Option, Predicate, Schema } from "effect"
@@ -48,11 +48,11 @@ type PickPart = (value: unknown) => unknown
 
 type CopyFrom = { key: string; storage?: string; pick?: PickPart }
 
-const GLOBAL_STORAGE = "opencode.global.dat"
+const GLOBAL_STORAGE = "jocode.global.dat"
 
-const WINDOW_STORAGE = "opencode.window"
+const WINDOW_STORAGE = "jocode.window"
 
-const LOCAL_PREFIX = "opencode."
+const LOCAL_PREFIXES = ["jocode.", "opencode."]
 
 const [localStorageState, setLocalStorageState] = createSignal(INITIAL_LOCAL_STORAGE_STATE)
 
@@ -183,12 +183,12 @@ function write(key: string, value: string) {
 }
 
 /**
- * Removes the key's own old value, then other opencode values largest first, until `value` fits. When
+ * Removes the key's own old value, then other JoCode values largest first, until `value` fits. When
  * nothing makes room, every removed value is put back so a failed write loses no saved state.
  */
 function evict(storage: Storage, keep: string, value: string) {
   const items = Array.from({ length: storage.length }, (_, index) => storage.key(index))
-    .filter((name): name is string => name !== null && (name === keep || name.startsWith(LOCAL_PREFIX)))
+    .filter((name): name is string => name !== null && (name === keep || LOCAL_PREFIXES.some((prefix) => name.startsWith(prefix))))
     .flatMap((name) => {
       const stored = storage.getItem(name)
 
@@ -240,6 +240,12 @@ function readCurrent(input: { storage: SyncStorage; key: string; normalize: (raw
 }
 
 type RelocationSource<S> = { storage: S; key?: string; pick?: PickPart }
+
+function legacyStorageName(name: string | undefined) {
+  if (!name?.startsWith("jocode.")) return
+
+  return `opencode.${name.slice("jocode.".length)}`
+}
 
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))
 
@@ -339,9 +345,11 @@ async function relocateStoredValueAsync(input: {
       continue
     }
 
-    if (input.canCommit()) await input.current.setItem(input.key, next)
+    const committed = input.canCommit()
 
-    if (!source.pick) await source.storage.removeItem(key)
+    if (committed) await input.current.setItem(input.key, next)
+
+    if (committed && !source.pick) await removeAsync(source.storage, key)
 
     return next
   }
@@ -353,14 +361,18 @@ function workspaceStorage(dir: string) {
   const head = (dir.slice(0, 12) || "workspace").replace(/[^a-zA-Z0-9._-]/g, "-")
   const sum = checksum(dir) ?? "0"
 
-  return `opencode.workspace.${head}.${sum}.dat`
+  return `jocode.workspace.${head}.${sum}.dat`
+}
+
+function legacyWorkspaceStorage(dir: string) {
+  return workspaceStorage(dir).replace(/^jocode\./, "opencode.")
 }
 
 function draftStorage(draftID: string) {
   const head = (draftID.slice(0, 12) || "draft").replace(/[^a-zA-Z0-9._-]/g, "-")
   const sum = checksum(draftID) ?? "0"
 
-  return `opencode.draft.${head}.${sum}.dat`
+  return `jocode.draft.${head}.${sum}.dat`
 }
 
 function windowStorage(windowID: string) {
@@ -372,7 +384,9 @@ function windowStorage(windowID: string) {
 function workspaceStorageAliases(dir: string) {
   const storage = workspaceStorage(pathKey(dir))
   const result = new Set<string>()
-  const raw = workspaceStorage(dir)
+  const raw = legacyWorkspaceStorage(dir)
+
+  result.add(legacyWorkspaceStorage(pathKey(dir)))
 
   if (raw !== storage) result.add(raw)
 
@@ -380,7 +394,7 @@ function workspaceStorageAliases(dir: string) {
   const drive = key.length >= 3 && key[1] === ":" && key[2] === "/"
 
   if (drive) {
-    const backslash = workspaceStorage(key.replaceAll("/", "\\"))
+    const backslash = legacyWorkspaceStorage(key.replaceAll("/", "\\"))
 
     if (backslash !== storage) result.add(backslash)
   }
@@ -391,7 +405,11 @@ function workspaceStorageAliases(dir: string) {
 }
 
 function serverWorkspaceTarget(scope: ServerScope, dir: string, key: string): PersistTarget {
-  if (scope !== ServerScope.local) return { storage: workspaceStorage(ScopedKey.from(scope, pathKey(dir))), key }
+  if (scope !== ServerScope.local) {
+    const scopedDir = ScopedKey.from(scope, pathKey(dir))
+
+    return { storage: workspaceStorage(scopedDir), workspaceStorageAliases: [legacyWorkspaceStorage(scopedDir)], key }
+  }
 
   return { storage: workspaceStorage(pathKey(dir)), workspaceStorageAliases: workspaceStorageAliases(dir), key }
 }
@@ -508,6 +526,9 @@ export function removePersisted(
 ) {
   if (target.draft && platform?.draftStore) {
     void platform.draftStore.removeItem(`${target.storage ?? "default"}:${target.key}`)
+    const legacy = legacyStorageName(target.storage)
+
+    if (legacy) void platform.draftStore.removeItem(`${legacy}:${target.key}`)
   }
 
   const desktop = platform?.platform === "desktop" ? platform.storage : undefined
@@ -522,6 +543,10 @@ export function removePersisted(
 
   if (copies.some((copy) => copy.pick)) void open(target.storage)?.setItem(target.key, "null")
   else void open(target.storage)?.removeItem(target.key)
+  const legacy = legacyStorageName(target.storage)
+
+  if (legacy) void open(legacy)?.removeItem(target.key)
+
   target.workspaceStorageAliases?.forEach((name) => void open(name)?.removeItem(target.key))
   copies.forEach((copy) => {
     if (copy.pick) return
@@ -581,6 +606,9 @@ export function persisted<S extends Schema.ConstraintCodec<object, unknown>>(
       const current = currentStorage as LocalStorageView
 
       const sources: RelocationSource<SyncStorage>[] = [
+        ...(legacyStorageName(config.storage)
+          ? [{ storage: localStorageView(legacyStorageName(config.storage)) }]
+          : []),
         ...workspaceAliases.map((storage) => ({ storage: localStorageView(storage) })),
         ...(config.previousKey ? [{ storage: localStorageView(), key: config.previousKey }] : []),
         ...(config.copyFrom ?? []).flatMap((copy) => [
@@ -623,6 +651,19 @@ export function persisted<S extends Schema.ConstraintCodec<object, unknown>>(
     const previousStorage = config.previousKey ? (isDesktop ? platform.storage?.() : localStorageView()) : undefined
 
     const relocationSources = [
+      legacyStorageName(config.storage)
+        ? {
+            storage: isDesktop
+              ? platform.storage?.(legacyStorageName(config.storage))
+              : localStorageView(legacyStorageName(config.storage)),
+          }
+        : undefined,
+      draft && legacyStorageName(config.storage)
+        ? {
+            storage: toAsyncStorage(draft),
+            key: `${legacyStorageName(config.storage)}:${config.key}`,
+          }
+        : undefined,
       previousDraftStorage ? { storage: previousDraftStorage } : undefined,
       ...workspaceAliases.map((name) => ({
         storage: isDesktop ? platform.storage?.(name) : localStorageView(name),
@@ -677,7 +718,7 @@ export function persisted<S extends Schema.ConstraintCodec<object, unknown>>(
 
   const channel =
     config.sync && typeof BroadcastChannel !== "undefined"
-      ? new BroadcastChannel(`opencode.persist:${config.storage ?? "default"}:${config.key}`)
+      ? new BroadcastChannel(`jocode.persist:${config.storage ?? "default"}:${config.key}`)
       : undefined
 
   if (channel) onCleanup(() => channel.close())

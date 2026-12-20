@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 每個 V2 外掛都需要穩定的 `id`。外掛儲存會以此 ID 為範圍，ID 也會在狀態
-與診斷中識別外掛。已發布的外掛應相依於與其目標 OpenCode 版本相容的 `@opencode/plugin`
+與診斷中識別外掛。已發布的外掛應相依於與其目標 OpenCode 版本相容的 `@jocode/plugin`
 版本。
 
 ## 移轉上下文
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -320,7 +320,7 @@ V1 的 `event` 回呼會變成對公開伺服器事件串流的非同步訂閱�
 傳回的清理函式予以中止。
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -358,7 +358,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`。API 仍各自獨立；此形式不會自動轉譯掛鉤。
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

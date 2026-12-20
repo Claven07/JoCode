@@ -1,10 +1,10 @@
 //! Command palette: reachable commands, settings while filtering, and direct session ID navigation.
 
-use opencode_api::generated::{SessionGetInput, SessionInfo};
-use opencode_store::Location;
-use opencode_ui::dialog::Dialogs;
-use opencode_ui::palette::{self, Lookup, Run};
-use opencode_ui::select::Select;
+use jocode_api::generated::{SessionGetInput, SessionInfo};
+use jocode_store::Location;
+use jocode_ui::dialog::Dialogs;
+use jocode_ui::palette::{self, Lookup, Run};
+use jocode_ui::select::Select;
 
 use super::session_list::{session_label, title};
 use crate::features::session_links;

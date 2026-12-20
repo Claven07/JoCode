@@ -1,6 +1,6 @@
 ---
 title: "TUI eklentileri geliştirme"
-description: "Terminal arayüzü için bir OpenCode eklentisinin TUI parçasını @opencode/plugin/tui ile geliştirin."
+description: "Terminal arayüzü için bir OpenCode eklentisinin TUI parçasını @jocode/plugin/tui ile geliştirin."
 ---
 
 TUI eklentileri terminal arayüzünü komutlar, rotalar, yuvalar, Markdown render edicileri, bildirimler ve yerel durumla
@@ -8,7 +8,7 @@ genişletir. Bir TUI eklentisi bir [eklenti paketinin](/build/plugins) `./tui` p
 [sunucu parçasının](/build/plugins/server) yanındadır.
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,7 +18,7 @@ export default Plugin.define({
 })
 ```
 
-`@opencode/plugin/tui` paketini doğrudan içe aktarın. OpenCode bu içe aktarmayı çalışma zamanında çözer; bu nedenle yerel
+`@jocode/plugin/tui` paketini doğrudan içe aktarın. OpenCode bu içe aktarmayı çalışma zamanında çözer; bu nedenle yerel
 TUI eklentileri bir OpenCode checkout'una mutlak yol gerektirmez.
 
 ## Bağlam
@@ -114,7 +114,7 @@ context.data.session.permission.invalidate(sessionID)
 Formlar bir konumda listelenebilir, yenilenebilir, yanıtlanabilir veya iptal edilebilir.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -246,8 +246,8 @@ OpenCode eklentileri kendi OpenTUI'siyle çalıştırır. OpenTUI 0.6'dan bu yan
   `EditBuffer.create()` son argüman olarak bir sahip alır. `OptimizedBuffer.create()` bunu `owner` seçeneğinde alır.
   `context.renderer.nativeScene` iletin. OpenTUI 0.5 ek argümanı yok sayar; bu nedenle eklenti daha eski OpenCode
   sürümlerinde de çalışır.
-- `@opencode/theme/tui` içindeki `generateSyntax()` sahibi ikinci argüman olarak alır:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Eski `@opencode/theme` sürümleri stili sahibi olmadan
+- `@jocode/theme/tui` içindeki `generateSyntax()` sahibi ikinci argüman olarak alır:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Eski `@jocode/theme` sürümleri stili sahibi olmadan
   oluşturur; bu nedenle paketi de güncelleyin.
 - `getLayoutNode()` kaldırıldı. OpenTUI 0.6.5 veya üstünde `getLayoutNode().getMaxWidth()` ve diğer stil alıcılarını
   aynı adlı render edilebilir yöntemiyle değiştirin. `getComputedLayout()` ve diğer hesaplanmış konum ve boyut
@@ -263,7 +263,7 @@ OpenCode eklentileri kendi OpenTUI'siyle çalıştırır. OpenTUI 0.6'dan bu yan
 Bir rota, iletişim kutusu veya yuva tarafından render edilen JSX içinde geçerli bağlama erişmek için `usePlugin` kullanın.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -604,8 +604,8 @@ Yuva tepkisel `name`, `sessionID`, `width`, `presentation` ve `focused` özellik
 olana kadar `toggleFullscreen` etkisizdir.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -652,7 +652,7 @@ TUI eklentisini `./tui` üzerinden sunun; eklenti JSX render ediyorsa OpenTUI e�
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -666,7 +666,7 @@ Otomatik yükleme için `./tui` dosyasını bir [sunucu parçasının](/build/pl
 [GUI parçasının](/build/plugins/gui) yanında dışa aktarın.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

@@ -1,4 +1,4 @@
-import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@opencode/client/promise"
+import type { SessionMessageAssistant, SessionMessageInfo, SessionMessageUser } from "@jocode/client/promise"
 import { createMemo } from "solid-js"
 import type { SessionDocument } from "../document"
 import { SessionTimeline, type SessionUserPresentation } from "./session-timeline"
@@ -6,7 +6,7 @@ import { CurrentSessionProviders } from "../lab/current-session-lab"
 import { CURRENT_SESSION_ID, LAB_MODEL, LAB_TIME } from "../lab/current-session-fixtures"
 
 export default {
-  title: "OpenCode/Conversation/Long user messages",
+  title: "JoCode/Conversation/Long user messages",
   id: "user-message-fold",
   parameters: { layout: "fullscreen" },
   args: { width: 760, turn: "thread" },

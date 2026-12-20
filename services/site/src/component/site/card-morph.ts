@@ -93,7 +93,8 @@ export function showHeroPoster() {
 }
 
 /** Where the page being left says what the next one should do, for a few seconds. */
-export const cardMorphKey = "opencode-card-morph"
+export const cardMorphKey = "jocode-card-morph"
+export const legacyCardMorphKey = "opencode-card-morph"
 
 /**
  * The arriving half, in a static page's head so it runs before the page's first frame, which the
@@ -117,7 +118,7 @@ export function revealCard(
   addEventListener("pagereveal", (event) => {
     helpers.clearCardMorph()
     const transition = (event as Event & { viewTransition?: ViewTransition | null }).viewTransition
-    const state = JSON.parse(sessionStorage.getItem(key) ?? "null") as {
+    const state = JSON.parse(sessionStorage.getItem(key) ?? sessionStorage.getItem("opencode-card-morph") ?? "null") as {
       mode: "grow" | "shrink" | "fade"
       slug: string
       from: Box
@@ -125,6 +126,7 @@ export function revealCard(
       at: number
     } | null
     sessionStorage.removeItem(key)
+    sessionStorage.removeItem("opencode-card-morph")
     if (!transition) return
     if (!state || Date.now() - state.at > 4000) return transition.skipTransition()
     helpers.markCard(state.mode, timing)

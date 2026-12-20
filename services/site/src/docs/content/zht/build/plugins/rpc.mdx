@@ -11,7 +11,7 @@ description: "將外掛的自訂方法與事件公開給其他外掛與用戶端
 使用 `Rpc.define` 列出 RPC 的方法、錯誤與事件。
 
 ```ts title="src/rpc.ts"
-import { Rpc } from "@opencode/plugin/rpc"
+import { Rpc } from "@jocode/plugin/rpc"
 
 export const Acme = Rpc.define({
   id: "acme",
@@ -135,7 +135,7 @@ events: {
 在 `setup` 內註冊實作：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { Acme } from "./rpc.js"
 
 export default Plugin.define({
@@ -175,10 +175,10 @@ RPC 註冊後，即可透過 HTTP 或從另一個外掛呼叫。
 RPC 建立子用戶端：
 
 ```ts
-import { OpenCode } from "@opencode/client"
+import { JoCode } from "@jocode/client"
 import { Acme } from "opencode-acme-plugin/rpc"
 
-const client = OpenCode.make({
+const client = JoCode.make({
   baseUrl: "http://localhost:4096",
 })
 
@@ -192,7 +192,7 @@ const result = await acme.search({ query: "hello" })
 相同的 RPC 子用戶端：
 
 ```ts title="src/tui.ts"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({
@@ -208,7 +208,7 @@ export default Plugin.define({
 [GUI 外掛](/build/plugins/gui)會從 `ctx.client` 讀取桌面應用程式自有伺服器的用戶端：
 
 ```tsx title="src/gui.tsx"
-import { Command, Plugin } from "@opencode/plugin/gui"
+import { Command, Plugin } from "@jocode/plugin/gui"
 import { Acme } from "opencode-acme-plugin/rpc"
 
 export default Plugin.define({

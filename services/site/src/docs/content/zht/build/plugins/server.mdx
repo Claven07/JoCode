@@ -7,7 +7,7 @@ description: "建置 OpenCode 外掛的伺服器部分：工具、掛鉤、整�
 掛鉤、整合、指令與 agent。外掛套件的配置、載入與發布方式請參閱[總覽](/build/plugins)。
 
 ```ts title=".opencode/plugins/example/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -22,7 +22,7 @@ export default Plugin.define({
 `setup` 會在外掛載入時執行。它可以傳回一個清理函式，在外掛卸載時執行。
 
 ```ts
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -75,7 +75,7 @@ setup(ctx) {
 在 `setup` 期間從 `ctx.options` 讀取這些值。
 
 ```ts title="plugins/company/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company",
@@ -95,7 +95,7 @@ export default Plugin.define({
 來源會透過 `ctx.provider.transform` 提供供應商及不可變的模型定義。
 
 ```ts title="plugins/models/index.ts"
-import { Model, Plugin, Provider } from "@opencode/plugin"
+import { Model, Plugin, Provider } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -108,7 +108,7 @@ export default Plugin.define({
           ...Provider.Info.empty(providerID),
           name: "Acme",
           activation: "enabled",
-          package: "@opencode/ai/providers/openai-compatible",
+          package: "@jocode/ai/providers/openai-compatible",
           settings: { baseURL: "http://127.0.0.1:8000/v1" },
         },
         models,
@@ -128,7 +128,7 @@ export default Plugin.define({
 模型原則可檢視所有候選模型，連來源剛更新的模型也包括在內。
 
 ```ts title="plugins/model-budget/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.model-budget",
@@ -150,7 +150,7 @@ export default Plugin.define({
 `{ info: Provider.Info, models: readonly Model.Info[] }` 項目。
 
 ```ts title="plugins/models/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.models",
@@ -886,7 +886,7 @@ const skills = await ctx.skill.list()
 則回傳 `undefined`。
 
 ```ts
-import { Skill } from "@opencode/plugin"
+import { Skill } from "@jocode/plugin"
 
 await ctx.skill.transform((editor) => {
   const skills = editor.list()
@@ -1164,7 +1164,7 @@ interface VcsDefinition {
 選項驗證，以及後端的 `create`、`remove` 與 `list` 操作。
 
 ```ts title="plugins/worktrees/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 import { makeStrategy } from "./strategy"
 
 export default Plugin.define({
@@ -1228,7 +1228,7 @@ await ctx.worktree.remove({
 })
 ```
 
-如果找不到原先管理該 worktree 的策略，移除作業會失敗，不會改用 Git。策略可從 `@opencode/plugin` 匯入 `Worktree`，並擲出 `new Worktree.OperationError({
+如果找不到原先管理該 worktree 的策略，移除作業會失敗，不會改用 Git。策略可從 `@jocode/plugin` 匯入 `Worktree`，並擲出 `new Worktree.OperationError({
 message: "Uncommitted changes", forceRequired: true })`，要求使用者確認強制移除，而不必依賴 Core 或 Git 錯誤。
 
 重新整理會載入主要 checkout 的設定，並要求所有可用策略在已知的 checkout 根目錄中尋找 worktree。
@@ -1350,13 +1350,13 @@ return () => controller.abort()
 Schema：[`V2EventEncoded`](/api#schema-V2EventEncoded)
 
 ```ts
-type EventType = Exclude<OpenCodeEvent["type"], "server.connected">
+type EventType = Exclude<JoCodeEvent["type"], "server.connected">
 
 interface EventContext {
   subscribe<Type extends EventType = EventType>(options?: {
     types?: Type[]
     signal?: AbortSignal
-  }): AsyncIterable<Extract<OpenCodeEvent, { type: Type }>>
+  }): AsyncIterable<Extract<JoCodeEvent, { type: Type }>>
 }
 ```
 
@@ -1626,7 +1626,7 @@ await ctx.session.hook("retry", (event) => {
 #### 工作階段參考
 
 ```ts
-import type { SessionPrompt } from "@opencode/plugin/promise/session"
+import type { SessionPrompt } from "@jocode/plugin/promise/session"
 
 interface SessionHooks {
   prompt: SessionPrompt
@@ -1835,7 +1835,7 @@ interface ToolHookContext {
 一個含有 V1 `server()` 函式與 V2 `setup()` 函式的物件：
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

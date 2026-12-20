@@ -1,13 +1,14 @@
 #!/bin/sh
 set -eu
 
-if [ -z "${OPENCODE_REAL_ZIG:-}" ]; then
-  echo "OPENCODE_REAL_ZIG is required" >&2
+real_zig="${JOCODE_REAL_ZIG:-${OPENCODE_REAL_ZIG:-}}"
+if [ -z "$real_zig" ]; then
+  echo "JOCODE_REAL_ZIG is required" >&2
   exit 1
 fi
 
 if [ "${1:-}" = "build" ]; then
-  exec "$OPENCODE_REAL_ZIG" "$@" -Dcpu=baseline
+  exec "$real_zig" "$@" -Dcpu=baseline
 fi
 
-exec "$OPENCODE_REAL_ZIG" "$@"
+exec "$real_zig" "$@"

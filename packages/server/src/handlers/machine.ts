@@ -1,20 +1,20 @@
 import { NodeHttpServerRequest } from "@effect/platform-node"
 import { type WebSocket, WebSocketServer } from "@effect/platform-node-shared/NodeWS"
-import { App } from "@opencode/core/app"
-import { Config } from "@opencode/core/config"
-import { Environment } from "@opencode/core/environment/index"
-import { EnvironmentPath } from "@opencode/core/environment/path"
-import { Flag } from "@opencode/core/flag"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { describeRefusal, NotSent } from "@opencode/core/machine/driver"
-import { Frames } from "@opencode/core/machine/frames"
-import { Identity } from "@opencode/core/machine/identity"
-import { Iroh } from "@opencode/core/machine/iroh"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { Machines } from "@opencode/core/machine/machines"
-import { AbsolutePath } from "@opencode/core/schema"
+import { App } from "@jocode/core/app"
+import { Config } from "@jocode/core/config"
+import { Environment } from "@jocode/core/environment/index"
+import { EnvironmentPath } from "@jocode/core/environment/path"
+import { Flag } from "@jocode/core/flag"
+import { Location } from "@jocode/core/location"
+import { LocationServiceMap } from "@jocode/core/location-services"
+import { describeRefusal, NotSent } from "@jocode/core/machine/driver"
+import { Frames } from "@jocode/core/machine/frames"
+import { Identity } from "@jocode/core/machine/identity"
+import { Iroh } from "@jocode/core/machine/iroh"
+import { Join } from "@jocode/core/machine/join"
+import { Link } from "@jocode/core/machine/link"
+import { Machines } from "@jocode/core/machine/machines"
+import { AbsolutePath } from "@jocode/core/schema"
 import {
   ConflictError,
   FileNotFoundError,
@@ -22,12 +22,12 @@ import {
   InvalidRequestError,
   MachineNotFoundError,
   ServiceUnavailableError,
-} from "@opencode/protocol/errors"
-import { isWebSocketUpgrade } from "@opencode/protocol/groups/machine"
-import type { Machine } from "@opencode/schema/machine"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+} from "@jocode/protocol/errors"
+import { isWebSocketUpgrade } from "@jocode/protocol/groups/machine"
+import type { Machine } from "@jocode/schema/machine"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
+import { FSUtil } from "@jocode/util/fs-util"
+import { Global } from "@jocode/util/global"
 import { Clock, Context, Effect, Latch, Layer, Option, Schedule, Schema, Scope, Semaphore, Stream } from "effect"
 import { HttpMiddleware, type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiSchema } from "effect/http-api"
@@ -73,7 +73,7 @@ export const CLOSE = 1008
  * Only for tests, as `Link.Fixed` is: called with the endpoint's `ws` server when it is made, so a test can count its
  * clients and watch a socket from the home's side. Production never sets it.
  */
-export const Watch = Context.Reference<(sockets: WebSocketServer) => void>("@opencode/MachineLink/Watch", {
+export const Watch = Context.Reference<(sockets: WebSocketServer) => void>("@jocode/MachineLink/Watch", {
   defaultValue: () => () => {},
 })
 
@@ -96,7 +96,7 @@ export namespace MachinesFlag {
     readonly enabled: Effect.Effect<boolean>
   }
 
-  export class Service extends Context.Service<Service, Interface>()("@opencode/MachineLink/MachinesFlag") {}
+  export class Service extends Context.Service<Service, Interface>()("@jocode/MachineLink/MachinesFlag") {}
 
   export const node = makeGlobalNode({
     service: Service,

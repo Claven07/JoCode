@@ -1,6 +1,6 @@
 ---
 title: "TUI-Plugins bauen"
-description: "Baue den TUI-Teil eines OpenCode-Plugins für die Terminal-Oberfläche mit @opencode/plugin/tui."
+description: "Baue den TUI-Teil eines OpenCode-Plugins für die Terminal-Oberfläche mit @jocode/plugin/tui."
 ---
 
 TUI-Plugins erweitern die Terminal-Oberfläche um Befehle, Routen, Slots, Markdown-Renderer, Benachrichtigungen und lokalen Zustand. Ein
@@ -8,7 +8,7 @@ TUI-Plugin ist der `./tui`-Teil eines [Plugin-Pakets](/build/plugins), meist neb
 Teil](/build/plugins/server).
 
 ```ts title="src/tui.tsx"
-import { Plugin } from "@opencode/plugin/tui"
+import { Plugin } from "@jocode/plugin/tui"
 
 export default Plugin.define({
   id: "acme.cli",
@@ -18,7 +18,7 @@ export default Plugin.define({
 })
 ```
 
-Importiere `@opencode/plugin/tui` direkt. OpenCode löst diesen Import zur Laufzeit auf, lokale TUI-Plugins brauchen also keinen
+Importiere `@jocode/plugin/tui` direkt. OpenCode löst diesen Import zur Laufzeit auf, lokale TUI-Plugins brauchen also keinen
 absoluten Pfad zu einem OpenCode-Checkout.
 
 ## Kontext
@@ -114,7 +114,7 @@ context.data.session.permission.invalidate(sessionID)
 Formulare können an einer Location aufgelistet, aktualisiert, beantwortet oder abgebrochen werden.
 
 ```ts
-import type { SessionFormCancelInput, SessionFormReplyInput } from "@opencode/client"
+import type { SessionFormCancelInput, SessionFormReplyInput } from "@jocode/client"
 
 async function handleForm(reply: SessionFormReplyInput, cancel: SessionFormCancelInput) {
   const location = context.location
@@ -245,8 +245,8 @@ OpenCode führt Plugins mit seinem eigenen OpenTUI aus. Seit OpenTUI 0.6:
   `EditBuffer.create()` nehmen einen Owner als letztes Argument. `OptimizedBuffer.create()` nimmt ihn in der Option `owner`.
   Übergib `context.renderer.nativeScene`. OpenTUI 0.5 ignoriert das zusätzliche Argument, daher läuft das Plugin weiterhin auf älteren
   OpenCode-Releases.
-- `generateSyntax()` aus `@opencode/theme/tui` nimmt den Owner als zweites Argument:
-  `generateSyntax(context.theme, context.renderer.nativeScene)`. Ältere `@opencode/theme`-Versionen bauen den Stil
+- `generateSyntax()` aus `@jocode/theme/tui` nimmt den Owner als zweites Argument:
+  `generateSyntax(context.theme, context.renderer.nativeScene)`. Ältere `@jocode/theme`-Versionen bauen den Stil
   ohne Owner, aktualisiere also auch das Paket.
 - `getLayoutNode()` wurde entfernt. Ersetze `getLayoutNode().getMaxWidth()` und die anderen Stil-Getter durch die
   Renderable-Methode desselben Namens, ab OpenTUI 0.6.5. Ersetze `getComputedLayout()` und die anderen Getter für berechnete
@@ -262,7 +262,7 @@ Die [Release Notes zu OpenTUI 0.6.0](https://opentui.com/docs/releases/0.6.0) li
 Nutze `usePlugin`, um innerhalb von JSX, das eine Route, ein Dialog oder ein Slot rendert, auf den aktuellen Kontext zuzugreifen.
 
 ```tsx
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()
@@ -607,8 +607,8 @@ Der Slot erhält reaktive Eigenschaften `name`, `sessionID`, `width`, `presentat
 bis genug Platz für ein Seitenpanel da ist.
 
 ```tsx
-import type { PanelInput } from "@opencode/plugin/tui/context"
-import { usePlugin } from "@opencode/plugin/tui"
+import type { PanelInput } from "@jocode/plugin/tui/context"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function ReviewPanel(props: { panel: PanelInput }) {
   const context = usePlugin()
@@ -655,7 +655,7 @@ Stelle das TUI-Plugin über `./tui` bereit; füge OpenTUI-Peers hinzu, wenn das 
     "./tui": "./src/tui.tsx"
   },
   "dependencies": {
-    "@opencode/plugin": "latest"
+    "@jocode/plugin": "latest"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.8.0",
@@ -668,7 +668,7 @@ Stelle das TUI-Plugin über `./tui` bereit; füge OpenTUI-Peers hinzu, wenn das 
 Exportiere `./tui` neben einem [Server-Teil](/build/plugins/server) oder [GUI-Teil](/build/plugins/gui) für automatisches Laden.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "acme.server",

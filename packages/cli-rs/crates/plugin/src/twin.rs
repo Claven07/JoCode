@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-use opencode_plugin_abi::{self as abi, interact, v2};
+use jocode_plugin_abi::{self as abi, interact, v2};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -1103,12 +1103,18 @@ mod tests {
 
     #[test]
     fn ports_twins_produce_equal_traces() {
-        let Some(root) = std::env::var_os("OPENCODE_PORTS_DIR").filter(|value| !value.is_empty()).map(PathBuf::from)
+        let Some(root) = std::env::var_os("JOCODE_PORTS_DIR")
+            .or_else(|| std::env::var_os("OPENCODE_PORTS_DIR"))
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
         else {
-            eprintln!("skipped: OPENCODE_PORTS_DIR is not set");
+            eprintln!("skipped: JOCODE_PORTS_DIR is not set");
             return;
         };
-        let only = std::env::var("OPENCODE_PORTS_ONLY").ok().filter(|value| !value.is_empty());
+        let only = std::env::var("JOCODE_PORTS_ONLY")
+            .or_else(|_| std::env::var("OPENCODE_PORTS_ONLY"))
+            .ok()
+            .filter(|value| !value.is_empty());
         let checked = run_ports_dir(&root, only.as_deref()).unwrap_or_else(|err| panic!("{err}"));
         eprintln!("ports-twin: {checked} plugin(s) passed");
     }
@@ -1122,14 +1128,14 @@ mod tests {
         assert!(TwinFile::parse(r#"{"steps":[{"type":"timer","id":1}],"cases":[{"name":"c","steps":[]}]}"#).is_err());
         assert!(TwinFile::parse(r#"{"steps":[{"type":"reply","id":1,"ok":1,"error":"no"}]}"#).is_err());
 
-        let root = opencode_util::temp::tempdir().unwrap();
+        let root = jocode_util::temp::tempdir().unwrap();
         let plugin = root.path().join("mini");
         std::fs::create_dir_all(plugin.join("script")).unwrap();
         let toml = "id = \"test.mini\"\nname = \"Mini\"\nversion = \"0.1.0\"\ncontract = \"2.0\"\n";
         std::fs::write(plugin.join("script/plugin.toml"), toml).unwrap();
         std::fs::write(
             plugin.join("script/init.js"),
-            r#"import { define } from "opencode:plugin"
+            r#"import { define } from "jocode:plugin"
 export default define((setup) => {
   setup.command({ name: "mini.ping" }, (host) => {
     host.toast({ variant: "info", message: "script" })

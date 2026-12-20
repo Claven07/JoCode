@@ -1,13 +1,13 @@
 //! Workspace usage limits and account status.
 
-use opencode_api::generated::{
+use jocode_api::generated::{
     ModelInfo, ProviderInfo, UsageLimitsBudget, UsageLimitsBudgetCoverage, UsageLimitsBudgetPer,
     UsageLimitsBudgetScope, UsageLimitsInfo,
 };
-use opencode_api::js::locale_compare;
-use opencode_ui::dialog::{DIALOG_LIST_INSET, DialogCx, layout};
-use opencode_ui::select::Select;
-use opencode_util::time::{self, Zone};
+use jocode_api::js::locale_compare;
+use jocode_ui::dialog::{DIALOG_LIST_INSET, DialogCx, layout};
+use jocode_ui::select::Select;
+use jocode_util::time::{self, Zone};
 
 use crate::local::Local;
 use crate::prelude::*;

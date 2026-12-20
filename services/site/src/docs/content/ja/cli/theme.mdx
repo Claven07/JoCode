@@ -60,7 +60,7 @@ OpenCode は `.json` ファイルだけを読み取ります。カレントデ�
 [TUI プラグイン](/build/plugins/cli)は、計算済みの色を `context.theme` から、使用中のモードを `context.themeMode` から取得します。選択中のテーマに合わせるには、セマンティックトークンを使ってください。
 
 ```tsx title="Inside a TUI plugin component"
-import { usePlugin } from "@opencode/plugin/tui"
+import { usePlugin } from "@jocode/plugin/tui"
 
 function Status() {
   const context = usePlugin()

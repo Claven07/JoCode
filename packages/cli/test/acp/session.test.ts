@@ -40,7 +40,7 @@ describe("acp session lifecycle over the wire", () => {
       { id: "opencode-login", name: "Login with JoCode", description: "Run `jocode auth login` in the terminal" },
     ])
     expect(terminal.authMethods?.[0]?._meta).toEqual({
-      "terminal-auth": { command: "opencode", args: ["auth", "login"], label: "JoCode Login" },
+      "terminal-auth": { command: "jocode", args: ["auth", "login"], label: "JoCode Login" },
     })
     expect(standard.authMethods).toEqual([
       {

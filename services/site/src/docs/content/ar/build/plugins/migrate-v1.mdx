@@ -62,7 +62,7 @@ export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "example",
@@ -74,7 +74,7 @@ export default Plugin.define({
 ```
 
 ويحتاج كل ملحق V2 معرّفًا ثابتًا `id`. فتخزين الملحق محدود النطاق بهذا المعرّف، ويميّز المعرّف الملحق في الحالة
-والتشخيصات أيضًا. وينبغي للملحقات المنشورة أن تعتمد على إصدار من `@opencode/plugin` متوافق مع إصدار OpenCode
+والتشخيصات أيضًا. وينبغي للملحقات المنشورة أن تعتمد على إصدار من `@jocode/plugin` متوافق مع إصدار OpenCode
 الذي تستهدفه.
 
 ## ترحيل السياق
@@ -143,7 +143,7 @@ export const GuardPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "company.guard",
@@ -223,7 +223,7 @@ export const RequestPlugin: Plugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "review-request",
@@ -267,7 +267,7 @@ export const ToolsPlugin = async () => ({
 ```
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "greeting",
@@ -321,7 +321,7 @@ await ctx.model.transform((editor) => {
 التي يعيدها `setup`.
 
 ```ts title="V2"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default Plugin.define({
   id: "notifications",
@@ -359,7 +359,7 @@ const settings = await ctx.storage.get("settings")
 `setup()`. وتبقى الواجهتان منفصلتين؛ ولا يترجم هذا الشكل الخطافات تلقائيًا.
 
 ```ts title="src/index.ts"
-import { Plugin } from "@opencode/plugin"
+import { Plugin } from "@jocode/plugin"
 
 export default {
   ...Plugin.define({

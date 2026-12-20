@@ -4,11 +4,11 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_local::cli_config::{CliConfig, Info};
-use opencode_tui::Tui;
-use opencode_tui::app::Roots;
-use opencode_tui::dialogs::settings;
-use opencode_tui::tabs::Tabs;
+use jocode_local::cli_config::{CliConfig, Info};
+use jocode_tui::Tui;
+use jocode_tui::app::Roots;
+use jocode_tui::dialogs::settings;
+use jocode_tui::tabs::Tabs;
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
 
@@ -62,7 +62,7 @@ fn the_leader_sequence_expires_on_the_app_clock() {
         (r#"{ "leader": { "timeout": 250 } }"#, 250, false),
     ] {
         let app = TestApp::new(100, 30);
-        let tui = support::mount_empty(&app, opencode_local::cli_config::decode_text(config).unwrap(), None);
+        let tui = support::mount_empty(&app, jocode_local::cli_config::decode_text(config).unwrap(), None);
         app.press("ctrl+x");
         // Reading the pending sequence prunes captures and restarts its timer.
         assert!(tui.keymap.leader_active());
@@ -124,7 +124,7 @@ fn closed_settings_dialogs_drop_their_config_listeners() {
         settings::show(&tui, None);
         app.render();
         tui.dialogs.clear();
-        opencode_tui::dialogs::experiments::show(&tui);
+        jocode_tui::dialogs::experiments::show(&tui);
         app.render();
         tui.dialogs.clear();
         app.render();
@@ -134,7 +134,7 @@ fn closed_settings_dialogs_drop_their_config_listeners() {
 
 #[test]
 fn an_outside_cli_json_edit_reloads() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     assert!(Tabs::enabled(&tui));
@@ -148,7 +148,7 @@ fn an_outside_cli_json_edit_reloads() {
 
 #[test]
 fn two_quick_writes_both_reach_the_file() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     settings::update(&tui, set(&["session", "scrollbar"], json!(true)));
@@ -166,7 +166,7 @@ fn two_quick_writes_both_reach_the_file() {
 
 #[test]
 fn removing_theme_from_cli_json_reverts_to_opencode() {
-    let home = opencode_util::temp::tempdir().unwrap();
+    let home = jocode_util::temp::tempdir().unwrap();
     let app = TestApp::new(100, 30);
     let (tui, file) = mount_with_file(&app, home.path(), "{}\n");
     let default_bg = tui.theme.borrow().theme().background.base;
@@ -190,11 +190,11 @@ fn removing_theme_from_cli_json_reverts_to_opencode() {
     // Removing only theme.name reverts the theme while keeping the pinned mode.
     replace("{\n  \"theme\": { \"name\": \"gruvbox\", \"mode\": \"light\" }\n}\n");
     assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "gruvbox"), "gruvbox light never loaded");
-    assert_eq!(tui.theme.borrow().mode(), opencode_ui::theme::ThemeMode::Light);
+    assert_eq!(tui.theme.borrow().mode(), jocode_ui::theme::ThemeMode::Light);
     let gruvbox_light_bg = tui.theme.borrow().theme().background.base;
 
     replace("{\n  \"theme\": { \"mode\": \"light\" }\n}\n");
     assert!(app.wait_until(WAIT, || tui.theme.borrow().selected() == "opencode"), "theme.name removal did not revert");
-    assert_eq!(tui.theme.borrow().mode(), opencode_ui::theme::ThemeMode::Light);
+    assert_eq!(tui.theme.borrow().mode(), jocode_ui::theme::ThemeMode::Light);
     assert_ne!(tui.theme.borrow().theme().background.base, gruvbox_light_bg);
 }

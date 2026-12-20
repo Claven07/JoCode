@@ -3,12 +3,12 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use opencode_api::generated::{
+use jocode_api::generated::{
     AgentInfo, CommandInfo, ConfigEntry, ConfigEntryDocumentInfoModel, ModelInfo, ModelRef, ProviderID, ProviderInfo,
 };
-use opencode_store::location::{Catalog as Read, Location};
-use opencode_store::{Data, Parts, State, Task};
-use opencode_ui::theme::Theme;
+use jocode_store::location::{Catalog as Read, Location};
+use jocode_store::{Data, Parts, State, Task};
+use jocode_ui::theme::Theme;
 use opentui::prelude::*;
 use unicode_width::UnicodeWidthStr;
 
@@ -110,8 +110,8 @@ impl Catalog {
         crate::local::speed_of(&self.models, &self.model(choice))
     }
 
-    fn model(&self, choice: &Choice) -> opencode_local::model_pref::Model {
-        opencode_local::model_pref::Model::new(&choice.provider_id, &choice.model_id)
+    fn model(&self, choice: &Choice) -> jocode_local::model_pref::Model {
+        jocode_local::model_pref::Model::new(&choice.provider_id, &choice.model_id)
     }
 
     pub fn color(&self, theme: &Theme, id: &str) -> Option<Color> {

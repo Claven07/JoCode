@@ -1,8 +1,8 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
-import { Database } from "@opencode/core/database/database"
-import { Global } from "@opencode/util/global"
+import { JoCode } from "@jocode/client"
+import { Database } from "@jocode/core/database/database"
+import { Global } from "@jocode/util/global"
 import { Context, Effect } from "effect"
 import { tempGlobalLayer } from "../../core/test/fixture/global"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
@@ -28,15 +28,15 @@ const boot = Effect.gen(function* () {
     location: { directory: dir.path },
     request: (method: string, route: string, body?: unknown) =>
       Effect.promise(async () => {
-        const response = await server.fetch(`http://opencode.local${route}`, {
+        const response = await server.fetch(`http://jocode.local${route}`, {
           method,
           headers: { "content-type": "application/json" },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         })
         return { status: response.status, body: await response.text() }
       }),
-    api: OpenCode.make({
-      baseUrl: "http://opencode.local",
+    api: JoCode.make({
+      baseUrl: "http://jocode.local",
       fetch: Object.assign(
         (input: string | URL | Request, init?: RequestInit) => server.handler(new Request(input, init)),
         { preconnect: fetch.preconnect },

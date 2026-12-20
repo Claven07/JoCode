@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
-use opencode_api::generated::{
+use jocode_api::generated::{
     SessionCompactionEnded, SessionCompactionFailed, SessionCompactionStarted, SessionMessageID,
 };
 use serde::Serialize;

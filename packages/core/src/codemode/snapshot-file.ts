@@ -2,13 +2,13 @@ export * as CodeModeSnapshotFile from "./snapshot-file.js"
 
 import { ByteSize, Clock, Duration, Effect, Layer, Option, Schema } from "effect"
 import path from "path"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { makeGlobalNode } from "@jocode/util/effect/app-node"
+import { FSUtil } from "@jocode/util/fs-util"
+import { Global } from "@jocode/util/global"
 import { CodeModeSnapshots } from "./snapshots.js"
 
 /** Marks a file as a Code Mode snapshot, so a foreign file is refused before its header is decoded. */
-export const MAGIC = "OPENCODE_CODEMODE_SNAPSHOT"
+export const MAGIC = "JOCODE_CODEMODE_SNAPSHOT"
 export const VERSION = 1
 /** The most a snapshot file may hold, header included. */
 export const MAX_BYTES = 64 * 1024 * 1024
@@ -20,6 +20,7 @@ export const GRACE = Duration.hours(1)
 const EXTENSION = ".snapshot"
 const TEMPORARY = ".tmp"
 const MAGIC_BYTES = new TextEncoder().encode(MAGIC)
+const LEGACY_MAGIC_BYTES = new TextEncoder().encode("OPENCODE_CODEMODE_SNAPSHOT")
 const VERSION_OFFSET = MAGIC_BYTES.length
 const LENGTH_OFFSET = VERSION_OFFSET + 1
 const HEADER_OFFSET = LENGTH_OFFSET + 4
@@ -151,13 +152,20 @@ function safeRunID(runID: string) {
 }
 
 function parse(content: Uint8Array): CodeModeSnapshots.Saved | undefined {
-  if (content.length < HEADER_OFFSET) return
-  if (!MAGIC_BYTES.every((byte, index) => content[index] === byte)) return
-  if (content[VERSION_OFFSET] !== VERSION) return
-  const length = new DataView(content.buffer, content.byteOffset, content.byteLength).getUint32(LENGTH_OFFSET, true)
-  const end = HEADER_OFFSET + length
+  const magic = MAGIC_BYTES.every((byte, index) => content[index] === byte)
+    ? MAGIC_BYTES
+    : LEGACY_MAGIC_BYTES.every((byte, index) => content[index] === byte)
+      ? LEGACY_MAGIC_BYTES
+      : undefined
+  if (!magic) return
+  const versionOffset = magic.length
+  const lengthOffset = versionOffset + 1
+  const headerOffset = lengthOffset + 4
+  if (content.length < headerOffset || content[versionOffset] !== VERSION) return
+  const length = new DataView(content.buffer, content.byteOffset, content.byteLength).getUint32(lengthOffset, true)
+  const end = headerOffset + length
   if (length === 0 || end > content.length) return
-  const text = decodeText(content.subarray(HEADER_OFFSET, end))
+  const text = decodeText(content.subarray(headerOffset, end))
   if (text === undefined) return
   const header = Option.getOrUndefined(decodeHeader(text))
   if (!header) return

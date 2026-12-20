@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use indexmap::IndexMap;
-use opencode_api_types::js::truthy;
+use jocode_api_types::js::truthy;
 use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 
@@ -17,8 +17,6 @@ use crate::jsonc::{self, Segment};
 use crate::lock;
 use crate::migrate;
 use crate::paths::Paths;
-
-pub const SCHEMA_URL: &str = "https://opencode.ai/v2/cli.json";
 
 /// Decoding of one schema node from JSON. `None` means the value does not match.
 pub trait Decode: Sized {
@@ -487,13 +485,15 @@ pub enum Error {
     Update(String),
 }
 
-/// `Config.Service`: the `cli.json` of one config directory, with the overlay of
-/// `OPENCODE_CLI_CONFIG_CONTENT`.
+/// `Config.Service`: the `cli.json` of one config directory, with JoCode-first legacy data migration and an optional
+/// environment overlay.
 #[derive(Clone, Debug)]
 pub struct CliConfig {
     file: PathBuf,
     config: PathBuf,
     state: PathBuf,
+    legacy_config: PathBuf,
+    legacy_state: PathBuf,
     content: Option<Value>,
     lock: lock::Options,
 }
@@ -501,7 +501,13 @@ pub struct CliConfig {
 impl CliConfig {
     /// The config of `paths`, with the overlay from the process environment.
     pub fn new(paths: &Paths) -> Self {
-        Self::with_content(paths, std::env::var("OPENCODE_CLI_CONFIG_CONTENT").ok().as_deref())
+        Self::with_content(
+            paths,
+            std::env::var("JOCODE_CLI_CONFIG_CONTENT")
+                .or_else(|_| std::env::var("OPENCODE_CLI_CONFIG_CONTENT"))
+                .ok()
+                .as_deref(),
+        )
     }
 
     /// The config of `paths`, with `content` as the overlay. An empty or invalid overlay is ignored.
@@ -511,6 +517,8 @@ impl CliConfig {
             file: crate::paths::join(&paths.config, "cli.json"),
             config: paths.config.clone(),
             state: paths.state.clone(),
+            legacy_config: paths.legacy_config.clone(),
+            legacy_state: paths.legacy_state.clone(),
             content: content.filter(|text| !text.is_empty()).and_then(decode_text).map(|info| info.to_value()),
             lock: lock::Options::default(),
         }
@@ -523,7 +531,7 @@ impl CliConfig {
     /// `get()`: migrates under the lock, then reads. Migration failures are logged and skipped.
     pub fn get(&self) -> Result<Info, Error> {
         self.locked(|| {
-            let migration = migrate::run(&self.file, &self.config, &self.state)
+            let migration = migrate::run(&self.file, &self.config, &self.state, &self.legacy_config, &self.legacy_state)
                 .inspect_err(|error| log::warn!("failed to migrate cli config: {error}"))
                 .ok()
                 .flatten();
@@ -547,7 +555,7 @@ impl CliConfig {
     /// decode, or the update fails as in TypeScript.
     pub fn update_value(&self, change: impl FnOnce(&mut Value)) -> Result<Info, Error> {
         self.locked(|| {
-            let migration = migrate::run(&self.file, &self.config, &self.state)
+            let migration = migrate::run(&self.file, &self.config, &self.state, &self.legacy_config, &self.legacy_state)
                 .map_err(|error| Error::Update(error.to_string()))?;
             if let Some(cause) = migration.as_ref().and_then(|m| m.cause.as_ref()) {
                 return Err(Error::Update(cause.to_string()));
@@ -561,7 +569,7 @@ impl CliConfig {
                 return Ok(Info::decode(&current).unwrap_or_default());
             }
             let text = crate::read_text(&self.file)
-                .unwrap_or_else(|_| jsonc::stringify_pretty(&serde_json::json!({ "$schema": SCHEMA_URL })));
+                .unwrap_or_else(|_| jsonc::stringify_pretty(&serde_json::json!({})));
             let updated = edits.iter().try_fold(text, |text, (path, value)| {
                 jsonc::modify(&text, path, value.as_ref()).map_err(|error| Error::Update(error.to_string()))
             })?;
@@ -627,7 +635,7 @@ pub(crate) fn write_private(file: &Path, temp: &Path, text: &str) -> io::Result<
     options.write(true).create(true).truncate(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    opencode_util::busy::replace(file, temp, &options, text.as_bytes())
+    jocode_util::busy::replace(file, temp, &options, text.as_bytes())
 }
 
 /// `Config.Resolved`: the config with the TUI's defaults.
@@ -722,6 +730,7 @@ impl Resolved {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsString;
 
     #[test]
     fn reloading_keeps_the_initial_tabs_environment() {
@@ -740,5 +749,18 @@ mod tests {
         assert!(!pane.with_info(Info::default()).tabs.enabled);
         let empty = Resolved::new(Info::default(), |name| (name == "HC_TERMINAL_ID").then(String::new));
         assert!(empty.tabs.enabled);
+    }
+
+    #[test]
+    fn reads_existing_opencode_config_into_the_jocode_path() {
+        let root = jocode_util::temp::tempdir().unwrap();
+        let paths = Paths::from_vars(|name| (name == "HOME").then(|| OsString::from(root.path()))).unwrap();
+        std::fs::create_dir_all(&paths.legacy_config).unwrap();
+        std::fs::write(paths.legacy_config.join("cli.json"), r#"{"theme":{"name":"opencode"}}"#).unwrap();
+
+        let info = CliConfig::new(&paths).get().unwrap();
+
+        assert_eq!(info.theme.and_then(|theme| theme.name).as_deref(), Some("opencode"));
+        assert!(paths.config.join("cli.json").is_file());
     }
 }

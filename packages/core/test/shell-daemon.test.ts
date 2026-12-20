@@ -4,25 +4,25 @@ import { appendFile, mkdir, rm, utimes, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { Context, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { PersistentPty } from "@opencode/core/persistent-pty"
-import { Config } from "@opencode/core/config"
-import { Environment } from "@opencode/core/environment/index"
-import { Location } from "@opencode/core/location"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Shell } from "@opencode/core/shell"
-import { Bus } from "@opencode/core/bus"
-import { Global } from "@opencode/util/global"
-import { FSUtil } from "@opencode/util/fs-util"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { AppProcess } from "@opencode/util/process"
+import { AppNodeBuilder } from "@jocode/core/effect/app-node-builder"
+import { PersistentPty } from "@jocode/core/persistent-pty"
+import { Config } from "@jocode/core/config"
+import { Environment } from "@jocode/core/environment/index"
+import { Location } from "@jocode/core/location"
+import { AbsolutePath } from "@jocode/core/schema"
+import { Shell } from "@jocode/core/shell"
+import { Bus } from "@jocode/core/bus"
+import { Global } from "@jocode/util/global"
+import { FSUtil } from "@jocode/util/fs-util"
+import { LayerNode } from "@jocode/util/effect/layer-node"
+import { AppProcess } from "@jocode/util/process"
 import { hostEnvironmentLayer } from "./fixture/environment"
 import { tempGlobalLayer } from "./fixture/global"
 import { location, tempLocationLayer } from "./fixture/location"
 import { disabledPersistentPtyLayer } from "./fixture/persistent-pty"
 import { daemonShells, until } from "./fixture/shell-daemon"
 import { tmpdirScoped } from "./fixture/tmpdir"
-import { binaryPath } from "@opencode/pty"
+import { binaryPath } from "@jocode/pty"
 import { it } from "./lib/effect"
 
 const windows = process.platform === "win32"
@@ -67,7 +67,7 @@ describe("Shell on the process daemon", () => {
               timeoutDeadline: expect.any(Number),
             },
           })
-          expect(request?.env).toMatchObject({ TERM: "xterm-256color", OPENCODE_TERMINAL: "1" })
+          expect(request?.env).toMatchObject({ TERM: "xterm-256color", JOCODE_TERMINAL: "1", OPENCODE_TERMINAL: "1" })
           expect(request?.env).not.toHaveProperty("OPENCODE_TEST_REMOVED")
           expect(request?.env).not.toHaveProperty("OPENCODE_TEST_UNSET")
           expect(info).toMatchObject({ status: "running", pid: 1001, cwd: path.join(env.directory, "sub") })
@@ -604,7 +604,7 @@ it.live("the spawner recreates the output directory removed while the Location i
   ),
 )
 
-// Against the real opencode-pty, like server/test/persistent-pty.test.ts.
+// Against the real jocode-pty, like server/test/persistent-pty.test.ts.
 const binary = process.env.OPENCODE_PTY_BIN ?? binaryPath
 const real = binary !== undefined && existsSync(binary) ? it.live : it.live.skip
 

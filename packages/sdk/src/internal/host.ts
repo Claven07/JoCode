@@ -1,16 +1,16 @@
 export * as EmbeddedHost from "./host"
 
-import { Automation } from "@opencode/core/automation"
-import { Instance } from "@opencode/core/instance/service"
-import { SdkPlugins } from "@opencode/core/plugin/sdk"
-import type { Plugin } from "@opencode/plugin/effect/plugin"
-import { Session } from "@opencode/core/session"
-import { Workspace } from "@opencode/core/workspace"
-import { WorkspaceDriver } from "@opencode/core/workspace/driver"
-import { ServerFetch } from "@opencode/server/fetch"
-import { createEmbeddedRoutes } from "@opencode/server/routes"
-import type { AppOptions, ServerOptions } from "@opencode/server/options"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
+import { Automation } from "@jocode/core/automation"
+import { Instance } from "@jocode/core/instance/service"
+import { SdkPlugins } from "@jocode/core/plugin/sdk"
+import type { Plugin } from "@jocode/plugin/effect/plugin"
+import { Session } from "@jocode/core/session"
+import { Workspace } from "@jocode/core/workspace"
+import { WorkspaceDriver } from "@jocode/core/workspace/driver"
+import { ServerFetch } from "@jocode/server/fetch"
+import { createEmbeddedRoutes } from "@jocode/server/routes"
+import type { AppOptions, ServerOptions } from "@jocode/server/options"
+import type { LayerNode } from "@jocode/util/effect/layer-node"
 import { Context, Effect, Layer, ManagedRuntime, Scope } from "effect"
 import { Base64 } from "effect/encoding"
 import { layer, type LogOptions } from "../logging"
@@ -22,7 +22,7 @@ export interface CreateOptions<R = never> extends AppOptions {
   readonly plugins?: ReadonlyArray<Plugin>
   /**
    * Drivers for remote workspaces, by the provider name `workspace.create` and `workspace.attach` take. Build each with
-   * `WorkspaceDriver.make` from `@opencode/sdk/effect`.
+   * `WorkspaceDriver.make` from `@jocode/sdk/effect`.
    */
   readonly workspaceProviders?: Readonly<Record<string, WorkspaceDriver.Interface>>
   readonly instances?: SdkInstances.Options<R>
@@ -37,7 +37,7 @@ export interface CreateOptions<R = never> extends AppOptions {
 
 export type RequestHandler = (request: Request) => Promise<Response>
 
-/** Host hooks for embedding opencode on a non-default runtime profile. */
+/** Host hooks for embedding JoCode on a non-default runtime profile. */
 export interface EmbedOptions<H extends RequestHandler = RequestHandler> {
   readonly overrides?: LayerNode.Replacements
   /** Builds and serves a runtime profile's routes in place of the embedded routes and the host's application options. */

@@ -1,9 +1,9 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { Database } from "@opencode/core/database/database"
-import { KV } from "@opencode/core/kv"
-import { LeaderLease } from "@opencode/core/kv/lease"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Database } from "@jocode/core/database/database"
+import { KV } from "@jocode/core/kv"
+import { LeaderLease } from "@jocode/core/kv/lease"
+import { LayerNode } from "@jocode/util/effect/layer-node"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(LayerNode.compile(KV.node))

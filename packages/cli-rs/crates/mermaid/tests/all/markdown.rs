@@ -1,11 +1,11 @@
 use std::rc::Rc;
 
-use opencode_mermaid::{Palette, Rendered, fenced, render};
-use opencode_parity::{Fixture, compare, fixtures_dir};
-use opencode_plugin::node::{Fences, Reader, Scroll, lines_widget};
-use opencode_plugin_abi::Fenced;
-use opencode_ui::theme::{Catalog, Theme, ThemeMode};
-use opencode_ui::{code, markdown};
+use jocode_mermaid::{Palette, Rendered, fenced, render};
+use jocode_parity::{Fixture, compare, fixtures_dir};
+use jocode_plugin::node::{Fences, Reader, Scroll, lines_widget};
+use jocode_plugin_abi::Fenced;
+use jocode_ui::theme::{Catalog, Theme, ThemeMode};
+use jocode_ui::{code, markdown};
 use opentui::prelude::*;
 use opentui::testing::TestApp;
 use opentui::widget::CodeBlock;
@@ -13,8 +13,8 @@ use opentui::widget::CodeBlock;
 /// The plugin's `mermaid` render from a fresh setup, through the host's fence adapter in dark `theme`, as the
 /// plugin host registers it.
 fn renderer(theme: &Theme) -> impl Fn(&CodeBlock<'_>) -> Option<AnyWidget> + use<> {
-    let mut setup = opencode_plugin_abi::Registered::new(opencode_mermaid::ID, None);
-    (opencode_mermaid::plugin().setup)(&mut setup.setup()).unwrap();
+    let mut setup = jocode_plugin_abi::Registered::new(jocode_mermaid::ID, None);
+    (jocode_mermaid::plugin().setup)(&mut setup.setup()).unwrap();
     let (language, render) = setup.fences()[0].clone();
     assert_eq!(language, "mermaid");
     let (theme, fences) = (theme.clone(), Fences::default());
@@ -104,7 +104,7 @@ fn markdown_diagrams_match_typescript() {
     // TS draws two blank rows above each diagram, Markdown's block gap and the renderer's own margin; Rust one
     // (`parity/deviations/F16-plugin-fence-margin.md`). Everything below the first diagram moves by a row.
     if comparison.differences.len() != 348 {
-        let path = std::env::temp_dir().join("opencode-parity/P.3/markdown.json");
+        let path = std::env::temp_dir().join("jocode-parity/P.3/markdown.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, actual.to_json()).unwrap();
         panic!("P-COMP P.3/markdown: {comparison}\nactual cells: {}", path.display());

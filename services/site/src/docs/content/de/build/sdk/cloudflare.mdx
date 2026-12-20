@@ -1,20 +1,20 @@
 ---
 title: "Cloudflare"
-description: "Führe OpenCode in einem Cloudflare Durable Object mit @opencode/sdk/workerd aus, gestützt auf den SQLite-Speicher des Objekts."
+description: "Führe OpenCode in einem Cloudflare Durable Object mit @jocode/sdk/workerd aus, gestützt auf den SQLite-Speicher des Objekts."
 ---
 
-Nutze `@opencode/sdk/workerd` in einem Cloudflare Durable Object. Dieses Profil nutzt dessen SQLite-Speicher.
+Nutze `@jocode/sdk/workerd` in einem Cloudflare Durable Object. Dieses Profil nutzt dessen SQLite-Speicher.
 Es speichert dauerhafte Events, damit sich der Zustand wiederherstellen lässt, nachdem die Instanz aus dem
 Speicher entfernt wurde, und ersetzt nicht verfügbare lokale Dateisystem- und Prozessdienste.
 
 ```sh
-bun add @opencode/sdk
+bun add @jocode/sdk
 ```
 
 Halte einen Host für die Lebensdauer der Durable-Object-Instanz, statt für jede Anfrage einen zu erstellen.
 
 ```ts
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 import myPlugin from "./my-plugin"
 
 export class OpenCodeDO {
@@ -82,8 +82,8 @@ Worker gebündelt werden. Übergib Plugins an `OpenCodeWorkerd.create()`, um Age
 Modelle, Tools und anderes Verhalten anzupassen:
 
 ```ts
-import { Plugin } from "@opencode/plugin"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { Plugin } from "@jocode/plugin"
+import { OpenCodeWorkerd } from "@jocode/sdk/workerd"
 
 const plugin = Plugin.define({
   id: "customize-agent",

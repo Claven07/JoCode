@@ -4,15 +4,15 @@ import { $ } from "bun"
 import { createHash } from "node:crypto"
 import { mkdir, rm } from "fs/promises"
 import path from "path"
-import { Script } from "@opencode/script"
-import { embed } from "@opencode/script/highlights"
+import { Script } from "@jocode/script"
+import { embed } from "@jocode/script/highlights"
 import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin"
 import type { BunPlugin } from "bun"
 import pkg from "../package.json"
-import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@opencode/plugin/runtime-modules"
+import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@jocode/plugin/runtime-modules"
 import { buildAppArchive } from "./app-assets"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
-import { resolveOpencodePty } from "./opencode-pty"
+import { resolveJoCodePty } from "./jocode-pty"
 import { resolveRipgrep } from "./ripgrep"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
@@ -46,7 +46,7 @@ const skipWebUi = process.argv.includes("--skip-web-ui")
 // For builds without network access that put their own rg on PATH, such as Nix.
 const skipRipgrep = process.argv.includes("--skip-ripgrep")
 const solidPlugin = createSolidTransformPlugin()
-const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
+const highlights = Script.preview ? undefined : embed(process.env.JOCODE_RELEASE_NOTES ?? process.env.OPENCODE_RELEASE_NOTES)
 const releaseAssets = new Map<string, Promise<Map<string, string>>>()
 const modelsSnapshot = modelsSnapshotPlugin(await bundledModelsSnapshot())
 
@@ -96,19 +96,19 @@ if (!skipInstall && needsCrossInstall) {
   const rootManifest = await Bun.file(path.join(repoRoot, "package.json")).json()
   const catalog = rootManifest?.workspaces?.catalog as Readonly<Record<string, string>> | undefined
   const opentuiSpec = resolveCatalogSpec("@opentui/core", pkg.dependencies["@opentui/core"], catalog)
-  const ptySpec = resolveCatalogSpec("@opencode/pty", pkg.dependencies["@opencode/pty"], catalog)
+  const ptySpec = resolveCatalogSpec("@jocode/pty", pkg.dependencies["@jocode/pty"], catalog)
   await $`bun install --os="*" --cpu="*" --libc="*" ${opentuiSpec} ${ptySpec}`
 }
 const appArchive = path.join(dir, ".cache", "bun-app-archive.bin")
 await Bun.write(appArchive, await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi }))
 const appAssetsPlugin: BunPlugin = {
-  name: "opencode-app-assets",
+  name: "jocode-app-assets",
   setup(build) {
-    build.onResolve({ filter: /^virtual:opencode-app-assets$/ }, () => ({
-      path: "opencode-app-assets",
-      namespace: "opencode",
+    build.onResolve({ filter: /^virtual:jocode-app-assets$/ }, () => ({
+      path: "jocode-app-assets",
+      namespace: "jocode",
     }))
-    build.onLoad({ filter: /^opencode-app-assets$/, namespace: "opencode" }, () => ({
+    build.onLoad({ filter: /^jocode-app-assets$/, namespace: "jocode" }, () => ({
       loader: "js",
       // Embedded as a file, not a string: its bytes go into the executable once and unencoded.
       contents: `import { readFileSync } from "node:fs"
@@ -128,7 +128,7 @@ const pluginRuntimeModulesSource = [
   "export const loadRuntimeModules = () => modules",
 ].join("\n")
 const pluginRuntimePlugin: BunPlugin = {
-  name: "opencode-plugin-runtime",
+  name: "jocode-plugin-runtime",
   setup(build) {
     build.onLoad({ filter: /plugin[/\\]src[/\\]runtime-modules\.ts$/ }, () => ({
       contents: pluginRuntimeModulesSource,
@@ -155,19 +155,19 @@ const wsReexportPlugin: BunPlugin = {
 }
 
 for (const item of targets) {
-  const opencodePty = await resolveOpencodePty({
+  const jocodePty = await resolveJoCodePty({
     platform: item.os,
     arch: item.arch,
     ...(item.os === "linux" ? { libc: item.abi ?? "glibc" } : {}),
   })
-  const opencodePtyPlugin: BunPlugin = {
-    name: "opencode-pty-binary",
+  const jocodePtyPlugin: BunPlugin = {
+    name: "jocode-pty-binary",
     setup(build) {
       build.onLoad({ filter: /persistent-pty[/\\]pty-binding\.ts$/ }, () => ({
         loader: "js",
-        contents: opencodePty
-          ? `import file from ${JSON.stringify(opencodePty.source)} with { type: "file" }
-export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sha256: ${JSON.stringify(opencodePty.sha256)} }`
+        contents: jocodePty
+          ? `import file from ${JSON.stringify(jocodePty.source)} with { type: "file" }
+export default { path: file, version: ${JSON.stringify(jocodePty.version)}, sha256: ${JSON.stringify(jocodePty.sha256)} }`
           : "export default undefined",
       }))
     },
@@ -234,7 +234,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       solidPlugin,
       parcelWatcherPlugin,
       irohBindingPlugin,
-      opencodePtyPlugin,
+      jocodePtyPlugin,
       ripgrepPlugin,
       pluginRuntimePlugin,
       wsReexportPlugin,
@@ -265,12 +265,12 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       windows: {},
     },
     define: {
-      OPENCODE_VERSION: `'${Script.version}'`,
-      OPENCODE_CLI_NAME: JSON.stringify(outputBinary),
-      OPENCODE_CHANNEL: `'${Script.channel}'`,
-      OPENCODE_ARTIFACT: `'cli'`,
-      ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
-      OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
+      JOCODE_VERSION: `'${Script.version}'`,
+      JOCODE_CLI_NAME: JSON.stringify(outputBinary),
+      JOCODE_CHANNEL: `'${Script.channel}'`,
+      JOCODE_ARTIFACT: `'cli'`,
+      ...(highlights ? { JOCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
+      JOCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
       // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
       FFF_LIBC: item.os === "linux" ? `'${item.abi ?? "gnu"}'` : "undefined",
       ...(item.os === "linux" ? { "process.env.OPENTUI_LIBC": JSON.stringify(item.abi ?? "glibc") } : {}),
@@ -289,7 +289,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     path.join(outdir, name, "package.json"),
     JSON.stringify(
       {
-        name: `@opencode/${name}`,
+        name: `@jocode/${name}`,
         version: Script.version,
         license: "MIT",
         repository: { type: "git", url: "git+https://github.com/Claven07/JoCode.git" },

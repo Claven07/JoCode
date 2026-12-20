@@ -29,10 +29,10 @@ import { getBundledThemeSwatch, resolveThemeSwatch, type ThemeSwatchColors } fro
 export type { ColorScheme } from "./machine"
 
 const STORAGE_KEYS = {
-  THEME_ID: "opencode-theme-id",
-  COLOR_SCHEME: "opencode-color-scheme",
-  THEME_CSS_LIGHT: "opencode-theme-css-light",
-  THEME_CSS_DARK: "opencode-theme-css-dark",
+  THEME_ID: "jocode-theme-id",
+  COLOR_SCHEME: "jocode-color-scheme",
+  THEME_CSS_LIGHT: "jocode-theme-css-light",
+  THEME_CSS_DARK: "jocode-theme-css-dark",
 } as const
 
 const THEME_STYLE_ID = "oc-theme"
@@ -131,7 +131,21 @@ const oc2Theme = oc2ThemeJson as DesktopTheme
 // Storage access throws where localStorage is missing or blocked; every caller treats that as no stored value.
 function read(key: string) {
   try {
-    return localStorage.getItem(key)
+    const value = localStorage.getItem(key)
+
+    if (value !== null) return value
+    const legacy =
+      key === STORAGE_KEYS.THEME_ID
+        ? "opencode-theme-id"
+        : key === STORAGE_KEYS.COLOR_SCHEME
+          ? "opencode-color-scheme"
+          : undefined
+    if (!legacy) return null
+    const previous = localStorage.getItem(legacy)
+
+    if (previous !== null) localStorage.setItem(key, previous)
+
+    return previous
   } catch {
     return null
   }

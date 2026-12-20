@@ -1,21 +1,21 @@
-import { Integration } from "@opencode/core/integration"
+import { Integration } from "@jocode/core/integration"
 import { Effect, Option } from "effect"
 import { HttpClient } from "effect/http"
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api"
-import { App } from "@opencode/core/app"
+import { App } from "@jocode/core/app"
 import { Api } from "../api"
 import {
   IntegrationAttemptNotFoundError,
   IntegrationMethodNotFoundError,
   IntegrationNotFoundError,
   InvalidRequestError,
-} from "@opencode/protocol/errors"
+} from "@jocode/protocol/errors"
 import { response } from "../location"
-import { WellKnown } from "@opencode/core/wellknown"
-import { Config } from "@opencode/core/config"
-import { Form } from "@opencode/core/form"
-import { ManagedPolicy } from "@opencode/core/managed-policy"
-import { ProviderVerify } from "@opencode/core/provider-verify"
+import { WellKnown } from "@jocode/core/wellknown"
+import { Config } from "@jocode/core/config"
+import { Form } from "@jocode/core/form"
+import { ManagedPolicy } from "@jocode/core/managed-policy"
+import { ProviderVerify } from "@jocode/core/provider-verify"
 
 const statements = Effect.fnUntraced(function* () {
   const config = yield* Config.Service

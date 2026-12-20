@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { Service } from "@opencode/client/effect/service"
-import { OpenCode } from "@opencode/client/promise"
+import { Service } from "@jocode/client/effect/service"
+import { JoCode } from "@jocode/client/promise"
 import { Effect } from "effect"
 import { existsSync } from "node:fs"
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises"
@@ -57,14 +57,14 @@ describe("Windows standalone distribution", () => {
   test("maps targets and binary filenames cleanly", () => {
     expect(targetBinaryName("win32")).toBe("jocode")
     expect(targetBinaryFile("win32")).toBe("jocode.exe")
-    expect(targetBinaryName("linux")).toBe("opencode")
-    expect(targetBinaryFile("linux")).toBe("opencode")
+    expect(targetBinaryName("linux")).toBe("jocode")
+    expect(targetBinaryFile("linux")).toBe("jocode")
     expect(platformTarget({ os: "win32", arch: "x64" })).toBe("windows-x64")
     expect(platformTarget({ os: "win32", arch: "x64", avx2: false })).toBe("windows-x64-baseline")
     expect(platformTarget({ os: "win32", arch: "arm64" })).toBe("windows-arm64")
     expect(platformTarget({ os: "linux", arch: "x64", abi: "musl", avx2: false })).toBe("linux-x64-baseline-musl")
     expect(resolveCatalogSpec("@opentui/core", "catalog:", { "@opentui/core": "0.9.13" })).toBe("@opentui/core@0.9.13")
-    expect(resolveCatalogSpec("@opencode/pty", "0.6.0", {})).toBe("@opencode/pty@0.6.0")
+    expect(resolveCatalogSpec("@jocode/pty", "0.6.0", {})).toBe("@jocode/pty@0.6.0")
     expect(() => resolveCatalogSpec("missing-pkg", "catalog:", {})).toThrow("Missing catalog entry for missing-pkg")
   })
 
@@ -154,7 +154,7 @@ describe("Windows standalone distribution", () => {
         const platformPkgBin = path.join(
           pkgDir,
           "node_modules",
-          `@opencode/cli-windows-${process.arch === "arm64" ? "arm64" : "x64"}`,
+          `@jocode/cli-windows-${process.arch === "arm64" ? "arm64" : "x64"}`,
           "bin",
         )
         await mkdir(platformPkgBin, { recursive: true })
@@ -233,7 +233,7 @@ describe("Windows standalone distribution", () => {
           encoding: "utf8",
         })
         expect(modelsRes.status).toBe(0)
-        expect(modelsRes.stdout).toContain("opencode/")
+        expect(modelsRes.stdout).toContain("jocode/")
 
         // Start copied jocode.exe standalone server with external project cwd and verify API + persistence
         const realProject = path.resolve(externalProject)
@@ -250,7 +250,7 @@ describe("Windows standalone distribution", () => {
             Effect.scoped(
               Effect.gen(function* () {
                 const endpoint = yield* Standalone.start({ command: [copiedExe, "serve"] })
-                const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+                const client = JoCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
                 const loc = yield* Effect.promise(() => client.location.get())
                 expect(path.resolve(loc.directory).toLowerCase()).toBe(realProject.toLowerCase())
 
@@ -312,7 +312,7 @@ describe("Windows standalone distribution", () => {
 
           // Verify runtime binary extraction under isolated cache
           expect(
-            Array.from(new Bun.Glob("**/opencode-pty.exe").scanSync(path.join(homeRoot, "cache"))).length,
+            Array.from(new Bun.Glob("**/jocode-pty.exe").scanSync(path.join(homeRoot, "cache"))).length,
           ).toBeGreaterThan(0)
           if (!Bun.which("rg", { PATH: scrubbedPath })) {
             expect(Array.from(new Bun.Glob("**/rg.exe").scanSync(path.join(homeRoot, "cache"))).length).toBeGreaterThan(0)
@@ -322,7 +322,7 @@ describe("Windows standalone distribution", () => {
             Effect.scoped(
               Effect.gen(function* () {
                 const endpoint = yield* Standalone.start({ command: [copiedExe, "serve"] })
-                const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+                const client = JoCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
                 const sessions = yield* Effect.promise(() => client.session.list({ directory: realProject }))
                 expect(sessions.data.some((item) => item.id === savedSessionId)).toBe(true)
               }),

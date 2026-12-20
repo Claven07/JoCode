@@ -23,17 +23,13 @@ import {
 import { Dynamic, isServer } from "solid-js/web"
 import { interLatin } from "./inter-fonts"
 import { AgentIcon, Bracket, PersonIcon, ThemeCycle } from "./site-controls"
-import logoLight from "../../asset/brand/opencode-logo-light.svg"
-import logoDark from "../../asset/brand/opencode-logo-dark.svg"
-import wordmarkLight from "../../asset/brand/opencode-wordmark-light.svg"
-import wordmarkDark from "../../asset/brand/opencode-wordmark-dark.svg"
 import { LanguagePicker } from "~/component/language-picker"
 import { LanguageSheet } from "~/component/language-sheet"
+import { config } from "~/config"
 import { useI18n } from "~/context/i18n"
 import type { Key } from "~/i18n"
 import { useLanguage } from "~/context/language"
 import { LOCALES, strip } from "~/lib/language"
-import { brandAssets } from "~/lib/media"
 import { installConsoleStub } from "~/lib/console-stub"
 import { status, type ServiceStatus } from "~/lib/status"
 import { pageData } from "~/lib/page-data"
@@ -70,12 +66,10 @@ import { designCopy, designMode } from "./design-copy"
 import { bannerDismissScript, bannerThemeColorScript, bannerTopColor, bannerVisible } from "./site-banner-script"
 import { Tooltips } from "./tooltip"
 import { SiteSearch } from "./search"
-import { navMenusOnIntent } from "./nav-intent"
 import { adoptVoice, dropVoice } from "./voice/host"
 // The shared nav menus in the site's colours.
 import "./nav-menus.css"
-import { logoVariantSvgs } from "./logo-variants"
-import { AnomalyLogo, Logo, LogoIcon, Wordmark } from "./marks"
+import { Logo, LogoIcon, Wordmark } from "./marks"
 import {
   navGroups,
   toggles,
@@ -158,7 +152,7 @@ const speculationRules = JSON.stringify({
   ],
 })
 
-// The tooltips match status.opencode.ai's headlines. The label is only "Normal" or "Status".
+// The tooltips match the site's status headlines. The label is only "Normal" or "Status".
 const statusHeadline = {
   operational: "site.status.operationalHeadline",
   degraded: "site.status.degradedHeadline",
@@ -229,7 +223,7 @@ export function Site(props: {
   // Read the saved theme before the first client render so hydration doesn't flip it back to
   // "system" for a frame. The inline script below applies it even earlier, before first paint.
   const [theme, setTheme] = createSignal<(typeof themes)[number]>(
-    isServer ? "system" : (themes.find((item) => item === localStorage.getItem("opencode-theme")) ?? "system"),
+    isServer ? "system" : (themes.find((item) => item === (localStorage.getItem("jocode-theme") ?? localStorage.getItem("opencode-theme"))) ?? "system"),
   )
   // The browser bar colour: the open banner's blue while it covers the top of the screen, the letters
   // bar's while it fills the bottom, else the page's background in the scheme the tag's media query
@@ -246,16 +240,11 @@ export function Site(props: {
   onMount(() => setVoiceReady(true))
   // The logo menu opens in whichever header holds the logo that was right-clicked.
   // `origin` is the logo's centre from the menu's left edge, where the menus scale in from.
-  const [logoMenu, setLogoMenu] = createSignal<{ owner: "sidebar" | "topbar"; x: number; y: number; origin?: number }>()
   const [menu, setMenu] = createSignal(false)
   const [sectionNav, setSectionNav] = createSignal(false)
-  // The shared nav menus (packages/nav-menus), started on mount.
-  let navMenus: ReturnType<typeof navMenusOnIntent> | undefined
   onCloseMenus(() => {
     setMenu(false)
     setSectionNav(false)
-    setLogoMenu(undefined)
-    navMenus?.close()
   })
   const [markdown, setMarkdown] = createSignal(false)
   // The Markdown view's code, loaded the first time it is wanted: its shortcut's "m", a pointer or
@@ -275,7 +264,7 @@ export function Site(props: {
   const [wordmarkNote, setWordmarkNote] = createSignal(false)
   // Whether the "Like letters?" bar is on screen, so the voice orb can rise above it.
   const [lettersBarInView, setLettersBarInView] = createSignal(false)
-  // The bar shows while the letters are out of their "opencode" order and slides away once they are
+  // The bar shows while the letters are out of their "JoCode" order and slides away once they are
   // put back.
   const lettersBarShown = wordmarkNote
   // The letters bar's body: the full label after its highlight ("Like letters?"), or the whole label
@@ -333,9 +322,12 @@ export function Site(props: {
   onMount(() => {
     if (!import.meta.env.DEV) return
     const asked = new URLSearchParams(location.search).get("letters-bar")
-    if (asked === "instant") localStorage.setItem("opencode-letters-bar", "instant")
-    if (asked === "slide") localStorage.removeItem("opencode-letters-bar")
-    setLettersInstant(localStorage.getItem("opencode-letters-bar") === "instant")
+    if (asked === "instant") localStorage.setItem("jocode-letters-bar", "instant")
+    if (asked === "slide") {
+      localStorage.removeItem("jocode-letters-bar")
+      localStorage.removeItem("opencode-letters-bar")
+    }
+    setLettersInstant((localStorage.getItem("jocode-letters-bar") ?? localStorage.getItem("opencode-letters-bar")) === "instant")
   })
   const [lettersBlue, setLettersBlue] = createSignal<string>()
   createEffect(
@@ -395,7 +387,7 @@ export function Site(props: {
   }
 
   // Follows the locale, so a client-side language switch relabels the nav and footer.
-  const links = createMemo(() => siteLinks(i18n.t, language.route, language.consoleRoute))
+  const links = createMemo(() => siteLinks(i18n.t, language.route))
   // Every known item renders, in the saved list's order (Design mode shows the hidden ones, dimmed);
   // the shown ones are numbered and take the number keys. The items stay the same objects while the
   // list changes, so a reorder moves them in place.
@@ -448,11 +440,6 @@ export function Site(props: {
     }
     return (
       <>
-        <Show when={groupStart(index())}>
-          <li data-slot="group" aria-hidden="true">
-            Anomaly
-          </li>
-        </Show>
         <li data-nav-id={item.id} data-nav-hidden={hidden() ? "" : undefined}>
           <a
             href={editing() ? undefined : item.href}
@@ -538,14 +525,10 @@ export function Site(props: {
       </>
     )
   }
-  // Grouped nav: the first of Anomaly's products starts the group, under its label.
-  const groupStart = (index: number) =>
-    siteSettings.navGroups === "grouped" &&
-    navAll()[index]?.company &&
-    !navAll()[index - 1]?.company &&
-    nav().some((item) => item.company)
   // Settings › Footer links: "community" drops X and turns Discord into "Community", in both footers.
-  const footerLinks = <T extends { label: string; href: string }>(items: readonly T[]) =>
+  const footerLinks = (
+    items: readonly { label: string; href: string; external?: boolean; arrow?: boolean; social?: boolean; community?: string }[],
+  ) =>
     items
       .filter((item) => siteSettings.footerLinks === "classic" || !("social" in item))
       .map((item) =>
@@ -558,8 +541,8 @@ export function Site(props: {
   // Compare without the language prefix, so "/product", "/de/product" and a German visitor on an
   // unprefixed URL all match the Product item. Links to other sites are never current.
   const current = (href: string) => {
-    const url = new URL(href, "https://opencode.ai")
-    if (url.origin !== "https://opencode.ai") return false
+    const url = new URL(href, config.baseUrl)
+    if (url.origin !== config.baseUrl) return false
     const path = strip(url.pathname)
     const here = strip(location.pathname)
     return here === path || (path !== "/" && here.startsWith(`${path}/`))
@@ -577,15 +560,12 @@ export function Site(props: {
     setSwapped(true)
     setMarkdown(next)
     if (next) sessionStorage.setItem(markdownKey, "1")
-    if (!next) sessionStorage.removeItem(markdownKey)
+    if (!next) {
+      sessionStorage.removeItem(markdownKey)
+      sessionStorage.removeItem("opencode-markdown-view")
+    }
     window.scrollTo({ top: !next && fromFooter ? document.documentElement.scrollHeight : 0 })
   }
-
-  // Brand assets for the logo's context menu follow the visible theme.
-  const assets = () =>
-    dark()
-      ? { logo: logoDark, wordmark: wordmarkDark, suffix: "dark" as const }
-      : { logo: logoLight, wordmark: wordmarkLight, suffix: "light" as const }
 
   // A page's own nav (the docs nav) scrolls in its own box under the fixed logo and lockup (site-frame.ts).
   onMount(() => {
@@ -679,9 +659,13 @@ export function Site(props: {
       document.addEventListener(type, markLink, true)
 
     const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1500))
-    // window.opencode and its hint for developers who open DevTools (Settings › Other › Console API).
+    // `window.jocode` is primary; `window.opencode` remains a compatibility alias for saved snippets.
     createEffect(() => {
-      if (siteSettings.consoleApi === "off") return void delete (window as { opencode?: unknown }).opencode
+      if (siteSettings.consoleApi === "off") {
+        delete (window as { jocode?: unknown }).jocode
+        delete (window as { opencode?: unknown }).opencode
+        return
+      }
       // Checked again when idle: saved settings load in a microtask after this first run.
       idle(() => siteSettings.consoleApi === "on" && installConsoleStub())
     })
@@ -689,31 +673,18 @@ export function Site(props: {
       if (event.key !== "Escape") return
       if (settings()) settingsReturn?.focus()
       setSettings(false)
-      if (logoMenu()) {
-        document.querySelector<HTMLElement>(`[data-component="${logoMenu()?.owner}"] [data-slot="logo"]`)?.focus()
-        setLogoMenu(undefined)
-      }
       if (menu()) {
         setMenu(false)
         menuToggle?.focus()
       }
       setSectionNav(false)
     }
-    const closeLogoMenu = (event: MouseEvent) => {
-      if (
-        (event.target as Element).closest(
-          '[data-component="logo-menu"], [data-component="asset-menu"], [data-component="logo-fan"], [data-slot="logo"]',
-        )
-      )
-        return
-      setLogoMenu(undefined)
-    }
     // One highlighted row per menu: keyboard focus follows the pointer into another row, so a
     // focused row and a hovered row never show at once (site.css's shared menu rows).
     const focusHoveredRow = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return
       const row = (event.target as Element).closest<HTMLElement>(
-        '[data-component="site-menu"] [data-slot="menu"] > *, [data-component="language-picker"] [data-slot="item"], [data-component="logo-menu"] a, [data-component="docs-lockup"] [role="menuitem"]',
+        '[data-component="site-menu"] [data-slot="menu"] > *, [data-component="language-picker"] [data-slot="item"], [data-component="docs-lockup"] [role="menuitem"]',
       )
       const popup = row?.closest('[data-slot="menu"], [data-slot="dropdown"]')
       if (!row || !popup?.contains(document.activeElement) || document.activeElement === row) return
@@ -730,7 +701,10 @@ export function Site(props: {
     // The pre-paint script hid the page while it waited for the Markdown view, whose code it started
     // loading (entry-server.tsx).
     const booted = () => delete document.querySelector<HTMLElement>("[data-site]")?.dataset.markdownBoot
-    const restore = sessionStorage.getItem(markdownKey) === "1"
+    const current = sessionStorage.getItem(markdownKey)
+    const legacy = sessionStorage.getItem("opencode-markdown-view")
+    if (current === null && legacy !== null) sessionStorage.setItem(markdownKey, legacy)
+    const restore = (current ?? legacy) === "1"
     if (!restore || markdownPages()) {
       setMarkdown(restore)
       booted()
@@ -746,29 +720,10 @@ export function Site(props: {
     document.addEventListener("keydown", navigateWithNumber)
     document.addEventListener("keydown", markdownKeys)
     document.addEventListener("keydown", closeOnEscape)
-    document.addEventListener("click", closeLogoMenu)
-    document.addEventListener("contextmenu", closeLogoMenu)
     document.addEventListener("pointerover", focusHoveredRow)
     wide.addEventListener("change", closeMenus)
     const stopMenuLinks = closeMenusOnLinks()
-    // Settings › Logo menu › fan (the default) is the shared nav menus' logo menu (packages/nav-menus), as on the
-    // docs, Data, the Console and the status page; the home, Brand and Press links stay in the visitor's language.
-    // Opening it closes the site's own menus. Its code (with the inlined brand files) loads on first use (nav-intent.ts),
-    // so it stays out of every page's JavaScript until then.
-    navMenus = navMenusOnIntent({
-      link: (path) => (["/", "/brand", "/press"].includes(path) ? language.route(path) : path),
-    })
-    const closeSiteMenus = () => {
-      setMenu(false)
-      setSectionNav(false)
-      setLogoMenu(undefined)
-    }
-    document.addEventListener("opencode-nav-menu-open", closeSiteMenus)
-
     onCleanup(() => {
-      navMenus?.stop()
-      navMenus = undefined
-      document.removeEventListener("opencode-nav-menu-open", closeSiteMenus)
       stopMenuLinks()
       for (const type of ["pointerover", "focusin", "touchstart", "click"])
         document.removeEventListener(type, markLink, true)
@@ -776,8 +731,6 @@ export function Site(props: {
       document.removeEventListener("keydown", navigateWithNumber)
       document.removeEventListener("keydown", markdownKeys)
       document.removeEventListener("keydown", closeOnEscape)
-      document.removeEventListener("click", closeLogoMenu)
-      document.removeEventListener("contextmenu", closeLogoMenu)
       document.removeEventListener("pointerover", focusHoveredRow)
       wide.removeEventListener("change", closeMenus)
       document.documentElement.style.removeProperty("overflow")
@@ -831,214 +784,20 @@ export function Site(props: {
     document.documentElement.style.removeProperty("overflow")
   })
 
-  const openLogoMenu = (event: MouseEvent & { currentTarget: HTMLElement }, owner: "sidebar" | "topbar") => {
-    event.preventDefault()
-    const logo = event.currentTarget
-    // The menu key or Shift+F10 report no pointer position.
-    showLogoMenu(logo, owner, event.button === 0 && event.clientX === 0 && event.clientY === 0)
-  }
-
-  const showLogoMenu = (logo: HTMLElement, owner: "sidebar" | "topbar", keyboard: boolean) => {
-    // Always open directly under the logo, wherever the click landed. The menu sits in the same
-    // header as the logo, so it stays attached when that header scrolls or sticks.
-    setMenu(false)
-    setLogoMenu({ owner, x: logo.offsetLeft, y: logo.offsetTop + logo.offsetHeight + 8 })
-    alignLogoMenu(logo)
-    // Move focus into the menu when it was opened from the keyboard; a right-click leaves focus
-    // where it was.
-    if (keyboard)
-      document
-        .querySelector<HTMLElement>(
-          ':is([data-component="logo-menu"], [data-component="asset-menu"], [data-component="logo-fan"]) [role="menuitem"]',
-        )
-        ?.focus()
-  }
-
-  // Line the menu's first thumbnail (or icon) up under the centre of the logo, then keep the menu
-  // at least 8px from the window's left edge. Layout offsets are used, so the opening animation's
-  // transforms never skew the measurement.
-  const alignLogoMenu = (logo: HTMLElement) => {
-    const position = logoMenu()
-    // The menu renders in the same header as the logo (the sidebar, the top bar or a page's own
-    // chrome, as on /font), so look for it from the logo outwards.
-    const find = (element: HTMLElement | null): HTMLElement | null =>
-      !element
-        ? null
-        : (element.querySelector<HTMLElement>(
-            ':is([data-component="logo-menu"], [data-component="asset-menu"], [data-component="logo-fan"]):not([data-closing])',
-          ) ?? find(element.parentElement))
-    const menu = find(logo.parentElement)
-    const thumb = menu?.querySelector<HTMLElement>(
-      '[role="menuitem"] :is([data-slot="thumb"], [data-slot="variant"], [data-slot="icon"], svg)',
-    )
-    if (!position || !menu || !thumb) return
-    const offset = (element: HTMLElement): number =>
-      element === menu || !element.offsetParent ? 0 : element.offsetLeft + offset(element.offsetParent as HTMLElement)
-    const item = thumb.closest<HTMLElement>('[role="menuitem"]') ?? thumb
-    const menuLeft = menu.getBoundingClientRect().left
-    const mark = (logo.querySelector("svg") ?? logo).getBoundingClientRect()
-    const centre = mark.left + mark.width / 2
-    const shift = Math.max(centre - (menuLeft + offset(thumb) + thumb.offsetWidth / 2), 8 - (menuLeft + offset(item)))
-    setLogoMenu({ ...position, x: position.x + shift, origin: centre - menuLeft - shift })
-  }
-
-  // Up and down arrows move between the logo menu items, wrapping at the ends.
-  const logoMenuKeys = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
-    event.preventDefault()
-    const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-    const index = items.indexOf(document.activeElement as HTMLElement)
-    items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus()
-  }
-
-  // The files the logo menus offer: the transparent ones (shown as the default logo and wordmark;
-  // on a plain background they look the same as the standard files, which stay in the zip and on
-  // the Brand page) and the solid ones (shown as "simple").
-  const logoMenuFiles = (["transparent", "solid"] as const).flatMap((style) =>
-    (["logo", "wordmark"] as const).map((kind) => ({
-      style,
-      kind,
-      // The transparent files are the default logos; the solid ones are labelled "simple".
-      name: i18n.t(`site.logoMenu.${kind}${style === "solid" ? "Simple" : ""}`),
-    })),
-  )
-
-  // The cards option: a square preview of each asset, springing open under the logo.
-  const assetCards = (position: { x: number; y: number; origin?: number }) => (
-    <div
-      data-component="asset-menu"
-      role="menu"
-      aria-label={i18n.t("nav.context.brandAssets")}
-      style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        "transform-origin": position.origin === undefined ? undefined : `${position.origin}px 0`,
-      }}
-      onKeyDown={logoMenuKeys}
-      onClick={(event) => {
-        if ((event.target as Element).closest('[role="menuitem"]')) setLogoMenu(undefined)
-      }}
-    >
-      {/* The default (transparent) and simple (solid) files for the current theme. */}
-      <For each={logoMenuFiles}>
-        {(file, index) => (
-          <a
-            role="menuitem"
-            href={logoVariantSvgs[file.style][file.kind][assets().suffix]}
-            download={`opencode-${file.kind}-${file.style}-${assets().suffix}.svg`}
-            style={{ "--i": index() }}
-          >
-            <span data-slot="thumb" data-kind={file.kind} data-style={file.style} data-tone={assets().suffix}>
-              <img src={logoVariantSvgs[file.style][file.kind][assets().suffix]} alt="" />
-            </span>
-            <span data-slot="name">{file.name}</span>
-            <span data-slot="meta">SVG</span>
-          </a>
-        )}
-      </For>
-      <A role="menuitem" href={language.route("/brand")} style={{ "--i": 4 }}>
-        <span data-slot="thumb" data-kind="guide" aria-hidden="true">
-          <span data-slot="page">
-            <LogoIcon />
-            <i />
-            <i />
-            <i data-short />
-            <b>
-              <i />
-              <i />
-              <i />
-            </b>
-          </span>
-        </span>
-        <span data-slot="name">{i18n.t("legal.brand")}</span>
-        <span data-slot="meta">{i18n.t("site.logoMenu.page")}</span>
-      </A>
-      <a role="menuitem" href={brandAssets} download="opencode-brand-assets.zip" style={{ "--i": 5 }}>
-        <span data-slot="thumb" data-kind="zip" aria-hidden="true">
-          <span data-slot="archive">
-            <i />
-            <span>ZIP</span>
-          </span>
-        </span>
-        <span data-slot="name">{i18n.t("nav.context.brandAssets")}</span>
-        <span data-slot="meta">ZIP</span>
-      </a>
-    </div>
-  )
-
-  const logoMenuView = (owner: "sidebar" | "topbar") => (
-    <Show when={siteSettings.logoMenu !== "fan" && logoMenu()?.owner === owner && logoMenu()}>
-      {(position) => (
-        <Show when={siteSettings.logoMenu === "list"} fallback={assetCards(position())}>
-          <div
-            data-component="logo-menu"
-            data-slot="menu"
-            role="menu"
-            aria-label={i18n.t("nav.context.brandAssets")}
-            style={{
-              left: `${position().x}px`,
-              top: `${position().y}px`,
-              "transform-origin": position().origin === undefined ? undefined : `${position().origin}px 0`,
-            }}
-            onKeyDown={logoMenuKeys}
-            onClick={(event) => {
-              if ((event.target as Element).closest('[role="menuitem"]')) setLogoMenu(undefined)
-            }}
-          >
-            <For each={logoMenuFiles}>
-              {(file) => (
-                <a
-                  role="menuitem"
-                  href={logoVariantSvgs[file.style][file.kind][assets().suffix]}
-                  download={`opencode-${file.kind}-${file.style}-${assets().suffix}.svg`}
-                >
-                  <Show when={file.kind === "logo"} fallback={<MenuIcon name="wordmark" />}>
-                    <span
-                      data-slot="variant"
-                      style={{ "mask-image": `url(${logoVariantSvgs[file.style].logo.light})` }}
-                    />
-                  </Show>
-                  {file.name}
-                </a>
-              )}
-            </For>
-            <A role="menuitem" href={language.route("/brand")}>
-              <MenuIcon name="brand" />
-              {i18n.t("legal.brand")}
-            </A>
-            <A role="menuitem" href={language.route("/press")}>
-              <MenuIcon name="press" />
-              {i18n.t("site.footer.press")}
-            </A>
-            <a role="menuitem" href={brandAssets} download="opencode-brand-assets.zip">
-              <MenuIcon name="press" />
-              {i18n.t("site.logoMenu.zip")}
-            </a>
-          </div>
-        </Show>
-      )}
-    </Show>
-  )
-
   // The repo, as a GitHub mark: fixed in the top-right corner beside the sidebar (and at every
   // width on bare pages), in the top bar on small screens.
   const githubLink = (owner: "corner" | "topbar") => <GitHubLink owner={owner} />
 
-  const logoLink = (owner: "sidebar" | "topbar") => (
+  const logoLink = () => (
     <A
       href={language.route("/")}
       data-slot="logo"
       data-variant={logoVariant()}
-      data-design="logoScale logoMenu logoMenuItem logoMenuHover pressIcon"
+      data-design="logoScale pressIcon"
       aria-label={i18n.t("nav.logoHome")}
       title={i18n.t("nav.logoHome")}
-      data-nav-logo={siteSettings.logoMenu === "fan" ? "" : undefined}
-      aria-haspopup={siteSettings.logoMenu === "fan" ? "menu" : undefined}
-      aria-expanded={siteSettings.logoMenu === "fan" ? "false" : undefined}
-      onContextMenu={(event) => siteSettings.logoMenu !== "fan" && openLogoMenu(event, owner)}
       onClick={() => {
         setMenu(false)
-        setLogoMenu(undefined)
         // The logo always leads to the real home page, so it leaves the Markdown view.
         if (markdown()) toggleMarkdown()
       }}
@@ -1052,7 +811,7 @@ export function Site(props: {
   // The pages that never hydrate show the theme with theme-switch.ts.
   const chooseTheme = (value: (typeof themes)[number]) => {
     setTheme(value)
-    localStorage.setItem("opencode-theme", value)
+    localStorage.setItem("jocode-theme", value)
     setDark(value === "dark" || (value === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches))
   }
 
@@ -1117,27 +876,13 @@ export function Site(props: {
       </div>
     </Show>
   )
-  const copyright = () => (
-    <span data-slot="copyright">
-      <bdi dir="ltr">
-        ©{new Date().getFullYear()}{" "}
-        <a href="https://anoma.ly" aria-label="Anomaly">
-          <Show when={siteSettings.copyrightMark === "logo"} fallback="Anomaly">
-            <AnomalyLogo />
-          </Show>
-        </a>
-      </bdi>
-    </span>
-  )
+  const copyright = () => <span data-slot="copyright">JoCode</span>
   // "Normal" only while the current status is operational; anything else, including no answer yet,
   // a failed fetch or a state this site doesn't know, is "Status". The bars keep the real history.
   const statusAnchor = (bars: () => ServiceStatus[]) => {
     const current = () => bars()[bars().length - 1]
     return (
-      <a
-        href="https://status.opencode.ai"
-        target="_blank"
-        rel="noopener"
+      <span
         data-component="status"
         data-design="statusBars"
         data-state={current()}
@@ -1167,7 +912,7 @@ export function Site(props: {
         </span>
         <ExternalArrow />
         <NewTab />
-      </a>
+      </span>
     )
   }
   const statusLink = () => (
@@ -1181,7 +926,7 @@ export function Site(props: {
       ref={(el) =>
         createEffect(() => {
           if (!voiceReady()) return
-          if (siteSettings.voiceOrb === "always") return adoptVoice(el)
+          if (config.productMarketingEnabled && siteSettings.voiceOrb === "always") return adoptVoice(el)
           dropVoice()
         })
       }
@@ -1234,7 +979,6 @@ export function Site(props: {
           undefined)
       }
       data-status-bars={siteSettings.statusBars}
-      data-logo-menu-hover={siteSettings.logoMenuHover}
       data-light-bg={siteSettings.lightBackground === "#fbfbfb" ? undefined : siteSettings.lightBackground.slice(1)}
       data-sidebar={siteSettings.sidebar === "fifth column" ? "column" : undefined}
       data-layout={props.aside ? "docs" : undefined}
@@ -1309,14 +1053,13 @@ export function Site(props: {
       )}
       {/* Hide the page before first paint when the Markdown view will replace it on mount. */}
       <script
-        innerHTML={`(()=>{try{if(sessionStorage.getItem("${markdownKey}")==="1")document.currentScript.parentElement.dataset.markdownBoot=""}catch{}})()`}
+        innerHTML={`(()=>{try{if((sessionStorage.getItem("${markdownKey}")||sessionStorage.getItem("opencode-markdown-view"))==="1")document.currentScript.parentElement.dataset.markdownBoot=""}catch{}})()`}
       />
       {/* Marks that the page's code will run, so entrance reveals (reveal.css) wait unseen from first paint. */}
       <script innerHTML={`document.currentScript.parentElement.dataset.js=""`} />
       <Show when={props.bare}>
         <header data-component="bare-chrome">
-          {logoLink("sidebar")}
-          {logoMenuView("sidebar")}
+          {logoLink()}
           <div data-slot="bare-theme">{themeControls()}</div>
           {githubLink("corner")}
         </header>
@@ -1324,17 +1067,15 @@ export function Site(props: {
       {/* Small screens: the logo and a menu button replace the sidebar. */}
       <Show when={!props.bare}>
         <header data-component="topbar">
-          {logoLink("topbar")}
+          {logoLink()}
           {githubLink("topbar")}
           <MenuToggle
             ref={(element) => (menuToggle = element)}
             open={menu()}
             onToggle={() => {
-              setLogoMenu(undefined)
               setMenu(!menu())
             }}
           />
-          {logoMenuView("topbar")}
         </header>
         <MenuSheet open={menu()} onClose={() => setMenu(false)} listRef={sortableNav} sortable={designMode()}>
           <For each={navAll()}>{(item, index) => navItem(item, index)}</For>
@@ -1353,8 +1094,7 @@ export function Site(props: {
             data-component="sidebar"
             data-section-nav={props.nav ? "" : undefined}
           >
-            {logoLink("sidebar")}
-            {logoMenuView("sidebar")}
+            {logoLink()}
 
             <Show
               when={!props.nav}
@@ -1526,7 +1266,6 @@ export function Site(props: {
             <div
               data-component="wordmark"
               data-hidden={siteSettings.footerWordmark === "off" ? "" : undefined}
-              data-entrance={siteSettings.footerWordmarkAnimation === "off" ? undefined : ""}
               data-design="footerWordmarkAnimation footerWordmarkSpeed footerWordmarkPlay"
               ref={mark}
             >
@@ -1668,31 +1407,6 @@ export function SettingsSlider(props: {
         {props.unit}
       </output>
     </label>
-  )
-}
-
-// Placeholder icons for the logo menu, drawn on a 14px grid to match the logo icon.
-function MenuIcon(props: { name: "wordmark" | "brand" | "press" }) {
-  return (
-    <svg
-      data-slot="menu-icon"
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <Show when={props.name === "wordmark"}>
-        <path d="M1.5 4.5H5.5V10.5H1.5ZM8.5 4.5H12.5V10.5H8.5Z" />
-      </Show>
-      <Show when={props.name === "brand"}>
-        <path d="M2.5 1.5H11.5V12.5H2.5ZM2.5 4.5H11.5M5 7H9M5 9.5H9" />
-      </Show>
-      <Show when={props.name === "press"}>
-        <path d="M1.5 2.5H10.5V12.5H1.5ZM10.5 5.5H12.5V12.5H10.5M3.5 5H8.5M3.5 7.5H8.5M3.5 10H6.5" />
-      </Show>
-    </svg>
   )
 }
 

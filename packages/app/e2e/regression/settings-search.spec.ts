@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 import en from "../../src/runtime/i18n/en"
 import { clientSettings } from "../../src/settings/search-catalog"
 import { NO_PROVIDER, REMOTE_SERVER, holdRoute, project, type SeedInput } from "../utils/app"
-import { mockOpenCodeServer } from "../utils/mock-server"
+import { mockJoCodeServer } from "../utils/mock-server"
 import { openSettings } from "../utils/workspace"
 
 const directory = "/projects/opencode"
@@ -151,7 +151,7 @@ test("the narrow layout floats the results in the shared search list popover", a
 })
 
 test("a category's results stay under one run of headers when its groups interleave by rank", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server: REMOTE_SERVER,
     directory: "/remote/opencode",
     project: project({ id: "proj_search_remote", directory: "/remote/opencode", name: "Remote app" }),
@@ -481,7 +481,7 @@ test("IME confirmation does not activate a search result", async ({ page }) => {
 })
 
 test("multi-server results follow the selected server and keep the query on return", async ({ page }) => {
-  await mockOpenCodeServer(page, {
+  await mockJoCodeServer(page, {
     server: REMOTE_SERVER,
     directory: "/remote/opencode",
     project: project({ id: "proj_search_remote", directory: "/remote/opencode", name: "Remote app" }),

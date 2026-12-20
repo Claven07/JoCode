@@ -1,7 +1,7 @@
-import { Global } from "@opencode/util/global"
-import { OPENCODE_CHANNEL, OPENCODE_VERSION } from "../version"
-import { Hash } from "@opencode/util/hash"
-import { Service } from "@opencode/client/effect/service"
+import { Global } from "@jocode/util/global"
+import { JOCODE_CHANNEL, JOCODE_VERSION } from "../version"
+import { Hash } from "@jocode/util/hash"
+import { Service } from "@jocode/client/effect/service"
 import { Effect, FileSystem, Option, Result, Schedule, Schema } from "effect"
 import { randomBytes } from "crypto"
 import path from "path"
@@ -10,7 +10,7 @@ import { RemoteTunnel } from "./remote-tunnel"
 
 // The CLI's service configuration file, plus the Service.EnsureOptions binding that
 // points the client package's service operations at this CLI: which
-// registration file (by channel), which version, and how to spawn opencode.
+// registration file (by channel), which version, and how to spawn JoCode.
 
 export const Info = Schema.Struct({
   disabled: Schema.optional(Schema.Boolean),
@@ -47,12 +47,12 @@ const decodeLegacy = Schema.decodeUnknownOption(
 )
 const decodeRegistration = Schema.decodeUnknownEffect(Schema.fromJsonString(Service.Info))
 
-export function filename(channel = OPENCODE_CHANNEL) {
+export function filename(channel = JOCODE_CHANNEL) {
   if (channel === "latest" || channel === "dev" || channel === "beta" || channel === "next") return "service.json"
   return `service-${channel.replace(/[^a-zA-Z0-9._-]/g, "-")}.json`
 }
 
-export function defaultPort(channel = OPENCODE_CHANNEL, platform = process.platform) {
+export function defaultPort(channel = JOCODE_CHANNEL, platform = process.platform) {
   const port = channelPort(channel)
   // Windows hands out 0xC000-0xFFFF for outgoing connections, Hyper-V and WinNAT reserve blocks of that range at boot,
   // and WSL mirrored networking reserves a 4096-port block that usually covers 44620-48715. A reserved port fails as in
@@ -68,15 +68,15 @@ function channelPort(channel: string) {
   return 10_000 + (Number.parseInt(Hash.fast(channel).slice(0, 8), 16) % 50_000)
 }
 
-export function legacyFilename(channel = OPENCODE_CHANNEL) {
+export function legacyFilename(channel = JOCODE_CHANNEL) {
   if (channel === "latest" || channel === "local") return
   return `service-${Hash.fast(channel)}.json`
 }
 
 export function versionBelongsToChannel(
   version: string | undefined,
-  channel = OPENCODE_CHANNEL,
-  installedVersion = OPENCODE_VERSION,
+  channel = JOCODE_CHANNEL,
+  installedVersion = JOCODE_VERSION,
 ) {
   if (version === undefined) return false
   if (version === installedVersion) return true
@@ -88,8 +88,8 @@ export function versionBelongsToChannel(
 export const migrateRegistration = Effect.fnUntraced(function* (
   legacy: string,
   file: string,
-  channel = OPENCODE_CHANNEL,
-  installedVersion = OPENCODE_VERSION,
+  channel = JOCODE_CHANNEL,
+  installedVersion = JOCODE_VERSION,
 ) {
   const fs = yield* FileSystem.FileSystem
   const text = yield* fs.readFileString(legacy).pipe(Effect.option)
@@ -123,10 +123,16 @@ const paths = Effect.gen(function* () {
   return {
     fs,
     file,
-    legacyConfigFile: legacy ? path.join(global.config, legacy) : undefined,
+    legacyConfigFiles: [
+      ...(legacy ? [path.join(global.config, legacy)] : []),
+      ...(global.legacyConfig && legacy ? [path.join(global.legacyConfig, legacy)] : []),
+      ...(global.legacyConfig ? [path.join(global.legacyConfig, "service.json")] : []),
+    ].filter((candidate) => candidate !== path.join(global.config, name)),
     legacyRegistrationFiles: [
       ...(legacy ? [path.join(global.state, legacy)] : []),
-      ...(name !== "service.json" && OPENCODE_CHANNEL !== "local" ? [path.join(global.state, "service.json")] : []),
+      ...(name !== "service.json" && JOCODE_CHANNEL !== "local" ? [path.join(global.state, "service.json")] : []),
+      ...(global.legacyState && legacy ? [path.join(global.legacyState, legacy)] : []),
+      ...(global.legacyState ? [path.join(global.legacyState, "service.json")] : []),
     ],
     configFile: path.join(global.config, name),
   }
@@ -143,22 +149,22 @@ export function processEnv(env: Info["env"]) {
 
 export const registrationFile = Effect.fnUntraced(function* () {
   const { file, legacyRegistrationFiles } = yield* paths
-  yield* Effect.forEach(legacyRegistrationFiles, (legacy) => migrateRegistration(legacy, file))
+  yield* Effect.forEach([...new Set(legacyRegistrationFiles)], (legacy) => migrateRegistration(legacy, file))
   return file
 })
 
 export const options = Effect.fnUntraced(function* (input: { readonly checkVersion?: boolean } = {}) {
   return {
     file: yield* registrationFile(),
-    version: input.checkVersion ? OPENCODE_VERSION : undefined,
+    version: input.checkVersion ? JOCODE_VERSION : undefined,
     env: processEnv((yield* read()).env),
     command: [...selfCommand(), "serve", "--service"],
   }
 })
 
 export const read = Effect.fn("cli.service-config.read")(function* () {
-  const { fs, configFile, legacyConfigFile } = yield* paths
-  if (legacyConfigFile) yield* migrateConfig(legacyConfigFile, configFile)
+  const { fs, configFile, legacyConfigFiles } = yield* paths
+  yield* Effect.forEach([...new Set(legacyConfigFiles)], (legacy) => migrateConfig(legacy, configFile))
   const text = yield* fs.readFileString(configFile).pipe(
     Effect.catchIf(
       (error) => error.reason._tag === "NotFound",

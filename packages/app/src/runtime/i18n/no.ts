@@ -66,7 +66,7 @@ export const dict = {
   "project.settings.icon.description": "Anbefalt: 128×128px. Klikk eller dra for å laste opp et bilde.",
   "project.settings.color.description": "Brukes for prosjektikonet når det ikke er angitt noe egendefinert bilde",
   "project.settings.worktree.startup.description": "Kjører én gang etter å ha opprettet et nytt arbeidsområde",
-  "project.settings.worktree.startup.hint.base": "Bruk $OPENCODE_WORKTREE_BASE for basisarbeidsområdet.",
+  "project.settings.worktree.startup.hint.base": "Bruk $JOCODE_WORKTREE_BASE for basisarbeidsområdet.",
   "project.settings.worktree.startup.hint.new": "Bruk $OPENCODE_WORKTREE_PATH for det nye arbeidsområdet.",
   "project.settings.extensions.empty.mcps.title": "Ingen MCPs ennå",
   "project.settings.extensions.empty.mcps.description": "MCPs tilgjengelig for JoCode vil vises her",

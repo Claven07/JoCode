@@ -1,10 +1,10 @@
 //! Slash completion combines built-ins and server commands. Mentions list agents, files and references; files keep
 //! the server's ranking.
 
-use opencode_api::js::locale_compare;
-use opencode_ui::fuzzy;
-use opencode_ui::path::Flavor;
-use opencode_ui::prompt_input::parse::{self, LineRange};
+use jocode_api::js::locale_compare;
+use jocode_ui::fuzzy;
+use jocode_ui::path::Flavor;
+use jocode_ui::prompt_input::parse::{self, LineRange};
 use unicode_width::UnicodeWidthStr;
 
 use super::menu::Item;

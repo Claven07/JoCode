@@ -783,7 +783,7 @@ export const dict = {
   "project.settings.icon.description": "Препоручено: 128×128пx. Кликните или превуците за отпремање слике.",
   "project.settings.color.description": "Користи се за иконицу пројекта кад није постављена прилагођена слика",
   "project.settings.worktree.startup.description": "Покреће се једном након стварања новог радног стабла",
-  "project.settings.worktree.startup.hint.base": "Користите $OPENCODE_WORKTREE_BASE за основно радно стабло.",
+  "project.settings.worktree.startup.hint.base": "Користите $JOCODE_WORKTREE_BASE за основно радно стабло.",
   "project.settings.worktree.startup.hint.new": "Користите $OPENCODE_WORKTREE_PATH за ново радно стабло.",
   "project.settings.extensions.empty.mcps.title": "Још нема MCP-ова",
   "project.settings.extensions.empty.mcps.description": "MCP-ови доступни у JoCode биће приказани овде",

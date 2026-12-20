@@ -5,15 +5,15 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  OpenCode,
-} from "@opencode/client"
-import { Identity } from "@opencode/core/machine/identity"
-import { Machine } from "@opencode/core/machine/index"
-import { Iroh } from "@opencode/core/machine/iroh"
-import loadBinding from "@opencode/core/machine/iroh-binding"
-import { Join } from "@opencode/core/machine/join"
-import { Link } from "@opencode/core/machine/link"
-import { MACHINE_LINK_PATH } from "@opencode/protocol/groups/machine"
+  JoCode,
+} from "@jocode/client"
+import { Identity } from "@jocode/core/machine/identity"
+import { Machine } from "@jocode/core/machine/index"
+import { Iroh } from "@jocode/core/machine/iroh"
+import loadBinding from "@jocode/core/machine/iroh-binding"
+import { Join } from "@jocode/core/machine/join"
+import { Link } from "@jocode/core/machine/link"
+import { MACHINE_LINK_PATH } from "@jocode/protocol/groups/machine"
 import { Cause, Effect, Option, Queue, Stream } from "effect"
 import { HttpServer } from "effect/http"
 import { randomBytes } from "node:crypto"
@@ -41,7 +41,7 @@ const start = Effect.fnUntraced(function* (machines: boolean) {
   return {
     base,
     link,
-    api: OpenCode.make({ baseUrl: base, headers: { authorization } }),
+    api: JoCode.make({ baseUrl: base, headers: { authorization } }),
   }
 })
 

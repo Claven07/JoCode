@@ -21,7 +21,8 @@ import type { SearchAction, SearchGroup, SearchItem, SearchResult } from "./sear
 type SearchModule = typeof import("./search-index")
 type Row = { result: SearchResult; group: SearchGroup; query?: string }
 
-const recentKey = "opencode-site-search-recent"
+const recentKey = "jocode-site-search-recent"
+const legacyRecentKey = "opencode-site-search-recent"
 const listID = "site-search-listbox"
 const optionID = (index: number) => `site-search-option-${index}`
 const groupID = (index: number) => `site-search-group-${index}`
@@ -52,7 +53,6 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
   const [active, setActive] = createSignal(0)
   const [search, setSearch] = createSignal<SearchModule>()
   const [items, setItems] = createSignal<SearchItem[]>([])
-  const [changelog, setChangelog] = createSignal<SearchItem[]>([])
   const [recent, setRecent] = createSignal<{ items: string[]; queries: string[] }>({ items: [], queries: [] })
   let input: HTMLInputElement | undefined
   let panel: HTMLDivElement | undefined
@@ -72,7 +72,7 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
     const module = search()
     if (!module) return []
     // The page inside the device preview can't open a preview of its own.
-    const all = [...items(), ...changelog()].filter((item) => item.action !== "device-preview" || !inDevicePreview())
+    const all = items().filter((item) => item.action !== "device-preview" || !inDevicePreview())
     const text = query().trim()
     if (!text) {
       const byID = new Map(all.map((item) => [item.id, item]))
@@ -143,24 +143,14 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
   })
 
   const index = async () => {
-    const module = search() ?? (await import("./search-index"))
-    if (!search()) {
-      setItems(module.buildSearchIndex(i18n.t, language.route, language.locale(), !!props.onDesign))
-      setSearch(module)
-    }
-    return module
+    if (search()) return
+    const module = await import("./search-index")
+    setItems(module.buildSearchIndex(i18n.t, language.route, language.locale(), !!props.onDesign))
+    setSearch(module)
   }
 
   const load = async () => {
-    const module = await index()
-    // Releases come from GitHub through the changelog's JSON; tried again on each open until they load.
-    if (changelog().length > 0) return
-    void fetch("/changelog.json")
-      .then((response) => response.json())
-      .then((data: { releases?: Parameters<SearchModule["changelogItems"]>[0] }) =>
-        setChangelog(module.changelogItems(data.releases ?? [], language.route)),
-      )
-      .catch(() => undefined)
+    await index()
   }
 
   // How many results showed for how many characters; never what was typed.
@@ -226,21 +216,12 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
       properties: { rank: rows().indexOf(row) + 1, ...searched() },
     })
     remember(item, query().trim())
-    if (item.action && item.action !== "brand-assets") return act(item.action)
+    if (item.action) return act(item.action)
     if (!item.href) return
     const url = new URL(item.href, window.location.origin)
     if (newTab || url.origin !== window.location.origin) {
       window.open(url.href, "_blank", "noopener")
       if (!newTab) close()
-      return
-    }
-    if (item.action === "brand-assets") {
-      close()
-      const link = Object.assign(document.createElement("a"), {
-        href: item.href,
-        download: "opencode-brand-assets.zip",
-      })
-      link.click()
       return
     }
     close(false)
@@ -262,14 +243,6 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
     if (action === "device-preview") return document.dispatchEvent(new Event(devicePreviewOpenEvent))
     if (action === "settings") return props.onSettings?.()
     if (action === "design") return props.onDesign?.()
-    if (action === "brand-rules") {
-      const module = search()
-      if (!module) return
-      void navigator.clipboard.writeText(module.brandRules(i18n.t, language.route)).then(
-        () => setSearchAnnouncement(i18n.t("site.search.rulesCopied")),
-        () => setSearchAnnouncement(i18n.t("site.search.rulesFailed")),
-      )
-    }
   }
 
   const move = (delta: number) => {
@@ -410,7 +383,7 @@ export function SearchPalette(props: SiteSearchProps & { openOnMount?: SearchVia
   const current = (item: SearchItem) =>
     item.group === "Pages" &&
     !!item.href &&
-    trim(new URL(item.href, "https://opencode.ai").pathname) === trim(location.pathname)
+    trim(new URL(item.href, window.location.origin).pathname) === trim(location.pathname)
 
   return (
     <Show when={open()}>
@@ -614,7 +587,7 @@ function Highlight(props: { text: string; ranges: [number, number][] }) {
 
 /** A chosen result for the funnel: the page it opens, without its language (`link:/desktop`), or the action it runs. */
 function resultTarget(item: SearchItem) {
-  if (item.action && item.action !== "brand-assets") return `action:${item.action}`
+  if (item.action) return `action:${item.action}`
   const url = new URL(item.href ?? "/", window.location.origin)
   const target = url.origin === window.location.origin ? `link:${strip(url.pathname)}` : `outbound:${url.hostname}`
   return target.replace(/[^A-Za-z0-9/_.:+-]+/g, "-").slice(0, 96)
@@ -627,7 +600,9 @@ function report(event: FunnelEvent) {
 
 function readRecent(): { items: string[]; queries: string[] } {
   try {
-    const value = JSON.parse(localStorage.getItem(recentKey) ?? "null")
+    const stored = localStorage.getItem(recentKey) ?? localStorage.getItem(legacyRecentKey)
+    const value = JSON.parse(stored ?? "null")
+    if (stored && !localStorage.getItem(recentKey)) localStorage.setItem(recentKey, stored)
     return {
       items: Array.isArray(value?.items) ? value.items.filter((item: unknown) => typeof item === "string") : [],
       queries: Array.isArray(value?.queries) ? value.queries.filter((item: unknown) => typeof item === "string") : [],

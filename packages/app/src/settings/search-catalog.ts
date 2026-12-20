@@ -2,6 +2,7 @@ import type { useLanguage } from "@/runtime/i18n/language"
 import type { SettingsProjectTab, SettingsRootTab, SettingsServerTab } from "./surface"
 
 type Label = Parameters<ReturnType<typeof useLanguage>["t"]>[0]
+const channel = import.meta.env?.VITE_JOCODE_CHANNEL ?? import.meta.env?.VITE_OPENCODE_CHANNEL
 
 // Metadata only: search must not mount settings pages or fetch their catalogs.
 type Entry<Tab> = {
@@ -162,8 +163,8 @@ export const clientSettings: Entry<SettingsRootTab>[] = [
   },
   // Matches newNavigationAvailable in settings/model.tsx (local and dev builds, and any dev server); that module is
   // too heavy to import here.
-  ...(import.meta.env?.VITE_OPENCODE_CHANNEL === "local" ||
-  import.meta.env?.VITE_OPENCODE_CHANNEL === "dev" ||
+  ...(channel === "local" ||
+  channel === "dev" ||
   import.meta.env?.DEV
     ? [
         {
@@ -216,7 +217,7 @@ export const clientSettings: Entry<SettingsRootTab>[] = [
       ]
     : []),
   // Matches questionComposerAvailable in settings/model.tsx.
-  ...(import.meta.env?.VITE_OPENCODE_CHANNEL === "local" || import.meta.env?.VITE_OPENCODE_CHANNEL === "dev"
+  ...(channel === "local" || channel === "dev"
     ? [
         {
           tab: "experimental",

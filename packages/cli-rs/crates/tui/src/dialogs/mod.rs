@@ -38,8 +38,8 @@ pub mod working_directory;
 pub mod worktree_name;
 pub mod worktrees;
 
-use opencode_local::cli_config::Info;
-use opencode_ui::scroll;
+use jocode_local::cli_config::Info;
+use jocode_ui::scroll;
 
 /// TS `getScrollAcceleration(config)`: `scroll.acceleration` first, then `scroll.speed`, else 3 rows a step.
 pub fn scroll_config(info: &Info) -> scroll::Config {

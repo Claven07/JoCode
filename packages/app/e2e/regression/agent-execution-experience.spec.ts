@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
-import type { OpenCodeEvent } from "@opencode/client/promise"
-import { EventManifest } from "@opencode/schema/event-manifest"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
+import type { JoCodeEvent } from "@jocode/client/promise"
+import { EventManifest } from "@jocode/schema/event-manifest"
+import { timelinePresets } from "@jocode/session-ui/timeline/detail"
 import fs from "node:fs"
 import path from "node:path"
 import { fileDiff, openSession } from "../utils/workspace"
@@ -58,7 +58,7 @@ for (const scheme of schemes) {
       let durableSeq = 0
 
       const pushEvent = async (
-        type: OpenCodeEvent["type"],
+        type: JoCodeEvent["type"],
         data: Record<string, unknown>,
         metadata?: Record<string, unknown>,
       ) => {
@@ -81,7 +81,7 @@ for (const scheme of schemes) {
             version: definition.durable.version,
           }
         }
-        await view.push([payload as unknown as OpenCodeEvent])
+        await view.push([payload as unknown as JoCodeEvent])
       }
 
       // 1. User prompt from composer.

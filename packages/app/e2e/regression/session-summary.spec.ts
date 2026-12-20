@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import { SERVER, holdRoute, seed, sessionHref } from "../utils/app"
 import { openWithDirection } from "../utils/direction"
-import { mockOpenCodeServer } from "../utils/mock-server"
+import { mockJoCodeServer } from "../utils/mock-server"
 import { fixture, installStressSessionTabs, mockStressTimeline, pageMessages } from "../utils/session-fixture"
 import { fileDiff, openSession } from "../utils/workspace"
 
@@ -128,7 +128,7 @@ test("the project menu loads changes on demand and opens review", async ({ page 
     "main",
     /1 Changed file.*\+7.*-3/,
     "",
-    "C:/OpenCode/ProjectChanges",
+    "C:/JoCode/ProjectChanges",
     "",
     "Edit project",
   ])
@@ -176,7 +176,7 @@ test("the project menu shows a failed changes load and loads again in place", as
 })
 
 test("a session in a worktree subfolder names its worktree and lists cached worktrees at once", async ({ page }) => {
-  const root = "C:/OpenCode/SmokeWorktrees"
+  const root = "C:/JoCode/SmokeWorktrees"
   await mockStressTimeline(page, {
     sessions: fixture.sessions.map((item) =>
       item.id === fixture.targetID ? { ...item, directory: `${root}/feature/packages/app` } : { ...item },
@@ -216,7 +216,7 @@ test("a session in a worktree subfolder names its worktree and lists cached work
 })
 
 test("a subagent shows its details but cannot move to another worktree", async ({ page }) => {
-  const root = "C:/OpenCode/SmokeWorktrees"
+  const root = "C:/JoCode/SmokeWorktrees"
 
   await mockStressTimeline(page, {
     sessions: fixture.sessions.map((item) =>
@@ -243,7 +243,7 @@ test("a subagent shows its details but cannot move to another worktree", async (
 })
 
 test("the details follow the routed session when it moves to another worktree", async ({ page }) => {
-  const root = "C:/OpenCode/SmokeWorktrees"
+  const root = "C:/JoCode/SmokeWorktrees"
 
   const sessions = fixture.sessions.map((item) =>
     item.id === fixture.targetID ? { ...item, directory: `${root}/feature` } : { ...item },
@@ -289,7 +289,7 @@ test("the details follow the routed session when it moves to another worktree", 
 test("a new worktree that does not receive the session offers Retry and Delete worktree after the menu closes", async ({
   page,
 }) => {
-  const created = "C:/OpenCode/worktrees/quiet-river"
+  const created = "C:/JoCode/worktrees/quiet-river"
   const creates: unknown[] = []
   const removes: unknown[] = []
   const moves: unknown[] = []
@@ -340,7 +340,7 @@ test("a new worktree that does not receive the session offers Retry and Delete w
 })
 
 test("a session that starts running while its new worktree is created stays put until Retry", async ({ page }) => {
-  const created = "C:/OpenCode/worktrees/calm-lake"
+  const created = "C:/JoCode/worktrees/calm-lake"
   const moves: unknown[] = []
 
   const view = await openSession(page, {
@@ -919,7 +919,7 @@ test.describe("remote configuration", () => {
       { type: "document", path: `${fixture.directory}/.opencode/agents/review.md`, info: {} },
     ]
 
-    await mockOpenCodeServer(page, {
+    await mockJoCodeServer(page, {
       server: remote,
       sessions: fixture.sessions,
       provider: fixture.provider,
