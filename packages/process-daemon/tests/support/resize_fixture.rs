@@ -4,8 +4,8 @@ use std::net::{TcpListener, TcpStream};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nix::sys::termios::{SetArg, cfmakeraw, tcgetattr, tcsetattr};
 use jocode_pty::service::{CreatePty, TerminalId, TerminalService};
+use nix::sys::termios::{SetArg, cfmakeraw, tcgetattr, tcsetattr};
 
 const CHILD: &str = "JOCODE_PTY_RESIZE_TEST_CHILD";
 
