@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">وكيل برمجة بالذكاء الاصطناعي مفتوح المصدر.</p>
+<p align="center">مساحة عمل مستقلة ومفتوحة المصدر لوكلاء البرمجة بالذكاء الاصطناعي.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### التثبيت والبناء من المصدر
 
-#### تطبيق الويب
-
-شغّل تطبيق الويب JoCode محليًا من جذر المستودع:
+ثبّت التبعيات من جذر المستودع:
 
 ```bash
 bun install
+```
+
+#### واجهة الطرفية
+
+شغّل واجهة الطرفية. مرّر مجلدًا لفتح مشروع آخر، أو `.` لفتح هذا المستودع:
+
+```bash
+bun dev [directory]
+```
+
+#### تطبيق الويب
+
+يحتاج تطبيق الويب إلى خادم JoCode محلي يعمل على المنفذ 4096. شغّل الخادم أولًا:
+
+```bash
+bun dev serve --port 4096
+```
+
+ثم شغّل تطبيق الويب في طرفية منفصلة:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-تثبيت المستخدم على Windows من نسخة محمولة مستخرجة (`%LOCALAPPDATA%\Programs\JoCode`، بدون الحاجة إلى صلاحيات المسؤول أو Bun):
+تثبيت المستخدم على Windows من مجلد البناء الذي يُنشأ محليًا داخل المستودع بعد اكتمال بناء Windows (`%LOCALAPPDATA%\Programs\JoCode`، بدون الحاجة إلى صلاحيات المسؤول أو Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents
 
-يتضمن JoCode وكيليْن (Agents) مدمجين يمكنك التبديل بينهما باستخدام زر `Tab`.
+يتضمن JoCode وكيليْن (Agents) مدمجين يمكنك التبديل بينهما باستخدام `Shift+Tab` في الطرفية، أو `Mod+.` في تطبيق الويب.
 
 - **build** - الافتراضي، وكيل بصلاحيات كاملة لاعمال التطوير
 - **plan** - وكيل للقراءة فقط للتحليل واستكشاف الكود
   - يرفض تعديل الملفات افتراضيا
-  - يطلب الاذن قبل تشغيل اوامر bash
   - مثالي لاستكشاف قواعد كود غير مألوفة او لتخطيط التغييرات
 
 بالاضافة الى ذلك يوجد وكيل فرعي **general** للبحث المعقد والمهام متعددة الخطوات.
 يستخدم داخليا ويمكن استدعاؤه بكتابة `@general` في الرسائل.
 
-تعرف على المزيد حول [agents](https://opencode.ai/docs/agents).
+تعرف على المزيد حول [agents](./README.md#agents--architecture).
 
 ### التوثيق
 
-لمزيد من المعلومات حول كيفية ضبط JoCode، [**راجع التوثيق**](https://opencode.ai/docs).
+للاطلاع على المعلومات العامة حول المشروع، [**راجع ملف README الرئيسي لـ JoCode**](./README.md).
 
 ### المساهمة
 

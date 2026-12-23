@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">El agente de programación con IA de código abierto.</p>
+<p align="center">Un espacio de trabajo independiente y de código abierto para agentes de programación con IA.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Instalación y compilación desde el código fuente
 
-#### Aplicación web
-
-Ejecuta la aplicación web de JoCode localmente desde la raíz del repositorio:
+Instala las dependencias desde la raíz del repositorio:
 
 ```bash
 bun install
+```
+
+#### Interfaz de terminal
+
+Inicia la interfaz de terminal. Indica un directorio para abrir otro proyecto, o `.` para abrir este repositorio:
+
+```bash
+bun dev [directory]
+```
+
+#### Aplicación web
+
+La aplicación web necesita un servidor local de JoCode que se ejecute en el puerto 4096. Inicia primero el servidor:
+
+```bash
+bun dev serve --port 4096
+```
+
+Después, en una terminal aparte, inicia la aplicación web:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Instalación por usuario en Windows a partir de una compilación portátil extraída (`%LOCALAPPDATA%\Programs\JoCode`, sin permisos de administrador ni Bun):
+Instalación por usuario en Windows desde el directorio de compilación generado localmente en el repositorio, una vez terminada la compilación para Windows (`%LOCALAPPDATA%\Programs\JoCode`, sin permisos de administrador ni Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agentes
 
-JoCode incluye dos agentes integrados que puedes alternar con la tecla `Tab`.
+JoCode incluye dos agentes integrados que puedes alternar con `Shift+Tab` en la terminal o con `Mod+.` en la aplicación web.
 
 - **build** - Por defecto, agente con acceso completo para tareas de desarrollo
 - **plan** - Agente de solo lectura para análisis y exploración de código
   - Deniega ediciones de archivos por defecto
-  - Pide permiso antes de ejecutar comandos bash
   - Ideal para explorar codebases desconocidas o planificar cambios
 
 Además, incluye un subagente **general** para búsquedas complejas y tareas de varios pasos.
 Se usa internamente y se puede invocar con `@general` en los mensajes.
 
-Más información sobre [agentes](https://opencode.ai/docs/agents).
+Más información sobre [agentes](./README.md#agents--architecture).
 
 ### Documentación
 
-Para más información sobre cómo configurar JoCode, [**ve a nuestra documentación**](https://opencode.ai/docs).
+Para información general sobre el proyecto, [**consulta el README principal de JoCode**](./README.md).
 
 ### Contribuir
 
