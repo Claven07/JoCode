@@ -126,7 +126,7 @@ test("the location shortcuts choose worktrees from every state and keep cycling"
   await expect(worktree).toHaveText("No branch")
   await view.editor.press(`${modifier}+Alt+KeyO`)
   await expect(search).toBeFocused()
-  await page.getByRole("option", { name: /LocationShortcut dev C:\/OpenCode\/LocationShortcut$/ }).click()
+  await page.getByRole("option", { name: /LocationShortcut dev C:\/JoCode\/LocationShortcut$/ }).click()
   await expect(view.editor).toBeFocused()
   await view.editor.press(cycle)
   await expect(base).toHaveText("from dev")
@@ -437,7 +437,7 @@ test("the checkout branch opens the current project's worktree step", async ({ p
 
   const selected = dialog.getByRole("option", { selected: true })
 
-  const main = /Custom project dev C:\/OpenCode\/BranchWorktrees$/
+  const main = /Custom project dev C:\/JoCode\/BranchWorktrees$/
 
   const create = dialog.getByRole("option", { name: /^New worktree/ })
 

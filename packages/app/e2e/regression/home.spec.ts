@@ -523,7 +523,7 @@ test("Home migrates the directories an older build listed to the server's curren
   await page.goto("/")
   await expect(view.rows).toHaveText(["api", "web"])
   await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:server") ?? "{}")))
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("jocode.global.dat:server") ?? "{}")))
     .toMatchObject({ usedProjectIDs: { local: ["proj_api", "proj_web"] }, projects: {} })
 })
 
@@ -607,7 +607,7 @@ test("Home keeps a restored remote selection while the desktop server list loads
   ).toHaveAttribute("data-selected", "")
   await expect(row(page, local.title)).toHaveCount(0)
   expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:layout") ?? "{}").home.selection),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("jocode.global.dat:layout") ?? "{}").home.selection),
   ).toEqual(selection)
 })
 

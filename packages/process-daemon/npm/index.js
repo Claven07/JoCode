@@ -18,7 +18,7 @@ function nativePackageBin(suffix) {
   try {
     return path.join(path.dirname(require.resolve(`@jocode/pty-${suffix}/package.json`)), "bin")
   } catch (error) {
-    if (error?.code === "MODULE_NOT_FOUND") return undefined
+    if (error?.code === "MODULE_NOT_FOUND" || error?.code === "ERR_MODULE_NOT_FOUND") return undefined
     throw error
   }
 }

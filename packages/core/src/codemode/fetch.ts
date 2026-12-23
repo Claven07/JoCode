@@ -41,7 +41,8 @@ const fetch = (input: string | URL, given: Init = {}) =>
     // Rules match the URL, so `https://user@evil.com` would slip past a rule for `https://evil.com/*`.
     if (parsed?.username || parsed?.password)
       return yield* Effect.fail(new TypeError("fetch cannot be used with credentials in the URL."))
-    if (parsed?.protocol === "opencode:") return yield* fetchOpencode(url, init)
+    if (parsed?.protocol === "jocode:" || parsed?.protocol === "opencode:")
+      return yield* fetchOpencode(url, init)
     const execution = yield* CodeModeExecution.Service
     const permission = yield* Permission.Service
     const source = { type: "tool" as const, messageID: execution.messageID, id: execution.id }
@@ -115,8 +116,8 @@ const fetchOpencode = (url: string, init: Init) =>
     yield* permission
       .assert({
         action: "shell",
-        resources: [`opencode api ${method.toLowerCase()} ${path}`],
-        save: ["opencode *"],
+        resources: [`${parsed?.protocol === "jocode:" ? "jocode" : "opencode"} api ${method.toLowerCase()} ${path}`],
+        save: [parsed?.protocol === "jocode:" ? "jocode *" : "opencode *"],
         metadata: display([url, init]),
         sessionID: execution.sessionID,
         agent: execution.agent,
