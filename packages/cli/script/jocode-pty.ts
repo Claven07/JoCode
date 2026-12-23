@@ -31,14 +31,29 @@ export async function resolveJoCodePty(target: Target): Promise<JoCodePtyAsset |
   const local = process.env.JOCODE_PTY_BIN ?? process.env.OPENCODE_PTY_BIN
   if (local && (target.platform !== process.platform || target.arch !== process.arch))
     throw new Error("JOCODE_PTY_BIN can only be embedded in a build for the current platform and architecture")
-  const directory = local ? undefined : path.dirname(pty.resolve(`${name}/package.json`))
+  // Platform binaries are optional; cross-target builds must still work before every target package is published.
+  const packagePath = local
+    ? undefined
+    : (() => {
+        try {
+          return pty.resolve(`${name}/package.json`)
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            "code" in error &&
+            (error.code === "MODULE_NOT_FOUND" || error.code === "ERR_MODULE_NOT_FOUND")
+          )
+            return undefined
+          throw error
+        }
+      })()
+  if (!local && !packagePath) return undefined
+  const directory = packagePath ? path.dirname(packagePath) : undefined
   const binary = target.platform === "win32" ? "jocode-pty.exe" : "jocode-pty"
   const legacy = target.platform === "win32" ? "opencode-pty.exe" : "opencode-pty"
   const primary = directory && path.join(directory, "bin", binary)
   const source = local ? path.resolve(local) : primary && existsSync(primary) ? primary : path.join(directory ?? "", "bin", legacy)
-  const manifest: unknown = local
-    ? { version: "local" }
-    : JSON.parse(await readFile(pty.resolve(`${name}/package.json`), "utf8"))
+  const manifest: unknown = local ? { version: "local" } : JSON.parse(await readFile(packagePath!, "utf8"))
   if (!manifest || typeof manifest !== "object" || !("version" in manifest) || typeof manifest.version !== "string")
     throw new Error(`Invalid package metadata for ${name}`)
 
