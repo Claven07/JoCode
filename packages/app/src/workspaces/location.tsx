@@ -1,6 +1,6 @@
 import { createSimpleContext } from "@jocode/ui/context"
 import { isLocationNotFoundError, type LocationGetOutput, type LocationRef } from "@jocode/client/promise"
-import { type Accessor, createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
+import { type Accessor, createEffect, createMemo, createSignal, on, onCleanup, untrack } from "solid-js"
 import { type LocationContext, useServerSDK } from "@/runtime/server/client"
 import { useData, useServer } from "@/runtime/server/current"
 import {
@@ -84,13 +84,17 @@ const context = createSimpleContext({
     onCleanup(() => dispatch({ type: "disposed" }))
     const missing = createMemo(() => missingLocation(syncState(), ref()))
 
-    createEffect(() => {
-      const id = current()?.project.id
+    const projectID = createMemo(() => current()?.project.id)
 
-      if (!id || !connected()) return
-      // Showing a Location is the demand for its project's worktree inventory (workspace styling, picker).
-      void server.ctx.sync.worktrees.list(id).then(() => server.ctx.sync.worktrees.refresh(id))
-    })
+    createEffect(
+      on([projectID, connected], ([id, isConnected]) => {
+        if (!id || !isConnected) return
+        // Showing a Location is the demand for its project's worktree inventory (workspace styling, picker).
+        // Key this effect by the project ID, not the Location response object: metadata can refresh without the
+        // project's inventory changing.
+        void server.ctx.sync.worktrees.list(id).then(() => server.ctx.sync.worktrees.refresh(id))
+      }),
+    )
 
     const location = createMemo(() => serverSDK.ensureDirSdkContext(current()?.directory ?? ref().directory))
 
