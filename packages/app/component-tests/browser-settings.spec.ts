@@ -269,7 +269,7 @@ test("Add an extension aligns controls without top clipping and switches cleanly
 
   // Unsupported extensions offer "Add anyway" in the confirmation footer.
   await dialog.getByRole("button", { name: "Add anyway" }).click()
-  const unsupported = page.getByRole("dialog", { name: 'Add "JoCode Browse"?' })
+  const unsupported = page.getByRole("dialog", { name: 'Add "OpenCode Browse"?' })
   await expect(unsupported).toBeVisible()
   await expect(unsupported.getByText("Not supported")).toBeVisible()
   await expect(unsupported.getByRole("button", { name: "Add anyway" })).toBeVisible()
