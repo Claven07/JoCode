@@ -698,7 +698,7 @@ async function captureCardEdges(page: Page, card: Locator) {
                 .map((index) => (pixels[index]! + pixels[index + 1]! + pixels[index + 2]!) / 3)
                 .reduce((sum, value) => sum + value, 0) / width,
             magenta:
-              indexes.filter((index) => pixels[index]! > 200 && pixels[index + 1]! < 180 && pixels[index + 2]! > 200)
+              indexes.filter((index) => pixels[index]! > 150 && pixels[index + 1]! < 180 && pixels[index + 2]! > 150)
                 .length / width,
           }
         })
@@ -714,14 +714,17 @@ async function captureCardEdges(page: Page, card: Locator) {
 
       const top = box.y * scale.y
       const bottom = (box.y + box.height) * scale.y
+      // Compare the card surface at the same inset from both edges. Sampling a rounded,
+      // partially covered edge row can compare the page background against the card fill.
       const topRows = rows([Math.floor(top) - 1, Math.floor(top), Math.ceil(top)])
       const bottomRows = rows([Math.floor(bottom) - 2, Math.floor(bottom) - 1, Math.ceil(bottom) - 1])
+      const surfaceRows = rows([Math.floor(top) + 2, Math.ceil(bottom) - 3])
 
       return {
         box,
         luminance: {
-          top: Math.min(...topRows.map((row) => row.luminance)),
-          bottom: rows([Math.ceil(bottom) - 1])[0]!.luminance,
+          top: surfaceRows[0]!.luminance,
+          bottom: surfaceRows[1]!.luminance,
         },
         magenta: {
           top: Math.max(...topRows.map((row) => row.magenta)),
