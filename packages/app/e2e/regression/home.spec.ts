@@ -78,9 +78,14 @@ test("Home projects, utility rows, search and recent sessions show keyboard focu
 
   const field = page.locator('[data-slot="home-session-search-field"]')
 
-  // A text field shows its caret and background, not a ring.
-  await page.keyboard.press("Tab")
+  // The live Home composer sits between Help and session search in document order.
+  // Traverse the intervening controls with real Tab presses; Search must remain keyboard reachable.
+  for (let attempt = 0; attempt < 32; attempt++) {
+    if (await search.evaluate((element) => element === document.activeElement)) break
+    await page.keyboard.press("Tab")
+  }
   await expect(search).toBeFocused()
+  // A text field shows its caret and background, not a ring.
   await expect(field).toHaveCSS("outline-style", "none")
 
   const recent = page.getByRole("region", { name: "Recent sessions" })
