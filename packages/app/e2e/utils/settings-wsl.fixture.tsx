@@ -130,7 +130,7 @@ export function mount(input: {
           ),
           Ubuntu: {
             distro: "Ubuntu",
-            resolvedPath: "/usr/bin/opencode",
+            resolvedPath: "/usr/bin/jocode",
             version: "old",
             expectedVersion: "current",
             matchesDesktop: false,

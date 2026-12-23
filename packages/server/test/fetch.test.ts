@@ -213,7 +213,7 @@ it.live("serves the HttpApi and enforces Basic auth like the Node server", () =>
     const response = yield* Effect.promise(() =>
       handler(
         new Request("http://jocode.local/api/info", {
-          headers: { authorization: `Basic ${btoa("opencode:secret")}` },
+          headers: { authorization: `Basic ${btoa("jocode:secret")}` },
         }),
       ),
     )
@@ -222,7 +222,7 @@ it.live("serves the HttpApi and enforces Basic auth like the Node server", () =>
       Effect.flatMap(Schema.decodeUnknownEffect(ServerInfo)),
     )
     expect(body.version).toBe("test-version")
-    expect(body.paths.tmp).toEndWith("opencode")
+    expect(body.paths.tmp).toEndWith("jocode")
     expect(body.capabilities?.persistentPty).toBe(true)
   }),
 )
