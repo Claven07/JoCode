@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">Otwartoźródłowy agent kodujący AI.</p>
+<p align="center">Niezależna, otwartoźródłowa przestrzeń robocza dla agentów AI do kodowania.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Instalacja i budowanie ze źródeł
 
-#### Aplikacja webowa
-
-Uruchom aplikację webową JoCode lokalnie z katalogu głównego repozytorium:
+Zainstaluj zależności z katalogu głównego repozytorium:
 
 ```bash
 bun install
+```
+
+#### Interfejs terminalowy
+
+Uruchom interfejs terminalowy. Podaj katalog, aby otworzyć inny projekt, lub `.`, aby otworzyć to repozytorium:
+
+```bash
+bun dev [directory]
+```
+
+#### Aplikacja webowa
+
+Aplikacja webowa wymaga lokalnego serwera JoCode działającego na porcie 4096. Najpierw uruchom serwer:
+
+```bash
+bun dev serve --port 4096
+```
+
+Następnie w osobnym terminalu uruchom aplikację webową:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Instalacja dla użytkownika w systemie Windows z rozpakowanego pakietu przenośnego (`%LOCALAPPDATA%\Programs\JoCode`, bez uprawnień administratora i bez Bun):
+Instalacja dla użytkownika w systemie Windows z katalogu wygenerowanego lokalnie w repozytorium po zakończeniu budowania dla Windows (`%LOCALAPPDATA%\Programs\JoCode`, bez uprawnień administratora i bez Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents
 
-JoCode zawiera dwóch wbudowanych agentów, między którymi możesz przełączać się klawiszem `Tab`.
+JoCode zawiera dwóch wbudowanych agentów, między którymi możesz przełączać się skrótem `Shift+Tab` w terminalu lub `Mod+.` w aplikacji webowej.
 
 - **build** - Domyślny agent z pełnym dostępem do pracy developerskiej
 - **plan** - Agent tylko do odczytu do analizy i eksploracji kodu
   - Domyślnie odmawia edycji plików
-  - Pyta o zgodę przed uruchomieniem komend bash
   - Idealny do poznawania nieznanych baz kodu lub planowania zmian
 
 Dodatkowo jest subagent **general** do złożonych wyszukiwań i wieloetapowych zadań.
 Jest używany wewnętrznie i można go wywołać w wiadomościach przez `@general`.
 
-Dowiedz się więcej o [agents](https://opencode.ai/docs/agents).
+Dowiedz się więcej o [agents](./README.md#agents--architecture).
 
 ### Dokumentacja
 
-Więcej informacji o konfiguracji JoCode znajdziesz w [**dokumentacji**](https://opencode.ai/docs).
+Ogólne informacje o projekcie znajdziesz w [**głównym pliku README JoCode**](./README.md).
 
 ### Współtworzenie
 

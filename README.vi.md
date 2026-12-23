@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">Trợ lý lập trình AI mã nguồn mở.</p>
+<p align="center">Không gian làm việc độc lập, mã nguồn mở dành cho các agent lập trình AI.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Cài đặt và build từ mã nguồn
 
-#### Ứng dụng web
-
-Chạy ứng dụng web JoCode cục bộ từ thư mục gốc của repository:
+Cài đặt các gói phụ thuộc từ thư mục gốc của repository:
 
 ```bash
 bun install
+```
+
+#### Giao diện terminal
+
+Khởi động giao diện terminal. Truyền vào một thư mục để mở dự án khác, hoặc `.` để mở repository này:
+
+```bash
+bun dev [directory]
+```
+
+#### Ứng dụng web
+
+Ứng dụng web cần một máy chủ JoCode cục bộ đang chạy trên cổng 4096. Hãy khởi động máy chủ trước:
+
+```bash
+bun dev serve --port 4096
+```
+
+Sau đó, khởi động ứng dụng web trong một terminal riêng:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Cài đặt cho người dùng trên Windows từ bản build di động đã giải nén (`%LOCALAPPDATA%\Programs\JoCode`, không cần quyền quản trị hoặc Bun):
+Cài đặt cho người dùng trên Windows từ thư mục build được tạo cục bộ trong repository sau khi bản build Windows hoàn tất (`%LOCALAPPDATA%\Programs\JoCode`, không cần quyền quản trị hoặc Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents (Đại diện)
 
-JoCode bao gồm hai agent được tích hợp sẵn mà bạn có thể chuyển đổi bằng phím `Tab`.
+JoCode bao gồm hai agent được tích hợp sẵn mà bạn có thể chuyển đổi bằng `Shift+Tab` trong terminal hoặc `Mod+.` trong ứng dụng web.
 
 - **build** - Agent mặc định, có toàn quyền truy cập cho công việc lập trình
 - **plan** - Agent chỉ đọc dùng để phân tích và khám phá mã nguồn
   - Mặc định từ chối việc chỉnh sửa tệp
-  - Hỏi quyền trước khi chạy các lệnh bash
   - Lý tưởng để khám phá các codebase lạ hoặc lên kế hoạch thay đổi
 
 Ngoài ra còn có một subagent **general** dùng cho các tìm kiếm phức tạp và tác vụ nhiều bước.
 Agent này được sử dụng nội bộ và có thể gọi bằng cách dùng `@general` trong tin nhắn.
 
-Tìm hiểu thêm về [agents](https://opencode.ai/docs/agents).
+Tìm hiểu thêm về [agents](./README.md#agents--architecture).
 
 ### Tài liệu
 
-Để biết thêm thông tin về cách cấu hình JoCode, [**hãy truy cập tài liệu của chúng tôi**](https://opencode.ai/docs).
+Để biết thông tin chung về dự án, [**hãy xem README chính của JoCode**](./README.md).
 
 ### Đóng góp
 

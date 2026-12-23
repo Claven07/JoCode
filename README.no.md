@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">AI-kodeagent med åpen kildekode.</p>
+<p align="center">Et uavhengig arbeidsområde med åpen kildekode for AI-kodeagenter.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Installasjon og bygging fra kildekode
 
-#### Webapplikasjon
-
-Kjør JoCode-webapplikasjonen lokalt fra roten av depotet:
+Installer avhengighetene fra roten av depotet:
 
 ```bash
 bun install
+```
+
+#### Terminalgrensesnitt
+
+Start terminalgrensesnittet. Oppgi en mappe for å åpne et annet prosjekt, eller `.` for å åpne dette depotet:
+
+```bash
+bun dev [directory]
+```
+
+#### Webapplikasjon
+
+Webapplikasjonen trenger en lokal JoCode-server som kjører på port 4096. Start serveren først:
+
+```bash
+bun dev serve --port 4096
+```
+
+Start deretter webapplikasjonen i en egen terminal:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Brukerinstallasjon på Windows fra et utpakket portabelt bygg (`%LOCALAPPDATA%\Programs\JoCode`, uten administratorrettigheter eller Bun):
+Brukerinstallasjon på Windows fra depotets lokalt genererte byggmappe når Windows-bygget er ferdig (`%LOCALAPPDATA%\Programs\JoCode`, uten administratorrettigheter eller Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents
 
-JoCode har to innebygde agents du kan bytte mellom med `Tab`-tasten.
+JoCode har to innebygde agents du kan bytte mellom med `Shift+Tab` i terminalen eller `Mod+.` i webapplikasjonen.
 
 - **build** - Standard, agent med full tilgang for utviklingsarbeid
 - **plan** - Skrivebeskyttet agent for analyse og kodeutforsking
   - Nekter filendringer som standard
-  - Spør om tillatelse før bash-kommandoer
   - Ideell for å utforske ukjente kodebaser eller planlegge endringer
 
 Det finnes også en **general**-subagent for komplekse søk og flertrinnsoppgaver.
 Den brukes internt og kan kalles via `@general` i meldinger.
 
-Les mer om [agents](https://opencode.ai/docs/agents).
+Les mer om [agents](./README.md#agents--architecture).
 
 ### Dokumentasjon
 
-For mer info om hvordan du konfigurerer JoCode, [**se dokumentasjonen**](https://opencode.ai/docs).
+For generell informasjon om prosjektet, [**se JoCodes hoved-README**](./README.md).
 
 ### Bidra
 
