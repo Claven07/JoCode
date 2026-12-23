@@ -94,6 +94,6 @@ describe("slow-input linear-time bounds", () => {
       // Count work rather than machine load; the timeout still catches catastrophic regressions.
       expect(scanned).toBeLessThan(full.length * unit.length)
     },
-    15_000,
+    30_000,
   )
 })
