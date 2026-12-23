@@ -606,9 +606,16 @@ test("Home keeps a restored remote selection while the desktop server list loads
     page.locator('[data-component="home-project-row"]').filter({ hasText: "remote-project" }),
   ).toHaveAttribute("data-selected", "")
   await expect(row(page, local.title)).toHaveCount(0)
-  expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("jocode.global.dat:layout") ?? "{}").home.selection),
-  ).toEqual(selection)
+  // The fixture intentionally backs desktop storage with async localStorage operations.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const layout = JSON.parse(localStorage.getItem("jocode.global.dat:layout") ?? "{}")
+
+        return layout.home?.selection
+      }),
+    )
+    .toEqual(selection)
 })
 
 test("Home shows loaded sessions before the location request resolves", async ({ page }) => {
