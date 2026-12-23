@@ -2441,7 +2441,7 @@ test("the inbox opens sessions without tabs and ignores the tab shortcuts", asyn
   const editor = page.locator('[data-component="composer-editor"]')
 
   const storedTabs = async () =>
-    JSON.parse((await page.evaluate(() => localStorage.getItem("opencode.window.browser.dat:tabs"))) ?? "[]")
+    JSON.parse((await page.evaluate(() => localStorage.getItem("jocode.window.browser.dat:tabs"))) ?? "[]")
 
   await rows.filter({ hasText: a.title }).click()
   await expectPath(page, sessionHref(a.id))
