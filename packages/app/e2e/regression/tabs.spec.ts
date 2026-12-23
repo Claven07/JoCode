@@ -276,7 +276,7 @@ test("the browser title names the open session and resets after leaving it", asy
 
   await page.getByRole("button", { name: "Home", exact: true }).click()
   await expectPath(page, "/")
-  await expect(page).toHaveTitle("OpenCode")
+  await expect(page).toHaveTitle("JoCode")
 })
 
 for (const [tabLayout, direction, label] of [
