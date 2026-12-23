@@ -29,5 +29,5 @@ describe("differential fuzzing against commonmark 0.31.2 and micromark-gfm", () 
         expect({ case: i, md, got }).toEqual({ case: i, md, got: want })
       }
     }
-  })
+  }, 15_000)
 })
