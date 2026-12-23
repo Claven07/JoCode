@@ -123,7 +123,7 @@ test("shows the parent session's side panel tabs in a subagent", async ({ page }
   await expect(side.getByRole("tab", { name: "README.md", exact: true })).toHaveAttribute("aria-selected", "true")
   await expect(strip).toHaveText(["README.md", "notes.md"])
 
-  expect(await storedStrips(page)).toEqual([parentStrip])
+  await expect.poll(() => storedStrips(page)).toEqual([parentStrip])
 })
 
 test("navigates from a running subagent card without a background control", async ({ page }) => {
