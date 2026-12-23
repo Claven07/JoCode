@@ -110,14 +110,15 @@ const fetchOpencode = (url: string, init: Init) =>
     const path = yield* CodeModeApi.path(url, execution.sessionID)
     const api = Option.getOrElse(yield* Effect.serviceOption(CodeModeApi.Service), () => CodeModeApi.unavailable)
     const method = (init.method ?? "GET").toUpperCase()
+    const protocol = URL.parse(url)?.protocol
     const source = { type: "tool" as const, messageID: execution.messageID, id: execution.id }
     // The call is checked as the `opencode api` command that would make it, so shell rules for that command cover it
     // too, and saving approval saves what the shell tool saves for it.
     yield* permission
       .assert({
         action: "shell",
-        resources: [`${parsed?.protocol === "jocode:" ? "jocode" : "opencode"} api ${method.toLowerCase()} ${path}`],
-        save: [parsed?.protocol === "jocode:" ? "jocode *" : "opencode *"],
+        resources: [`${protocol === "jocode:" ? "jocode" : "opencode"} api ${method.toLowerCase()} ${path}`],
+        save: [protocol === "jocode:" ? "jocode *" : "opencode *"],
         metadata: display([url, init]),
         sessionID: execution.sessionID,
         agent: execution.agent,
