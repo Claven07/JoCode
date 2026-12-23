@@ -250,6 +250,6 @@ function readErrorDetail(response: { readonly json: Effect.Effect<unknown, unkno
       const raw = parsed?.error?.message ?? parsed?.message
       return raw ? redactSecrets(raw.trim()).slice(0, 220) : undefined
     }),
-    Effect.catch(() => Effect.succeed(undefined)),
+    Effect.orElseSucceed(() => undefined),
   )
 }
