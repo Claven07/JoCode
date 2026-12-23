@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">오픈 소스 AI 코딩 에이전트.</p>
+<p align="center">AI 코딩 에이전트를 위한 독립적인 오픈 소스 워크스페이스.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### 설치 및 소스 빌드
 
-#### 웹 애플리케이션
-
-저장소 루트에서 JoCode 웹 애플리케이션을 로컬로 실행합니다:
+저장소 루트에서 의존성을 설치합니다:
 
 ```bash
 bun install
+```
+
+#### 터미널 인터페이스
+
+터미널 인터페이스를 시작합니다. 다른 프로젝트를 열려면 디렉터리를, 이 저장소를 열려면 `.` 을 지정합니다:
+
+```bash
+bun dev [directory]
+```
+
+#### 웹 애플리케이션
+
+웹 애플리케이션을 사용하려면 포트 4096에서 실행 중인 로컬 JoCode 서버가 필요합니다. 먼저 서버를 시작합니다:
+
+```bash
+bun dev serve --port 4096
+```
+
+그런 다음 별도의 터미널에서 웹 애플리케이션을 시작합니다:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-압축을 푼 포터블 빌드에서 Windows 사용자 설치(`%LOCALAPPDATA%\Programs\JoCode`, 관리자 권한 및 Bun 불필요):
+Windows 빌드가 끝난 뒤 저장소에 로컬로 생성된 빌드 디렉터리에서 Windows 사용자 설치(`%LOCALAPPDATA%\Programs\JoCode`, 관리자 권한 및 Bun 불필요):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents
 
-JoCode 에는 내장 에이전트 2개가 있으며 `Tab` 키로 전환할 수 있습니다.
+JoCode 에는 내장 에이전트 2개가 있으며 터미널에서는 `Shift+Tab` 키, 웹 애플리케이션에서는 `Mod+.` 키로 전환할 수 있습니다.
 
 - **build** - 기본값, 개발 작업을 위한 전체 권한 에이전트
 - **plan** - 분석 및 코드 탐색을 위한 읽기 전용 에이전트
   - 기본적으로 파일 편집을 거부
-  - bash 명령 실행 전에 권한을 요청
   - 낯선 코드베이스를 탐색하거나 변경을 계획할 때 적합
 
 또한 복잡한 검색과 여러 단계 작업을 위한 **general** 서브 에이전트가 포함되어 있습니다.
 내부적으로 사용되며, 메시지에서 `@general` 로 호출할 수 있습니다.
 
-[agents](https://opencode.ai/docs/agents) 에 대해 더 알아보세요.
+[agents](./README.md#agents--architecture) 에 대해 더 알아보세요.
 
 ### 문서
 
-JoCode 설정에 대한 자세한 내용은 [**문서**](https://opencode.ai/docs) 를 참고하세요.
+프로젝트에 대한 일반 정보는 JoCode [**메인 README**](./README.md) 를 참고하세요.
 
 ### 기여하기
 

@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">Der Open-Source KI-Coding-Agent.</p>
+<p align="center">Ein unabhängiger Open-Source-Arbeitsbereich für KI-Coding-Agents.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Installation und Build aus dem Quellcode
 
-#### Webanwendung
-
-Starte die JoCode-Webanwendung lokal aus dem Repository-Stammverzeichnis:
+Installiere die Abhängigkeiten im Repository-Stammverzeichnis:
 
 ```bash
 bun install
+```
+
+#### Terminal-Oberfläche
+
+Starte die Terminal-Oberfläche. Gib ein Verzeichnis an, um ein anderes Projekt zu öffnen, oder `.`, um dieses Repository zu öffnen:
+
+```bash
+bun dev [directory]
+```
+
+#### Webanwendung
+
+Die Webanwendung braucht einen lokalen JoCode-Server, der auf Port 4096 läuft. Starte zuerst den Server:
+
+```bash
+bun dev serve --port 4096
+```
+
+Starte danach in einem separaten Terminal die Webanwendung:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Benutzerinstallation unter Windows aus einem entpackten portablen Build (`%LOCALAPPDATA%\Programs\JoCode`, ohne Administratorrechte oder Bun):
+Benutzerinstallation unter Windows aus dem lokal erzeugten Build-Verzeichnis des Repositorys, nachdem der Windows-Build abgeschlossen ist (`%LOCALAPPDATA%\Programs\JoCode`, ohne Administratorrechte oder Bun):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agents
 
-JoCode enthält zwei eingebaute Agents, zwischen denen du mit der `Tab`-Taste wechseln kannst.
+JoCode enthält zwei eingebaute Agents, zwischen denen du im Terminal mit `Shift+Tab` und in der Webanwendung mit `Mod+.` wechseln kannst.
 
 - **build** - Standard-Agent mit vollem Zugriff für Entwicklungsarbeit
 - **plan** - Nur-Lese-Agent für Analyse und Code-Exploration
   - Verweigert Datei-Edits standardmäßig
-  - Fragt vor dem Ausführen von bash-Befehlen nach
   - Ideal zum Erkunden unbekannter Codebases oder zum Planen von Änderungen
 
 Außerdem ist ein **general**-Subagent für komplexe Suchen und mehrstufige Aufgaben enthalten.
 Dieser wird intern genutzt und kann in Nachrichten mit `@general` aufgerufen werden.
 
-Mehr dazu unter [Agents](https://opencode.ai/docs/agents).
+Mehr dazu unter [Agents](./README.md#agents--architecture).
 
 ### Dokumentation
 
-Mehr Infos zur Konfiguration von JoCode findest du in unseren [**Docs**](https://opencode.ai/docs).
+Allgemeine Infos zum Projekt findest du in der [**Haupt-README von JoCode**](./README.md).
 
 ### Beitragen
 

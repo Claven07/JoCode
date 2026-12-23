@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">JoCode je open source AI agent za programiranje.</p>
+<p align="center">Nezavisan open source radni prostor za AI agente za programiranje.</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### Instalacija i izgradnja iz izvornog koda
 
-#### Web aplikacija
-
-Pokrenite JoCode web aplikaciju lokalno iz korijenskog direktorija repozitorija:
+Instalirajte zavisnosti iz korijenskog direktorija repozitorija:
 
 ```bash
 bun install
+```
+
+#### Terminalski interfejs
+
+Pokrenite terminalski interfejs. Navedite direktorij da otvorite drugi projekat, ili `.` da otvorite ovaj repozitorij:
+
+```bash
+bun dev [directory]
+```
+
+#### Web aplikacija
+
+Web aplikaciji je potreban lokalni JoCode server koji radi na portu 4096. Prvo pokrenite server:
+
+```bash
+bun dev serve --port 4096
+```
+
+Zatim u zasebnom terminalu pokrenite web aplikaciju:
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-Korisnička instalacija na Windows sistemu iz raspakovane prenosive izgradnje (`%LOCALAPPDATA%\Programs\JoCode`, bez administratorskih prava i bez Bun-a):
+Korisnička instalacija na Windows sistemu iz direktorija izgradnje koji se lokalno generiše u repozitoriju, nakon što se Windows izgradnja završi (`%LOCALAPPDATA%\Programs\JoCode`, bez administratorskih prava i bez Bun-a):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,22 +98,21 @@ bun run check
 
 ### Agenti
 
-JoCode uključuje dva ugrađena agenta između kojih možeš prebacivati tasterom `Tab`.
+JoCode uključuje dva ugrađena agenta između kojih možeš prebacivati prečicom `Shift+Tab` u terminalu ili `Mod+.` u web aplikaciji.
 
 - **build** - Podrazumijevani agent sa punim pristupom za razvoj
 - **plan** - Agent samo za čitanje za analizu i istraživanje koda
   - Podrazumijevano zabranjuje izmjene datoteka
-  - Traži dozvolu prije pokretanja bash komandi
   - Idealan za istraživanje nepoznatih codebase-ova ili planiranje izmjena
 
 Uključen je i **general** pod-agent za složene pretrage i višekoračne zadatke.
 Koristi se interno i može se pozvati pomoću `@general` u porukama.
 
-Saznaj više o [agentima](https://opencode.ai/docs/agents).
+Saznaj više o [agentima](./README.md#agents--architecture).
 
 ### Dokumentacija
 
-Za više informacija o konfiguraciji JoCode-a, [**pogledaj dokumentaciju**](https://opencode.ai/docs).
+Za opće informacije o projektu, [**pogledaj glavni JoCode README**](./README.md).
 
 ### Doprinosi
 

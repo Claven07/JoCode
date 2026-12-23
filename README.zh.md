@@ -7,7 +7,7 @@
     </picture>
   </a>
 </p>
-<p align="center">开源的 AI Coding Agent。</p>
+<p align="center">面向 AI Coding Agent 的独立开源工作空间。</p>
 <p align="center">
 </p>
 
@@ -36,18 +36,35 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![JoCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://github.com/Claven07/JoCode)
-
 ---
 
 ### 安装与从源码构建
 
-#### Web 应用
-
-从仓库根目录在本地运行 JoCode Web 应用：
+在仓库根目录安装依赖：
 
 ```bash
 bun install
+```
+
+#### 终端界面
+
+启动终端界面。传入一个目录可打开其他项目，传入 `.` 则打开本仓库：
+
+```bash
+bun dev [directory]
+```
+
+#### Web 应用
+
+Web 应用需要一个在 4096 端口运行的本地 JoCode 服务器。请先启动服务器：
+
+```bash
+bun dev serve --port 4096
+```
+
+然后在另一个终端中启动 Web 应用：
+
+```bash
 bun --cwd packages/app dev
 ```
 
@@ -67,7 +84,7 @@ bun --cwd packages/cli run build:windows
 bun --cwd packages/cli run package:windows
 ```
 
-从解压后的便携版构建执行 Windows 用户级安装（`%LOCALAPPDATA%\Programs\JoCode`，无需管理员权限或 Bun）：
+Windows 构建完成后，从仓库中本地生成的构建目录执行 Windows 用户级安装（`%LOCALAPPDATA%\Programs\JoCode`，无需管理员权限或 Bun）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packages\cli\script\install.ps1 -SourceDir .\packages\cli\dist\windows-x64 -AddToPath
@@ -81,21 +98,20 @@ bun run check
 
 ### Agents
 
-JoCode 内置两种 Agent，可用 `Tab` 键快速切换：
+JoCode 内置两种 Agent，可在终端中用 `Shift+Tab`、在 Web 应用中用 `Mod+.` 快速切换：
 
 - **build** - 默认模式，具备完整权限，适合开发工作
 - **plan** - 只读模式，适合代码分析与探索
   - 默认拒绝修改文件
-  - 运行 bash 命令前会询问
   - 便于探索未知代码库或规划改动
 
 另外还包含一个 **general** 子 Agent，用于复杂搜索和多步任务，内部使用，也可在消息中输入 `@general` 调用。
 
-了解更多 [Agents](https://opencode.ai/docs/agents) 相关信息。
+了解更多 [Agents](./README.md#agents--architecture) 相关信息。
 
 ### 文档
 
-更多配置说明请查看我们的 [**官方文档**](https://opencode.ai/docs)。
+项目的总体介绍请查看 JoCode 的 [**主 README**](./README.md)。
 
 ### 参与贡献
 
