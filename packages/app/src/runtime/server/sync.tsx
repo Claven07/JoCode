@@ -154,7 +154,14 @@ function createServerSyncContextInner(serverSDK: ServerSDK, data: Data) {
     if (event.type === "project.updated") applyProjectUpdate(event.data)
 
     if (event.type === "worktree.updated") {
-      void worktrees.list(event.data.projectID)
+      // This event is the explicit freshness signal for an inventory cached by demand.
+      void queryClient
+        .invalidateQueries({
+          queryKey: [serverSDK.scope, "worktree", event.data.projectID],
+          exact: true,
+          refetchType: "none",
+        })
+        .then(() => worktrees.list(event.data.projectID))
       void bootstrap.refetch()
 
       return
