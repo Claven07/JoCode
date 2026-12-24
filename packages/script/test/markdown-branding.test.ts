@@ -39,10 +39,28 @@ const identifiers: Record<string, string[]> = {
   ],
   // Test, benchmark and drive-tool variables and fixture names that code reads under these names only.
   "packages/app/e2e/stability/README.md": ["OPENCODE_STABILITY_CAPTURE"],
-  "packages/app/perf/README.md": ["snapshot.ts medium opencode", "OPENCODE_PERF_SESSION"],
-  "packages/cli-rs/AGENTS.md": ["OPENCODE_RS_"],
-  "packages/cli-rs/docs/testing.md": ["OPENCODE_RS_", "`opencode.notifications`"],
-  "packages/cli-rs/docs/plugins.md": ["`.opencode/plugins`", "`opencode.*`", "OPENCODE_JS_HOST_TRACE"],
+  "packages/app/perf/README.md": [
+    "snapshot.ts medium opencode",
+    "OPENCODE_PERF_SESSION",
+    "`opencode-beta`",
+    "`opencode`",
+    "app:opencode",
+  ],
+  "packages/cli-rs/AGENTS.md": ["OPENCODE_RS_", "`opencode`"],
+  "packages/cli-rs/docs/testing.md": [
+    "OPENCODE_RS_",
+    "`opencode.notifications`",
+    "OPENCODE_DRIVE",
+    "OPENCODE_PORTS_DIR",
+    "OPENCODE_PORTS_ONLY",
+  ],
+  "packages/cli-rs/docs/plugins.md": [
+    "`.opencode/plugins`",
+    "`opencode.*`",
+    "OPENCODE_JS_HOST_TRACE",
+    "`opencode.log`",
+    "`opencode-local.log`",
+  ],
   "script/drive/subagent-eviction.md": [
     "opencode-drive",
     "OPENCODE_DRIVE_DB",
@@ -58,6 +76,7 @@ const identifiers: Record<string, string[]> = {
     "not in opencode's package cache",
     "`opencode.…`",
     "`.opencode/plugins`",
+    "OPENCODE_PLUGIN_JS",
   ],
   "packages/plugin-browser/README.md": ["-opencode.browser"],
   // Code blocks that script/sdk-docs.ts requires to match packages/gui-plugins/src/pairing/main.ts.
@@ -89,6 +108,38 @@ const identifiers: Record<string, string[]> = {
     "opencode-task-completion-loop",
     "opencode-vim-navigation",
   ],
+  // Names the documentation quotes from code that still reads or writes the legacy-named variables, directories,
+  // commands and identifiers.
+  "docs/release/WINDOWS_INSTALLATION_GUIDE.md": [
+    "\\.config\\opencode",
+    "\\.local\\share\\opencode",
+    "\\.local\\state\\opencode",
+    "opencode.db",
+  ],
+  "docs/release/WINDOWS_UPDATE_AND_UNINSTALL.md": [
+    "\\.config\\opencode",
+    "\\.local\\share\\opencode",
+    "\\.local\\state\\opencode",
+    "opencode.db",
+  ],
+  "docs/release/WINDOWS_RELEASE_CI.md": ["OPENCODE_DISABLE_AUTOUPDATE", "OPENCODE_DISABLE_MODELS_FETCH"],
+  "docs/security/PERMISSIONS_AND_ISOLATION.md": ["x-opencode-directory"],
+  "packages/desktop/README.md": ["OPENCODE_*", "`opencode-beta`", "`opencode`", "app:opencode"],
+  "packages/cli-rs/README.md": ["OPENCODE_TS_BIN"],
+  "packages/cli-rs/parity/deviations/C09-db-channel.md": ["OPENCODE_DISABLE_CHANNEL_DB"],
+  "packages/cli-rs/parity/deviations/M04-model-order.md": ["`opencode`"],
+  "packages/cli-rs/parity/deviations/T08-devtools-channel.md": ["OPENCODE_CHANNEL"],
+  "packages/cli-rs/parity/deviations/T14a-drive-capabilities.md": ["OPENCODE_DRIVE"],
+  "sdks/vscode/README.md": ["`opencode`"],
+  "services/update/README.md": [
+    "`opencode`",
+    "`opencode/`",
+    "opencode/<channel>/<version>/cli",
+    "opencode/<version>",
+    "/opencode'",
+  ],
+  "specs/v2/claude-agent-provider.md": ["mcp__opencode__", "`opencode`"],
+  "specs/v2/provider-policy.md": ["jocode.provider.opencode"],
 }
 
 describe("markdown branding", () => {
