@@ -2,13 +2,12 @@
 
 ## Sources
 
-- PR #55925: https://github.com/anomalyco/opencode/pull/55925 (terminology fixes in this file)
-- PR #55922: https://github.com/anomalyco/opencode/pull/55922 (Vietnamese Console locale)
+- Earlier translation review (link not retained)
 - Existing Vietnamese copy on dev: `packages/app/src/runtime/i18n/vi.ts`, `packages/ui/src/i18n/vi.ts`, `README.vi.md`
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
 - `Zen`, `Go`, `Go Plus`, `Black`, `Enterprise`, `Models.dev`
 - `TUI`, `LSP`, `LLM`, `API`, `CLI`, `MCP`, `SSO`, `SDK`, `IDE`, `SSE`, `ZDR`, `MIT License`
 - `terminal`, `desktop`, `web`, `shell`

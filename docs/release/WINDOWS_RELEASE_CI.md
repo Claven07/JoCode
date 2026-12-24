@@ -10,7 +10,7 @@ The Phase 8.5 CI workflow builds and validates distributable Windows `x64` artif
 - Uses `permissions: contents: read` and `persist-credentials: false`.
 - Does **not** create Git tags or GitHub Releases.
 - Does **not** push commits, deploy update feeds, or upload to external package managers.
-- Does **not** reference upstream `anomalyco/opencode` release conditions or `opencode.ai` update endpoints.
+- Does **not** use the inherited upstream repository's release conditions or update endpoints (`packages/cli/test/windows-release-ci.test.ts` checks the workflow for them).
 - Preserves MIT `LICENSE` and `THIRD_PARTY_NOTICES.txt` attributions.
 
 ---
@@ -30,7 +30,7 @@ Repository tag triggers (`push: tags:`) are intentionally omitted because `Clave
 
 ## CI Build, Packaging & Validation Pipeline
 
-Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell, `timeout-minutes: 45`, `NODE_OPTIONS=--max-old-space-size=4096`, `OPENCODE_DISABLE_AUTOUPDATE=1`, and `OPENCODE_DISABLE_MODELS_FETCH=1`.
+Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell, `timeout-minutes: 45`, `NODE_OPTIONS=--max-old-space-size=4096`, `OPENCODE_DISABLE_AUTOUPDATE=1`, and `OPENCODE_DISABLE_MODELS_FETCH=1`. The workflow sets the legacy-named variables, which the code still accepts as fallbacks for `JOCODE_DISABLE_AUTOUPDATE` and `JOCODE_DISABLE_MODELS_FETCH`.
 
 1. **Checkout & Pinned Tooling**
    - `actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5` (`persist-credentials: false`).

@@ -2,15 +2,14 @@
 
 ## Sources
 
-- PR #10018: https://github.com/anomalyco/opencode/pull/10018
-- PR #12935: https://github.com/anomalyco/opencode/pull/12935
+- Earlier translation review (link not retained)
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
-- `OpenCode CLI`
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
+- `JoCode CLI`
 - `CLI`, `TUI`, `MCP`, `OAuth`
-- Sound names (PR #10018 notes these were intentionally left untranslated)
+- Sound names (these were intentionally left untranslated)
 
 ## Preferred Terms
 

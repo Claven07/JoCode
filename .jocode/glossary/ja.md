@@ -2,13 +2,12 @@
 
 ## Sources
 
-- PR #9821: https://github.com/anomalyco/opencode/pull/9821
-- PR #13160: https://github.com/anomalyco/opencode/pull/13160
+- Earlier translation review (link not retained)
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
-- `OpenCode CLI`
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
+- `JoCode CLI`
 - `CLI`, `TUI`, `MCP`, `OAuth`
 - Commands, flags, file paths, and code literals (keep exactly as written)
 
@@ -16,16 +15,16 @@
 
 These are PR-backed wording preferences and may evolve.
 
-| English / Context           | Preferred               | Notes                                 |
-| --------------------------- | ----------------------- | ------------------------------------- |
-| WSL integration (UI label)  | `WSL連携`               | PR #13160 prefers this over `WSL統合` |
-| WSL integration description | `WindowsのWSL環境で...` | PR #13160 improved phrasing naturally |
+| English / Context           | Preferred               | Notes                    |
+| --------------------------- | ----------------------- | ------------------------ |
+| WSL integration (UI label)  | `WSL連携`               | Preferred over `WSL統合` |
+| WSL integration description | `WindowsのWSL環境で...` | More natural phrasing    |
 
 ## Guidance
 
 - Prefer natural Japanese phrasing over literal translation
 - Preserve technical artifacts exactly: commands, flags, code, URLs, model IDs, and file paths
-- In WSL integration text, follow PR #13160 wording direction for more natural Japanese phrasing
+- In WSL integration text, follow the wording direction in the table above for more natural Japanese phrasing
 
 ## Avoid
 

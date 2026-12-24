@@ -1,6 +1,6 @@
 # Architecture
 
-`jocode-native` is a client of the OpenCode server. It finds or starts the TypeScript `opencode` server and talks
+`jocode-native` is a client of the JoCode server. It finds or starts the TypeScript `jocode` server and talks
 to it over HTTP. It is held to the behavior of the TypeScript client (`packages/cli`, `packages/tui`): most modules
 port a TypeScript module and name it in their documentation, a deliberate difference is a file in
 `parity/deviations/`, and [`testing.md`](testing.md) describes how the two are compared. Paths are relative to
@@ -8,7 +8,7 @@ port a TypeScript module and name it in their documentation, a deliberate differ
 
 ## Crates
 
-Crate `opencode-<name>` is in `crates/<name>`. A crate depends only on crates above it in this list:
+Crate `jocode-<name>` is in `crates/<name>`. A crate depends only on crates above it in this list:
 
 - `util`: small shared helpers: temporary directories, `dlopen`, process jobs, time, hashing.
 - `api-types`: the generated API types and request builders, with no transport. The plugin SDK uses it too.
@@ -39,7 +39,7 @@ Two tests hold the table to the TypeScript tree: `src/tests/tree.rs` against the
 dumps, and `src/tests/output.rs` byte for byte against the help and usage errors that `script/gen/cli-output.ts`
 records.
 
-`serve`, `uninstall` and `plugin` run the TypeScript `opencode` with the same arguments, streams and exit code
+`serve`, `uninstall` and `plugin` run the TypeScript `jocode` with the same arguments, streams and exit code
 (`crates/service/src/delegate.rs`). Two forms of `plugin` are the client's own, for script plugins
 ([`plugins.md`](plugins.md#types)): `plugin types`, and `plugin check` of a local plugin directory.
 
@@ -76,13 +76,13 @@ on which the client serves MCP tools to the server.
 
 1. `--server <url>`.
 2. `--standalone`, or a service config with `disabled: true`: a private server for this client, with a random
-   password, run as `<opencode> serve --stdio --port 0`. Its standard input is the lease: it exits when the client
+   password, run as `<jocode> serve --stdio --port 0`. Its standard input is the lease: it exits when the client
    does.
 3. The first ready, compatible service among the registrations in the state directory (`discover.rs`, `probe.rs`).
-4. Otherwise `ensure` starts the background service, `<opencode> serve --service`, and waits for it.
+4. Otherwise `ensure` starts the background service, `<jocode> serve --service`, and waits for it.
 
-`<opencode>` is `OPENCODE_TS_BIN`, else the `opencode` beside the client, else `opencode` on `PATH`
-(`ts_command.rs`). The rules of `ensure.rs`:
+`<jocode>` is `JOCODE_TS_BIN`, else the JoCode binary beside the client, else `jocode` on `PATH`; legacy-named
+variables and binaries are still accepted as fallbacks (`ts_command.rs`). The rules of `ensure.rs`:
 
 - **It starts a service only when none runs,** and waits for one that is starting.
 - **It never stops a service it did not start,** with one exception: the TUI and `mini` restart a service of another
@@ -104,7 +104,7 @@ old service is never sent twice. `stop.rs` serves `service stop`, `restart` and 
 `crates/local` reads and writes the files the client shares with the TypeScript client, with the same paths, lock
 (`lock.rs`, compatible with the TypeScript `Flock`) and atomic writes, so the two run side by side:
 
-- paths (`paths.rs`, `channel.rs`): the XDG roots, `OPENCODE_CONFIG_DIR`, and the channel that picks the registration
+- paths (`paths.rs`, `channel.rs`): the XDG roots, `JOCODE_CONFIG_DIR`, and the channel that picks the registration
   and storage files;
 - `cli.json` (`cli_config.rs`, `jsonc.rs`, `migrate.rs`): decoding is strict, so a wrong type anywhere reads the
   document as `{}`, and unknown keys are dropped;
@@ -116,8 +116,8 @@ old service is never sent twice. `stop.rs` serves `service stop`, `restart` and 
 
 `jsonc.rs` ports the parts of `jsonc-parser` the TypeScript client uses, because an update of `cli.json` must keep
 the user's comments and formatting byte for byte as TypeScript writes them, and other JSONC libraries format edits
-differently. `watch.rs` watches a directory with a 50 ms debounce; `OPENCODE_FILEWATCHER_DISABLE` (or
-`OPENCODE_DISABLE_FILEWATCHER`) set to `1` or `true` turns every watch off. `serial.rs` runs blocking file jobs in
+differently. `watch.rs` watches a directory with a 50 ms debounce; `JOCODE_FILEWATCHER_DISABLE` (or
+`JOCODE_DISABLE_FILEWATCHER`) set to `1` or `true` turns every watch off. `serial.rs` runs blocking file jobs in
 order on a worker thread, so a write that waits on the lock stays off the UI thread.
 
 ## The store
@@ -263,7 +263,7 @@ cells with the TypeScript client's:
   terminal's scrollback above it.
 - **`jocode-acp`** (`jocode-native acp`): the Agent Client Protocol over JSON-RPC on standard input and output,
   against a standalone server.
-- **`jocode-drive`** (`OPENCODE_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
+- **`jocode-drive`** (`JOCODE_DRIVE`): a WebSocket server that drives a headless TUI with keys and mouse events
   and captures its screen, for [P-TUI](testing.md#p-tui-the-simulated-server).
 
 ## Generated files

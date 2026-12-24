@@ -8,24 +8,24 @@
 
 JoCode supports building a self-contained Windows x64 CLI executable (`jocode.exe`) using Bun's single-file executable compilation (`Bun.build({ compile })`). The generated distribution runs from any Windows directory in PowerShell or CMD without requiring Bun, Node.js, or the JoCode source repository to be present.
 
-Internal package names (`@opencode/*`), configuration/state/database paths (`opencode.db`, `.config/opencode`, `.local/share/opencode`, `.cache/opencode`), and upstream OpenCode-compatible environment variables (`OPENCODE_*`, `XDG_*`) are intentionally preserved so existing user data and credentials remain untouched.
+JoCode uses `@jocode/*` package names, `jocode` configuration, data, state and cache directories (`jocode.db`, `.config/jocode`, `.local/share/jocode`, `.cache/jocode`), and `JOCODE_*` environment variables alongside the standard `XDG_*` overrides. Legacy-named directories, database files and environment variables are still read as compatibility fallbacks (see `packages/util/src/global.ts` and `packages/cli/src/database-path.ts`), so existing user data and credentials remain usable.
 
 ## Build Architecture
 
 - **`packages/cli/script/build-windows.ts`** (`bun run build:windows` in `packages/cli`):
-  - Defaults `OPENCODE_VERSION` from `packages/cli/package.json` (`2.4.4`) when unset.
-  - Defaults `OPENCODE_CHANNEL` to `dev` for `0.0.0-*` versions and `latest` otherwise.
-  - Defaults `OPENCODE_TARGET` to `windows-x64` (or `windows-x64-baseline` when `--baseline` is passed).
+  - Defaults `JOCODE_VERSION` from `packages/cli/package.json` (`2.4.4`) when unset.
+  - Defaults `JOCODE_CHANNEL` to `dev` for `0.0.0-*` versions and `latest` otherwise.
+  - Defaults `JOCODE_TARGET` to `windows-x64` (or `windows-x64-baseline` when `--baseline` is passed).
   - Appends `--skip-install` for host-native `windows-x64` builds so workspace dependencies are compiled without mutating lockfiles.
 - **`packages/cli/script/build.ts`**:
   - Compiles entrypoints `./src/index.ts`, `./src/photon-worker.ts`, and `./src/claude-folder-worker.ts` with `bytecode: true`, `minify: true`, `splitting: true`, and `sourcemap: "none"` for release channels (`sourcemap: "inline"` only on `dev`/`local`).
-  - Sets Windows user-facing output binary name to `jocode` (`jocode.exe`), embeds `OPENCODE_CLI_NAME: "jocode"`, and configures runtime `execArgv` (`--smol`, `--user-agent=jocode/<channel>/<version>/cli`, `--use-system-ca`, `--no-warnings`, `--`).
+  - Sets Windows user-facing output binary name to `jocode` (`jocode.exe`), embeds `JOCODE_CLI_NAME: "jocode"`, and configures runtime `execArgv` (`--smol`, `--user-agent=jocode/<channel>/<version>/cli`, `--use-system-ca`, `--no-warnings`, `--`).
   - Externalizes `node-gyp` and `@anthropic-ai/claude-agent-sdk` (optional commercial dependency).
   - Outputs the legacy npm-layout package directory (`packages/cli/dist/cli-windows-x64/bin/jocode.exe` and `package.json`) and stages the standalone distribution folder (`packages/cli/dist/windows-x64/`).
 - **`packages/cli/script/windows-dist.ts`**:
   - Defines `WINDOWS_ARTIFACT_FILES` (`jocode.exe`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`, `README.txt`), `platformTarget`, `targetBinaryName`, `targetBinaryFile`, `resolveCatalogSpec`, `renderWindowsReadme`, `renderThirdPartyNotices`, `stageWindowsArtifact`, and `validateWindowsArtifactDir`.
 - **Launcher & Smoke Scripts**:
-  - `packages/cli/bin/jocode.cjs` and `packages/cli/script/service-smoke.ts` check `jocode.exe` before `opencode.exe` on `win32` while retaining source-checkout fallback.
+  - `packages/cli/bin/jocode.cjs` resolves `jocode.exe` first on `win32` and still accepts a legacy-named executable as a fallback. When it finds no compiled binary, it runs the source entry point (`packages/cli/src/index.ts`) with Bun, which is the source-checkout fallback. `packages/cli/script/service-smoke.ts` smoke-tests the built `jocode.exe`.
 
 ### Target Support
 
@@ -66,7 +66,7 @@ Additional supported options:
 ```text
 packages/cli/dist/windows-x64/
   jocode.exe               # Standalone Windows x64 PE executable (269,148,160 bytes in v2.4.4 build)
-  LICENSE                  # MIT License (JoCode / upstream OpenCode attribution)
+  LICENSE                  # MIT License, copied from the repository root
   THIRD_PARTY_NOTICES.txt  # Bundled component & font notices (generated during staging)
   README.txt               # End-user quick start, asset/override paths, and limitations
 ```
@@ -81,17 +81,17 @@ Excluded by `verifyArtifact` and `validateWindowsArtifactDir`: `node_modules`, `
 - **Production Web UI archive** (`packages/cli/.cache/bun-app-archive.bin`, `2,904` entries, `0` `.map` files), served by `jocode.exe serve` at `/` and `/_assets/*`.
 - **Offline `models.dev` catalog snapshot** (`modelsSnapshotPlugin`), supporting `jocode.exe --standalone models` without network access.
 - **`@opentui/core-win32-x64`** (`opentui.dll` and tree-sitter `.wasm` modules) for terminal UI rendering.
-- **`bun-pty`** (`rust_pty.dll`) and **`@opencode/pty-win32-x64`** (`opencode-pty.exe`) for ConPTY/shell execution.
-- **`ripgrep 16.0.0`** (`rg.exe`) for file and content search (`@opencode/FileSystem/Search` defaults to ripgrep on Windows).
+- **`bun-pty`** (`rust_pty.dll`) and **`@jocode/pty-win32-x64`** (`jocode-pty.exe`) for ConPTY/shell execution.
+- **`ripgrep 16.0.0`** (`rg.exe`) for file and content search (`@jocode/FileSystem/Search` defaults to ripgrep on Windows).
 - **`@silvia-odwyer/photon-node`** (`photon_rs_bg.wasm` + worker) for image processing.
 - **`@parcel/watcher-win32-x64`** (`watcher.node`) and **`@number0/iroh-win32-x64-msvc`**.
 
 ### Extracted at Runtime
 
-On first use of persistent shell/PTY or ripgrep search (when `rg` is not on `PATH`), embedded helper binaries are SHA-256 verified and extracted under `%XDG_CACHE_HOME%\opencode\bin\` (default `%USERPROFILE%\.cache\opencode\bin\`):
+On first use of persistent shell/PTY or ripgrep search (when `rg` is not on `PATH`), embedded helper binaries are SHA-256 verified and extracted under `%XDG_CACHE_HOME%\jocode\bin\` (default `%USERPROFILE%\.cache\jocode\bin\`):
 
-- `opencode-pty.exe` -> `.../opencode/bin/opencode-pty/<version>-<hash>/opencode-pty.exe`
-- `rg.exe` -> `.../opencode/bin/ripgrep/16.0.0-<hash>/rg.exe`
+- `jocode-pty.exe` -> `.../jocode/bin/jocode-pty/<version>-<hash>/jocode-pty.exe`
+- `rg.exe` -> `.../jocode/bin/ripgrep/16.0.0-<hash>/rg.exe`
 
 ### Optional External Tools
 
@@ -101,12 +101,12 @@ On first use of persistent shell/PTY or ripgrep search (when `rg` is not on `PAT
 
 By default, standalone `jocode.exe` uses standard XDG folders under `%USERPROFILE%`:
 
-- Config: `%USERPROFILE%\.config\opencode` (`XDG_CONFIG_HOME`)
-- Data & SQLite DB (`opencode.db`): `%USERPROFILE%\.local\share\opencode` (`XDG_DATA_HOME`, `OPENCODE_DB`)
-- State: `%USERPROFILE%\.local\state\opencode` (`XDG_STATE_HOME`)
-- Cache & extracted binaries: `%USERPROFILE%\.cache\opencode` (`XDG_CACHE_HOME`)
+- Config: `%USERPROFILE%\.config\jocode` (`XDG_CONFIG_HOME`)
+- Data & SQLite DB (`jocode.db`): `%USERPROFILE%\.local\share\jocode` (`XDG_DATA_HOME`, `JOCODE_DB`)
+- State: `%USERPROFILE%\.local\state\jocode` (`XDG_STATE_HOME`)
+- Cache & extracted binaries: `%USERPROFILE%\.cache\jocode` (`XDG_CACHE_HOME`)
 
-For isolated environments or CI smoke runs, override `HOME`, `USERPROFILE`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`, and `OPENCODE_DB`. Passing `--standalone` runs an isolated per-invocation server rather than connecting to an installed background service.
+For isolated environments or CI smoke runs, override `HOME`, `USERPROFILE`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`, and `JOCODE_DB`. Passing `--standalone` runs an isolated per-invocation server rather than connecting to an installed background service.
 
 ## Verification
 
@@ -135,5 +135,5 @@ Notes on test coverage:
 
 - **Unsigned executables**: Builds are currently unsigned (no Authenticode code-signing certificate) and may trigger Microsoft Defender SmartScreen warnings. Verify the downloaded archive's SHA-256 hash with built-in PowerShell (`Get-FileHash .\JoCode-windows-x64-portable.zip -Algorithm SHA256` against `SHA256SUMS`) before execution; checksum verification checks integrity against the published hash only and does not prove publisher identity or replace code signing.
 - **TUI requires an interactive console / ConPTY**: Launching bare `jocode.exe` or `jocode.exe --standalone` expects a real interactive console (Windows Terminal, PowerShell console, or CMD). Non-interactive automation should invoke subcommands (`serve`, `run`, `models`).
-- **Updater & uninstall safety policy**: Self-updates from upstream OpenCode (`opencode.ai`, `@opencode/cli`, `Anomaly.OpenCode`) are disabled, unconfigured standalone builds report updates unavailable cleanly, and `jocode uninstall` emits safe Windows PowerShell/CMD instructions preserving user data; see [WINDOWS_UPDATE_AND_UNINSTALL.md](./WINDOWS_UPDATE_AND_UNINSTALL.md).
+- **Updater & uninstall safety policy**: Self-updates from inherited upstream endpoints and packages are blocked, unconfigured standalone builds report updates unavailable cleanly, and `jocode uninstall` emits safe Windows PowerShell/CMD instructions preserving user data; see [WINDOWS_UPDATE_AND_UNINSTALL.md](./WINDOWS_UPDATE_AND_UNINSTALL.md).
 - **Console codepage in shell tool output**: `cmd.exe` defaults to the active OEM codepage (e.g., CP437/CP850), so non-ASCII characters echoed back by `cmd /c cd` can appear replacement-encoded on stdout even while JoCode passes exact UTF-8 working directories in `cwd` and API metadata.

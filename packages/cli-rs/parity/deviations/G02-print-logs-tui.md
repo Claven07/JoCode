@@ -3,7 +3,7 @@
 TypeScript: the stderr logger (`packages/util/src/observability/logging.ts`) writes every record with
 `process.stderr.write`. OpenTUI's renderer runs with `externalOutputMode: "passthrough"` and does not capture
 stderr, so while the TUI is on the alternate screen the records draw over it. A 110x32 PTY run of
-`opencode --print-logs` with `OPENCODE_LOG_LEVEL=DEBUG` showed 137 records written inside the alternate screen,
+`jocode --print-logs` with `JOCODE_LOG_LEVEL=DEBUG` showed 137 records written inside the alternate screen,
 and none after it. They stay on the screen until the next redraw of those cells and are not in the scrollback.
 
 Rust: `jocode_tui::run` sets `AppOptions::capture_stderr`. While the TUI runs, whatever the process writes to

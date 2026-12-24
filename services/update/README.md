@@ -1,26 +1,42 @@
-# OpenCode Update
+# Update service
+
+> [!IMPORTANT]
+> **Status: inherited, not deployed for JoCode.** This Cloudflare Worker and its configuration are inherited code.
+> They still target the original upstream deployment: the hosts in `src/index.ts`, the routes, Worker name, D1
+> database and event stream in `wrangler.jsonc`, the Cloudflare Access team and audience, and the GitHub OIDC
+> repository and owner IDs that may publish. `.github/workflows/deploy-update.yml` runs only for that upstream
+> repository, so nothing in this repository deploys the service, and JoCode does not operate it.
+>
+> JoCode clients do not use this service. The JoCode CLI ships with no default update feed, rejects the upstream
+> update hosts, and only checks an explicitly configured manifest URL (see
+> [docs/release/WINDOWS_UPDATE_AND_UNINSTALL.md](../../docs/release/WINDOWS_UPDATE_AND_UNINSTALL.md)).
+
+The rest of this document describes what the inherited code implements. `<host>` stands for a host listed in `hosts`
+in `src/index.ts`; `wrangler.jsonc` and the pinned deploy target route only the first, production host.
+
+## API
 
 The update Worker serves all selected artifacts for a channel.
 
 ```sh
-curl 'https://opencode.ai/update/api/latest'
-curl 'https://opencode.ai/update/api/latest/cli'
-curl 'https://opencode.ai/update/api/latest/cli/npm'
+curl 'https://<host>/update/api/latest'
+curl 'https://<host>/update/api/latest/cli'
+curl 'https://<host>/update/api/latest/cli/npm'
 ```
 
-The Worker serves only `opencode.ai/update/*`; any other host or path returns 404.
+The Worker serves only `/update/*` on its configured hosts; any other host or path returns 404.
 
 ## Desktop update feeds
 
 Electron updater manifests are available at `/api/<channel>/desktop/<distribution>/<filename>`:
 
 ```sh
-curl 'https://opencode.ai/update/api/beta/desktop/opencode/latest-mac.yml'
+curl 'https://<host>/update/api/beta/desktop/<distribution>/latest-mac.yml'
 ```
 
 Use `latest.yml` for Windows, `latest-mac.yml` for macOS, `latest-linux.yml` for Linux x64,
 and `latest-linux-arm64.yml` for Linux ARM64. The distribution selects the stored download
-URLs (`opencode` or `github`). Each manifest includes the selected artifact's version,
+URLs (`opencode` for the direct-download distribution, or `github`). Each manifest includes the selected artifact's version,
 file URLs, SHA-512 checksums, sizes, and release date. Existing minimum-version selection
 and `current`/User-Agent handling also apply to these feeds.
 
@@ -58,9 +74,10 @@ release preserves the minimum marker. Preview build numbers reset, so `dev` and 
 cannot set a minimum and lookups ignore any existing preview minimum; the admin page
 still lets you clear one.
 
-Clients send their running version as `?current=<version>` and use the CLI's default
-`User-Agent: opencode/<channel>/<version>/cli`. When `current` is absent, the service
-parses that User-Agent or the older `opencode/<version>` format.
+Clients send their running version as `?current=<version>`. When `current` is absent, the service parses the
+caller's User-Agent in the default `opencode/<channel>/<version>/cli` format, or an older `opencode/<version>`
+format. The pattern in `src/index.ts` accepts only the `opencode/` prefix, so the JoCode CLI's
+`jocode/<channel>/<version>/cli` User-Agent is not recognized.
 The caller's channel comes from the default User-Agent, or from a preview version
 such as `0.0.0-beta-18955` when that channel is absent. If an identified caller channel
 differs from the requested channel, the service serves the active release without
@@ -76,13 +93,11 @@ identifiers and historical `next` versions to `beta`. The retired `/api/next`
 channel transparently resolves to `beta` for older clients.
 
 Choose a minimum that older clients can install and that can itself consume the active
-release. For the CLI package migration, retain a package-aware release published as
-`@opencode-ai/cli` as the minimum before activating releases under `@jocode/cli`.
+release.
 
-The admin pages are protected by the `update-admin-production` Cloudflare Access application
-on `opencode.ai/update/admin*`. The Worker also verifies the Access JWT
-(`Cf-Access-Jwt-Assertion` or the `CF_Authorization` cookie) against that application's
-audience on every admin route and returns 403 without a valid one. Admin mutations log
+The admin pages (`/update/admin*`) are protected by a Cloudflare Access application. The Worker also verifies the
+Access JWT (`Cf-Access-Jwt-Assertion` or the `CF_Authorization` cookie) against the Access team and audience
+hardcoded in `src/index.ts` on every admin route and returns 403 without a valid one. Admin mutations log
 the authenticated email.
 
 The Worker has `workers_dev` and preview URLs disabled; it is exposed only through the
@@ -90,8 +105,8 @@ The Worker has `workers_dev` and preview URLs disabled; it is exposed only throu
 
 ## Request logging
 
-Every request reaching the Worker emits an unsampled event at request start to the shared production
-Cloudflare lake stream through the `EVENTS` Pipelines binding. Events use
+Every request reaching the Worker emits an unsampled event at request start to the
+Cloudflare event stream bound as `EVENTS` (Pipelines). Events use
 `source: "update"`, `type: "request"`, an ISO `timestamp`, and a `payload` containing
 the method, path, `useragent`, `ip` (from Cloudflare's `CF-Connecting-IP` header),
 country, and Cloudflare colo. The path is recorded without the `/update` prefix. Query strings, request bodies, cookies, and authorization
@@ -101,39 +116,48 @@ Delivery runs in `waitUntil` without delaying the response. Delivery failures ar
 logged but do not fail requests or retry; this is not lossless audit logging.
 Requests blocked before reaching the Worker are not recorded.
 
-The stream ID in `wrangler.jsonc` comes from the `lake.stream` output of the
-`anomalyco/platform/production` Pulumi stack. Update the binding if that stream is
-replaced. The stream is shared across release channels because the update service
-has a single public deployment.
+The stream ID in `wrangler.jsonc` belongs to the inherited upstream deployment's infrastructure. The stream is shared
+across release channels because the update service has a single public deployment.
 
 ## Publishing
 
-The release workflow also registers direct binary downloads with distribution
-`opencode`, after uploading every file to the public files bucket:
+The inherited release workflow registers direct binary downloads under the `opencode` distribution after it
+uploads every file to the public files bucket (see [services/files](../files/README.md)):
 
 ```sh
-curl 'https://opencode.ai/update/api/dev/cli/opencode'
-curl 'https://opencode.ai/update/api/dev/cli-node/opencode'
-curl 'https://opencode.ai/update/api/latest/desktop/opencode'
+curl 'https://<host>/update/api/dev/cli/opencode'
+curl 'https://<host>/update/api/dev/cli-node/opencode'
+curl 'https://<host>/update/api/latest/desktop/opencode'
 ```
 
-`metadata.files` maps each filename to its direct
-`https://opencode.ai/files/bin/<version>/<filename>` URL, SHA-256 checksum, and
-byte size. Desktop records additionally contain `metadata.manifests`, with
+`metadata.files` maps each filename to its direct `/files/bin/<version>/<filename>` URL on the files host,
+SHA-256 checksum, and byte size. Desktop records additionally contain `metadata.manifests`, with
 the CDN URLs and SHA-512 checksums computed from the final signed files. Existing `npm`,
 `github`, and `aur` distributions are published independently.
 
-GitHub Actions publishes artifacts through `POST https://opencode.ai/update/api/publish`
-using a short-lived OIDC token with audience `https://update.opencode.ai` (an identifier only;
-that hostname is not served). The Worker accepts only tokens signed by
-GitHub for repository ID `975734319`, owner ID `66570915`, `.github/workflows/release.yml`
-and environment `release`. Pushes to `dev` may publish only to `dev`; only a
-`workflow_dispatch` on `dev` (a versioned release) may publish to `latest`, and `beta`
-publishes only to `beta`.
+GitHub Actions publishes artifacts through `POST https://<host>/update/api/publish` using a short-lived OIDC token
+whose audience is the `audience` identifier in `src/index.ts` (an identifier only; it is not a served hostname).
+The Worker accepts only tokens signed by GitHub for the repository ID and owner ID hardcoded in `src/index.ts`,
+which identify the upstream repository rather than `Claven07/JoCode`, from `.github/workflows/release.yml` and
+environment `release`. Pushes to `dev` may publish only to `dev`; only a `workflow_dispatch` on `dev` (a versioned
+release) may publish to `latest`, and `beta` publishes only to `beta`.
 
-Apply migrations and deploy from this directory:
+The package scripts apply migrations and deploy from this directory (`bun run db:migrate`, `bun run deploy`).
+Do not run them for JoCode: they target the inherited Cloudflare resources.
 
-```sh
-bun run db:migrate
-bun run deploy
-```
+## Before an independent JoCode deployment
+
+Nothing in this repository is configured for a JoCode deployment of this service. A deployment of your own would
+have to replace values that belong to the upstream deployment, including:
+
+- The hosts in `src/index.ts`, and the routes, Worker name, D1 database and event stream in `wrangler.jsonc`. The
+  complete pinned copy in `.github/release/targets/update/production/wrangler.json` is what
+  `.github/release/deploy-update.sh` deploys, so it changes too.
+- The Cloudflare Access team and audience in `src/index.ts`, which every admin route verifies.
+- The GitHub OIDC checks in `validGitHubClaims` in `src/index.ts` (repository name, repository ID, owner ID and
+  `workflow_ref`) and the `audience` constant. On the publishing side, `.github/release/lib.sh` writes the matching
+  audience and publish endpoint.
+- The User-Agent pattern in `lookup` in `src/index.ts`, so that JoCode clients are recognized.
+- In `.github/workflows/deploy-update.yml`, the `github.repository` condition, the AWS role and the token issuer
+  variable, plus a release workflow of your own that publishes to the service and a CLI update configuration that
+  points to it.

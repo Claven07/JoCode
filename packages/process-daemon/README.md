@@ -1,8 +1,6 @@
 # JoCode PTY service
 
-Moved from [anomalyco/opencode-pty](https://github.com/anomalyco/opencode-pty)
-(at 443945a, v0.3.1). This original source and package name are retained here
-as historical attribution. JoCode maintains the service in this repository at
+Moved from a standalone repository (at 443945a, v0.3.1). JoCode maintains the service in this repository at
 `packages/process-daemon`; run the commands below from that directory.
 
 Experimental threaded PTY service core for JoCode.
@@ -19,7 +17,7 @@ The service uses a private authenticated local byte stream (Unix socket or Windo
 named pipe) and an atomic registration file.
 
 Integrations launch `jocode-pty daemon --name NAME [--runtime-dir DIR]` (protocol 9).
-The `opencode-pty` command remains a compatibility alias for existing scripts.
+A legacy-named command alias remains available for existing scripts.
 The server must claim the daemon within 5 seconds by sending the authenticated
 framed envelope `{"token":"...","request":{"op":"own","instance_id":"..."}}`.
 The response is `{"type":"owned"}`; that connection stays open as the sole
@@ -53,8 +51,8 @@ socket path limits; temporary cleaners skip sockets. A stopping daemon removes
 its own files and runtime directory, and a starting daemon removes abandoned
 sibling runtime directories older than ten minutes.
 
-On Unix, set `JOCODE_PTY_SOCKET_DIR` to use a different socket directory;
-`OPENCODE_PTY_SOCKET_DIR` remains a compatibility alias. The value must be an
+On Unix, set `JOCODE_PTY_SOCKET_DIR` to use a different socket directory
+(a legacy-named alias is still accepted). The value must be an
 absolute path without `..` components. Sockets go in an
 `opencode-pty-<uid>` child of that directory, which gets the existing ownership
 and symlink checks and mode `0700`; the directory itself is left unchanged.
@@ -386,8 +384,9 @@ runtime), plus `SHA256SUMS`, a machine-readable `release-manifest.json`, and
 GitHub build-provenance attestations. Release builds force Ghostty's Zig code
 generation to its baseline CPU target so artifacts do not inherit
 instruction-set extensions from CI runners (Windows builds set
-`JOCODE_ZIG_CPU=baseline`, since the Unix Zig wrapper is a shell script).
-`OPENCODE_ZIG_CPU` and `OPENCODE_REAL_ZIG` remain build-time compatibility aliases.
+`JOCODE_ZIG_CPU=baseline`, since the Unix Zig wrapper is a shell script that finds the real `zig` through
+`JOCODE_REAL_ZIG`). Legacy-named aliases of `JOCODE_ZIG_CPU` and `JOCODE_REAL_ZIG` remain accepted as build-time
+compatibility aliases.
 Linux GNU artifacts support glibc 2.30 and newer.
 
 Tagged releases also publish `@jocode/pty` to npm with optional,

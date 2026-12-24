@@ -1,6 +1,6 @@
 # C01: the error for a root directory that cannot be entered
 
-TypeScript: `opencode missing` calls `process.chdir` (`packages/cli/src/commands/handlers/default.ts:23`), and
+TypeScript: `jocode missing` calls `process.chdir` (`packages/cli/src/commands/handlers/default.ts:23`), and
 the Node error escapes the handler:
 
 ```

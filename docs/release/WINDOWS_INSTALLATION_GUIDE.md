@@ -16,7 +16,7 @@ Both distributions ship strictly these four files with zero source code, caches,
 ```text
 jocode.exe               # Standalone Windows x64 CLI, TUI, and embedded Web UI server
 LICENSE                  # MIT License
-THIRD_PARTY_NOTICES.txt  # Upstream OpenCode and bundled component attribution notices
+THIRD_PARTY_NOTICES.txt  # License and attribution notices for the inherited code and bundled components
 README.txt               # Quick start and environment overrides
 ```
 
@@ -137,13 +137,13 @@ JoCode bundles an offline `models.dev` catalog snapshot (`jocode --standalone mo
 - **Inside the TUI:** Type `/connect` at the prompt to choose a provider and save credentials.
 - **Inside the Web UI:** Open **Settings / Provider Onboarding** when launching `jocode serve`.
 
-Credentials and sessions are stored locally inside `%USERPROFILE%\.local\share\opencode\opencode.db`.
+Credentials and sessions are stored in a local SQLite database, by default `%USERPROFILE%\.local\share\jocode\jocode.db` (see [Data Preservation](#8-data-preservation)).
 
 ---
 
 ## 6. Updating JoCode Manually
 
-Automatic downloads and self-updates from upstream OpenCode are intentionally disabled (see [WINDOWS_UPDATE_AND_UNINSTALL.md](./WINDOWS_UPDATE_AND_UNINSTALL.md)). To update an installed Windows build manually:
+Automatic downloads and self-updates are disabled because no verified JoCode update feed is configured (see [WINDOWS_UPDATE_AND_UNINSTALL.md](./WINDOWS_UPDATE_AND_UNINSTALL.md)). To update an installed Windows build manually:
 
 1. Download the new portable archive and `SHA256SUMS`, verify SHA-256, and extract to a temporary folder.
 2. Stop any running JoCode instances and background service:
@@ -170,7 +170,7 @@ Automatic downloads and self-updates from upstream OpenCode are intentionally di
    jocode uninstall --dry-run
    powershell -ExecutionPolicy Bypass -File .\packages\cli\script\uninstall.ps1 -DryRun
    ```
-2. Optional: clear JoCode runtime cache (`%USERPROFILE%\.cache\opencode`) and stop background services first:
+2. Optional: clear JoCode runtime cache (`%USERPROFILE%\.cache\jocode`) and stop background services first:
    ```powershell
    jocode uninstall --force
    ```
@@ -191,12 +191,12 @@ Unrelated files placed inside the installation folder, unrelated User `PATH` ent
 
 By default, **both reinstalling and uninstalling preserve all user data**:
 
-- **Configuration:** `%USERPROFILE%\.config\opencode` (`XDG_CONFIG_HOME`)
-- **Database, Sessions & Credentials:** `%USERPROFILE%\.local\share\opencode` (`XDG_DATA_HOME`, `OPENCODE_DB`)
-- **State & Prompt History:** `%USERPROFILE%\.local\state\opencode` (`XDG_STATE_HOME`)
+- **Configuration:** `%USERPROFILE%\.config\jocode` (`XDG_CONFIG_HOME`)
+- **Database, Sessions & Credentials:** `%USERPROFILE%\.local\share\jocode` (`XDG_DATA_HOME`, `JOCODE_DB`)
+- **State & Prompt History:** `%USERPROFILE%\.local\state\jocode` (`XDG_STATE_HOME`)
 
 > [!NOTE]
-> Because JoCode keeps upstream-compatible `opencode` XDG directories, only remove those directories manually if you want to erase all JoCode/OpenCode settings, API credentials, and session history.
+> Only remove those directories manually if you want to erase all JoCode settings, API credentials, and session history. JoCode also reads legacy-named directories next to them: `%USERPROFILE%\.config\opencode`, `%USERPROFILE%\.local\share\opencode` and `%USERPROFILE%\.local\state\opencode` (or the same names under your `XDG_*` folders). When `jocode.db` does not exist in JoCode's own data directory but the legacy data directory holds `opencode.db`, JoCode keeps using that legacy database, and it reads the legacy configuration directory as a fallback (see `packages/cli/src/database-path.ts` and `packages/util/src/global.ts`). Check those directories before erasing data, and leave them alone if another application uses them.
 
 ---
 

@@ -31,7 +31,7 @@ JoCode separates **tool-level path authorization**, **shell command approval**, 
 
 ## 2. HTTP Filesystem API Boundaries
 
-JoCode runs one authenticated multi-project API server (bound to `127.0.0.1` by default, with HTTP Basic / pairing session authentication when configured, and cross-site / CORS origin enforcement in `RequestSite.middleware`). Endpoints accept a `location[directory]` query parameter or `x-opencode-directory` header (defaulting to the server process working directory) and reject missing directories, regular files, relative paths, and NUL bytes with `404 LocationNotFoundError`.
+JoCode runs one authenticated multi-project API server (bound to `127.0.0.1` by default, with HTTP Basic / pairing session authentication when configured, and cross-site / CORS origin enforcement in `RequestSite.middleware`). Endpoints accept a `location[directory]` query parameter or an `x-opencode-directory` header (a URL-encoded path; the query parameter wins when both are present, and the header name keeps its legacy product prefix because it is the only directory header the server reads, as defined in `packages/server/src/location.ts`), defaulting to the server process working directory and reject missing directories, regular files, relative paths, and NUL bytes with `404 LocationNotFoundError`.
 
 | Endpoint / Method | Confinement & Purpose |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Benchmarks
 
-The app's benchmarks run with [strobe](https://github.com/anomalyco/strobe). Each compares two builds in pairs of fresh
+The app's benchmarks run with strobe (`@hona/strobe` in the root catalog). Each compares two builds in pairs of fresh
 launches (A B, B A, …) at normal speed, decides one primary metric per case with an interval, and refuses setups it
 cannot defend (a hidden window, a software GPU, a throttled CPU, a busy machine). The web cases run the production
 build on the e2e mock server, so they need no backend.
@@ -65,7 +65,8 @@ strobe bench packages/app/perf/review.bench.ts --base origin/dev --head . --para
 # Is the method sound on this machine? The same build on both sides must come out "same".
 strobe bench packages/app/perf/timeline.bench.ts --aa --head .
 
-# Two installed desktop channels, or the desktop's launch (packages/desktop/README.md).
+# Two installed desktop channels, or the desktop's launch (packages/desktop/README.md). `opencode` and `opencode-beta`
+# are the `apps` profiles in the root strobe.json.
 strobe bench packages/app/perf/desktop.bench.ts --base app:opencode --head app:opencode-beta
 strobe bench packages/desktop/perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
 
@@ -86,7 +87,7 @@ does. Then `strobe report experiment <exp_…> --format pr --update-pr <n>` adds
 the block (strobe refuses to update a hand-edited one); put your reading of the numbers above or below it. Without
 `--update-pr`, the block goes to stdout for pasting.
 
-Every page target expects the `OpenCode` title (`expect`): a block that lands on another page (an error page, a blank
+Every page target expects the page title set in its bench (`expect`): a block that lands on another page (an error page, a blank
 document) is refused `WrongScreen` instead of timed, and the block's `On screen:` line says what each block showed.
 
 `bunx strobe` runs the strobe version pinned in the root catalog (`@hona/strobe`), which ships builds for Windows x64,
@@ -177,9 +178,9 @@ strobe bench packages/app/perf/timeline.bench.ts --filter "scroll*" --bisect <go
 - `apps` are the desktop profiles. Strobe gives every launch a private home; a profile adds what the desktop needs on
   top: its own database and config, a private service port, a file where the updater keeps its download cache
   (otherwise an older channel downloads the next release mid-run and looks like it idles at 10% CPU), the user's
-  service registration as guarded state (strobe stops if it changes), and the `opencode://` key, which strobe saves
-  and restores around each launch. The Dev channel has no profile on purpose. A source build is packed with
-  `OPENCODE_CHANNEL=beta` or `prod` and passed as `exe:<path>`.
+  service registration as guarded state (strobe stops if it changes), and the one deep-link protocol key it lists in
+  `protocols` (the legacy-named scheme), which strobe saves and restores around each launch. The Dev channel has no profile on purpose. A source build is packed with
+  `JOCODE_CHANNEL=beta` or `prod` and passed as `exe:<path>`.
 
 ## Not benchmarks
 
