@@ -121,13 +121,21 @@ const routes = [...new Bun.Glob("routes/**/*.tsx").scanSync(src)]
 // the source files whole).
 const entry = path.join(src, "client/entry.ts")
 const client = closure([entry], true)
+// The 404 arcade has its own not-found entry rather than being loaded by entry.ts's island registry.
+// Keep it as an independent boundary: it needs its own language slice, but must not inflate the shared
+// site shell or the slices loaded by ordinary routes.
+const arcade = path.join(src, "client/islands/arcade.tsx")
+const arcadeClient = closure([arcade], true)
+const allClient = new Set([...client, ...arcadeClient])
 // Lazy boundaries: every module the script loads with import(), even one that is also imported
-// statically elsewhere (an import() can still be the first to load it). The development loader's
+// statically elsewhere (an import() can still be the first to load it). The not-found arcade entry is
+// added explicitly above because its bootstrap is intentionally separate. The development loader's
 // imports of the source files, in src/i18n, don't count.
 const boundaries = [
-  ...new Set(
-    [...client].flatMap((file) => scan(file).dynamic).filter((file) => !file.startsWith(path.join(src, "i18n"))),
-  ),
+  ...new Set([
+    ...[...client].flatMap((file) => scan(file).dynamic).filter((file) => !file.startsWith(path.join(src, "i18n"))),
+    arcade,
+  ]),
 ].toSorted()
 
 // The shell: what the script every page loads can show, plus what of most page routes (the site's
@@ -153,7 +161,7 @@ for (const file of boundaries) {
     areas: [...gather(files, "areas")].filter((area) => !shellAreas.has(area)),
   }
 }
-const clientKeys = [...gather(client, "keys")]
+const clientKeys = [...gather(allClient, "keys")]
 // Boundaries that show the same strings (the product pages) share the first one's file.
 const signature = (id: string) => JSON.stringify([slices[id].keys.toSorted(), slices[id].areas.toSorted()])
 const shared = Object.fromEntries(
@@ -163,7 +171,7 @@ const shared = Object.fromEntries(
 // Plus every key named by a module that imports english.ts itself (product-markdown.ts reads it in a
 // function, so loading it records nothing).
 const englishFile = path.join(src, "i18n/english.ts")
-;[...client].filter((file) => scan(file).imports.includes(englishFile)).forEach((file) => scan(file).keys.forEach((key) => recorded.add(key)))
+;[...allClient].filter((file) => scan(file).imports.includes(englishFile)).forEach((file) => scan(file).keys.forEach((key) => recorded.add(key)))
 
 // The keys client code asks i18n.translated() about: a payload lists which of those are still English.
 const asked = new Set(

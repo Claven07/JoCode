@@ -4,6 +4,7 @@ import { useLayout } from "@/shell/state/layout"
 import { SessionRouteKey, SessionStateKey } from "@/runtime/server/scope"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { useServerSDK } from "@/runtime/server/client"
+import { useData } from "@/runtime/server/current"
 import { base64Encode } from "@jocode/util/encode"
 import { ServerConnection } from "@/runtime/server/registry"
 import { tabKey, useTabs } from "@/shell/tabs/tabs"
@@ -25,17 +26,20 @@ export const useSessionLayout = () => {
   const tabs = useTabs()
   const { params, sessionKey, workspaceKey } = useSessionKey()
   const serverSDK = useServerSDK()
+  const data = useData()
   const location = useWorkspaceLocation()
+  const rootSessionID = createMemo(() => (params.id ? (data.session.root(params.id) ?? params.id) : undefined))
 
   const currentTab = createMemo(() => {
-    if (!params.id) return
+    const sessionID = rootSessionID()
+    if (!sessionID) return
 
-    return tabs.sessionTab(ServerConnection.key(serverSDK.server), params.id)
+    return tabs.sessionTab(ServerConnection.key(serverSDK.server), sessionID)
   })
 
   const panelKey = createMemo(() => {
     const tab = currentTab()
-    const sessionID = tab?.type === "session" ? tab.sessionId : params.id
+    const sessionID = tab?.type === "session" ? tab.sessionId : rootSessionID()
 
     return SessionStateKey.from(
       serverSDK.scope,

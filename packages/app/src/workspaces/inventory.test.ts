@@ -53,13 +53,23 @@ describe("createWorktreeInventory", () => {
     expect(await first).toHaveLength(2)
     expect(await second).toHaveLength(2)
     await setupResult.inventory.list("/repo")
-    expect(setupResult.calls).toEqual(["/repo", "/repo"])
+    expect(setupResult.calls).toEqual(["/repo"])
     expect(setupResult.updates).toEqual([
-      ["/repo", [{ directory: "/repo" }, { directory: "/repo/feature", strategy: "git" }]],
       ["/repo", [{ directory: "/repo" }, { directory: "/repo/feature", strategy: "git" }]],
     ])
     expect(setupResult.inventory.cached("/repo")).toHaveLength(2)
     expect(setupResult.refreshes).toEqual([])
+
+    // Repeated consumers share the cached inventory; an explicit invalidation (e.g. worktree.updated
+    // or reconnect) makes the next demand fetch a fresh list.
+    await setupResult.client.invalidateQueries({
+      queryKey: worktreeInventoryKey(ServerScope.local, "/repo"),
+      exact: true,
+      refetchType: "none",
+    })
+    await setupResult.inventory.list("/repo")
+    expect(setupResult.calls).toEqual(["/repo", "/repo"])
+    expect(setupResult.updates).toHaveLength(2)
     setupResult.client.clear()
   })
 

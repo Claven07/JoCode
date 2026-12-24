@@ -41,7 +41,8 @@ const fetch = (input: string | URL, given: Init = {}) =>
     // Rules match the URL, so `https://user@evil.com` would slip past a rule for `https://evil.com/*`.
     if (parsed?.username || parsed?.password)
       return yield* Effect.fail(new TypeError("fetch cannot be used with credentials in the URL."))
-    if (parsed?.protocol === "opencode:") return yield* fetchOpencode(url, init)
+    if (parsed?.protocol === "jocode:" || parsed?.protocol === "opencode:")
+      return yield* fetchOpencode(url, init)
     const execution = yield* CodeModeExecution.Service
     const permission = yield* Permission.Service
     const source = { type: "tool" as const, messageID: execution.messageID, id: execution.id }
@@ -109,14 +110,15 @@ const fetchOpencode = (url: string, init: Init) =>
     const path = yield* CodeModeApi.path(url, execution.sessionID)
     const api = Option.getOrElse(yield* Effect.serviceOption(CodeModeApi.Service), () => CodeModeApi.unavailable)
     const method = (init.method ?? "GET").toUpperCase()
+    const protocol = URL.parse(url)?.protocol
     const source = { type: "tool" as const, messageID: execution.messageID, id: execution.id }
     // The call is checked as the `opencode api` command that would make it, so shell rules for that command cover it
     // too, and saving approval saves what the shell tool saves for it.
     yield* permission
       .assert({
         action: "shell",
-        resources: [`opencode api ${method.toLowerCase()} ${path}`],
-        save: ["opencode *"],
+        resources: [`${protocol === "jocode:" ? "jocode" : "opencode"} api ${method.toLowerCase()} ${path}`],
+        save: [protocol === "jocode:" ? "jocode *" : "opencode *"],
         metadata: display([url, init]),
         sessionID: execution.sessionID,
         agent: execution.agent,

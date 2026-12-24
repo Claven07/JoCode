@@ -53,8 +53,7 @@ export function createWorktreeInventory(input: {
   return {
     cached: (projectID: string) =>
       input.queryClient.getQueryData<WorktreeDirectory[]>(worktreeInventoryKey(input.scope, projectID)),
-    list: (projectID: string) =>
-      input.queryClient.fetchQuery({ ...options(projectID), staleTime: 0 }).catch(() => undefined),
+    list: (projectID: string) => input.queryClient.fetchQuery(options(projectID)).catch(() => undefined),
     refresh: (projectID: string) =>
       input
         .api()

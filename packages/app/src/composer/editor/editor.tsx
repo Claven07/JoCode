@@ -1615,7 +1615,7 @@ function ComposerEditorSubmitButton(props: {
             <Icon name={props.stopping ? "stop" : props.mode === "shell" ? "enter" : "arrow-up"} />
           )
         }
-        aria-busy={props.busy && !props.stopping}
+        aria-busy={props.busy}
         variant="submit"
         class="size-7 rounded-md p-[6px]"
         aria-label={props.stopping ? props.stopLabel : props.sendLabel}

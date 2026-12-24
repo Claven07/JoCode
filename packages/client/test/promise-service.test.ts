@@ -86,7 +86,7 @@ test("passes the prepared handoff to the replacement server", async () => {
     file: registration,
     version: "test",
     command: fixture.command("environment"),
-    env: { OPENCODE_PTY_HANDOFF: "must-not-inherit" },
+    env: { JOCODE_PTY_HANDOFF: "must-not-inherit" },
   })
   const replacement = await Bun.file(registration).json()
   fixture.track(replacement.pid)

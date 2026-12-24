@@ -78,9 +78,14 @@ test("Home projects, utility rows, search and recent sessions show keyboard focu
 
   const field = page.locator('[data-slot="home-session-search-field"]')
 
-  // A text field shows its caret and background, not a ring.
-  await page.keyboard.press("Tab")
+  // The live Home composer sits between Help and session search in document order.
+  // Traverse the intervening controls with real Tab presses; Search must remain keyboard reachable.
+  for (let attempt = 0; attempt < 32; attempt++) {
+    if (await search.evaluate((element) => element === document.activeElement)) break
+    await page.keyboard.press("Tab")
+  }
   await expect(search).toBeFocused()
+  // A text field shows its caret and background, not a ring.
   await expect(field).toHaveCSS("outline-style", "none")
 
   const recent = page.getByRole("region", { name: "Recent sessions" })
@@ -523,7 +528,7 @@ test("Home migrates the directories an older build listed to the server's curren
   await page.goto("/")
   await expect(view.rows).toHaveText(["api", "web"])
   await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:server") ?? "{}")))
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("jocode.global.dat:server") ?? "{}")))
     .toMatchObject({ usedProjectIDs: { local: ["proj_api", "proj_web"] }, projects: {} })
 })
 
@@ -606,9 +611,16 @@ test("Home keeps a restored remote selection while the desktop server list loads
     page.locator('[data-component="home-project-row"]').filter({ hasText: "remote-project" }),
   ).toHaveAttribute("data-selected", "")
   await expect(row(page, local.title)).toHaveCount(0)
-  expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:layout") ?? "{}").home.selection),
-  ).toEqual(selection)
+  // The fixture intentionally backs desktop storage with async localStorage operations.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const layout = JSON.parse(localStorage.getItem("jocode.global.dat:layout") ?? "{}")
+
+        return layout.home?.selection
+      }),
+    )
+    .toEqual(selection)
 })
 
 test("Home shows loaded sessions before the location request resolves", async ({ page }) => {

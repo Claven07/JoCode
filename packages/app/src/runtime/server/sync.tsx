@@ -17,7 +17,7 @@ import { normalizeProjectInfo, updateProjectInfo } from "./global-sync/utils"
 import { persisted } from "@/runtime/persistence/storage"
 import { createConnectionSync } from "./server-sync/connection"
 import type { Data } from "@jocode/client/solid"
-import { createWorktreeInventory, withWorktreeInventory, worktreeInventoryViewKey } from "@/workspaces/inventory"
+import { createWorktreeInventory, withWorktreeInventory, worktreeInventoryKey, worktreeInventoryViewKey } from "@/workspaces/inventory"
 
 function createServerSyncContextInner(serverSDK: ServerSDK, data: Data) {
   const language = useLanguage()
@@ -154,7 +154,14 @@ function createServerSyncContextInner(serverSDK: ServerSDK, data: Data) {
     if (event.type === "project.updated") applyProjectUpdate(event.data)
 
     if (event.type === "worktree.updated") {
-      void worktrees.list(event.data.projectID)
+      // This event is the explicit freshness signal for an inventory cached by demand.
+      void queryClient
+        .invalidateQueries({
+          queryKey: worktreeInventoryKey(serverSDK.scope, event.data.projectID),
+          exact: true,
+          refetchType: "none",
+        })
+        .then(() => worktrees.list(event.data.projectID))
       void bootstrap.refetch()
 
       return
