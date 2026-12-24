@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { createDesktopNotify } from "./notifications"
 
 const originalNotification = globalThis.Notification
+
 const originalWindow = globalThis.window
+
 const originalDocument = globalThis.document
 
 beforeEach(() => {
@@ -82,10 +84,8 @@ afterEach(() => {
   created.length = 0
   events.length = 0
   globalThis.Notification = originalNotification
-  if (originalWindow === undefined) Reflect.deleteProperty(globalThis, "window")
-  else Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow })
-  if (originalDocument === undefined) Reflect.deleteProperty(globalThis, "document")
-  else Object.defineProperty(globalThis, "document", { configurable: true, value: originalDocument })
+  Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow })
+  Object.defineProperty(globalThis, "document", { configurable: true, value: originalDocument })
 })
 
 describe("desktop notifications", () => {
