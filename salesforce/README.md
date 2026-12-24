@@ -1,5 +1,10 @@
 # Console account identity in Salesforce
 
+> [!IMPORTANT]
+> **Status: inherited, not used by JoCode.** This Salesforce metadata supports the original upstream project's
+> hosted console and CRM. JoCode has no console, CRM or Salesforce org, and nothing in JoCode reads or deploys these
+> files.
+
 This metadata adds the `console signup` Lead Source and these fields on both Lead
 and Contact:
 
@@ -13,20 +18,21 @@ Lead fields to Contact on conversion. Existing records are not backfilled.
 
 New signup Leads use the lowercased email domain as Company (for example, `acme.com`).
 Recognized personal-email domains use `Individual`. This is an exact-domain list in
-the Console repo (`packages/core/src/crm.ts`), not a legal-company-name lookup.
+the upstream console's repository (`packages/core/src/crm.ts` there), not a legal-company-name lookup.
 Signup sync preserves existing Lead companies and Contact account associations;
 Enterprise inquiries use the company supplied by the visitor.
 
 Before applying to another org, retrieve and preserve that org's current LeadSource
 values, layouts, and LeadConvertSettings; these checked-in files are the additive
-changes prepared for the connected OpenCode org.
+changes prepared for the upstream organization's Salesforce org.
 
-From this directory, deployment uses the existing Salesforce CLI authentication:
+From this directory, deployment uses the existing Salesforce CLI authentication (`<org-alias>` is the CLI alias of
+the target org):
 
 ```sh
-sf project deploy start --source-dir force-app --target-org opencode --wait 10
-sf org assign permset --name Console_Account_Sync --target-org opencode
+sf project deploy start --source-dir force-app --target-org <org-alias> --wait 10
+sf org assign permset --name Console_Account_Sync --target-org <org-alias>
 ```
 
-The Console writes these fields when someone signs up. Enterprise inquiry Leads from
+The console writes these fields when someone signs up. Enterprise inquiry Leads from
 the website no longer receive them from the website; Salesforce automation sets them.

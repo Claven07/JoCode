@@ -18,7 +18,7 @@ Want to take on an issue? Leave a comment and a maintainer may assign it unless 
 
 ## Adding Providers
 
-New providers should rarely require JoCode changes. Add the provider to [models.dev](https://github.com/anomalyco/models.dev) first.
+New providers should rarely require JoCode changes. Add the provider to [models.dev](https://models.dev) first.
 
 ## Development
 

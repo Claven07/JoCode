@@ -189,7 +189,7 @@ To add a scenario:
 ## P-CLI and P-PTY: one command
 
 Both runners start the TypeScript CLI from source and `jocode-native` with the same arguments, each in a fresh
-home with its own XDG roots and `TMPDIR`, without the caller's `OPENCODE_*` variables, and against its own fake
+home with its own XDG roots and `TMPDIR`, without the caller's JoCode environment variables (current or legacy-named), and against its own fake
 server: `--server <url>` is appended, or replaces a `$SERVER` argument. Neither touches the user's service. Records
 go to `$TMPDIR/jocode-parity/{cli,pty}/<name>.<n>-<side>.json`. P-CLI compares the exit code, stdout, stderr and
 requests:
@@ -217,7 +217,7 @@ export default definePty({
   args: [],
   server: { fallback: "tui" },
   steps: [
-    { until: { osc: "OpenCode", screen: "Ask anything" }, settle: 500, checkpoint: "home" },
+    { until: { osc: "JoCode", screen: "Ask anything" }, settle: 500, checkpoint: "home" },
     { keys: "\x03", settle: 300 },
     { keys: "\x03" },
   ],
@@ -237,10 +237,11 @@ Both sides' output is normalized first: the server URL, sandbox root, prefixed I
 ## P-TUI: the simulated server
 
 P-TUI drives the TypeScript TUI and `jocode-native` through the same steps over their `OPENCODE_DRIVE` UI
-endpoints, against the TypeScript server in simulation mode, and compares the screens at each checkpoint (with
+endpoints (the runner sets that name for both sides; the TypeScript drive manifest reads only that name, and
+`jocode-native` reads `JOCODE_DRIVE` first), against the TypeScript server in simulation mode, and compares the screens at each checkpoint (with
 P-APP's masks and deviations) and the writes. Each side runs alone, in its own sandbox (an empty environment, a fresh
 home and `tmp`, the same working directory path), so the clients never share a server or database. Per side, the
-runner starts `opencode serve` from source in simulation mode with an in-memory database, a backend driver
+runner starts `jocode serve` from source in simulation mode with an in-memory database, a backend driver
 (`parity/sim/backend.ts`) that answers each model call with the scenario's next reply (and a fixed title to a request
 with no tools), a recording proxy (`parity/sim/proxy.ts`), and the client with `--server <proxy>` and a headless
 renderer. It sends the steps through `parity/sim/drive.ts`, and kills every process it started at the end.
@@ -313,11 +314,12 @@ The five in-repo script plugins are:
 
 ### Ports outside the repository
 
-Set `OPENCODE_PORTS_DIR` to run every `<name>/` holding `script/`, `twin.json` and `twin.trace.json` (filter with
-`OPENCODE_PORTS_ONLY=<name>[,<name>...]`; skips when unset):
+Set `JOCODE_PORTS_DIR` (or the legacy `OPENCODE_PORTS_DIR`) to run every `<name>/` holding `script/`, `twin.json` and
+`twin.trace.json` (filter with `JOCODE_PORTS_ONLY=<name>[,<name>...]` or the legacy `OPENCODE_PORTS_ONLY`; skips when
+unset). The `jocode-plugin` test reads both names. The `jocode-tui` test reads only the legacy names, so use them there:
 
 ```sh
-OPENCODE_PORTS_DIR=/path/to/plugins bun run cargo test -p jocode-plugin --lib twin::tests::ports_twins_produce_equal_traces -- --nocapture
+JOCODE_PORTS_DIR=/path/to/plugins bun run cargo test -p jocode-plugin --lib twin::tests::ports_twins_produce_equal_traces -- --nocapture
 OPENCODE_PORTS_DIR=/path/to/plugins bun run cargo test -p jocode-tui --test all plugin_twins::ports_twins_match_in_the_tui -- --nocapture
 ```
 
@@ -354,7 +356,7 @@ alternate screen. What a person sees in a real terminal needs this checklist, on
 or later, before a Windows build ships and when a release changes console code.
 
 Unzip `jocode-native-<version>-x86_64-pc-windows-msvc.zip` (or `aarch64-pc-windows-msvc`) into a folder without
-spaces, such as `C:\tools\jocode-native`, keeping `jocode-native.exe` beside the `opencode.exe` it starts. Run
+spaces, such as `C:\tools\jocode-native`, keeping `jocode-native.exe` beside the `jocode.exe` it starts. Run
 `Unblock-File *` there from PowerShell, because the build is not signed, and check that `jocode-native --version`
 prints the release. Install `nvim` (`winget install Neovim.Neovim`), and open a git repository with a few files.
 

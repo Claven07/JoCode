@@ -2,12 +2,12 @@
 
 ## Sources
 
-- PR #10086: https://github.com/anomalyco/opencode/pull/10086
+- Earlier translation review (link not retained)
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
-- `OpenCode CLI`
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
+- `JoCode CLI`
 - `CLI`, `TUI`, `MCP`, `OAuth`
 - Locale code `br` in repo config, code, and paths (repo alias for Brazilian Portuguese)
 
@@ -18,7 +18,7 @@ These are PR-backed locale naming preferences and may evolve.
 | English / Context                        | Preferred                      | Notes                                                         |
 | ---------------------------------------- | ------------------------------ | ------------------------------------------------------------- |
 | Brazilian Portuguese (prose locale name) | `pt-BR`                        | Use standard locale naming in prose when helpful              |
-| Repo locale slug (code/config)           | `br`                           | PR #10086 uses `br` for consistency/simplicity                |
+| Repo locale slug (code/config)           | `br`                           | Uses `br` for consistency and simplicity                      |
 | Browser locale detection                 | `pt`, `pt-br`, `pt-BR` -> `br` | Preserve this mapping in docs/examples about locale detection |
 
 ## Guidance

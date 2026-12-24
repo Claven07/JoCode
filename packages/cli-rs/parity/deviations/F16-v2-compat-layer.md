@@ -9,7 +9,7 @@ read once as the component is created; a local module compiles with Solid's comp
 **Rust.** The JS host gives the module the same context and the modules TS gives it (`@jocode/plugin/tui`, Solid,
 `@opentui/solid`, `@opentui/core`), from the compatibility layer (`crates/plugin/src/pipe/compat`). Its JSX renders with
 Solid's universal renderer into plain nodes, which each view reads into a contract 2.0 tree for the host to draw. The JS host is on unless
-`OPENCODE_PLUGIN_JS` is `0`, `false` or `off`. What differs:
+`JOCODE_PLUGIN_JS` is `0`, `false` or `off`. What differs:
 
 - **Every module compiles as an installed one**, with Bun's JSX transform: a local TSX plugin that relies on Solid's
   compiler for props that follow signals renders them once, as the same plugin installed from npm does in TS. A

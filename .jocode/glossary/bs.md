@@ -2,12 +2,12 @@
 
 ## Sources
 
-- PR #12283: https://github.com/anomalyco/opencode/pull/12283
+- Earlier translation review (link not retained)
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
-- `OpenCode CLI`
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
+- `JoCode CLI`
 - `CLI`, `TUI`, `MCP`, `OAuth`
 - Commands, flags, file paths, and code literals (keep exactly as written)
 
@@ -15,11 +15,11 @@
 
 These are PR-backed locale naming preferences and may evolve.
 
-| English / Context                  | Preferred  | Notes                                             |
-| ---------------------------------- | ---------- | ------------------------------------------------- |
-| Bosnian language label (UI)        | `Bosanski` | PR #12283 tested switching language to `Bosanski` |
-| Repo locale slug (code/config)     | `bs`       | Preserve in code, config, paths, and examples     |
-| Browser locale detection (Bosnian) | `bs`       | PR #12283 added `bs` locale auto-detection        |
+| English / Context                  | Preferred  | Notes                                           |
+| ---------------------------------- | ---------- | ----------------------------------------------- |
+| Bosnian language label (UI)        | `Bosanski` | Switching the language to `Bosanski` was tested |
+| Repo locale slug (code/config)     | `bs`       | Preserve in code, config, paths, and examples   |
+| Browser locale detection (Bosnian) | `bs`       | Added `bs` locale auto-detection                |
 
 ## Guidance
 

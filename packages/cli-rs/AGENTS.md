@@ -10,7 +10,7 @@ say "native"; crates, this directory, and `OPENCODE_RS_*` test variables keep th
 - `rust-toolchain.toml` pins the toolchain.
 - OpenTUI is the crates.io `opentui` at an exact `version` in `Cargo.toml`. To re-pin it, change these together: the
   release's rows in the sha256 table in `script/opentui-native.ts`, the `version`, `Cargo.lock`, and the directory in
-  `.cargo/config.toml`. Send changes to OpenTUI's crates to `anomalyco/opentui`.
+  `.cargo/config.toml`. Send changes to OpenTUI's crates to the upstream OpenTUI repository.
 
 ## Checks
 
@@ -21,10 +21,11 @@ CI (`.github/workflows/check-cli-rs.yml`) runs:
 - `bun run cargo test --locked --workspace --no-fail-fast`
 - `bun run check:drift`
 
-CI has no `opencode` binary, so a few tests that need one skip. Before merging, also run these locally:
+CI has no TypeScript `jocode` binary, so a few tests that need one skip. Before merging, also run these locally:
 
-- `OPENCODE_RS_REQUIRE_TS=1 bun run cargo test --locked --workspace --no-fail-fast`, with an `opencode` binary on
-  `PATH`. Then the TypeScript interop tests fail instead of skipping.
+- `OPENCODE_RS_REQUIRE_TS=1 bun run cargo test --locked --workspace --no-fail-fast`, with the TypeScript CLI on
+  `PATH` as both `jocode` and its legacy-named `opencode` launcher (the `plugin_compat` test looks up `opencode` by
+  name). Then the TypeScript interop tests fail instead of skipping.
 - `bun run parity:machines`
 
 Each of `jocode-tui` and `jocode-ui` has one integration test binary, `tests/all/main.rs`, with one module per

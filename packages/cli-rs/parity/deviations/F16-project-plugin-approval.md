@@ -20,8 +20,8 @@ while the question was open, nothing is saved and the new build is asked about.
 
 A TypeScript plugin waits when the JS host runs it (Bun found, P7 and P8): the loader's one decision point holds it
 back before anything of it reaches the JS host, which does not start for it. Its toast and question say "This project
-wants to run TypeScript code in opencode's JS host" and show the module directory. A script plugin's say "This
-project wants to run a script plugin inside opencode" and show the plugin directory. An approval is one carrier's:
+wants to run TypeScript code in JoCode's JS host" and show the module directory. A script plugin's say "This
+project wants to run a script plugin inside JoCode" and show the plugin directory. An approval is one carrier's:
 the stored hash starts `script:`, so approving a directory as a script plugin does not approve it as TypeScript. The artifact is the real path of the
 directory and a hash of what it holds: each file's path and bytes, hidden ones and those in `node_modules` included,
 links followed as Bun follows them. A save that changes nothing keeps the approval; a changed file, a moved one or a
@@ -32,7 +32,7 @@ approval: the approved code chose to import it.
 A decision is kept in `plugin-approvals.json` in the client's state directory, so it lasts across clients. The global
 `plugins` directory and the entries of `cli.json` need no approval, also an entry that names a project's plugin
 another way (a link). A server plugin's TUI part loads without approval only when the user's own configuration
-(`cli.json`, the global opencode config) names its spec or path, or its path is under a global plugin directory.
+(`cli.json`, the global JoCode config) names its spec or path, or its path is under a global plugin directory.
 Any other is held: a local path for the same approval as a project's plugin directory, keyed by the same
 artifact, and a package for one keyed by its files and its install's lockfile (`F16-typescript-plugins-skipped`).
 

@@ -1,7 +1,7 @@
 # JoCode — UI/UX Redesign Blueprint
 
 **Goal:** Transform JoCode from an inherited multi-mode fork into an unmistakable, calm, developer-first AI coding environment with precision typography, disciplined visual hierarchy, dark-first craftsmanship, and reliable responsive ergonomics across `1440×900`, `1280×800`, and `768×1024`+ viewports.  
-**Design Constraints:** Preserve all underlying runtime behavior, SolidJS architecture, theme switching functionality (`System` / `Dark` / `Light` + bundled themes), internal `@opencode/*` identifiers, and upstream MIT/contributor attribution.
+**Design Constraints:** Preserve all underlying runtime behavior, SolidJS architecture, theme switching functionality (`System` / `Dark` / `Light` + bundled themes), internal code identifiers, and the MIT license and contributor notices.
 
 ---
 
@@ -15,14 +15,14 @@ JoCode should feel like an instrument built for engineers reading diffs and stee
 - **Purposeful JoCode Identity:**
   - Promote the geometric JoCode pixel **Mark** into a crisp `18×18` / `24×24` structural signature (header bar, Server Connect hero, About, empty-state anchors) instead of a faint `#202020` blurred giant background watermark.
   - Decouple playful distractions: move the ~1,200-line SVG mascot/PinBoard/BrickBreaker game (`packages/app/src/new-session/wordmark.tsx`) off the core entry flow into an optional About/Command easter egg (`/arcade`), keeping workspace startup fast and uncluttered.
-  - Audit user-facing leftover copy (`OpenCode Go`, `OpenCode Zen`, `OpenCode Console`, `opencode pair`, `"OpenCode Lab"`): update UI/CLI strings that refer to the JoCode client itself (and distinguish actual external upstream hosted gateway brands where applicable) while keeping internal `@opencode/*` code identifiers and full MIT/contributor notices intact in `settings/about/about.tsx`.
+  - Audit leftover user-facing copy that still uses the inherited product name or its hosted-service names (including the pairing command and Lab labels): update UI/CLI strings that refer to the JoCode client itself (and keep external hosted gateway brands distinct where applicable) while keeping internal code identifiers and the full MIT/contributor notices intact in `settings/about/about.tsx`.
 
 ---
 
 ## 2. Unified Color System, Surfaces & Theme Architecture
 
 ### 2.1 Consolidate Dual Tokens into One Source of Truth
-1. **Alias Legacy Tokens onto `--v2-*`:** Update `packages/ui/src/styles/theme.css` so legacy variables (`--background-base`, `--surface-base`, `--surface-raised-base`, `--text-strong`, `--text-weak`, `--surface-brand-base`, etc.) resolve directly to `--v2-*` semantic tokens (or theme JSON overrides from `@opencode/ui/theme/context.tsx`). Remove competing raw hex values and `:root body` specificity escalation hacks (`index.css:571`, `basic-tool.css:360`, `markdown.css:646`).
+1. **Alias Legacy Tokens onto `--v2-*`:** Update `packages/ui/src/styles/theme.css` so legacy variables (`--background-base`, `--surface-base`, `--surface-raised-base`, `--text-strong`, `--text-weak`, `--surface-brand-base`, etc.) resolve directly to `--v2-*` semantic tokens (or theme JSON overrides from `packages/ui/src/theme/context.tsx`). Remove competing raw hex values and `:root body` specificity escalation hacks (`index.css:571`, `basic-tool.css:360`, `markdown.css:646`).
 2. **Fix Default Dark-First Behavior Without Breaking Light/Custom Themes:**
    - Restore `@media (prefers-color-scheme: dark)` in `packages/ui/src/styles/tokens/theme.css` **and** set initial client fallback preference when unset to `"dark"` (with full `System`, `Dark`, and `Light` parity preserved in `Settings > Appearance` and `oc-2.json` / 46+ bundled themes).
 
@@ -138,7 +138,7 @@ Retire the fractured `navigationPrototype` / `newNavigation` / `projectNavigatio
 ### 6.1 Home Screen (`/` — *JoCode Launchpad*) — **Priority 1 Screen**
 - **Current Problem:** Splits launch flows awkwardly between an empty 2-column directory page (`home-populated-dark`), a separate toy-laden `/new-session` void, and an unguided offline screen (`live-root`).
 - **Redesign:** Transform `/` into a single focused **JoCode Launchpad** (`max-w-[820px]` centered cleanly inside the workspace):
-  1. **Compact Identity & Context Header:** Small crisp `JoCode` geometric mark + active Project/Git Worktree selector (`opencode · main` + branch status tooltip) + Server health pill (`Connected` / `Offline: Start local daemon`).
+  1. **Compact Identity & Context Header:** Small crisp `JoCode` geometric mark + active Project/Git Worktree selector (`jocode · main` + branch status tooltip) + Server health pill (`Connected` / `Offline: Start local daemon`).
   2. **Immediate Inline Composer Hero:** Embedded `Composer` right on Home (eliminating the extra hop to `/new-session` just to start typing) + 3 concise contextual starter actions below it (e.g., `Inspect uncommitted changes`, `Run & fix failing tests`, `Review recent PR`) generated from repo context or recent templates — **no sprawling card grid**.
   3. **Compact Recent Sessions List (`Today` / `This Week`):** Clean tabular list directly beneath with single-line rows (`Title`, `Project / Branch chip`, `Relative timestamp`, `Diff summary +14 -3` when present) and inline `Search / ⌘K` filter.
   4. **Clear Offline / First-Run Banner (Replacing Dead Inline Text):** When `127.0.0.1:4096` is unreachable (`live-root`), display a compact actionable connection bar inside Launchpad with exact copyable command (`jocode serve`), `Retry` (`secondary`), and `Connect Remote Server` (`primary`) — never stranding users on `"Can't reach this server"` alone.
@@ -147,7 +147,7 @@ Retire the fractured `navigationPrototype` / `newNavigation` / `projectNavigatio
 - **Redesign:** Align `/new-session` directly with Launchpad composer proportions (for tabs opened via `⌘N`), using flex centering (`min-h-full justify-center` with safe vertical padding instead of `absolute top-[25.375%]` clipping risk on `1280×800` laptops), crisp `24×24` JoCode emblem + concise session subtitle (`Start a task in <project>`), clean `Project · Branch / Isolated Worktree` selector bar below composer, and zero BrickBreaker/critter DOM overhead.
 
 ### 6.3 Active Coding Session Workspace (`/server/:serverKey/session/:id`)
-- **Header Upgrade (`48px`):** Promote session title `<h1>` to `15px / 600` (`#F4F4F6`), tighten breadcrumb subtitle (`opencode · modular-session-ui` with click-to-switch worktree & copy-path action), add compact status/context badge (`42K / 200K tokens`), and keep a consistent single `Toggle Panel` + `More (...)` action cluster (excluding Lab-only `Reset` from production framing).
+- **Header Upgrade (`48px`):** Promote session title `<h1>` to `15px / 600` (`#F4F4F6`), tighten breadcrumb subtitle (`jocode · modular-session-ui` with click-to-switch worktree & copy-path action), add compact status/context badge (`42K / 200K tokens`), and keep a consistent single `Toggle Panel` + `More (...)` action cluster (excluding Lab-only `Reset` from production framing).
 - **Smart Collapsible Review/Terminal Panel:** Never render a 50% empty dark void (`session-review-terminal-dark`). Keep the side panel collapsed by default unless diffs, edited files, or an active terminal exist — or render an explicit compact empty card (`"No modified files yet — open Terminal"`). Below `900px`, promote a segmented pill switcher (`Conversation` | `Diffs (N)` | `Terminal`) directly in the session header.
 - **Timeline Visual Rhythm & Diff Craft:**
   - Differentiate surfaces cleanly: remove heavy outer boxes around user bubbles (subtle `#1A1A20` fill), elevate tool/code/shell blocks (`#141418` with `1px rgba(255,255,255,0.06)` header bar showing icon, tool path, `+N -M` tabular badge, and quick `Open in Review` icon), and tuck assistant turn actions (`Copy`, `Retry`, `Branch from here`) into a subtle horizontal micro-toolbar on hover/last-turn rather than a lonely floating icon.
@@ -161,19 +161,19 @@ Retire the fractured `navigationPrototype` / `newNavigation` / `projectNavigatio
 ### 6.5 Settings & Configuration (`/settings`)
 - **Fix Heading & Copy Hygiene immediately:**
   - Promote tab heading from `<h2>` (`15px`) to semantic `<h1>` (`20px / 600`), keep section `<h2>` (`13px / 600`), and standardize model provider group headers (`13px / 500`, left-aligned collapsible row with enabled count pill e.g. `2 / 5 active`).
-  - Fix copy inconsistencies cleanly: unify US spelling **`"Customize"`** across all rows in `Appearance`, trim `"Customize preferences and theme and default behavior"` -> `"Manage general workspace preferences and agent defaults"`, and rebrand user-facing `"OpenCode Go/Zen/Console/Free"` strings per JoCode catalog naming (preserving attribution strictly in `About`).
+  - Fix copy inconsistencies cleanly: unify US spelling **`"Customize"`** across all rows in `Appearance`, trim `"Customize preferences and theme and default behavior"` -> `"Manage general workspace preferences and agent defaults"`, and rebrand user-facing hosted-service and free-tier strings per JoCode catalog naming (keeping license notices in `About`).
 - **Compact Sub-Grouping & Visual Balance:**
   - Split massive `Preferences` (`1657px`) into scannable collapsible cards (`Workspace`, `Agent & Composer`, `Timeline & Diffs`) so above-the-fold `1440×900` & `1280×800` laptops show complete logical sections without endless scrolling.
   - Standardize `Providers` row geometry so Connected & Popular rows share consistent `56px` two-line alignment, monochrome status pills (`Connected · Work account`), and unified secondary `+ Connect` triggers.
   - Enrich `Models` rows with concise right-side spec chips (`200K · Vision · Tools`) before the monochrome switch, turning dead `600px` empty bars into scannable technical specs.
 
 ### 6.6 Model Selector & Provider Connect Modals
-- **Eliminate Desktop/Narrow Flyout Collisions:** Replace hover-only floating side menus (`model-selector-dark__narrow`) with **inline expandable variant chips or a clean bottom-pinned detail footer inside the single dialog frame**: selecting or keyboard-focusing a model displays `[Default | Fast | Thinking]` pills + `Favorite ★` (`Ctrl+F`) + `OpenCode/Provider · 200K · Tools` cleanly without overlapping modal rows at `768px` or desktop.
+- **Eliminate Desktop/Narrow Flyout Collisions:** Replace hover-only floating side menus (`model-selector-dark__narrow`) with **inline expandable variant chips or a clean bottom-pinned detail footer inside the single dialog frame**: selecting or keyboard-focusing a model displays `[Default | Fast | Thinking]` pills + `Favorite ★` (`Ctrl+F`) + `Provider · 200K · Tools` cleanly without overlapping modal rows at `768px` or desktop.
 - **Actionable Empty State (`model-selector-empty-dark`):** Inside `"No models found"`, add clear `[Connect a provider]` primary CTA + `[Manage visible models]` secondary CTA.
 - **Unify Dialog Typography (`connect-provider-*`):** Apply identical `15px / 600` header framing across Picker and API Key steps, separating **AI Model Providers** from **Tools & Integrations**.
 
 ### 6.7 Automations, Connect Server & Error Boundary
-- **Connect Server (`connect/screen.tsx`):** Surface crisp `24×24` JoCode emblem + `24px / 600` title, replace `opencode pair` CLI copy with JoCode CLI snippet (`jocode pair`), replace the gradient disabled `Connect` button with the unified Primary Ink disabled spec, and surface inline server connection test status (`Testing localhost:4096...`).
+- **Connect Server (`connect/screen.tsx`):** Surface crisp `24×24` JoCode emblem + `24px / 600` title, replace the legacy CLI name in the pairing copy with the JoCode CLI snippet (`jocode pair`), replace the gradient disabled `Connect` button with the unified Primary Ink disabled spec, and surface inline server connection test status (`Testing localhost:4096...`).
 - **Automations (`automations/route.tsx`, `view.tsx`):** Promote header `<h1>` to `20px / 600`, enrich empty state with a brief 2-line explanation (`"Schedule recurring agent tasks across repositories — daily PR summaries, nightly test runs, or dependency checks"`) + visible `[New automation]` button with helpful disabled tooltip if offline rather than vanishing silently (`live-automations`).
 - **Fatal Error Boundary (`shell/errors/error.tsx`):** Rebind CSS variables strictly to `--v2-*` tokens with static fallback hex values (`#09090B` / `#F4F4F6`) so theme-loading failures still render a cohesive obsidian recovery screen.
 

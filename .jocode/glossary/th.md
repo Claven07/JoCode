@@ -2,13 +2,12 @@
 
 ## Sources
 
-- PR #10809: https://github.com/anomalyco/opencode/pull/10809
-- PR #11496: https://github.com/anomalyco/opencode/pull/11496
+- Earlier translation review (link not retained)
 
 ## Do Not Translate (Locale Additions)
 
-- `OpenCode` (preserve casing in prose; keep `opencode` only in commands, package names, paths, or code)
-- `OpenCode CLI`
+- `JoCode` (preserve casing in prose; keep `jocode` only in commands, package names, paths, or code)
+- `JoCode CLI`
 - `CLI`, `TUI`, `MCP`, `OAuth`
 - Commands, flags, file paths, and code literals (keep exactly as written)
 
@@ -16,17 +15,17 @@
 
 These are PR-backed preferences and may evolve.
 
-| English / Context                     | Preferred             | Notes                                                                            |
-| ------------------------------------- | --------------------- | -------------------------------------------------------------------------------- |
-| Thai language label in language lists | `ไทย`                 | PR #10809 standardized this across locales                                       |
-| Language names in language pickers    | Native names (static) | PR #11496: keep names like `English`, `Deutsch`, `ไทย` consistent across locales |
+| English / Context                     | Preferred             | Notes                                                                 |
+| ------------------------------------- | --------------------- | --------------------------------------------------------------------- |
+| Thai language label in language lists | `ไทย`                 | Standardized across locales                                           |
+| Language names in language pickers    | Native names (static) | Keep names like `English`, `Deutsch`, `ไทย` consistent across locales |
 
 ## Guidance
 
 - Prefer natural Thai phrasing over literal translation
 - Keep tone short and clear for buttons and labels
 - Preserve technical artifacts exactly: commands, flags, code, URLs, model IDs, and file paths
-- Keep language names static/native in language pickers instead of translating them per current locale (PR #11496)
+- Keep language names static/native in language pickers instead of translating them per current locale
 
 ## Avoid
 

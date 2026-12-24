@@ -15,7 +15,7 @@ Every plugin call, of a built-in and of an external plugin, is timed.
 - One call over 100 ms fails an external plugin, after the call's effects applied: the toast `Plugin failed: <id>`,
   and `/plugins` lists `<call> took <n> ms, over the limit of 100 ms`. A script call is stopped by its own VM
   at that limit, before it returns, and leaves no effect; a script plugin's limit holds for each stretch between two
-  waits (`F16-script-plugins`). For a built-in it is logged as a host bug. `OPENCODE_PLUGIN_LIMITS` changes the
+  waits (`F16-script-plugins`). For a built-in it is logged as a host bug. `JOCODE_PLUGIN_LIMITS` changes the
   limits.
 
 There is no crash guard: a plugin that crashes the process ends the client, and `jocode-native --no-plugins` starts

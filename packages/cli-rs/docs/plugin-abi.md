@@ -658,7 +658,7 @@ No frame waits for the JS host.
 
 The script carrier (`crates/plugin/src/script`) runs each activation in its own psychoscript VM on the UI thread
 ([Script plugins](plugins.md#script-plugins)). Cargo feature `script` (on by default) gates it and
-`OPENCODE_PLUGIN_SCRIPT=0` disables it at run time; `source.rs`, `bindings.rs` and `client.rs` hold manifests,
+`JOCODE_PLUGIN_SCRIPT=0` disables it at run time; `source.rs`, `bindings.rs` and `client.rs` hold manifests,
 read/effect tables and the typed client.
 
 - **One run per activation (`vm.rs`).** Because psychoscript has no host-to-JS call, the entry module runs `setup`
@@ -677,7 +677,7 @@ read/effect tables and the typed client.
 - **`view.memo` replay.** Because host functions cannot call back into JS, `prelude.js` checks `View::memo_same`,
   builds on a miss, and emits a placeholder that the carrier replays through `View::memo`.
 - **Compile-time linking and limits.** A `script-compile` thread links all `.js` sources; the entry and
-  `jocode:plugin` and its `opencode:plugin` compatibility alias are marked host frames (hidden from tracebacks) and
+  `jocode:plugin` and its legacy-named compatibility alias are marked host frames (hidden from tracebacks) and
   are the only importers of `jocode:host`.
   CPU slice (`Limits::overrun`), heap cap and crossing bounds are enforced per run
   ([What stops a script plugin](plugins.md#what-stops-a-script-plugin), [`script-gates.md`](script-gates.md)); an ended

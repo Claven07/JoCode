@@ -10,7 +10,7 @@
 
 An escape sequence in that text reaches the terminal. Example: a session titled `x\e]52;c;cHduZWQ=\a` writes
 "pwned" to the clipboard (OSC 52) when the TUI exits on it, and a model reply with the same bytes does it during
-`opencode run hi`.
+`jocode run hi`.
 
 **Rust.** `jocode_ui::terminal_text` filters that text first: it removes the escape sequences `ansi-regex`
 matches, then every other C0 control except newline and tab, DEL, and C1. The client's own styling is added

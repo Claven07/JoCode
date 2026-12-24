@@ -18,9 +18,9 @@ JoCode does **not** sandbox the agent. The permission system exists as a UX feat
 
 If you need true isolation, run JoCode inside a Docker container or VM.
 
-### Server Mode
+### Local Server
 
-Server mode is opt-in only. When enabled, set `OPENCODE_SERVER_PASSWORD` to require HTTP Basic Auth. Without this, the server runs unauthenticated (with a warning). It is the end user's responsibility to secure the server - any functionality it provides is not a vulnerability.
+JoCode's interfaces connect to a local JoCode server, which listens on `127.0.0.1` by default and requires HTTP Basic Auth. The background service generates a random password and stores it in its service configuration (`jocode service get password` prints it). A server started with `jocode serve` uses `JOCODE_PASSWORD` or `JOCODE_SERVER_PASSWORD` when set, and otherwise generates a random password and prints it. It is the end user's responsibility to keep the password private and to secure any network exposure of the server - any functionality it provides is not a vulnerability.
 
 ### Out of Scope
 
@@ -44,7 +44,4 @@ The team will send a response indicating the next steps in handling your report.
 
 ## Escalation
 
-> [!WARNING]
-> **Unverified upstream contact:** `security@anoma.ly` is inherited from the upstream OpenCode project and is **not** a verified JoCode security channel. Do not send confidential JoCode vulnerability details to that address unless its authorization is independently confirmed.
-
-No dedicated JoCode security escalation email has been published yet. The inherited 6-business-day escalation policy has not been verified for JoCode.
+No dedicated JoCode security email or escalation timeline has been published yet. Use the GitHub Security Advisory form above. An email address inherited from another project is not a verified JoCode security channel, so do not send confidential vulnerability details to such an address unless its authorization is independently confirmed.

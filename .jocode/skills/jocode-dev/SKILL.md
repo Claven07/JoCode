@@ -9,7 +9,7 @@ Workflow for interactively exercising the CLI/TUI and server while developing in
 
 ## Compatibility with older installs
 
-Use JoCode names and paths for new work. The `opencode` executable alias and `OPENCODE_*` variables remain accepted for existing installations. Legacy data under `~/.local/share/opencode` and legacy config under `~/.config/opencode` remain readable; do not move or delete them while diagnosing a user installation.
+Use JoCode names and paths for new work. Legacy executable aliases and environment variables remain accepted for existing installations, and legacy-named data and config directories remain readable (see `packages/util/src/global.ts`); do not move or delete them while diagnosing a user installation.
 
 ## Server/client model
 

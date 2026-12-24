@@ -1,6 +1,6 @@
 # @jocode/client
 
-Private generation target for clients derived directly from OpenCode's authoritative Effect `HttpApi`.
+Private generation target for clients derived directly from JoCode's authoritative Effect `HttpApi`.
 
 ## Entrypoints
 
@@ -18,7 +18,7 @@ Effect consumers construct canonical decoded inputs:
 ```ts
 import { AbsolutePath, Location, JoCode, Prompt } from "@jocode/client/effect"
 
-const client = yield * JoCode.make({ baseUrl: "https://opencode.example" })
+const client = yield * JoCode.make({ baseUrl: "https://jocode.example" })
 yield *
   client.sessions.create({
     location: Location.Ref.make({ directory: AbsolutePath.make("/workspace") }),

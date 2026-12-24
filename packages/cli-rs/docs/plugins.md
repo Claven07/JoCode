@@ -26,7 +26,7 @@ Schema, `crates/plugin-abi/schema/v2.json`. A *carrier* runs a plugin against it
   into contract trees. [`F16-v2-compat-layer.md`](../parity/deviations/F16-v2-compat-layer.md) lists what does not
   map.
 - **The JS host and script plugins are cargo features**, `ts` and `script` (of `jocode-cli`, `jocode-tui` and
-  `jocode-plugin`), both on by default. `OPENCODE_PLUGIN_JS=0` and `OPENCODE_PLUGIN_SCRIPT=0` turn them off at
+  `jocode-plugin`), both on by default. `JOCODE_PLUGIN_JS=0` and `JOCODE_PLUGIN_SCRIPT=0` turn them off at
   run time. `--no-plugins` loads no external plugin at all for one run ([Failures](#failures)). A
   plugin whose carrier is missing or off is listed as skipped.
 - **Native plugin libraries do not load.** A `plugin.so` (`plugin.dylib`, `plugin.dll`) or a configured library is
@@ -101,7 +101,7 @@ contract = "2.0"
 description = "A command in the palette, and a line in the home footer that runs it"
 ```
 
-Copy the directory to `~/.config/opencode/plugins/hello/`. There is no build, and the files run on every platform.
+Copy the directory to `~/.config/jocode/plugins/hello/`. There is no build, and the files run on every platform.
 [Script plugins](#script-plugins) has the language, modules, types and errors.
 
 ### TypeScript
@@ -142,7 +142,7 @@ export default Plugin.define({
 })
 ```
 
-Copy the file to `~/.config/opencode/plugins/hello/tui.tsx`, or publish it to npm and run
+Copy the file to `~/.config/jocode/plugins/hello/tui.tsx`, or publish it to npm and run
 `jocode-native plugin add <name>`. It needs Bun ([TypeScript plugins](#typescript-plugins)).
 
 ### Examples
@@ -166,7 +166,7 @@ language is psychoscript, a confined JavaScript. The carrier is `crates/plugin/s
 is `jocode:plugin`. A script plugin is not a TypeScript TUI plugin: it has no JSX, no npm packages and no Bun,
 and it speaks the contract directly.
 
-New plugins should import `jocode:plugin`. Existing plugins that import `opencode:plugin` remain supported through
+New plugins should import `jocode:plugin`. Existing plugins that import the legacy-named module remain supported through
 a compatibility alias.
 
 ### The files
@@ -301,7 +301,7 @@ The client embeds both declaration files: `jocode-plugin.d.ts` (generated into
 | Command | What it does |
 | --- | --- |
 | `jocode-native plugin types [dir]` | Prints `jocode-plugin.d.ts`, or writes both `.d.ts` files into `dir` |
-| `jocode-native plugin check <dir>` | Validates manifest/sources, runs `tsc` (`PATH` or `OPENCODE_TSC`), and compiles the plugin |
+| `jocode-native plugin check <dir>` | Validates manifest/sources, runs `tsc` (`PATH` or `JOCODE_TSC`), and compiles the plugin |
 | `bun run check:plugin-types` | In-repo: type-checks every script plugin and verifies `script/script-expect/*.ts` refusals |
 
 `plugin check` runs `tsc` with these options (use the same in a plugin's `tsconfig.json` for editor checks):
@@ -476,13 +476,13 @@ On every carrier, a tree may make the host build at most 20,000 nodes and 3,000 
 of content a plugin (`crates/plugin/src/limits.rs`); the node past a limit shows a placeholder, and the rest draws. Storage is 128 keys a
 plugin and 256 KiB a value. At most 1,024 effects run in one frame for all plugins (`FRAME_EFFECTS`).
 
-The time limits are `Limits` in `crates/plugin/src/contain/mod.rs`, and `OPENCODE_PLUGIN_LIMITS` overrides them, as
+The time limits are `Limits` in `crates/plugin/src/contain/mod.rs`, and `JOCODE_PLUGIN_LIMITS` overrides them, as
 in `frame=2ms,overrun=250ms`. A script plugin has nothing to take away: its language has no file
 system, network, process or `eval`, and `import` reaches only the plugin's own files and `jocode:plugin`.
 
 ### What stops a script plugin
 
-The CPU slice (`used over 100 ms of CPU: stopped by the script budget`, moved by `OPENCODE_PLUGIN_LIMITS=overrun=…`),
+The CPU slice (`used over 100 ms of CPU: stopped by the script budget`, moved by `JOCODE_PLUGIN_LIMITS=overrun=…`),
 the 32 MiB live-value heap cap (`out of memory: an allocation went past its 32 MiB script heap cap`), and host-side
 crossing refusals (`the plugin's value is refused: …`) are uncatchable: `try` cannot swallow them, no effects of that
 call apply, and the plugin fails.
@@ -500,8 +500,8 @@ call apply, and the plugin fails.
 
 In the places the TypeScript client looks, in this order:
 
-1. Each subdirectory, or link to one, of the `plugins` directories: the global one (`~/.config/opencode/plugins`, or
-   `$OPENCODE_CONFIG_DIR/plugins`), then each `.opencode/plugins` from the project root (the nearest directory with
+1. Each subdirectory, or link to one, of the `plugins` directories: the global one (`~/.config/jocode/plugins`, or
+   `$JOCODE_CONFIG_DIR/plugins`), then each `.opencode/plugins` from the project root (the nearest directory with
    `.git` or `.hg`) down to the working directory.
 2. The TUI parts of the server's active plugins (`GET /api/plugin` with `features.tui`). One whose package or path
    does not resolve is left out.
@@ -528,12 +528,12 @@ it in its place until it is unloaded. A toggle in `/plugins` lasts until the TUI
 
 The JS host is one Bun process for all TypeScript plugins, started when the first one needs it. Bun is the first of:
 
-1. `OPENCODE_BUN`, an absolute path;
-2. the `opencode` binary of a local server (a background service or standalone server, not `--server`), run as the
+1. `JOCODE_BUN`, an absolute path;
+2. the JoCode binary of a local server (a background service or standalone server, not `--server`), run as the
    Bun it embeds (`BUN_BE_BUN=1`), when that Bun is 1.4.0 or newer. The client finds that binary from the server's
    process on Linux and Windows;
-3. the `opencode` installed beside the client, for a remote server too;
-4. where the server's binary is unknown, the first `opencode` on `PATH` that answers as Bun (by real path, so a
+3. the JoCode binary installed beside the client, for a remote server too;
+4. where the server's binary is unknown, the first `jocode` on `PATH` (then a legacy-named binary) that answers as Bun (by real path, so a
    version manager's shim is passed over);
 5. `bun` on `PATH`.
 
@@ -562,7 +562,7 @@ The global directory and `cli.json` need no approval, because a project cannot w
   approved files is what runs. A changed build is pending again, and a running build of it stops.
 - **A decision names the carrier.** A script plugin's is kept as `script:` and the hash, and a TypeScript plugin's
   as the hash alone, so approving a directory as a script plugin does not approve it as TypeScript. The question says
-  which: "This project wants to run a script plugin inside opencode".
+  which: "This project wants to run a script plugin inside JoCode".
 - **Decisions are kept in `plugin-approvals.json`** in the client's state directory, written under a lock as a private
   file. A store inside the project, at a relative path, or in a directory other users can write is not used, and
   decisions then last only as long as the TUI. A store that cannot be read approves nothing. Remove an entry, or the
@@ -571,7 +571,7 @@ The global directory and `cli.json` need no approval, because a project cannot w
 ### Reload
 
 The TUI watches the `plugins` directories, each plugin directory and the directory of each configured path, and
-loads a new build 100 ms after the last change (`OPENCODE_FILEWATCHER_DISABLE` turns this off). The new build starts
+loads a new build 100 ms after the last change (`JOCODE_FILEWATCHER_DISABLE` turns this off). The new build starts
 before the running one stops. If it fails to load or set up, the running version stays and `/plugins` says
 `… (previous version still active)`. A plugin keeps its place among the claims across a reload and a toggle.
 
@@ -587,13 +587,14 @@ and routes draw empty or the host's fallback. Enabling it again in `/plugins` st
 `/plugins` lists TUI plugins under "TUI" and the server's under "Server", each active, inactive, skipped, failed,
 pending or declined; `ctrl+a` shows the built-ins. Enter enables or disables a plugin, or asks about a pending one. A
 failed plugin has an `x`, and Space ("view error") shows its error (Enter, on a target that did not load). A toast
-"Plugin failed: <id>" offers "Open plugins", and the home footer counts failed plugins. The log (`opencode.log` in the
-directory `jocode-native debug paths` prints) has every failure.
+"Plugin failed: <id>" offers "Open plugins", and the home footer counts failed plugins. The log
+(`opencode.log`, or `opencode-local.log` for a local build, in the directory `jocode-native debug paths` prints) has
+every failure.
 
 A crash of the process ends the client, and there is no crash guard. The script VM is safe Rust but for its read of
 the thread's CPU clock, so a fault in it is a panic, which fails the plugin as any panic does.
 
 If a plugin keeps the client from starting, `jocode-native --no-plugins` starts the TUI with no external plugin
 for that run: no script, TypeScript or local plugin, and the built-ins as always. It is not in the TypeScript CLI
-([`D01-no-plugins.md`](../parity/deviations/D01-no-plugins.md)). `OPENCODE_PLUGIN_SCRIPT=0` and
-`OPENCODE_PLUGIN_JS=0` turn off one carrier for as long as they are set.
+([`D01-no-plugins.md`](../parity/deviations/D01-no-plugins.md)). `JOCODE_PLUGIN_SCRIPT=0` and
+`JOCODE_PLUGIN_JS=0` turn off one carrier for as long as they are set.
