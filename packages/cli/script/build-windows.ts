@@ -17,12 +17,12 @@ export function resolveWindowsBuildEnv(
 } {
   const targetArg = args.find((arg) => arg.startsWith("--target="))?.slice("--target=".length).trim()
   const hasBaselineArg = args.includes("--baseline")
-  const rawVersion = env.JOCODE_VERSION?.trim()
+  const rawVersion = env.JOCODE_VERSION?.trim() || env.OPENCODE_VERSION?.trim()
   const version = (rawVersion || fallbackVersion).replace(/^v/, "")
   if (!SEMVER_PATTERN.test(version)) {
-    throw new Error(`Invalid JoCode Windows build version: "${rawVersion ?? fallbackVersion}"`)
+    throw new Error(`Invalid JoCode Windows build version: "${rawVersion || fallbackVersion}"`)
   }
-  const rawChannel = env.JOCODE_CHANNEL?.trim()
+  const rawChannel = env.JOCODE_CHANNEL?.trim() || env.OPENCODE_CHANNEL?.trim()
   const channel = rawChannel || (version.startsWith("0.0.0-") ? "dev" : "latest")
   if (!/^[a-zA-Z0-9._-]+$/.test(channel)) {
     throw new Error(`Invalid JoCode Windows build channel: "${channel}"`)

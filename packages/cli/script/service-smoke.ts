@@ -28,12 +28,16 @@ if (!matched) throw new Error(`Missing compiled CLI in ${directory}`)
 const binary = matched
 
 const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-smoke-")))
+// `root` is the project, so its home sits inside it: `.opencode` in the home directory is OpenCode's own, whose
+// plugins JoCode does not load.
+const home = path.join(root, "home")
 const env = {
   ...process.env,
-  HOME: root,
-  USERPROFILE: root,
-  OPENCODE_DB: path.join(root, "opencode.db"),
-  OPENCODE_TEST_HOME: root,
+  HOME: home,
+  USERPROFILE: home,
+  JOCODE_CONFIG_DIR: undefined,
+  JOCODE_DB: path.join(root, "jocode.db"),
+  OPENCODE_TEST_HOME: home,
   XDG_CACHE_HOME: path.join(root, "cache"),
   XDG_CONFIG_HOME: path.join(root, "config"),
   XDG_DATA_HOME: path.join(root, "data"),
@@ -43,6 +47,7 @@ const processes: Array<ReturnType<typeof Bun.spawn>> = []
 const errors: Array<Promise<string>> = []
 let failure: unknown
 try {
+  await fs.mkdir(home, { recursive: true })
   await fs.mkdir(path.join(root, ".opencode", "plugins"), { recursive: true })
   spawnService()
   spawnService()
@@ -101,7 +106,7 @@ try {
   processes.forEach((process) => process.kill())
   await Promise.all(processes.map((process) => process.exited))
   if (failure)
-    errors.push(fs.readFile(path.join(root, "data", "opencode", "log", "opencode.log"), "utf8").catch(() => ""))
+    errors.push(fs.readFile(path.join(root, "data", "jocode", "log", "opencode.log"), "utf8").catch(() => ""))
 }
 
 const output = await Promise.all(errors)
@@ -123,7 +128,7 @@ function spawnService() {
 }
 
 async function waitForRegistration() {
-  const directory = path.join(root, "state", "opencode")
+  const directory = path.join(root, "state", "jocode")
   for (let attempt = 0; attempt < 400; attempt++) {
     const files = await fs.readdir(directory).catch(() => [])
     const file = files.find(

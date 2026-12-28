@@ -28,13 +28,18 @@ pub fn run(file: &Path, config: &Path, state: &Path, legacy_config: &Path, legac
         return Ok(Some(persist(file, &updated, info.to_value())));
     }
     if let Ok(text) = crate::read_text(&legacy_config.join("cli.json")) {
+        let text = without_plugins(&text);
         let updated = rewrite(&text).unwrap_or(text);
         if let Some(info) = cli_config::decode_text(&updated) {
             return Ok(Some(persist(file, &updated, info.to_value())));
         }
     }
     let legacy = read_json(&config.join("tui.json"))
-        .or_else(|| read_json(&legacy_config.join("tui.json")))
+        .or_else(|| {
+            let mut upstream = read_json(&legacy_config.join("tui.json"))?;
+            upstream.retain(|key, _| !PLUGIN_KEYS.contains(&key.as_str()));
+            Some(upstream)
+        })
         .and_then(|value| V1::decode(&Value::Object(value)));
     let kv = read_json(&state.join("kv.json")).or_else(|| read_json(&legacy_state.join("kv.json"))).unwrap_or_default();
     let values = migrate_v1(legacy.as_ref(), &kv);
@@ -50,6 +55,22 @@ pub fn run(file: &Path, config: &Path, state: &Path, legacy_config: &Path, legac
         log::info!("migrated cli config to {}", file.display());
     }
     Ok(Some(result))
+}
+
+const PLUGIN_KEYS: [&str; 3] = ["plugin", "plugin_enabled", "plugins"];
+
+/// OpenCode's TUI plugins are code, so they stay with OpenCode; its other settings are preferences.
+pub(crate) fn without_plugins(text: &str) -> String {
+    PLUGIN_KEYS.iter().fold(text.to_owned(), |mut text, key| {
+        // A repeated key leaves an earlier copy behind, so remove until none is left.
+        while jsonc::parse(&text).is_some_and(|value| value.get(*key).is_some()) {
+            match jsonc::modify(&text, &[(*key).into()], None) {
+                Ok(next) if next != text => text = next,
+                _ => break,
+            }
+        }
+        text
+    })
 }
 
 fn persist(file: &Path, text: &str, info: Value) -> Migration {

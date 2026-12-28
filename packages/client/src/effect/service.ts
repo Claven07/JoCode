@@ -4,7 +4,7 @@ import { contenderPool, spawnServiceContender } from "../service-contender.js"
 import { defaultEnsureTiming, ensureTiming, type EnsureTiming } from "../service-timing.js"
 import { matchesVersion } from "../service-version.js"
 import { PtyHandoff } from "../pty-handoff.js"
-import { decide, fallback, headers, probeResult, same } from "../service-probe.js"
+import { decide, fallback, headers, isServing, probeResult, same } from "../service-probe.js"
 
 export * from "../service.js"
 export { headers }
@@ -129,13 +129,18 @@ export const ensure = Effect.fn("service.ensure")(function* (options: EnsureOpti
 /** Stop the registered local service. */
 export const stop = Effect.fn("service.stop")(function* (options: StopOptions = {}) {
   const info = yield* read(options.file)
+  // After a crash or reboot the registered pid can belong to an unrelated process, so signal it only while the
+  // registration still answers as the service. Otherwise just remove the registration; a JoCode service that is
+  // somehow still running shuts itself down once it is gone.
+  const serving = info !== undefined && (yield* Effect.promise(() => isServing(info))) ? info : undefined
   // Terminal handoff is best-effort; it must never keep the old service running.
   yield* Effect.tryPromise(() =>
-    options.pty === "handoff" && info !== undefined
-      ? PtyHandoff.prepare(options.file ?? fallback(), info, defaultEnsureTiming.requestTimeout)
+    options.pty === "handoff" && serving !== undefined
+      ? PtyHandoff.prepare(options.file ?? fallback(), serving, defaultEnsureTiming.requestTimeout)
       : PtyHandoff.clear(options.file ?? fallback()),
   ).pipe(Effect.catch((cause) => Effect.logWarning("Failed to prepare persistent terminals for replacement", cause)))
-  if (info !== undefined) yield* terminate(info, options, ensureTiming(options))
+  if (serving !== undefined) return yield* terminate(serving, options, ensureTiming(options))
+  if (info !== undefined) yield* unregister(info, options.file)
 })
 
 /** Schema for the local service registration file. */
@@ -190,10 +195,15 @@ const terminate = Effect.fnUntraced(function* (info: Info, options: { readonly f
     yield* signal(info.pid, "SIGKILL")
     yield* stopped(info.pid).pipe(Effect.retry(poll(timing)))
   }
-  const latest = yield* read(options.file)
+  yield* unregister(info, options.file)
+})
+
+// Removes the registration only while it still names this service instance.
+const unregister = Effect.fnUntraced(function* (info: Info, file?: string) {
+  const latest = yield* read(file)
   if (latest === undefined || !same(latest, info)) return
   const fs = yield* FileSystem.FileSystem
-  yield* fs.remove(options.file ?? fallback()).pipe(Effect.ignore)
+  yield* fs.remove(file ?? fallback()).pipe(Effect.ignore)
 })
 
 /** Effect-based local service lifecycle operations. */

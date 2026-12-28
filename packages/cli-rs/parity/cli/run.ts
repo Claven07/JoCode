@@ -73,7 +73,7 @@ export async function runCli(side: Side, value: CliCase) {
   const server = value.server ? await startFakeServer(value.server) : undefined
   // The fake server answers only its run's clients: the password goes in their environment, and a client left
   // over from another run cannot log a request that the comparison would see.
-  if (server) box.env.OPENCODE_PASSWORD = server.password
+  if (server) box.env.JOCODE_PASSWORD = server.password
   await value.setup?.(box.root, server?.url, server?.password)
   const proc = Bun.spawn(value.command?.(side) ?? command(side, withServer(value.args, server?.url)), {
     cwd: box.cwd,

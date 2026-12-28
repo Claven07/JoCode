@@ -80,8 +80,8 @@ bun --cwd packages/app build
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Εγκατάσταση χρήστη στα Windows από τον κατάλογο build που δημιουργείται τοπικά στο αποθετήριο, αφού ολοκληρωθεί το build για Windows (`%LOCALAPPDATA%\Programs\JoCode`, χωρίς δικαιώματα διαχειριστή ή Bun):

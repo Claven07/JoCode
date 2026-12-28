@@ -15,7 +15,8 @@ describe("debug paths command", () => {
   })
 
   test("prints resolved global paths without starting a server", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-debug-paths-"))
+    // The space checks that paths containing one, such as a Windows profile folder, come through whole.
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "jocode debug paths "))
 
     try {
       const result = await cli(["debug", "paths"], {
@@ -28,22 +29,28 @@ describe("debug paths command", () => {
         result.stdout
           .trim()
           .split("\n")
-          .map((line) => line.trim().split(/\s+/, 2)),
+          .map((line) => line.trim())
+          // Split after the key only: the value is a path and may contain spaces.
+          .map((line) => [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ")).trim()]),
       )
 
       expect({ exitCode: result.exitCode, stderr: result.stderr }).toEqual({ exitCode: 0, stderr: "" })
       expect(paths).toMatchObject({
         home: os.homedir(),
-        data: path.join(root, "data", "opencode"),
-        config: path.join(root, "config", "opencode"),
-        cache: path.join(root, "cache", "opencode"),
-        state: path.join(root, "state", "opencode"),
-        bin: path.join(root, "cache", "opencode", "bin"),
-        log: path.join(root, "data", "opencode", "log"),
-        repos: path.join(root, "data", "opencode", "repos"),
+        data: path.join(root, "data", "jocode"),
+        config: path.join(root, "config", "jocode"),
+        cache: path.join(root, "cache", "jocode"),
+        state: path.join(root, "state", "jocode"),
+        bin: path.join(root, "cache", "jocode", "bin"),
+        log: path.join(root, "data", "jocode", "log"),
+        repos: path.join(root, "data", "jocode", "repos"),
+        // Existing installs are still read from the former directories.
+        legacyData: path.join(root, "data", "opencode"),
+        legacyConfig: path.join(root, "config", "opencode"),
+        legacyState: path.join(root, "state", "opencode"),
       })
       expect(paths.tmp).toBeTruthy()
-      expect(await Bun.file(path.join(root, "state", "opencode", "service-local.json")).exists()).toBe(false)
+      expect(await Bun.file(path.join(root, "state", "jocode", "service-local.json")).exists()).toBe(false)
     } finally {
       await fs.rm(root, { recursive: true, force: true })
     }

@@ -80,8 +80,8 @@ Izgradite samostalni Windows x64 CLI izvršni fajl i prenosivu ZIP arhivu (pogle
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Korisnička instalacija na Windows sistemu iz direktorija izgradnje koji se lokalno generiše u repozitoriju, nakon što se Windows izgradnja završi (`%LOCALAPPDATA%\Programs\JoCode`, bez administratorskih prava i bez Bun-a):

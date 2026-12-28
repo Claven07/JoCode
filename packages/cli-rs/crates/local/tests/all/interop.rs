@@ -189,7 +189,9 @@ impl Home {
         }
         let output = command.output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-        let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+        // The result is the last line; Effect's default logger writes warnings above it.
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let result: Value = serde_json::from_str(stdout.trim().lines().last().unwrap()).unwrap();
         match result.get("error") {
             Some(error) => Err(error.as_str().unwrap().to_string()),
             None => Ok(result["ok"].clone()),
@@ -237,11 +239,19 @@ fn service_config_interop() {
 
     // The legacy boolean `remote` is repaired the same way.
     for home in [&home, &twin] {
-        fs::write(home.config().file, r#"{"remote":true,"port":5}"#).unwrap();
+        fs::write(home.config().file, r#"{"createdBy":"jocode","remote":true,"port":5}"#).unwrap();
     }
     assert_eq!(ts_get(&home, &["remote"]), "true");
     twin.config().read().unwrap();
     assert_eq!(mask_route(&home.text()), mask_route(&twin.text()));
+
+    // Neither client applies remote access from a file JoCode did not save.
+    for home in [&home, &twin] {
+        fs::write(home.config().file, r#"{"port":5,"hostname":"0.0.0.0","remote":{"route":"r"}}"#).unwrap();
+    }
+    assert_eq!(ts_get(&home, &["remote"]), "false");
+    assert_eq!(twin.config().get(Some("remote"), None).unwrap(), "false");
+    assert_eq!(home.text(), twin.text());
 }
 
 // Replaces the 16-hex-digit route, which is random on each side.

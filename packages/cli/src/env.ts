@@ -5,12 +5,11 @@ import { Config } from "effect"
 // typed, and redacted where secret.
 
 // The JoCode server password: sent by clients connecting to an explicit
-// --server, and adopted by a manually run or standalone server. The legacy
-// name is still honored.
+// --server, and adopted by a manually run or standalone server. OpenCode's
+// password variables are not read, so its password never reaches a JoCode
+// server or one JoCode connects to.
 export const password = Config.Redacted("JOCODE_PASSWORD").pipe(
   Config.orElse(() => Config.Redacted("JOCODE_SERVER_PASSWORD")),
-  Config.orElse(() => Config.Redacted("OPENCODE_PASSWORD")),
-  Config.orElse(() => Config.Redacted("OPENCODE_SERVER_PASSWORD")),
   Config.withDefault(undefined),
 )
 

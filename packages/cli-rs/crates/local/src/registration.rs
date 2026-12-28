@@ -81,18 +81,16 @@ pub struct Files {
 impl Files {
     pub fn new(paths: &Paths, channel: &str) -> Self {
         let name = channel::filename(channel);
+        // Only JoCode's own earlier filenames. A registration in OpenCode's state directory can be a running OpenCode
+        // server, whose password and process JoCode must leave alone.
         let mut legacy = Vec::new();
-        for state in [&paths.state, &paths.legacy_state] {
-            if let Some(previous) = channel::legacy_filename(channel) {
-                legacy.push(state.join(previous));
-            }
-            // A preview channel once shared `service.json`.
-            if name != "service.json" && channel != "local" {
-                legacy.push(state.join("service.json"));
-            }
+        if let Some(previous) = channel::legacy_filename(channel) {
+            legacy.push(paths.state.join(previous));
         }
-        legacy.push(paths.legacy_state.join(&name));
-        legacy.dedup();
+        // A preview channel once shared `service.json`.
+        if name != "service.json" && channel != "local" {
+            legacy.push(paths.state.join("service.json"));
+        }
         Self { file: paths.state.join(name), legacy }
     }
 
@@ -168,23 +166,13 @@ mod tests {
         let dir = jocode_util::temp::tempdir().unwrap();
         let p = paths(dir.path());
         let state = p.state.clone();
-        assert_eq!(
-            Files::new(&p, "latest"),
-            Files { file: state.join("service.json"), legacy: vec![p.legacy_state.join("service.json")] }
-        );
-        assert_eq!(
-            Files::new(&p, "local"),
-            Files { file: state.join("service-local.json"), legacy: vec![p.legacy_state.join("service-local.json")] }
-        );
+        assert_eq!(Files::new(&p, "latest"), Files { file: state.join("service.json"), legacy: vec![] });
+        assert_eq!(Files::new(&p, "local"), Files { file: state.join("service-local.json"), legacy: vec![] });
         assert_eq!(
             Files::new(&p, "dev"),
             Files {
                 file: state.join("service.json"),
-                legacy: vec![
-                    state.join(format!("service-{}.json", crate::lock::hash("dev"))),
-                    p.legacy_state.join(format!("service-{}.json", crate::lock::hash("dev"))),
-                    p.legacy_state.join("service.json"),
-                ]
+                legacy: vec![state.join(format!("service-{}.json", crate::lock::hash("dev")))],
             }
         );
         assert_eq!(
@@ -194,8 +182,6 @@ mod tests {
                 legacy: vec![
                     state.join(format!("service-{}.json", crate::lock::hash("oc-x"))),
                     state.join("service.json"),
-                    p.legacy_state.join(format!("service-{}.json", crate::lock::hash("oc-x"))),
-                    p.legacy_state.join("service.json"),
                 ],
             }
         );

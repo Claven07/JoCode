@@ -394,6 +394,21 @@ fn plugin_directories_follow_the_project_root_down_to_cwd() {
 }
 
 #[test]
+fn an_excluded_directory_gives_no_project_plugins() {
+    let root = jocode_util::temp::tempdir().unwrap();
+    let config = root.path().join("config");
+    let home = root.path().join("home");
+    // OpenCode's per-user directory, which is also the project's when the client starts in the home directory.
+    let plugin = home.join(".opencode/plugins/upstream");
+    fs::create_dir_all(&plugin).unwrap();
+    let all = Loader::new(config.clone(), home.clone(), Vec::new()).targets();
+    assert!(all.iter().any(|target| target.local.as_deref() == Some(plugin.as_path())));
+    assert!(
+        Loader::new(config, home.clone(), Vec::new()).without_directory(home.join(".opencode")).targets().is_empty()
+    );
+}
+
+#[test]
 fn discover_lists_subdirectories_by_name() {
     let root = jocode_util::temp::tempdir().unwrap();
     let plugins = root.path().join("plugins");

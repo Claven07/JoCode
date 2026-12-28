@@ -80,8 +80,8 @@ Erstelle die eigenständige Windows-x64-CLI-Datei und das portable ZIP-Archiv (s
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Benutzerinstallation unter Windows aus dem lokal erzeugten Build-Verzeichnis des Repositorys, nachdem der Windows-Build abgeschlossen ist (`%LOCALAPPDATA%\Programs\JoCode`, ohne Administratorrechte oder Bun):

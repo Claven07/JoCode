@@ -40,6 +40,7 @@ export async function resolveRipgrep(target: { readonly os: string; readonly arc
 async function withHash(file: string) {
   return {
     path: file,
+    version: VERSION,
     sha256: createHash("sha256")
       .update(await readFile(file))
       .digest("hex"),

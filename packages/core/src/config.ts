@@ -19,6 +19,7 @@ import { AbsolutePath } from "./schema.js"
 import { ConfigVariable } from "./config/variable.js"
 import { ConfigNormalize } from "./config/normalize.js"
 import { ConfigDiscovery } from "./config/discovery.js"
+import { ConfigLegacy } from "./config/legacy.js"
 import { ConfigWatch } from "./config/watch.js"
 import { ConfigIntegration } from "./config/integration.js"
 import { ManagedPolicy } from "./managed-policy.js"
@@ -308,6 +309,29 @@ export const layer = (options?: Options) =>
         ]
       })
 
+      // OpenCode's files contribute preferences and restrictions only. Their directories are not added as entries,
+      // so their plugins, agents, commands and skills never load.
+      const restrictLegacy = Effect.fnUntraced(function* (document: Document) {
+        const info = ConfigLegacy.restrict(document.info)
+        const settings = ConfigLegacy.removed(document.info, info)
+        if (settings.length > 0)
+          yield* Effect.logWarning("ignored settings from OpenCode's config; add them to a JoCode config to use them", {
+            source: document.path,
+            settings,
+          })
+        return new Document({ type: "document", path: document.path, info })
+      })
+
+      const filesIn = (directory: AbsolutePath) => ConfigDiscovery.names.map((name) => path.join(directory, name))
+
+      const loadLegacy = Effect.fnUntraced(function* (files: readonly string[], references: Set<string>) {
+        const documents = yield* Effect.forEach(files, (file) => loadFile(file, references))
+        return yield* Effect.forEach(
+          documents.filter((document): document is Document => document !== undefined),
+          restrictLegacy,
+        )
+      })
+
       const load = Effect.fn("Config.load")(function* (sources: ConfigDiscovery.Sources) {
         const references = new Set<string>()
         const direct = yield* Effect.forEach(sources.direct, (filepath) => loadFile(filepath, references)).pipe(
@@ -340,12 +364,17 @@ export const layer = (options?: Options) =>
         // preferences outrank the system directory as in V1. Policies evaluate
         // in reverse load order, so managed policies split off and load first
         // to keep final file-based authority.
+        const preferences = sources.preferences
+          ? yield* loadPreferences(sources.preferences, references).pipe(Effect.orDie)
+          : []
         const managed = [
           ...(sources.legacySystem?.present
-            ? yield* loadDirectory(sources.legacySystem.path, references).pipe(Effect.orDie)
+            ? yield* loadLegacy(filesIn(sources.legacySystem.path), references).pipe(Effect.orDie)
             : []),
           ...(sources.system?.present ? yield* loadDirectory(sources.system.path, references).pipe(Effect.orDie) : []),
-          ...(sources.preferences ? yield* loadPreferences(sources.preferences, references).pipe(Effect.orDie) : []),
+          ...(sources.preferences && path.basename(sources.preferences) === "ai.opencode.managed.plist"
+            ? yield* Effect.forEach(preferences, restrictLegacy)
+            : preferences),
         ]
         const managedPolicies = managed
           .flatMap((entry) =>
@@ -369,9 +398,10 @@ export const layer = (options?: Options) =>
         // their settings, and since policies evaluate earliest-loaded first, only managed policies outrank theirs.
         // Global entries sit below explicit and direct files; project directories rank above them.
         const globalSupplementary = [
-          ...(sources.legacyGlobal
-            ? yield* loadDirectory(sources.legacyGlobal, references).pipe(Effect.orDie)
-            : []),
+          ...(yield* loadLegacy(
+            [...(sources.legacyGlobal ? filesIn(sources.legacyGlobal) : []), ...(sources.legacyHome ?? [])],
+            references,
+          ).pipe(Effect.orDie)),
           ...(sources.global ? yield* loadDirectory(sources.global, references).pipe(Effect.orDie) : []),
         ]
         const projectSupplementary = yield* Effect.forEach(

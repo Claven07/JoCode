@@ -206,7 +206,7 @@ mod tests {
         assert_eq!(jocode.0, "JOCODE_PTY_HANDOFF");
         assert_eq!(legacy.0, "OPENCODE_PTY_HANDOFF");
         assert_eq!(jocode.1, legacy.1);
-        let value: Value = serde_json::from_str(&value.unwrap()).unwrap();
+        let value: Value = serde_json::from_str(&jocode.1.unwrap()).unwrap();
         assert_eq!(value["ticket"], "t");
         assert_eq!(value["instanceID"], "i");
         // Prepared once: a second prepare does not ask again.

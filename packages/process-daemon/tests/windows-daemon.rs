@@ -197,9 +197,13 @@ fn registration(child: &mut Child, directory: &Path) -> Registration {
             && registration.pid == child.id()
         {
             assert_eq!(registration.protocol, 9);
+            // The pipe keeps its pre-rename name (README.md): clients read it from the registration.
             assert_eq!(
                 registration.socket,
-                PathBuf::from(format!(r"\\.\pipe\jocode-pty-{}", registration.instance_id))
+                PathBuf::from(format!(
+                    r"\\.\pipe\opencode-pty-{}",
+                    registration.instance_id
+                ))
             );
             return registration;
         }

@@ -1,6 +1,7 @@
 import { $ } from "bun"
-import { mkdir, rm } from "node:fs/promises"
+import { copyFile, mkdir, rm } from "node:fs/promises"
 import path from "node:path"
+import { type Component, componentNotice, renderNotices } from "./notices.js"
 
 const root = path.resolve(import.meta.dir, "../../..")
 
@@ -11,6 +12,7 @@ export const archiveDir = path.join(root, "dist", "archives")
 type Manifest = {
   name: string
   version: string
+  files?: string[]
   exports: Record<string, string | null>
   imports?: Record<string, Record<string, string>>
 }
@@ -19,11 +21,17 @@ type Manifest = {
  * Builds the package in `directory`, points its TypeScript exports at the build output, and packs it
  * into dist/npm. `types` is where the build writes declarations; `source` keeps `import` on the
  * TypeScript sources for packages that ship them. `workspaceOnly` exports map to null, so the published package
- * resolves none of them, even through a wildcard export.
+ * resolves none of them, even through a wildcard export. Every package gets the repository's LICENSE unless it has
+ * its own, and `components` names third-party content it ships, for its THIRD_PARTY_NOTICES.txt.
  */
 export async function pack(
   directory: string,
-  options: { types?: string; source?: boolean; workspaceOnly?: readonly string[] } = {},
+  options: {
+    types?: string
+    source?: boolean
+    workspaceOnly?: readonly string[]
+    components?: readonly Component[]
+  } = {},
 ) {
   const types = options.types ?? "./dist/"
   const file = path.join(directory, "package.json")
@@ -60,14 +68,26 @@ export async function pack(
       )
     : undefined
 
+  const license = path.join(directory, "LICENSE")
+  const notices = path.join(directory, "THIRD_PARTY_NOTICES.txt")
+  const borrowedLicense = !(await Bun.file(license).exists())
+  const rendered = options.components
+    ? await renderNotices(pkg.name, await Promise.all(options.components.map(componentNotice)))
+    : undefined
+  const files = rendered && pkg.files ? [...pkg.files, path.basename(notices)] : pkg.files
+
   await mkdir(npmDir, { recursive: true })
   await rm(tarball, { force: true })
-  await Bun.write(file, JSON.stringify({ ...pkg, exports, ...(imports ? { imports } : {}) }, null, 2) + "\n")
+  await Bun.write(file, JSON.stringify({ ...pkg, files, exports, ...(imports ? { imports } : {}) }, null, 2) + "\n")
 
   try {
+    if (borrowedLicense) await copyFile(path.join(root, "LICENSE"), license)
+    if (rendered) await Bun.write(notices, rendered)
     await $`bun pm pack --destination ${npmDir}`.cwd(directory)
   } finally {
     await Bun.write(file, original)
+    if (borrowedLicense) await rm(license, { force: true })
+    if (rendered) await rm(notices, { force: true })
   }
 
   return tarball

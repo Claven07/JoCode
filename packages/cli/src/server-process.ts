@@ -18,7 +18,7 @@ import { RetainedImage } from "./services/retained-image"
 import { ServiceRegistration } from "./services/service-registration"
 import { RemoteTunnel } from "./services/remote-tunnel"
 import { WebUi } from "./services/web-ui"
-import { databasePath } from "./database-path"
+import { assertOwnDatabase, databasePath, importSource } from "./database-path"
 
 export type Mode = "default" | "service" | "stdio"
 
@@ -37,7 +37,7 @@ export const run = Effect.fnUntraced(function* (options: Options) {
         replacements: [
           Global.node.replace(
             Global.layerWith({
-              config: Global.env("CONFIG_DIR") ?? Global.Path.config,
+              config: Global.Path.config,
               legacyConfig: Global.Path.legacyConfig,
             }),
           ),
@@ -85,7 +85,15 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       // Keep a package-manager or curl install replaceable while the service runs; Desktop updates its own copy.
       if (options.mode === "service" && process.platform === "win32" && RetainedImage.installed(global.home))
         yield* RetainedImage.retain(global.cache, "service")
-      const { start } = yield* Effect.promise(() => import("@jocode/server/process"))
+      const { importDatabase, start } = yield* Effect.promise(() => import("@jocode/server/process"))
+      const database = databasePath(global.data)
+      if (global.legacyData) {
+        assertOwnDatabase(database, global.legacyData)
+        const source = importSource(global.legacyData)
+        // Copied before anything listens, so a failure ends this process with its reason on stderr.
+        if (source !== undefined && database !== ":memory:")
+          yield* importDatabase({ path: database, importFrom: source })
+      }
       const environmentPassword = yield* Env.password
       // Keep the lease credential out of the environment inherited by tools.
       if (options.mode === "stdio") {
@@ -118,15 +126,18 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           pty: { handoff },
           simulation: truthy(Global.env("SIMULATE")),
           database: {
-            path: databasePath(global.data, global.legacyData),
+            path: database,
           },
           models: {
-            url: Global.env("MODELS_URL"),
-            file: Global.env("MODELS_PATH"),
+            // Only the JoCode names: a catalog says where provider requests, and their keys, go.
+            url: process.env.JOCODE_MODELS_URL,
+            file: process.env.JOCODE_MODELS_PATH,
             fetch: !truthy(Global.env("DISABLE_MODELS_FETCH")),
           },
           config: {
-            directory: Global.env("CONFIG_DIR"),
+            // Only the JoCode names: these sources are fully trusted, and OpenCode's would carry its permissions,
+            // MCP servers and plugins with them.
+            directory: process.env.JOCODE_CONFIG_DIR,
             project: !truthy(
               Global.env("CONFIG_PROJECT_DISABLE") ?? Global.env("DISABLE_PROJECT_CONFIG"),
             ),
@@ -135,8 +146,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
               truthy(Global.env("DISABLE_CLAUDE_CODE")) ||
               truthy(Global.env("DISABLE_CLAUDE_CODE_SKILLS"))
             ),
-            file: Global.env("CONFIG"),
-            content: Global.env("CONFIG_CONTENT"),
+            file: process.env.JOCODE_CONFIG,
+            content: process.env.JOCODE_CONFIG_CONTENT,
           },
           instructions: {
             claude: !(

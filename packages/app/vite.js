@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs"
+import { appendFileSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
+import { resolve } from "node:path"
 import solidPlugin from "vite-plugin-solid"
 import tailwindcss from "@tailwindcss/vite"
 import { fileURLToPath } from "url"
@@ -93,9 +94,43 @@ export const channel = (() => {
 })()
 
 /**
+ * Appends the modules a production build used to JOCODE_BUNDLED_MODULES, from which the distributions write their
+ * third-party notices.
+ * @returns {import("vite").Plugin}
+ */
+export function bundledModules() {
+  let root = process.cwd()
+
+  return {
+    name: "jocode:bundled-modules",
+    apply: "build",
+    configResolved(config) {
+      root = config.root
+    },
+    generateBundle(_, bundle) {
+      const file = process.env.JOCODE_BUNDLED_MODULES
+
+      if (!file) return
+
+      // What the output carries, not the whole module graph: each chunk's modules and each asset's sources.
+      const used = Object.values(bundle).flatMap((output) =>
+        output.type === "chunk"
+          ? Object.entries(output.modules)
+              .filter(([, module]) => module.renderedLength > 0)
+              .map(([id]) => id)
+          : output.originalFileNames.map((name) => resolve(root, name)),
+      )
+
+      appendFileSync(file, used.join("\n") + "\n")
+    },
+  }
+}
+
+/**
  * @type {import("vite").PluginOption}
  */
 export default [
+  bundledModules(),
   {
     name: "jocode-desktop:config",
     config() {
@@ -115,6 +150,7 @@ export default [
         },
         worker: {
           format: "es",
+          plugins: () => [bundledModules()],
         },
         optimizeDeps: {
           exclude: [...workerDeps, ...officeDeps],

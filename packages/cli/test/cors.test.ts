@@ -18,7 +18,7 @@ it.live("service CORS config persists multiple origins and preserves other setti
     const existing = { hostname: "127.0.0.1", port: 4321, password: "test-secret", env: { TEST: "value" } }
     yield* fs.makeDirectory(config)
     yield* fs.makeDirectory(state)
-    yield* fs.writeFileString(file, JSON.stringify(existing))
+    yield* fs.writeFileString(file, JSON.stringify({ createdBy: "jocode", ...existing }))
     yield* Effect.gen(function* () {
       expect(yield* ServiceConfig.get("cors")).toBe("[]")
       yield* ServiceConfig.set("cors", " http://192.0.2.10:3001, https://app.example.com ")
@@ -31,12 +31,12 @@ it.live("service CORS config persists multiple origins and preserves other setti
         env: existing.env,
         cors,
       })
-      expect(JSON.parse(yield* fs.readFileString(file))).toEqual({ ...existing, cors })
+      expect(JSON.parse(yield* fs.readFileString(file))).toEqual({ createdBy: "jocode", ...existing, cors })
       yield* ServiceConfig.set("cors", "https://replacement.example.com")
       expect((yield* ServiceConfig.read()).cors).toEqual(["https://replacement.example.com"])
       yield* ServiceConfig.unset("cors")
       expect(yield* ServiceConfig.get("cors")).toBe("[]")
-      expect(JSON.parse(yield* fs.readFileString(file))).toEqual(existing)
+      expect(JSON.parse(yield* fs.readFileString(file))).toEqual({ createdBy: "jocode", ...existing })
     }).pipe(Effect.provideService(Global.Service, Global.make({ config, state })))
   }).pipe(Effect.provide(NodeServices.layer)),
 )
@@ -51,7 +51,7 @@ it.live("service CORS config rejects empty lists, invalid origins, and extra arg
     const existing = { port: 4321, cors: ["https://app.example.com"] }
     yield* fs.makeDirectory(config)
     yield* fs.makeDirectory(state)
-    yield* fs.writeFileString(file, JSON.stringify(existing))
+    yield* fs.writeFileString(file, JSON.stringify({ createdBy: "jocode", ...existing }))
     yield* Effect.gen(function* () {
       yield* Effect.forEach(
         [
@@ -88,7 +88,7 @@ it.live("service CORS config rejects empty lists, invalid origins, and extra arg
             expect(Exit.isFailure(yield* operation.pipe(Effect.exit))).toBe(true)
           }),
       )
-      expect(JSON.parse(yield* fs.readFileString(file))).toEqual(existing)
+      expect(JSON.parse(yield* fs.readFileString(file))).toEqual({ createdBy: "jocode", ...existing })
     }).pipe(Effect.provideService(Global.Service, Global.make({ config, state })))
   }).pipe(Effect.provide(NodeServices.layer)),
 )

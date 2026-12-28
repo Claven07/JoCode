@@ -13,7 +13,7 @@ function resolveChannel() {
   return "dev"
 }
 
-const appPlugin = (await import("@jocode/app/vite")).default
+const { default: appPlugin, bundledModules } = await import("@jocode/app/vite")
 
 // Every module the entry reaches through static imports lands in one chunk. Automatic splitting
 // otherwise fragments the initial graph into ~50 files shared with lazy routes, and each file costs
@@ -64,6 +64,7 @@ export default defineConfig(({ command }) => {
         },
       },
       plugins: [
+        bundledModules(),
         {
           name: "jocode:node-pty-narrower",
           enforce: "pre",
@@ -87,6 +88,7 @@ export default defineConfig(({ command }) => {
       ],
     },
     preload: {
+      plugins: [bundledModules()],
       build: {
         minify: command === "build",
         rolldownOptions: {

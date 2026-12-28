@@ -7,11 +7,11 @@ import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
+import { jocodePtyHelper } from "@jocode/script/notices"
 import { NativeArch } from "../../../script/native-arch"
 import { verifyArtifact } from "../script/verify-artifact"
 import {
   platformTarget,
-  renderThirdPartyNotices,
   renderWindowsReadme,
   resolveCatalogSpec,
   stageWindowsArtifact,
@@ -75,10 +75,14 @@ describe("Windows standalone distribution", () => {
     await mkdir(path.dirname(fakeBin), { recursive: true })
     await writeFile(fakeBin, makeSyntheticPe(0x8664))
 
+    const noticesPath = path.join(root, "build-out", "THIRD_PARTY_NOTICES.txt")
+    await writeFile(noticesPath, "JoCode / OpenCode (MIT)\nBun Runtime\n")
     try {
       await stageWindowsArtifact({
         repoRoot,
         binaryPath: fakeBin,
+        noticesPath,
+        persistentTerminals: true,
         distDir: staging,
         arch: "x64",
         version: "2.4.4",
@@ -90,7 +94,7 @@ describe("Windows standalone distribution", () => {
       const readme = await readFile(path.join(staging, "README.txt"), "utf8")
       const notices = await readFile(path.join(staging, "THIRD_PARTY_NOTICES.txt"), "utf8")
       expect(readme).toContain("jocode.exe --standalone")
-      expect(notices).toContain("JoCode / OpenCode (MIT)")
+      expect(notices).toBe("JoCode / OpenCode (MIT)\r\nBun Runtime\r\n")
 
       // Reject source map leakage
       const leakedMap = path.join(staging, "index.js.map")
@@ -120,15 +124,18 @@ describe("Windows standalone distribution", () => {
     }
   })
 
-  test("renderWindowsReadme and renderThirdPartyNotices include required attribution", async () => {
-    const readme = renderWindowsReadme({ version: "2.4.4", channel: "latest" })
+  test("renderWindowsReadme documents only what the build embeds", () => {
+    expect(renderWindowsReadme({ version: "2.4.4", channel: "latest", persistentTerminals: false })).not.toContain(
+      "jocode-pty",
+    )
+    const readme = renderWindowsReadme({ version: "2.4.4", channel: "latest", persistentTerminals: true })
+    expect(readme).toContain("`jocode-pty.exe`")
     expect(readme).toContain("Version: 2.4.4")
     expect(readme).toContain("jocode.exe --standalone")
-
-    const notices = await renderThirdPartyNotices(repoRoot, "x64")
-    expect(notices).toContain("Permission is hereby granted, free of charge")
-    expect(notices).toContain("Bun Runtime")
-    expect(notices).toContain("@opentui/core")
+    // The documented locations follow Global.Path, which roots every directory under "jocode".
+    expect(readme).toContain("`%USERPROFILE%\\.cache\\jocode\\bin`")
+    expect(readme).toContain("`.local\\share\\jocode`")
+    expect(readme).toContain("`JOCODE_DB`")
   })
 
   test("jocode.cjs resolves packaged jocode.exe outside repo and fails cleanly when absent", async () => {
@@ -178,6 +185,25 @@ describe("Windows standalone distribution", () => {
       await validateWindowsArtifactDir(builtDir, "x64")
       await verifyArtifact(builtDir)
       await NativeArch.verify(builtExe, "x64")
+      // The generated notices cover the executable's runtime, native renderer (and its FFmpeg), web UI and helpers.
+      const notices = await readFile(path.join(builtDir, "THIRD_PARTY_NOTICES.txt"), "utf8")
+      for (const component of [
+        "JoCode / OpenCode (MIT)",
+        "Copyright (c) 2025 opencode",
+        "Bun Runtime",
+        "GNU LIBRARY GENERAL PUBLIC LICENSE",
+        "@opentui/core-win32-x64",
+        "ffmpeg.org/releases",
+        "GNU LESSER GENERAL PUBLIC LICENSE",
+        "tree-sitter-typescript",
+        "solid-js",
+        "ripgrep",
+        jocodePtyHelper.name,
+        "Ghostty (libghostty-vt)",
+        "Material Icon Theme",
+        "OpenMono",
+      ])
+        expect(notices).toContain(component)
 
       if (existsSync(builtArchive)) {
         const decoded = AppArchive.decode(await Bun.file(builtArchive).bytes())
@@ -207,6 +233,9 @@ describe("Windows standalone distribution", () => {
         PATH: scrubbedPath,
         BUN: undefined,
         NODE_PATH: undefined,
+        // The executable must run its embedded helper, not one a build environment points at.
+        JOCODE_PTY_BIN: undefined,
+        OPENCODE_PTY_BIN: undefined,
       })
 
       try {
@@ -233,7 +262,8 @@ describe("Windows standalone distribution", () => {
           encoding: "utf8",
         })
         expect(modelsRes.status).toBe(0)
-        expect(modelsRes.stdout).toContain("jocode/")
+        // Free models come from the upstream OpenCode service, whose provider ID JoCode keeps.
+        expect(modelsRes.stdout).toContain("opencode/")
 
         // Start copied jocode.exe standalone server with external project cwd and verify API + persistence
         const realProject = path.resolve(externalProject)
@@ -305,6 +335,31 @@ describe("Windows standalone distribution", () => {
                 const created = yield* Effect.promise(() =>
                   client.session.create({ location: { directory: realProject }, title: "Standalone persistence test" }),
                 )
+
+                // A persistent terminal runs in the embedded jocode-pty helper, which parses the screen it returns.
+                const terminal = yield* Effect.promise(() =>
+                  client.experimental.persistentPty.create({
+                    sessionID: created.id,
+                    command: "cmd.exe",
+                    args: ["/c", "echo PERSISTENT_OK && ping -n 30 127.0.0.1 >nul"],
+                    cwd: realProject,
+                    title: "helper",
+                    env: {},
+                  }),
+                )
+                expect(terminal.status).toBe("running")
+
+                const pollScreen = (attempt: number): Effect.Effect<string> =>
+                  Effect.gen(function* () {
+                    const snapshot = yield* Effect.promise(() =>
+                      client.experimental.persistentPty.snapshot({ ptyID: terminal.id }),
+                    )
+                    if (snapshot.text.includes("PERSISTENT_OK") || attempt >= 59) return snapshot.text
+                    yield* Effect.sleep("100 millis")
+                    return yield* pollScreen(attempt + 1)
+                  })
+                expect(yield* pollScreen(0)).toContain("PERSISTENT_OK")
+
                 return created.id
               }),
             ),
@@ -325,6 +380,8 @@ describe("Windows standalone distribution", () => {
                 const client = JoCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
                 const sessions = yield* Effect.promise(() => client.session.list({ directory: realProject }))
                 expect(sessions.data.some((item) => item.id === savedSessionId)).toBe(true)
+                // The helper outlives its server; stop it so the isolated home can be removed.
+                yield* Effect.promise(() => client.experimental.persistentPty.shutdown())
               }),
             ),
           )

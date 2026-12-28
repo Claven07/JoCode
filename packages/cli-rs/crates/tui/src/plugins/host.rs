@@ -1501,6 +1501,10 @@ pub fn external_with(tui: &Rc<Tui>, external: External, scripts: Option<JsHost>)
     let entries = configured(tui, tui.plugins.skipped());
     let project = jocode_plugin::loader::project_root(&external.cwd);
     let loader = Loader::new(external.config_dir, external.cwd, entries);
+    let loader = match tui.home_dir() {
+        Some(home) => loader.without_directory(home.join(".opencode")),
+        None => loader,
+    };
     // `--no-plugins`: no carrier starts, and every target is listed as skipped.
     let off = tui.startup.args.no_plugins;
     let (loader, scripts) = match off {

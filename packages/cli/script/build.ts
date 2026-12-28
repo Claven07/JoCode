@@ -2,10 +2,20 @@
 
 import { $ } from "bun"
 import { createHash } from "node:crypto"
-import { mkdir, rm } from "fs/promises"
+import { copyFile, mkdir, rm } from "fs/promises"
 import path from "path"
 import { Script } from "@jocode/script"
 import { embed } from "@jocode/script/highlights"
+import {
+  bunRuntime,
+  componentNotice,
+  jocodePtyHelper,
+  modelsCatalog,
+  packageNotices,
+  renderNotices,
+  ripgrepNotice,
+  webUiNotices,
+} from "@jocode/script/notices"
 import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin"
 import type { BunPlugin } from "bun"
 import pkg from "../package.json"
@@ -100,7 +110,13 @@ if (!skipInstall && needsCrossInstall) {
   await $`bun install --os="*" --cpu="*" --libc="*" ${opentuiSpec} ${ptySpec}`
 }
 const appArchive = path.join(dir, ".cache", "bun-app-archive.bin")
-await Bun.write(appArchive, await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi }))
+const webModules = path.join(dir, ".cache", "web-ui-modules.txt")
+await Bun.write(
+  appArchive,
+  await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi, modules: webModules }),
+)
+const webNotices = skipWebUi ? [] : await webUiNotices(webModules)
+const bunVersion = process.env.BUN_COMPILE_RELEASE?.replace(/^bun-v/, "") ?? Bun.version
 const appAssetsPlugin: BunPlugin = {
   name: "jocode-app-assets",
   setup(build) {
@@ -243,6 +259,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     ],
     external: ["node-gyp", "@anthropic-ai/claude-agent-sdk"],
     format: "esm",
+    // The inputs list every package that ends up in the executable, for its third-party notices.
+    metafile: true,
     minify: true,
     bytecode: true,
     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
@@ -285,6 +303,25 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   const compiledBinaryPath = path.join(outdir, name, "bin", outputFile)
   await NativeArch.verify(compiledBinaryPath, item.arch)
 
+  if (!result.metafile) throw new Error("Bun returned no metafile to write third-party notices from")
+  const noticesPath = path.join(outdir, name, "THIRD_PARTY_NOTICES.txt")
+  await Bun.write(
+    noticesPath,
+    await renderNotices(`${binary} ${slug}`, [
+      ...(await packageNotices(Object.keys(result.metafile.inputs).map((input) => path.resolve(dir, input)))),
+      ...webNotices,
+      ...(await Promise.all(
+        [
+          bunRuntime(bunVersion),
+          modelsCatalog,
+          ...(jocodePty ? [jocodePtyHelper] : []),
+          ...(ripgrep ? [ripgrepNotice(ripgrep.path, ripgrep.version)] : []),
+        ].map(componentNotice),
+      )),
+    ]),
+  )
+  await copyFile(path.join(repoRoot, "LICENSE"), path.join(outdir, name, "LICENSE"))
+
   await Bun.write(
     path.join(outdir, name, "package.json"),
     JSON.stringify(
@@ -306,6 +343,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     await stageWindowsArtifact({
       repoRoot,
       binaryPath: compiledBinaryPath,
+      noticesPath,
+      persistentTerminals: Boolean(jocodePty),
       distDir,
       arch: item.arch,
       version: Script.version,

@@ -11,6 +11,6 @@ const identity = resolveIdentity(CHANNEL, app.isPackaged)
 
 export const APP_NAME = identity.appName
 
-export const APP_ID = identity.appID
+export const APP_PROFILE = identity.profile
 
 export const APP_USER_MODEL_ID = identity.appUserModelID

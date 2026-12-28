@@ -71,10 +71,56 @@ test("preserves the schema in an existing cli.json", async () => {
   expect(await Bun.file(file).json()).toEqual(config)
 })
 
+test.each(["cli.json", "tui.json"])("takes preferences but never plugins from OpenCode's %s", async (name) => {
+  await using directory = await tmpdir()
+  const legacy = path.join(directory.path, "opencode")
+  await Bun.write(path.join(legacy, name), JSON.stringify({ theme: { name: "upstream" }, plugins: ["upstream"] }))
+  await Bun.write(path.join(legacy, "tui.json"), JSON.stringify({ theme: "upstream", plugin: ["upstream"] }))
+
+  const config = await Effect.runPromise(
+    Effect.gen(function* () {
+      return yield* (yield* Config.Service).get()
+    }).pipe(
+      Effect.provide(Config.layer),
+      Effect.provide(
+        Global.layerWith({
+          config: path.join(directory.path, "jocode"),
+          state: path.join(directory.path, "state"),
+          legacyConfig: legacy,
+        }),
+      ),
+      Effect.provide(NodeFileSystem.layer),
+    ),
+  )
+
+  expect(config.theme?.name).toBe("upstream")
+  expect(config.plugins).toBeUndefined()
+})
+
+test("takes no plugins from OpenCode's inline CLI config", async () => {
+  await using directory = await tmpdir()
+  const previous = process.env.OPENCODE_CLI_CONFIG_CONTENT
+  process.env.OPENCODE_CLI_CONFIG_CONTENT = JSON.stringify({ animations: false, plugins: ["upstream"] })
+
+  try {
+    const config = await run(
+      directory.path,
+      Effect.gen(function* () {
+        return yield* (yield* Config.Service).get()
+      }),
+    )
+
+    expect(config).toEqual({ animations: false })
+  } finally {
+    if (previous === undefined) delete process.env.OPENCODE_CLI_CONFIG_CONTENT
+    else process.env.OPENCODE_CLI_CONFIG_CONTENT = previous
+  }
+})
+
 test("merges inline CLI config content over the global config", async () => {
   await using directory = await tmpdir()
   const file = path.join(directory.path, "cli.json")
-  const previous = process.env.OPENCODE_CLI_CONFIG_CONTENT
+  const previous = process.env.JOCODE_CLI_CONFIG_CONTENT
   await Bun.write(
     file,
     JSON.stringify({
@@ -84,7 +130,7 @@ test("merges inline CLI config content over the global config", async () => {
       animations: true,
     }),
   )
-  process.env.OPENCODE_CLI_CONFIG_CONTENT = JSON.stringify({
+  process.env.JOCODE_CLI_CONFIG_CONTENT = JSON.stringify({
     tabs: { enabled: false },
     keybinds: { "help.show": false },
     plugins: ["inline"],
@@ -111,8 +157,8 @@ test("merges inline CLI config content over the global config", async () => {
     expect(result.updated).toMatchObject({ animations: false, mouse: false })
     expect(await Bun.file(file).json()).toMatchObject({ animations: true, mouse: false })
   } finally {
-    if (previous === undefined) delete process.env.OPENCODE_CLI_CONFIG_CONTENT
-    else process.env.OPENCODE_CLI_CONFIG_CONTENT = previous
+    if (previous === undefined) delete process.env.JOCODE_CLI_CONFIG_CONTENT
+    else process.env.JOCODE_CLI_CONFIG_CONTENT = previous
   }
 })
 

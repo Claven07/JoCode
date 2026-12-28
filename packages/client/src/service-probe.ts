@@ -39,9 +39,12 @@ function fail(message: string) {
  * The default registration file. An empty `XDG_STATE_HOME` means unset, matching the XDG
  * specification and `roots()` in `packages/util/src/global-roots.ts`, so the client and server
  * always resolve the same registration path.
+ *
+ * Only the `jocode` directory is read. A registration under `opencode` can belong to an upstream
+ * OpenCode server, which `ensure()` would stop and replace.
  */
 export function fallback() {
-  return join(process.env["XDG_STATE_HOME"] || join(homedir(), ".local", "state"), "opencode", "service.json")
+  return join(process.env["XDG_STATE_HOME"] || join(homedir(), ".local", "state"), "jocode", "service.json")
 }
 
 /** Whether two registrations describe the same service instance. */
@@ -91,6 +94,16 @@ export async function probeResult(info: Info, timeout = defaultEnsureTiming.requ
     } satisfies LocalService,
     timedOut: false,
   }
+}
+
+/**
+ * Whether a registration's process is still the service, so stopping may signal it: its URL answers for that pid (or
+ * speaks an older protocol), or accepts the connection and does not answer in time, as a hung service does. A refused
+ * connection or another server means the pid may belong to an unrelated process by now.
+ */
+export async function isServing(info: Info) {
+  const result = await probeResult(info)
+  return result.service !== undefined || result.timedOut
 }
 
 /** Create HTTP authentication headers for a service endpoint. */

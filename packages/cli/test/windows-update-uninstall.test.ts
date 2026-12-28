@@ -147,12 +147,13 @@ describe("Windows update safety policy", () => {
     }
   })
 
-  test("blocks upstream @jocode/cli and Anomaly.OpenCode package identifiers", () => {
-    expect(isBlockedUpstreamPackage("@jocode/cli")).toBe(true)
-    expect(isBlockedUpstreamPackage("@jocode/cli-node")).toBe(true)
+  test("blocks upstream @opencode/cli and Anomaly.OpenCode package identifiers", () => {
+    expect(isBlockedUpstreamPackage("@opencode/cli")).toBe(true)
+    expect(isBlockedUpstreamPackage("@opencode/cli-node")).toBe(true)
     expect(isBlockedUpstreamPackage("@opencode-ai/cli")).toBe(true)
     expect(isBlockedUpstreamPackage("Anomaly.OpenCode")).toBe(true)
     expect(isBlockedUpstreamPackage("opencode")).toBe(true)
+    expect(isBlockedUpstreamPackage("@jocode/cli")).toBe(false)
     expect(isBlockedUpstreamPackage("jocode")).toBe(false)
   })
 
@@ -981,19 +982,23 @@ describe("Windows uninstall safety", () => {
       const xdgState = path.join(home, "xdg state")
       const xdgCache = path.join(home, "xdg cache")
 
-      await mkdir(path.join(xdgData, "opencode"), { recursive: true })
-      await mkdir(path.join(xdgConfig, "opencode"), { recursive: true })
-      await mkdir(path.join(xdgState, "opencode"), { recursive: true })
+      await mkdir(path.join(xdgData, "jocode"), { recursive: true })
+      await mkdir(path.join(xdgConfig, "jocode"), { recursive: true })
+      await mkdir(path.join(xdgState, "jocode"), { recursive: true })
+      await mkdir(path.join(xdgCache, "jocode"), { recursive: true })
+      // Upstream OpenCode shares these XDG bases, so uninstalling JoCode must leave its cache alone.
       await mkdir(path.join(xdgCache, "opencode"), { recursive: true })
 
-      const dbFile = path.join(xdgData, "opencode", "opencode.db")
-      const cfgFile = path.join(xdgConfig, "opencode", "opencode.json")
-      const stateFile = path.join(xdgState, "opencode", "prompt-history.jsonl")
-      const cacheFile = path.join(xdgCache, "opencode", "stale-bin.tmp")
+      const dbFile = path.join(xdgData, "jocode", "jocode.db")
+      const cfgFile = path.join(xdgConfig, "jocode", "jocode.json")
+      const stateFile = path.join(xdgState, "jocode", "prompt-history.jsonl")
+      const cacheFile = path.join(xdgCache, "jocode", "stale-bin.tmp")
+      const upstreamCacheFile = path.join(xdgCache, "opencode", "upstream-bin.tmp")
       await writeFile(dbFile, "sqlite-session-data")
       await writeFile(cfgFile, '{"model":"test"}')
       await writeFile(stateFile, '{"prompt":"keep-me"}\n')
       await writeFile(cacheFile, "cache-payload")
+      await writeFile(upstreamCacheFile, "upstream-payload")
 
       const env = {
         ...process.env,
@@ -1035,7 +1040,8 @@ describe("Windows uninstall safety", () => {
 
       const forced = await runCli(["uninstall", "--force"])
       expect(forced.exitCode, forced.stderr).toBe(0)
-      expect(existsSync(path.join(xdgCache, "opencode"))).toBe(false)
+      expect(existsSync(path.join(xdgCache, "jocode"))).toBe(false)
+      expect(await readFile(upstreamCacheFile, "utf8")).toBe("upstream-payload")
       expect(await readFile(dbFile, "utf8")).toBe("sqlite-session-data")
       expect(await readFile(cfgFile, "utf8")).toBe('{"model":"test"}')
       expect(await readFile(stateFile, "utf8")).toBe('{"prompt":"keep-me"}\n')

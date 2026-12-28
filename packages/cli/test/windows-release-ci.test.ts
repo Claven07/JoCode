@@ -3,6 +3,7 @@ import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { jocodePtyHelper } from "@jocode/script/notices"
 import cliPkg from "../package.json"
 import { resolveWindowsBuildEnv } from "../script/build-windows"
 import { resolveValidationExpectations } from "../script/validate-windows-release"
@@ -54,7 +55,10 @@ async function createCleanSyntheticDist(dir: string, options?: { readonly arch?:
     path.join(dir, "LICENSE"),
     "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software\n",
   )
-  await writeFile(path.join(dir, "THIRD_PARTY_NOTICES.txt"), "JoCode / OpenCode (MIT)\nBun Runtime\n")
+  await writeFile(
+    path.join(dir, "THIRD_PARTY_NOTICES.txt"),
+    `JoCode / OpenCode (MIT)\nBun Runtime\n${jocodePtyHelper.name}\n`,
+  )
   await writeFile(
     path.join(dir, "README.txt"),
     `JoCode Standalone Windows Distribution\r\nVersion: ${version}\r\nChannel: latest\r\n`,
@@ -241,6 +245,13 @@ describe("Windows release metadata, provenance & CI validation", () => {
       target: "windows-x64-baseline",
       addSkipInstall: false,
     })
+
+    // windows-release.yml passes the workflow inputs under the OPENCODE_ names.
+    expect(resolveWindowsBuildEnv({ OPENCODE_VERSION: "2.5.0", OPENCODE_CHANNEL: "beta" }, [], "2.4.4")).toMatchObject({
+      version: "2.5.0",
+      channel: "beta",
+    })
+    expect(resolveValidationExpectations(cliDir, [], { OPENCODE_VERSION: "2.5.0" }).expectedVersion).toBe("2.5.0")
 
     expect(() => resolveWindowsBuildEnv({ JOCODE_VERSION: "not-semver" }, [], "2.4.4")).toThrow(
       /Invalid JoCode Windows build version/,
@@ -477,7 +488,7 @@ describe("Windows release metadata, provenance & CI validation", () => {
     if (!isRecord(job)) return
 
     expect(job["runs-on"]).toBe("windows-2025")
-    expect(job["timeout-minutes"]).toBe(45)
+    expect(job["timeout-minutes"]).toBe(60)
     expect(isRecord(job.defaults) && isRecord(job.defaults.run) ? job.defaults.run.shell : undefined).toBe("pwsh")
 
     const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : []
@@ -501,8 +512,16 @@ describe("Windows release metadata, provenance & CI validation", () => {
     expect(String(prepStep?.run ?? "")).toContain("git rev-parse HEAD")
     expect(String(prepStep?.run ?? "")).toContain("utf8NoBOM")
 
+    // The executable embeds the jocode-pty helper built from this checkout.
+    const helperStep = steps.find((step) => step.name === "Build the jocode-pty helper")
+    expect(String(helperStep?.run ?? "")).toContain("cargo build --locked --release")
+    expect(helperStep?.["working-directory"]).toBe("packages/process-daemon")
     // Verify fresh build timestamp + binary identity check before packaging
     const buildStep = steps.find((step) => step.name === "Build standalone Windows x64 executable")
+    expect(isRecord(buildStep?.env) ? buildStep.env.JOCODE_PTY_BIN : undefined).toBe(
+      "${{ github.workspace }}/packages/process-daemon/target/release/jocode-pty.exe",
+    )
+    expect(steps.indexOf(helperStep!)).toBeLessThan(steps.indexOf(buildStep!))
     expect(String(buildStep?.run ?? "")).toContain("bun run build:windows")
     expect(String(buildStep?.run ?? "")).toContain("LastWriteTimeUtc")
 
@@ -550,7 +569,9 @@ describe("Windows release metadata, provenance & CI validation", () => {
   test.skipIf(process.platform !== "win32" || !existsSync(builtExePath) || !existsSync(builtZipPath) || !existsSync(builtMetadataPath))(
     "built local Windows release directory passes full integrity, provenance, & binary verification",
     async () => {
-      const expectedBuiltVersion = process.env.JOCODE_VERSION?.trim().replace(/^v/, "") || cliPkg.version
+      const expectedBuiltVersion =
+        (process.env.JOCODE_VERSION?.trim() || process.env.OPENCODE_VERSION?.trim())?.replace(/^v/, "") ||
+        cliPkg.version
       const expected = resolveReleaseProvenance(cliDir, process.env)
       const result = await validateWindowsReleaseArtifacts({
         expectedVersion: expectedBuiltVersion,

@@ -8,6 +8,7 @@ test.each([
     appName: "JoCode Dev",
     appID: "ai.opencode.desktop.dev",
     appUserModelID: "ai.opencode.desktop.dev",
+    profile: "ai.jocode.desktop.dev",
   },
   {
     channel: "beta",
@@ -15,6 +16,7 @@ test.each([
     appName: "JoCode Beta",
     appID: "ai.opencode.desktop.beta",
     appUserModelID: "ai.opencode.desktop.beta",
+    profile: "ai.jocode.desktop.beta",
   },
   {
     channel: "prod",
@@ -22,6 +24,7 @@ test.each([
     appName: "JoCode",
     appID: "ai.opencode.desktop",
     appUserModelID: "ai.opencode.desktop",
+    profile: "ai.jocode.desktop",
   },
   {
     channel: "local",
@@ -29,6 +32,7 @@ test.each([
     appName: "JoCode Dev",
     appID: "ai.opencode.desktop.dev",
     appUserModelID: "ai.opencode.desktop.local",
+    profile: "ai.jocode.desktop.dev",
   },
   {
     channel: "dev",
@@ -36,11 +40,14 @@ test.each([
     appName: "JoCode Dev",
     appID: "ai.opencode.desktop.dev",
     appUserModelID: "ai.opencode.desktop.local",
+    profile: "ai.jocode.desktop.dev",
   },
 ] as const)(
-  "identity for $channel (packaged=$packaged) isolates unpackaged AUMID from installed channels",
-  ({ channel, packaged, appName, appID, appUserModelID }) => {
-    expect(resolveIdentity(channel, packaged)).toEqual({ appName, appID, appUserModelID })
+  "identity for $channel (packaged=$packaged) keeps its own profile folder and isolates the unpackaged AUMID",
+  ({ channel, packaged, appName, appID, appUserModelID, profile }) => {
+    expect(resolveIdentity(channel, packaged)).toEqual({ appName, appID, appUserModelID, profile })
+    // OpenCode Desktop keeps its settings and saved servers under the OS ID.
+    expect(profile).not.toBe(appID)
   },
 )
 

@@ -162,7 +162,8 @@ function withSlash(input: string) {
 }
 
 function githubRemote(pathname: string) {
-  const base = process.env.JOCODE_REPO_CLONE_GITHUB_BASE_URL ?? process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL
+  // Only the JoCode name: it redirects where repositories, and so the code in them, are cloned from.
+  const base = process.env.JOCODE_REPO_CLONE_GITHUB_BASE_URL
   if (!base) return `https://github.com/${pathname}.git`
   return new URL(`${pathname}.git`, withSlash(base)).href
 }

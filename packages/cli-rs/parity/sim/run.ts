@@ -79,7 +79,7 @@ stopAll()
 process.exit(failed ? 1 : 0)
 
 async function runScenario(name: string, scenario: SimScenario) {
-  const box = await sandbox({ OPENCODE_PASSWORD: password })
+  const box = await sandbox({ JOCODE_PASSWORD: password })
   const labels = sides[0] === sides[1] ? [sides[0], `${sides[1]}2`] : sides
   const results = []
   for (const [index, side] of sides.entries()) results.push(await runSide(box, side, labels[index], scenario))
@@ -222,8 +222,8 @@ async function runSide(box: Sandbox, side: Side, label: string, scenario: SimSce
       OPENCODE_SIMULATE: "1",
       OPENCODE_DRIVE: "server",
       DRIVE_REGISTRY_DIR: registry,
-      OPENCODE_DB: ":memory:",
-      OPENCODE_CONFIG_DIR: configDir,
+      JOCODE_DB: ":memory:",
+      JOCODE_CONFIG_DIR: configDir,
     })
     stopped.push(() => server.kill(9))
     const serverUrl = await waitFor(

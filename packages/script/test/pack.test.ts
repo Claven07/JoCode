@@ -39,5 +39,10 @@ describe("pack", () => {
     expect(manifest.exports["./button"]).toEqual({ types: "./dist/button.d.ts", import: "./src/button.tsx" })
     expect(Object.keys(manifest.exports["./button"])).toEqual(["types", "import"])
     expect(manifest.exports["./button.css"]).toBe("./src/button.css")
+    // Published packages carry the upstream and JoCode MIT notices even without a LICENSE of their own.
+    expect(await $`tar -xOzf ${path.basename(tarball)} package/LICENSE`.cwd(path.dirname(tarball)).text()).toContain(
+      "Copyright (c) 2025 opencode",
+    )
+    expect(await Bun.file(path.join(directory, "LICENSE")).exists()).toBe(false)
   })
 })

@@ -1,9 +1,9 @@
 # O89: `service stop` checks the registered process before signalling it
 
-**TypeScript.** `Service.stop` reads the registration and `terminate` sends SIGTERM, then SIGKILL, to its `pid`
-after only comparing the file with a second read of the same file (`packages/client/src/effect/service.ts:129-197`).
-A registration left behind by a crash or reboot names a pid that another process may own now, and `service stop`,
-`restart`, or a config edit that stops the service signals that process.
+**TypeScript.** `Service.stop` signals the registered `pid` only while the URL answers `/api/info` for it (or with 404,
+an older protocol), or accepts the connection and does not answer in time (`isServing` in
+`packages/client/src/service-probe.ts`). Otherwise it removes the registration without signalling; a JoCode service
+still running shuts itself down once its registration is gone.
 
 **Rust.** `stop::stop` signals a live registered pid only when it is the registered process. On Linux the process
 must have started no later than the registration file was last written (one second of slack for `/proc` clock

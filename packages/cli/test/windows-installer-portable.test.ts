@@ -321,12 +321,12 @@ describe("Windows portable ZIP & user-level installer", () => {
           XDG_CONFIG_HOME: path.join(homeDir, "config"),
           XDG_STATE_HOME: path.join(homeDir, "state"),
           XDG_CACHE_HOME: path.join(homeDir, "cache"),
-          OPENCODE_DB: path.join(root, "runtime", "opencode.db"),
+          JOCODE_DB: path.join(root, "runtime", "jocode.db"),
           OPENCODE_DISABLE_AUTOUPDATE: "1",
           OPENCODE_DISABLE_MODELS_FETCH: "1",
         }
         await mkdir(cleanEnv.TEMP, { recursive: true })
-        await mkdir(path.dirname(cleanEnv.OPENCODE_DB), { recursive: true })
+        await mkdir(path.dirname(cleanEnv.JOCODE_DB), { recursive: true })
 
         // Launch installed jocode --version from unrelated project directory with no Bun on PATH
         const verRes = spawnSync(installedExe, ["--version"], {

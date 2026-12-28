@@ -501,13 +501,10 @@ pub struct CliConfig {
 impl CliConfig {
     /// The config of `paths`, with the overlay from the process environment.
     pub fn new(paths: &Paths) -> Self {
-        Self::with_content(
-            paths,
-            std::env::var("JOCODE_CLI_CONFIG_CONTENT")
-                .or_else(|_| std::env::var("OPENCODE_CLI_CONFIG_CONTENT"))
-                .ok()
-                .as_deref(),
-        )
+        let content = std::env::var("JOCODE_CLI_CONFIG_CONTENT")
+            .ok()
+            .or_else(|| std::env::var("OPENCODE_CLI_CONFIG_CONTENT").ok().map(|text| migrate::without_plugins(&text)));
+        Self::with_content(paths, content.as_deref())
     }
 
     /// The config of `paths`, with `content` as the overlay. An empty or invalid overlay is ignored.
@@ -756,11 +753,12 @@ mod tests {
         let root = jocode_util::temp::tempdir().unwrap();
         let paths = Paths::from_vars(|name| (name == "HOME").then(|| OsString::from(root.path()))).unwrap();
         std::fs::create_dir_all(&paths.legacy_config).unwrap();
-        std::fs::write(paths.legacy_config.join("cli.json"), r#"{"theme":{"name":"opencode"}}"#).unwrap();
+        std::fs::write(paths.legacy_config.join("cli.json"), r#"{"theme":{"name":"opencode"},"plugins":["upstream"]}"#)
+            .unwrap();
 
         let info = CliConfig::new(&paths).get().unwrap();
 
         assert_eq!(info.theme.and_then(|theme| theme.name).as_deref(), Some("opencode"));
-        assert!(paths.config.join("cli.json").is_file());
+        assert!(!std::fs::read_to_string(paths.config.join("cli.json")).unwrap().contains("upstream"));
     }
 }

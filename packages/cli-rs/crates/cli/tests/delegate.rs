@@ -96,8 +96,8 @@ fn adding_a_tui_package_says_how_jocode_native_loads_it() {
         r#"#!/bin/sh
 [ "$3" = "fail" ] && exit 4
 [ "$3" = "same" ] && exit 0
-printf '{ "plugins": ["old-tui@1.0.0", "%s"] }\n' "$3" > "$OPENCODE_CONFIG_DIR/cli.json"
-echo "TUI plugin \"$3\" installed and added to $OPENCODE_CONFIG_DIR/cli.json"
+printf '{ "plugins": ["old-tui@1.0.0", "%s"] }\n' "$3" > "$JOCODE_CONFIG_DIR/cli.json"
+echo "TUI plugin \"$3\" installed and added to $JOCODE_CONFIG_DIR/cli.json"
 "#,
     );
     let run = |package: &str, js: Option<&str>| {
@@ -106,7 +106,7 @@ echo "TUI plugin \"$3\" installed and added to $OPENCODE_CONFIG_DIR/cli.json"
         command
             .args(["plugin", "add", package])
             .env("OPENCODE_TS_BIN", &bin)
-            .env("OPENCODE_CONFIG_DIR", &config)
+            .env("JOCODE_CONFIG_DIR", &config)
             .env("XDG_DATA_HOME", dir.path())
             .env_remove("OPENCODE_PLUGIN_JS");
         if let Some(js) = js {

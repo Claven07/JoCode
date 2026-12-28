@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os"
 import path from "node:path"
 import { app } from "electron"
 import { debugBuild, memoryLogInterval } from "@jocode/gui-plugins/debug/options"
-import { APP_ID, APP_NAME, APP_USER_MODEL_ID, CHANNEL } from "../constants"
+import { APP_NAME, APP_PROFILE, APP_USER_MODEL_ID, CHANNEL } from "../constants"
 import { debuggingSwitches } from "../diagnostics/options"
 import { applySmoothScrolling } from "../native/smooth-scrolling"
 
@@ -52,7 +52,7 @@ export function configureApplication() {
   const customUserData = debugBuild(build) && !testRoot ? process.env.JOCODE_DESKTOP_USER_DATA : undefined
   app.setPath(
     "userData",
-    customUserData ?? (testRoot ? path.join(testRoot, "desktop") : path.join(app.getPath("appData"), APP_ID)),
+    customUserData ?? (testRoot ? path.join(testRoot, "desktop") : path.join(app.getPath("appData"), APP_PROFILE)),
   )
 
   if (customUserData) {

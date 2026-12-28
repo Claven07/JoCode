@@ -214,6 +214,21 @@ test("signals an unresponsive registered service process", async () => {
   expect(await Bun.file(registration).exists()).toBe(false)
 })
 
+test.each(["nothing", "another server"] as const)(
+  "stop leaves a stale registration's process running when %s answers",
+  async (url) => {
+    await using fixture = await serviceFixture()
+    const bystander = await fixture.stale(url)
+
+    await run(stop({ file: fixture.registration }))
+
+    expect(await Promise.race([bystander.exited.then(() => "exited"), Bun.sleep(500).then(() => "running")])).toBe(
+      "running",
+    )
+    expect(await Bun.file(fixture.registration).exists()).toBe(false)
+  },
+)
+
 test("stop escalates when the registration disappears before the process exits", async () => {
   await using fixture = await serviceFixture()
   const registration = fixture.registration

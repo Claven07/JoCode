@@ -9,6 +9,7 @@ import { closeSync, existsSync, openSync } from "node:fs"
 import { chmod } from "node:fs/promises"
 import { isAbsolute, join } from "path"
 import { DatabaseMigration } from "./migration.js"
+import { LegacyDatabaseImport } from "./legacy-import.js"
 import { makeGlobalNode } from "@jocode/util/effect/app-node"
 
 const makeDatabase = EffectDrizzleSqlite.makeWithDefaults()
@@ -79,6 +80,26 @@ export function layer(options: Options = { path: ":memory:" }) {
       return provide(file)
     }),
   )
+}
+
+/**
+ * Copies another app's database into `path` once, when nothing is there yet; `LegacyDatabaseImport` says what is left
+ * behind. Run it before anything opens `path`.
+ */
+export function importLegacy(input: { readonly path: string; readonly importFrom: string }) {
+  return LegacyDatabaseImport.run({
+    source: input.importFrom,
+    target: input.path,
+    // Migrate the copy before it takes the database's name, so a failed migration leaves no database behind.
+    migrate: (copy) =>
+      Effect.gen(function* () {
+        const { db } = Context.get(yield* Layer.build(layer({ path: copy })), Service)
+        yield* db.run("PRAGMA wal_checkpoint(TRUNCATE)")
+        // Only the file itself is published, so nothing may be left in a WAL.
+        const journal = yield* db.get<{ journal_mode: string }>("PRAGMA journal_mode = DELETE")
+        if (journal?.journal_mode !== "delete") return yield* Effect.die(new Error("the copy kept its WAL"))
+      }).pipe(Effect.scoped),
+  })
 }
 
 // SQLite creates new sidecars with the database's mode, but does not tighten existing sidecars.

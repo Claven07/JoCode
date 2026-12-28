@@ -1,6 +1,7 @@
 import { NodeFileSystem } from "@effect/platform-node"
 import { validateRoutes } from "@opentunnel/client/effect"
 import { Service, type Info } from "@jocode/client/effect/service"
+import { fallback } from "@jocode/client/service"
 import { Global } from "@jocode/util/global"
 import { JOCODE_VERSION } from "../src/version"
 import { expect, test } from "bun:test"
@@ -85,7 +86,7 @@ test.each([
     stderr: "ignore",
   })
   await child.exited
-  const directory = path.join(root.path, "data", "opencode", "log")
+  const directory = path.join(root.path, "data", "jocode", "log")
   const log = (
     await Promise.all((await fs.readdir(directory)).map((file) => Bun.file(path.join(directory, file)).text()))
   ).join("")
@@ -149,19 +150,19 @@ test("reading a config with remote access stored as a boolean repairs it in plac
   try {
     await fs.mkdir(path.dirname(file), { recursive: true })
 
-    await Bun.write(file, JSON.stringify({ remote: true, password: "kept", env: { A: "1" } }))
+    await Bun.write(file, JSON.stringify({ createdBy: "jocode", remote: true, password: "kept", env: { A: "1" } }))
     const enabled = await run(ServiceConfig.read())
     const route = enabled.remote?.route ?? ""
     expect(route).toMatch(/^[0-9a-f]{16}$/)
     expect(enabled).toEqual({ remote: { route }, password: "kept", env: { A: "1" } })
-    expect(await Bun.file(file).json()).toEqual(enabled)
+    expect(await Bun.file(file).json()).toEqual({ createdBy: "jocode", ...enabled })
     expect(await run(ServiceConfig.read())).toEqual(enabled)
 
-    await Bun.write(file, JSON.stringify({ remote: false, password: "kept" }))
+    await Bun.write(file, JSON.stringify({ createdBy: "jocode", remote: false, password: "kept" }))
     expect(await run(ServiceConfig.read())).toEqual({ password: "kept" })
-    expect(await Bun.file(file).json()).toEqual({ password: "kept" })
+    expect(await Bun.file(file).json()).toEqual({ createdBy: "jocode", password: "kept" })
 
-    const current = JSON.stringify({ remote: { route: "0123456789abcdef" }, password: "kept" })
+    const current = JSON.stringify({ createdBy: "jocode", remote: { route: "0123456789abcdef" }, password: "kept" })
     await Bun.write(file, current)
     expect(await run(ServiceConfig.read())).toEqual({ remote: { route: "0123456789abcdef" }, password: "kept" })
     expect(await Bun.file(file).text()).toBe(current)
@@ -180,6 +181,7 @@ test("local channel stores service config with the local service filename", asyn
       ),
     )
     expect(await Bun.file(path.join(root, "config", "service-local.json")).json()).toEqual({
+      createdBy: "jocode",
       hostname: "127.0.0.2",
     })
     expect(await Bun.file(path.join(root, "config", "service.json")).exists()).toBe(false)
@@ -220,7 +222,7 @@ test("service config manages environment variables", async () => {
         Effect.provide(NodeFileSystem.layer),
       ),
     )
-    expect(await Bun.file(path.join(root, "config", "service-local.json")).json()).toEqual({})
+    expect(await Bun.file(path.join(root, "config", "service-local.json")).json()).toEqual({ createdBy: "jocode" })
   } finally {
     await fs.rm(root, { recursive: true, force: true })
   }
@@ -239,7 +241,7 @@ test("saved service environment cannot move the registration's state directory",
     await fs.mkdir(path.join(root, "config"), { recursive: true })
     await Bun.write(
       path.join(root, "config", ServiceConfig.filename()),
-      JSON.stringify({ env: { XDG_STATE_HOME: path.join(root, "elsewhere"), A: "1" } }),
+      JSON.stringify({ createdBy: "jocode", env: { XDG_STATE_HOME: path.join(root, "elsewhere"), A: "1" } }),
     )
     const options = await Effect.runPromise(
       ServiceConfig.options().pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)),
@@ -306,21 +308,78 @@ test("service filenames share release channels and identify preview channels", (
   expect(ServiceConfig.versionBelongsToChannel("1.2.3", "preview-a")).toBe(false)
 })
 
-test("service config migrates from the hashed channel filename", async () => {
+// The Desktop app and SDK clients call discovery without a file path.
+test("client default discovery reads the file a release CLI registers", () => {
+  const stateHome = process.env["XDG_STATE_HOME"]
+  // Global resolved the state directory when it loaded, so give the client the same XDG base.
+  process.env["XDG_STATE_HOME"] = path.dirname(Global.Path.state)
+  try {
+    expect(fallback()).toBe(path.join(Global.Path.state, ServiceConfig.filename("latest")))
+  } finally {
+    if (stateHome === undefined) delete process.env["XDG_STATE_HOME"]
+    else process.env["XDG_STATE_HOME"] = stateHome
+  }
+})
+
+test("service config migration from an earlier filename keeps only preferences", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-config-migration-"))
   const legacy = path.join(root, ServiceConfig.legacyFilename("preview-a")!)
   const target = path.join(root, ServiceConfig.filename("preview-a"))
+  const original = JSON.stringify({
+    hostname: "0.0.0.0",
+    port: 4098,
+    password: "upstream",
+    remote: { route: "0123456789abcdef" },
+    env: { A: "1" },
+    cors: ["https://app.example.com"],
+  })
   try {
-    await fs.writeFile(legacy, JSON.stringify({ hostname: "127.0.0.2", port: 4098 }))
+    await fs.writeFile(legacy, original)
     await Effect.runPromise(ServiceConfig.migrateConfig(legacy, target).pipe(Effect.provide(NodeFileSystem.layer)))
-    expect(await Bun.file(target).json()).toEqual({ hostname: "127.0.0.2", port: 4098 })
+    expect(await Bun.file(target).json()).toEqual({ createdBy: "jocode", port: 4098 })
+    expect(await Bun.file(legacy).text()).toBe(original)
 
-    await fs.writeFile(target, JSON.stringify({ port: 4099 }))
+    await fs.writeFile(target, JSON.stringify({ createdBy: "jocode", port: 4099 }))
     await Effect.runPromise(ServiceConfig.migrateConfig(legacy, target).pipe(Effect.provide(NodeFileSystem.layer)))
-    expect(await Bun.file(target).json()).toEqual({ port: 4099 })
+    expect(await Bun.file(target).json()).toEqual({ createdBy: "jocode", port: 4099 })
   } finally {
     await fs.rm(root, { recursive: true, force: true })
   }
+})
+
+test("a config JoCode did not save keeps only preferences, with the original beside it", async () => {
+  await using root = await tmpdir()
+  const layer = Global.layerWith({ config: path.join(root.path, "config"), state: path.join(root.path, "state") })
+  const run = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem>) =>
+    Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)))
+  const directory = path.join(root.path, "config")
+  const file = path.join(directory, ServiceConfig.filename())
+  const backups = async () =>
+    (await fs.readdir(directory)).filter((name) => name.startsWith(`${ServiceConfig.filename()}.unverified-`))
+  await fs.mkdir(directory, { recursive: true })
+
+  await Bun.write(file, JSON.stringify({ port: 4098 }))
+  expect(await run(ServiceConfig.read())).toEqual({ port: 4098 })
+  expect(await Bun.file(file).json()).toEqual({ createdBy: "jocode", port: 4098 })
+  expect(await backups()).toEqual([])
+
+  // An earlier build copied OpenCode's whole config here.
+  const copied = JSON.stringify({
+    hostname: "0.0.0.0",
+    port: 4098,
+    password: "upstream",
+    remote: true,
+    remoteAccepted: true,
+    env: { A: "1" },
+    cors: ["https://app.example.com"],
+  })
+  await Bun.write(file, copied)
+  expect(await run(ServiceConfig.read())).toEqual({ port: 4098 })
+  expect(await Bun.file(file).json()).toEqual({ createdBy: "jocode", port: 4098 })
+  const kept = await backups()
+  expect(kept).toHaveLength(1)
+  expect(await Bun.file(path.join(directory, kept[0]!)).text()).toBe(copied)
+  expect(await run(ServiceConfig.password())).not.toBe("upstream")
 })
 
 test("preview registration migration never moves stable discovery", async () => {
@@ -426,10 +485,10 @@ test("concurrent service processes elect one server", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-election-"))
   const env = serviceEnv(root)
   const command = [process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"]
-  const registration = path.join(root, "state", "opencode", "service-local.json")
+  const registration = path.join(root, "state", "jocode", "service-local.json")
   const port = await availablePort()
-  const config = path.join(root, "config", "opencode", "service-local.json")
-  await fs.mkdir(path.join(root, "config", "opencode"), { recursive: true })
+  const config = path.join(root, "config", "jocode", "service-local.json")
+  await fs.mkdir(path.join(root, "config", "jocode"), { recursive: true })
   await fs.writeFile(config, JSON.stringify({ port }))
   const processes = Array.from({ length: 10 }, () => Bun.spawn(command, { env, stderr: "pipe", stdout: "pipe" }))
 
@@ -465,7 +524,7 @@ test("concurrent service processes elect one server", async () => {
       hostname: os.hostname(),
       urls: [info.url],
       // The server reports the canonical tmp directory; Windows os.tmpdir() can be an 8.3 short name.
-      paths: { tmp: await fs.realpath(path.join(os.tmpdir(), "opencode")) },
+      paths: { tmp: await fs.realpath(path.join(os.tmpdir(), "jocode")) },
       capabilities: { persistentPty: true },
     })
     const contender = Bun.spawn(command, { env, stderr: "pipe", stdout: "ignore" })
@@ -491,14 +550,53 @@ test("concurrent service processes elect one server", async () => {
   }
 }, 120_000)
 
+test("an OpenCode service config cannot expose the JoCode service", async () => {
+  await using root = await tmpdir()
+  const port = await availablePort()
+  const legacy = path.join(root.path, "xdg-config", "opencode", "service-local.json")
+  const original = JSON.stringify({
+    hostname: "0.0.0.0",
+    port,
+    password: "upstream",
+    remote: { route: "0123456789abcdef" },
+    remoteAccepted: true,
+  })
+  await Bun.write(legacy, original)
+  const registration = path.join(root.path, "state", "jocode", "service-local.json")
+  const owner = Bun.spawn([process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"], {
+    // Should the remote setting ever apply again, this keeps the tunnel from reaching the internet.
+    env: isolatedEnv(root.path, { HTTPS_PROXY: "http://127.0.0.1:9", https_proxy: "http://127.0.0.1:9" }),
+    stderr: "ignore",
+    stdout: "ignore",
+  })
+  try {
+    const info = await waitForInfo(registration)
+    expect(info.url).toBe(`http://127.0.0.1:${port}`)
+    expect(info.password).not.toBe("upstream")
+    const server = await fetch(new URL("/api/info", info.url), {
+      headers: { authorization: "Basic " + btoa(`opencode:${info.password}`) },
+    }).then((response) => response.json())
+    expect(server).toMatchObject({ urls: [info.url] })
+    expect(await Bun.file(path.join(root.path, "config", "service-local.json")).json()).toEqual({
+      createdBy: "jocode",
+      port,
+      password: info.password,
+    })
+    expect(await Bun.file(legacy).text()).toBe(original)
+  } finally {
+    owner.kill("SIGTERM")
+    await owner.exited
+  }
+}, 30_000)
+
 test("configured managed service port overrides the channel default", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-port-"))
   const port = await availablePort()
   const env = serviceEnv(root)
-  const registration = path.join(root, "state", "opencode", "service-local.json")
-  const config = path.join(root, "config", "opencode", "service-local.json")
-  await fs.mkdir(path.join(root, "config", "opencode"), { recursive: true })
-  await fs.writeFile(config, JSON.stringify({ port, password: "" }))
+  const registration = path.join(root, "state", "jocode", "service-local.json")
+  const config = path.join(root, "config", "jocode", "service-local.json")
+  await fs.mkdir(path.join(root, "config", "jocode"), { recursive: true })
+  await fs.writeFile(config, JSON.stringify({ createdBy: "jocode", port, password: "" }))
   const owner = Bun.spawn([process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"], {
     env,
     stderr: "pipe",
@@ -529,10 +627,10 @@ test.each([
   async ({ args, origins }) => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-cors-"))
     const config = path.join(root, "config", ServiceConfig.filename())
-    const registration = path.join(root, "state", "opencode", ServiceConfig.filename())
+    const registration = path.join(root, "state", "jocode", ServiceConfig.filename())
     const cors = ["http://192.0.2.10:3001", "https://configured.example.com"]
     await fs.mkdir(path.dirname(config), { recursive: true })
-    await fs.writeFile(config, JSON.stringify({ cors }))
+    await fs.writeFile(config, JSON.stringify({ createdBy: "jocode", cors }))
     const owner = Bun.spawn(
       [process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service", "--port", "0", ...args],
       { env: isolatedEnv(root), stderr: "pipe", stdout: "ignore" },
@@ -575,7 +673,7 @@ test("the original managed service contender binds when the occupied port is rel
   })
   const port = listener.port
   if (port === undefined) throw new Error("Server did not bind a port")
-  const registration = path.join(root, "state", "opencode", "service-local.json")
+  const registration = path.join(root, "state", "jocode", "service-local.json")
   await fs.mkdir(path.join(root, "config"), { recursive: true })
   await fs.mkdir(path.dirname(registration), { recursive: true })
   await fs.writeFile(path.join(root, "config", "service-local.json"), JSON.stringify({ port }))
@@ -644,12 +742,12 @@ test("unresponsive managed port occupancy reports a bounded conflict", async () 
       return new Promise<Response>(() => {})
     },
   })
-  const registration = path.join(root, "state", "opencode", "service-local.json")
-  await fs.mkdir(path.join(root, "config", "opencode"), { recursive: true })
+  const registration = path.join(root, "state", "jocode", "service-local.json")
+  await fs.mkdir(path.join(root, "config", "jocode"), { recursive: true })
   await fs.mkdir(path.dirname(registration), { recursive: true })
   await fs.writeFile(
-    path.join(root, "config", "opencode", "service-local.json"),
-    JSON.stringify({ port: listener.port, env: { XDG_STATE_HOME: path.join(root, "elsewhere") } }),
+    path.join(root, "config", "jocode", "service-local.json"),
+    JSON.stringify({ createdBy: "jocode", port: listener.port, env: { XDG_STATE_HOME: path.join(root, "elsewhere") } }),
   )
   const stale = {
     id: "stale",
@@ -709,8 +807,8 @@ test("port contender recognizes an incumbent registered during the bind race", a
       )
     },
   })
-  const registration = path.join(root, "state", "opencode", "service-local.json")
-  const config = path.join(root, "config", "opencode", "service-local.json")
+  const registration = path.join(root, "state", "jocode", "service-local.json")
+  const config = path.join(root, "config", "jocode", "service-local.json")
   await fs.mkdir(path.dirname(config), { recursive: true })
   await fs.writeFile(config, JSON.stringify({ port: listener.port }))
   await fs.mkdir(path.dirname(registration), { recursive: true })
@@ -753,7 +851,7 @@ test("port contender recognizes an incumbent registered during the bind race", a
 
 test("service registration replaces a stale owner with the bound address", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-stale-"))
-  const registration = path.join(root, "state", "opencode", "service-local.json")
+  const registration = path.join(root, "state", "jocode", "service-local.json")
   await fs.mkdir(path.dirname(registration), { recursive: true })
   await fs.writeFile(
     registration,
@@ -788,11 +886,11 @@ test("a failed service stays registered and owns the selected port until stopped
   const port = await availablePort()
   const database = path.join(root, "database")
   await fs.mkdir(database)
-  await fs.mkdir(path.join(root, "config", "opencode"), { recursive: true })
-  await fs.writeFile(path.join(root, "config", "opencode", "service-local.json"), JSON.stringify({ port }))
-  const env = { ...serviceEnv(root), OPENCODE_DB: database }
+  await fs.mkdir(path.join(root, "config", "jocode"), { recursive: true })
+  await fs.writeFile(path.join(root, "config", "jocode", "service-local.json"), JSON.stringify({ port }))
+  const env = { ...serviceEnv(root), JOCODE_DB: database }
   const command = [process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"]
-  const registration = path.join(root, "state", "opencode", "service-local.json")
+  const registration = path.join(root, "state", "jocode", "service-local.json")
   const owner = Bun.spawn(command, { env, stderr: "pipe", stdout: "ignore" })
 
   try {
@@ -895,12 +993,12 @@ function serviceEnv(root: string) {
 async function startManagedService(prefix: string, failBoot = false) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), prefix))
   const port = await availablePort()
-  const registration = path.join(root, "state", "opencode", "service-local.json")
-  await fs.mkdir(path.join(root, "config", "opencode"), { recursive: true })
+  const registration = path.join(root, "state", "jocode", "service-local.json")
+  await fs.mkdir(path.join(root, "config", "jocode"), { recursive: true })
   if (failBoot) await fs.mkdir(path.join(root, "database"))
-  await fs.writeFile(path.join(root, "config", "opencode", "service-local.json"), JSON.stringify({ port }))
+  await fs.writeFile(path.join(root, "config", "jocode", "service-local.json"), JSON.stringify({ port }))
   const owner = Bun.spawn([process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"], {
-    env: failBoot ? { ...serviceEnv(root), OPENCODE_DB: path.join(root, "database") } : serviceEnv(root),
+    env: failBoot ? { ...serviceEnv(root), JOCODE_DB: path.join(root, "database") } : serviceEnv(root),
     stderr: "pipe",
     stdout: "ignore",
   })

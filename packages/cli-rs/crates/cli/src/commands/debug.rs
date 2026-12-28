@@ -206,7 +206,7 @@ fn paths(args: &PathsArgs) -> error::Result<()> {
         std::fs::create_dir_all(directory)?;
     }
     paths.tmp = strip_verbatim(&paths.tmp.canonicalize()?.to_string_lossy()).as_ref().into();
-    let db = database(&paths.data, &paths.legacy_data);
+    let db = database(&paths.data);
     let show = |path: &Path| path.display().to_string();
     let entries = [
         ("home", show(&paths.home)),
@@ -239,9 +239,8 @@ fn paths(args: &PathsArgs) -> error::Result<()> {
     print(&format!("{value}\n"))
 }
 
-fn database(data: &Path, legacy_data: &Path) -> String {
-    let explicit = std::env::var("JOCODE_DB").or_else(|_| std::env::var("OPENCODE_DB"));
-    let filename = explicit.clone().unwrap_or_else(|_| {
+fn database(data: &Path) -> String {
+    let filename = std::env::var("JOCODE_DB").unwrap_or_else(|_| {
         let channel = Channels::from_env().channel;
         let disabled = std::env::var("JOCODE_DISABLE_CHANNEL_DB")
             .or_else(|_| std::env::var("OPENCODE_DISABLE_CHANNEL_DB"))
@@ -261,18 +260,7 @@ fn database(data: &Path, legacy_data: &Path) -> String {
     if filename == ":memory:" {
         return filename;
     }
-    let current = Flavor::NATIVE.resolve(&[&data.to_string_lossy(), &filename]);
-    if explicit.is_none() && !Path::new(&current).exists() {
-        let legacy = filename
-            .strip_prefix("jocode")
-            .map(|suffix| format!("opencode{suffix}"))
-            .unwrap_or(filename);
-        let previous = Flavor::NATIVE.resolve(&[&legacy_data.to_string_lossy(), &legacy]);
-        if Path::new(&previous).exists() {
-            return previous;
-        }
-    }
-    current
+    Flavor::NATIVE.resolve(&[&data.to_string_lossy(), &filename])
 }
 
 #[cfg(test)]

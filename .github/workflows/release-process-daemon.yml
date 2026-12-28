@@ -151,7 +151,7 @@ jobs:
           name="jocode-pty-${version}-${{ matrix.target }}"
           mkdir -p "dist/$name"
           cp "target/${{ matrix.target }}/release/jocode-pty" "dist/$name/"
-          cp LICENSE README.md "dist/$name/"
+          cp LICENSE README.md THIRD_PARTY_NOTICES.txt "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -270,7 +270,7 @@ jobs:
           $name = "jocode-pty-$version-$env:CARGO_BUILD_TARGET"
           New-Item -ItemType Directory -Force "dist/$name" | Out-Null
           Copy-Item "target/$env:CARGO_BUILD_TARGET/release/jocode-pty.exe" "dist/$name/"
-          Copy-Item LICENSE, README.md "dist/$name/"
+          Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.txt "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" $name
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

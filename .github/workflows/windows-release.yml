@@ -30,7 +30,8 @@ jobs:
   windows-x64:
     name: Build and validate Windows x64
     runs-on: windows-2025
-    timeout-minutes: 45
+    # Includes building the jocode-pty helper, for which release-process-daemon.yml alone allows 60 minutes.
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -104,8 +105,59 @@ jobs:
           ) | Add-Content -Path $env:GITHUB_ENV -Encoding utf8NoBOM
           Write-Host "Configured clean JoCode Windows x64 build: version=$resolvedVersion channel=$channel sha=$expectedSha runId=$($env:GITHUB_RUN_ID)"
 
+      # The executable embeds the jocode-pty helper, built from packages/process-daemon the way
+      # release-process-daemon.yml builds its Windows x64 binary.
+      - name: Enable long dependency paths
+        run: git config --global core.longpaths true
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@8d6198c65fb0feaa111df26e6b467fea8345e46f # v2.0.5
+        with:
+          version: 0.16.0
+          use-cache: false
+
+      - name: Pin MSVC 14.51 for Zig's Clang 21
+        timeout-minutes: 20
+        run: |
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+          $vs = & "$installer\vswhere.exe" -latest -products * -property installationPath
+          $tools = "$vs\VC\Tools\MSVC"
+          $hasRuntimes = { Test-Path "$($_.FullName)\lib\x64\vcruntime.lib" }
+          if (!(Get-ChildItem $tools -Directory -Filter '14.51.*' | Where-Object $hasRuntimes)) {
+            $components = '--add Microsoft.VisualStudio.Component.VC.14.51.x86.x64'
+            $setup = Start-Process "$installer\setup.exe" -ArgumentList "modify --installPath `"$vs`" $components --quiet --norestart" -Wait -PassThru
+            if ($setup.ExitCode -notin 0, 3010) { throw "VS installer exited with $($setup.ExitCode)" }
+          }
+          $toolset = Get-ChildItem $tools -Directory -Filter '14.51.*' |
+            Where-Object $hasRuntimes |
+            Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (!$toolset) { throw "Missing MSVC 14.51" }
+          # Zig reads this file for both host and target tools on the disposable runner.
+          Set-Content "$vs\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt" $toolset.Name -Encoding ascii
+          $libc = zig libc
+          if ($LASTEXITCODE -ne 0 -or $libc -inotcontains "sys_include_dir=$($toolset.FullName)\include") { throw 'Zig selected unexpected MSVC headers' }
+
+      - name: Prefetch Ghostty
+        uses: ./.github/actions/prefetch-ghostty
+
+      - name: Build the jocode-pty helper
+        working-directory: packages/process-daemon
+        env:
+          # Portable CPU for Ghostty (see build.rs) and no Visual C++ runtime dependency.
+          JOCODE_ZIG_CPU: baseline
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & target/release/jocode-pty.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build standalone Windows x64 executable
         working-directory: packages/cli
+        env:
+          JOCODE_PTY_BIN: ${{ github.workspace }}/packages/process-daemon/target/release/jocode-pty.exe
         run: |
           $ErrorActionPreference = "Stop"
           bun run build:windows

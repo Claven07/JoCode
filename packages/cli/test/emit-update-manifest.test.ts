@@ -4,6 +4,7 @@ import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { jocodePtyHelper } from "@jocode/script/notices"
 import { assertSafeManifestOutputPath, emitUpdateManifestFromArtifacts } from "../script/emit-update-manifest"
 import {
   buildWindowsReleaseMetadata,
@@ -48,7 +49,10 @@ async function createSyntheticDist(dir: string, options?: { readonly arch?: "x64
     path.join(dir, "LICENSE"),
     "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software\n",
   )
-  await writeFile(path.join(dir, "THIRD_PARTY_NOTICES.txt"), "JoCode / OpenCode (MIT)\nBun Runtime\n")
+  await writeFile(
+    path.join(dir, "THIRD_PARTY_NOTICES.txt"),
+    `JoCode / OpenCode (MIT)\nBun Runtime\n${jocodePtyHelper.name}\n`,
+  )
   await writeFile(
     path.join(dir, "README.txt"),
     `JoCode Standalone Windows Distribution\r\nVersion: ${version}\r\nChannel: latest\r\n`,

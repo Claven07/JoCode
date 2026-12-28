@@ -59,6 +59,24 @@ function runtimeRequirePlugin(): Plugin {
   }
 }
 
+/** Hands the bundled modules to the build script, for the third-party notices. */
+function bundledModulesPlugin(collect: (modules: readonly string[]) => void): Plugin {
+  return {
+    name: "jocode:bundled-modules",
+    generateBundle(_, bundle) {
+      collect(
+        Object.values(bundle).flatMap((output) =>
+          output.type === "chunk"
+            ? Object.entries(output.modules)
+                .filter(([, module]) => module.renderedLength > 0)
+                .map(([id]) => id)
+            : [],
+        ),
+      )
+    },
+  }
+}
+
 function simulationGraphPlugin(): Plugin {
   return {
     name: "jocode:simulation-graph",
@@ -267,6 +285,7 @@ export type NodeBuildInput = {
   readonly modelsSnapshot?: string
   readonly assetHash: string
   readonly target: NodeTarget
+  readonly onModules?: (modules: readonly string[]) => void
 }
 
 export function mainConfig(input: NodeBuildInput): UserConfig {
@@ -278,6 +297,7 @@ export function mainConfig(input: NodeBuildInput): UserConfig {
       runtimeRequirePlugin(),
       fffNodePlugin(),
       simulationGraphPlugin(),
+      ...(input.onModules ? [bundledModulesPlugin(input.onModules)] : []),
       solid({
         solid: {
           generate: "universal",

@@ -138,8 +138,13 @@ test("shared packaging defaults", async () => {
   expect(config.nsis?.include).toBe(include)
   expect(await Bun.file(include).exists()).toBe(true)
   expect(config.files).toContain("!resources/jocode-cli*")
+  // Beside app.asar: the CLI, its version, and its third-party notices.
   expect(config.extraResources).toEqual([
-    { from: "resources/", to: "", filter: ["jocode-cli", "jocode-cli.exe", "jocode-cli.version"] },
+    {
+      from: "resources/",
+      to: "",
+      filter: ["jocode-cli", "jocode-cli.exe", "jocode-cli.version", "jocode-cli.notices.txt"],
+    },
   ])
 })
 

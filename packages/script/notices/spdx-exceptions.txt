@@ -1,0 +1,4 @@
+SPDX License Exceptions list, Copyright The Linux Foundation and its contributors, licensed under the
+Creative Commons Attribution 3.0 Unported license (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
+The list is at https://spdx.org/licenses/exceptions-index.html; the spdx-exceptions package publishes it as JSON,
+compiled by Kyle E. Mitchell, and is redistributed here unchanged.

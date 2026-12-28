@@ -80,8 +80,8 @@ Build tệp thực thi CLI độc lập cho Windows x64 và tệp nén ZIP di đ
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Cài đặt cho người dùng trên Windows từ thư mục build được tạo cục bộ trong repository sau khi bản build Windows hoàn tất (`%LOCALAPPDATA%\Programs\JoCode`, không cần quyền quản trị hoặc Bun):

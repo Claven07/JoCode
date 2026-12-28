@@ -9,7 +9,14 @@ await Effect.runPromise(
   Effect.scoped(
     Effect.gen(function* () {
       const endpoint = yield* Standalone.start({
-        command: [process.execPath, path.join(import.meta.dir, "../../src/index.ts"), "serve"],
+        // Outside packages/cli, Bun does not load its bunfig.toml, so the source server needs the Solid preload that
+        // selfCommand() would add.
+        command: [
+          process.execPath,
+          `--preload=${path.join(import.meta.dir, "../../node_modules/@opentui/solid/scripts/preload.js")}`,
+          path.join(import.meta.dir, "../../src/index.ts"),
+          "serve",
+        ],
       })
       const response = yield* Effect.promise(() =>
         fetch(new URL("/api/info", endpoint.url), { headers: Service.headers(endpoint) }),

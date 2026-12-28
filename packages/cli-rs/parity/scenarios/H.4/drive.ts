@@ -61,7 +61,7 @@ const steps: Step[] = [
   { method: "ui.state", result: Frontend.State },
 ]
 
-const box = await sandbox({ OPENCODE_PASSWORD: password })
+const box = await sandbox({ JOCODE_PASSWORD: password })
 await mkdir(path.join(box.env.XDG_CONFIG_HOME, "opencode"), { recursive: true })
 await writeFile(
   path.join(box.env.XDG_CONFIG_HOME, "opencode", "cli.json"),

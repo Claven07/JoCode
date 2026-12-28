@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { copyFile, readdir, stat } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -108,7 +109,7 @@ const getBase = (appId: string): Configuration => {
       {
         from: "resources/",
         to: "",
-        filter: ["jocode-cli", "jocode-cli.exe", "jocode-cli.version"],
+        filter: ["jocode-cli", "jocode-cli.exe", "jocode-cli.version", "jocode-cli.notices.txt"],
       },
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
@@ -146,6 +147,9 @@ const getBase = (appId: string): Configuration => {
       const version = path.join(path.dirname(cli), "jocode-cli.version")
 
       if ((await stat(version)).size === 0) throw new Error(`Bundled CLI version must be a non-empty file: ${version}`)
+
+      // JoCode's LICENSE and the third-party notices, read from the packaged app.asar. Fails on an unlicensed package.
+      execFileSync("bun", ["script/notices.ts", resources], { cwd: packageDir, stdio: "inherit" })
 
       // With an Icon Composer mac.icon, electron-builder bundles the ICNS that actool generates as the pre-macOS 26
       // fallback. That one tops out at 256px and draws a light ring around the squircle, so ship ours instead.

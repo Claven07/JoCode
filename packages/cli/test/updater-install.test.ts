@@ -121,10 +121,14 @@ it.live("unconfigured standalone installation skips network checks and reports u
   }),
 )
 
-it.live("blocked package managers, winget, brew, and upstream curl never fetch opencode.ai or install @jocode/cli", () =>
+it.live("blocked package managers, winget, brew, and upstream curl never fetch opencode.ai or install @opencode/cli", () =>
   Effect.gen(function* () {
     const ctx = yield* fixture()
     const blockedMethods = ["npm", "pnpm", "bun", "yarn", "vp", "brew", "winget", "curl"] as const
+
+    // The refusal names the upstream package, not JoCode's own.
+    const refusal = yield* ctx.updater.upgrade("npm", "2.5.0").pipe(Effect.flip)
+    expect(refusal).toMatchObject({ detail: expect.stringContaining('upstream "@opencode/cli"') })
 
     for (const method of blockedMethods) {
       const latestErr = yield* ctx.updater.latest(method).pipe(Effect.flip)

@@ -124,9 +124,9 @@ const stop = Effect.fn("BackgroundService.stop")(function* () {
   if (reuse) return
   const client = yield* Effect.promise(() => import("@jocode/client/service"))
   yield* Effect.logInfo("stopping v2 background service on quit")
-  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false), pty: "clear" })).pipe(
-    Effect.catch((error) => Effect.logError("failed to stop v2 background service on quit", { error })),
-  )
+  yield* Effect.tryPromise(() =>
+    client.Service.stop({ file: serviceFile(path, client.fallback(), false), pty: "clear" }),
+  ).pipe(Effect.catch((error) => Effect.logError("failed to stop v2 background service on quit", { error })))
 })
 
 const prepare = Effect.fn("BackgroundService.prepare")(function* (mode: BackgroundServiceMachine.ConnectMode) {
@@ -141,20 +141,17 @@ const prepare = Effect.fn("BackgroundService.prepare")(function* (mode: Backgrou
   if (isolated) process.env.XDG_STATE_HOME = app.getPath("userData")
   const client = yield* Effect.promise(() => import("@jocode/client/service"))
 
-  const file = serviceFile(path, reuse)
+  const file = serviceFile(path, client.fallback(), reuse)
 
   return { cli, client, file, isolated, version }
 })
 
-function serviceFile(path: Path.Path, reuse: boolean) {
+function serviceFile(path: Path.Path, defaultFile: string, reuse: boolean) {
   if (reuse) return process.env.JOCODE_DESKTOP_REUSE_SERVICE_FILE || undefined
 
+  // A local-channel CLI registers beside the default file, under its own name.
   return process.env.JOCODE_DESKTOP_SERVER_CHANNEL === "local"
-    ? path.join(
-        process.env.XDG_STATE_HOME ?? path.join(app.getPath("home"), ".local", "state"),
-        "opencode",
-        "service-local.json",
-      )
+    ? path.join(path.dirname(defaultFile), "service-local.json")
     : undefined
 }
 

@@ -64,8 +64,8 @@ export default bench({
     dev: command("bun dev:desktop", {
       unset: ["OPENCODE_*", "OTEL_*", "SENTRY_*"],
       env: {
-        OPENCODE_CONFIG_DIR: "{home}/config",
-        OPENCODE_DB: "{home}/data/opencode.db",
+        JOCODE_CONFIG_DIR: "{home}/config",
+        JOCODE_DB: "{home}/data/jocode.db",
         OPENCODE_TEST_HOME: "{home}/home",
         JOCODE_TEST_ONBOARDING: "0",
         JOCODE_DESKTOP_TEST_ROOT: "{home}",
@@ -141,7 +141,7 @@ export default bench({
   // that holds its registration.
   async teardown() {
     if (!devHome) return
-    await Service.stop({ file: join(devHome, "desktop", "opencode", "service-local.json") })
+    await Service.stop({ file: join(devHome, "desktop", "jocode", "service-local.json") })
     devHome = undefined
   },
 })
@@ -153,10 +153,10 @@ function skipOnboarding(ctx: LaunchContext<unknown>) {
   const name = basename(ctx.exe!, ".exe")
 
   const id = /beta/i.test(name)
-    ? "ai.opencode.desktop.beta"
+    ? "ai.jocode.desktop.beta"
     : /dev/i.test(name)
-      ? "ai.opencode.desktop.dev"
-      : "ai.opencode.desktop"
+      ? "ai.jocode.desktop.dev"
+      : "ai.jocode.desktop"
 
   const file = join(ctx.home!, "AppData", "Roaming", id, "opencode.settings")
   const settings = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
@@ -172,7 +172,7 @@ function skipOnboarding(ctx: LaunchContext<unknown>) {
 const services = new Map<string, number>()
 
 async function warmService(ctx: LaunchContext<unknown>) {
-  const registration = join(ctx.home!, ".local", "state", "opencode", "service.json")
+  const registration = join(ctx.home!, ".local", "state", "jocode", "service.json")
 
   if (await answers(registration)) return
 

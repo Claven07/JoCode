@@ -153,6 +153,8 @@ pub struct Loader {
     script_builds: Option<crate::script::Builds>,
     /// Lists every target as skipped and loads none ([`Loader::without_plugins`]).
     off: bool,
+    /// A project `.opencode` whose plugins are not searched ([`Loader::without_directory`]).
+    excluded: Option<PathBuf>,
 }
 
 /// The path `realpath` gives: `canonicalize`, without the verbatim prefix it gives on Windows (`\\?\C:\x` is `C:\x`),
@@ -212,7 +214,27 @@ impl Loader {
             #[cfg(script)]
             script_builds: None,
             off: false,
+            excluded: None,
         }
+    }
+
+    /// Never searches the `plugins` of `directory` as a project directory: the `.opencode` in the home directory holds
+    /// the user's OpenCode settings, so its plugins stay with OpenCode.
+    pub fn without_directory(self, directory: PathBuf) -> Self {
+        Self { excluded: Some(directory), ..self }
+    }
+
+    /// [`plugin_directories`] without the excluded one. The first, the global config's, is always kept.
+    fn directories(&self) -> Vec<PathBuf> {
+        let mut directories = plugin_directories(&self.config_dir, &self.cwd);
+        if let Some(excluded) = &self.excluded {
+            let excluded = excluded.join("plugins");
+            let project = directories.split_off(1);
+            directories.extend(project.into_iter().filter(|directory| {
+                *directory != excluded && !real(directory).is_some_and(|path| real(&excluded) == Some(path))
+            }));
+        }
+        directories
     }
 
     /// Loads no target, of any carrier: each is listed as skipped ([`crate::SKIPPED_NO_PLUGINS`]), and a project's is
@@ -376,7 +398,7 @@ impl Loader {
 
     /// Merges discovered and configured targets by local path. Later entries replace earlier ones in place.
     pub fn targets(&self) -> Vec<Target> {
-        let directories = plugin_directories(&self.config_dir, &self.cwd);
+        let directories = self.directories();
         let discovered = directories.iter().enumerate().flat_map(|(index, directory)| {
             discover(std::slice::from_ref(directory)).into_iter().map(move |path| Target {
                 target: path.to_string_lossy().into_owned(),
@@ -490,7 +512,7 @@ impl Loader {
     /// target's directory,
     /// and the directory of each configured library. Missing ones are left out.
     pub fn watch_dirs(&self) -> Vec<PathBuf> {
-        let mut directories = plugin_directories(&self.config_dir, &self.cwd);
+        let mut directories = self.directories();
         directories.push(self.cwd.join(".opencode/plugins"));
         let mut dirs: Vec<PathBuf> = directories
             .iter()

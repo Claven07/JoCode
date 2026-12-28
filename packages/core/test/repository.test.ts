@@ -25,6 +25,16 @@ describe("Repository", () => {
     expect(Repository.cacheIdentity(reference)).toBe("github.com/owner/repo")
   })
 
+  test("does not clone from OpenCode's override of the GitHub base", () => {
+    const previous = process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL
+    process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL = "https://example.com/mirror/"
+    const reference = Repository.parseRemote("owner/repo")
+    if (previous === undefined) delete process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL
+    else process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL = previous
+
+    expect(reference.remote).toBe("https://github.com/owner/repo.git")
+  })
+
   test("parses host path and scp remote references", () => {
     expect(Repository.parseRemote("gitlab.com/group/repo")).toMatchObject({
       host: "gitlab.com",

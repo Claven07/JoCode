@@ -57,12 +57,7 @@ pub async fn discover_with(
             Err(unusable) => missing.add(file, unusable),
         }
     }
-    let mut scanned = scan(&paths.state, &preferred);
-    for file in scan(&paths.legacy_state, &[]) {
-        if !scanned.contains(&file) {
-            scanned.push(file);
-        }
-    }
+    let scanned = scan(&paths.state, &preferred);
     // Probes run together so that unresponsive registrations cost one timeout, not one each.
     let results = join_all(scanned.iter().map(|file| usable(transport, file))).await;
     let mut ready = Vec::new();

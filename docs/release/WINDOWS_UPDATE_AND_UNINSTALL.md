@@ -129,7 +129,7 @@ By default, **both manual upgrades and `jocode uninstall` preserve all user data
 - **State & Prompt History:** `%USERPROFILE%\.local\state\jocode` (`XDG_STATE_HOME`)
 
 > [!NOTE]
-> When `jocode.db` does not exist in JoCode's own data directory but the legacy data directory holds `opencode.db`, JoCode keeps using that legacy database, and it reads the legacy configuration directory as a fallback (see `packages/cli/src/database-path.ts` and `packages/util/src/global.ts`). The legacy directories are `%USERPROFILE%\.config\opencode`, `%USERPROFILE%\.local\share\opencode` and `%USERPROFILE%\.local\state\opencode` (or the same names under your `XDG_*` folders). The commands below remove only JoCode's own directories; check the legacy directories before you erase data, and leave them alone if another application uses them.
+> JoCode copied the legacy `opencode.db` into its own database on first start and never changes the original; it reads the legacy configuration directory only for preferences and restrictions. The legacy directories are `%USERPROFILE%\.config\opencode`, `%USERPROFILE%\.local\share\opencode` and `%USERPROFILE%\.local\state\opencode` (or the same names under your `XDG_*` folders). The commands below remove only JoCode's own directories; check the legacy directories before you erase data, and leave them alone if another application uses them.
 
 Only if you explicitly intend to erase all settings, credentials, and session databases:
 

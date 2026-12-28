@@ -22,8 +22,10 @@ const paths = {
   log: path.join(data, "log"),
   repos: path.join(data, "repos"),
   cache,
-  config: process.env.JOCODE_CONFIG_DIR ?? process.env.OPENCODE_CONFIG_DIR ?? config,
-  legacyConfig: process.env.JOCODE_CONFIG_DIR ? legacy.config : (process.env.OPENCODE_CONFIG_DIR ?? legacy.config),
+  // OpenCode's variable only says where OpenCode keeps its config. It never moves JoCode's own, which holds the
+  // service password and remote access settings.
+  config: process.env.JOCODE_CONFIG_DIR ?? config,
+  legacyConfig: process.env.OPENCODE_CONFIG_DIR ?? legacy.config,
   state,
   legacyState: legacy.state,
   tmp,

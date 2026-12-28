@@ -107,6 +107,18 @@ export function decodePolicy(text: string): Policy | undefined {
   if (input.autoupdate === true) return "auto"
 }
 
+/** OpenCode's preference may turn updates off, but only JoCode's config can install them automatically. */
+export function effectivePolicy(
+  legacy: readonly (Policy | undefined)[],
+  own: readonly (Policy | undefined)[],
+): Policy {
+  return (
+    [...legacy.map((value) => (value === "auto" ? undefined : value)), ...own].findLast(
+      (value) => value !== undefined,
+    ) ?? "notify"
+  )
+}
+
 function toUpgradeError(cause: unknown): UpgradeError {
   if (cause instanceof UpgradeError) return cause
   if (cause instanceof PolicyError) {
@@ -148,7 +160,7 @@ function blockedMethodError(method: Exclude<Method, "curl">): UpgradeError {
   }
   return new UpgradeError({
     title: "Package-manager upgrades are disabled in JoCode",
-    detail: `Updating via ${method} would target upstream "@jocode/cli" rather than JoCode. JoCode never installs "@jocode/cli" as its own update.`,
+    detail: `Updating via ${method} would target upstream "@opencode/cli" rather than JoCode. JoCode never installs "@opencode/cli" as its own update.`,
     command: "git pull && bun install",
     retry: `Download a standalone JoCode release from ${JOCODE_REPOSITORY_URL} or update your local checkout.`,
   })
@@ -158,7 +170,7 @@ function unconfiguredError(executablePath: string): UpgradeError {
   const cmds = manualUpdateCommands({ executablePath })
   return new UpgradeError({
     title: "JoCode self-update is unavailable",
-    detail: `No verified JoCode update feed is configured for this standalone build. JoCode never falls back to opencode.ai, @jocode/cli, or Anomaly.OpenCode. Check ${JOCODE_REPOSITORY_URL} for manual releases.`,
+    detail: `No verified JoCode update feed is configured for this standalone build. JoCode never falls back to opencode.ai, @opencode/cli, or Anomaly.OpenCode. Check ${JOCODE_REPOSITORY_URL} for manual releases.`,
     command: cmds.powershell,
     retry: `Download a verified Windows release from ${JOCODE_REPOSITORY_URL}, check its SHA-256 hash, exit JoCode, and replace jocode.exe manually.`,
   })
@@ -198,23 +210,24 @@ const make = (options: UpdaterOptions = {}) =>
     })
 
     const readPolicy = Effect.fnUntraced(function* () {
-      const files = [
-        ...(global.legacyConfig
-          ? ["config.json", "opencode.json", "opencode.jsonc"].map((name) => path.join(global.legacyConfig!, name))
-          : []),
-        ...["config.json", "opencode.json", "opencode.jsonc", "jocode.json", "jocode.jsonc"].map((name) =>
-          path.join(global.config, name),
-        ),
-      ]
-      const values = yield* Effect.forEach(
-        files,
-        (file) =>
-          fs.readFileString(file).pipe(
-          Effect.map(decodePolicy),
-          Effect.orElseSucceed(() => undefined),
-        ),
-      )
-      return values.findLast((value) => value !== undefined) ?? "notify"
+      const read = (directory: string, names: readonly string[]) =>
+        Effect.forEach(names, (name) =>
+          fs.readFileString(path.join(directory, name)).pipe(
+            Effect.map(decodePolicy),
+            Effect.orElseSucceed(() => undefined),
+          ),
+        )
+      const legacy = global.legacyConfig
+        ? yield* read(global.legacyConfig, ["config.json", "opencode.json", "opencode.jsonc"])
+        : []
+      const own = yield* read(global.config, [
+        "config.json",
+        "opencode.json",
+        "opencode.jsonc",
+        "jocode.json",
+        "jocode.jsonc",
+      ])
+      return effectivePolicy(legacy, own)
     })
 
     const configuredManifestUrl = () =>
@@ -237,7 +250,7 @@ const make = (options: UpdaterOptions = {}) =>
           return yield* Effect.fail(
             new UpgradeError({
               title: "JoCode is running from a development checkout",
-              detail: `Development and bun link installations (${repo}) cannot self-update and never install upstream "@jocode/cli".`,
+              detail: `Development and bun link installations (${repo}) cannot self-update and never install upstream "@opencode/cli".`,
               command: "git pull && bun install",
               retry: "Update from your local repository checkout or run a standalone release build.",
             }),

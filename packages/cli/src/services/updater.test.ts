@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { action } from "./updater-action"
-import { decodePolicy } from "./updater"
+import { decodePolicy, effectivePolicy } from "./updater"
 
 describe("updater", () => {
   test("reads update policy from JSONC", () => {
@@ -14,6 +14,13 @@ describe("updater", () => {
     expect(decodePolicy('{ "autoupdate": false }')).toBe("disable")
     expect(decodePolicy('{ "autoupdate": "notify" }')).toBe("notify")
     expect(decodePolicy('{ "autoupdate": true }')).toBe("auto")
+  })
+
+  test("never installs automatically on OpenCode's preference alone", () => {
+    expect(effectivePolicy(["auto"], [])).toBe("notify")
+    expect(effectivePolicy(["disable", "auto"], [])).toBe("disable")
+    expect(effectivePolicy(["disable"], ["auto"])).toBe("auto")
+    expect(effectivePolicy([], [])).toBe("notify")
   })
 
   test("reports every available release", () => {

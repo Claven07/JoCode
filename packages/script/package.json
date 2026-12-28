@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./highlights": "./src/highlights.ts",
+    "./notices": "./src/notices.ts",
     "./pack": "./src/pack.ts"
   }
 }

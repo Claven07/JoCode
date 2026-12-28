@@ -80,8 +80,8 @@ Bağımsız Windows x64 CLI çalıştırılabilir dosyasını ve taşınabilir Z
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Windows derlemesi tamamlandıktan sonra depoda yerel olarak oluşturulan derleme dizininden Windows kullanıcı kurulumu (`%LOCALAPPDATA%\Programs\JoCode`, yönetici hakları veya Bun gerekmez):

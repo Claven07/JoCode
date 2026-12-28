@@ -6,7 +6,7 @@ import { Context, Effect, FileSystem, Layer, Option, Schema } from "effect"
 import { produce, type Draft } from "immer"
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser"
 import path from "path"
-import { ConfigMigration } from "./migrate"
+import { ConfigMigration, withoutPlugins } from "./migrate"
 import { Info, normalizeLegacyTabs } from "./schema"
 
 export * from "./schema"
@@ -30,17 +30,21 @@ export const layer = Layer.effect(
     const global = yield* Global.Service
     const file = path.join(global.config, "cli.json")
     const legacyFile = global.legacyConfig ? path.join(global.legacyConfig, "cli.json") : undefined
-    const contentValue = Global.env("CLI_CONFIG_CONTENT")
-    const content = contentValue
-      ? Option.getOrUndefined(decode(parseRecord(contentValue)))
-      : undefined
+    const contentValue = process.env.JOCODE_CLI_CONFIG_CONTENT
+    const legacyContentValue = process.env.OPENCODE_CLI_CONFIG_CONTENT
+    const content =
+      contentValue !== undefined
+        ? Option.getOrUndefined(decode(parseRecord(contentValue)))
+        : legacyContentValue !== undefined
+          ? Option.getOrUndefined(decode(withoutPlugins(parseRecord(legacyContentValue))))
+          : undefined
 
     const readJson = Effect.fnUntraced(function* () {
-      const text =
-        (yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => undefined))) ??
-        (legacyFile ? yield* fs.readFileString(legacyFile).pipe(Effect.orElseSucceed(() => undefined)) : undefined)
-      if (text === undefined) return undefined
-      return parseRecord(text)
+      const own = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => undefined))
+      if (own !== undefined) return parseRecord(own)
+      if (!legacyFile) return undefined
+      const legacy = yield* fs.readFileString(legacyFile).pipe(Effect.orElseSucceed(() => undefined))
+      return legacy === undefined ? undefined : withoutPlugins(parseRecord(legacy))
     })
 
     const write = Effect.fnUntraced(function* (text: string) {

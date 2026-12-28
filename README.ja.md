@@ -80,8 +80,8 @@ bun --cwd packages/app build
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Windows ビルドの完了後、リポジトリ内にローカルで生成されたビルドディレクトリからの Windows ユーザーインストール（`%LOCALAPPDATA%\Programs\JoCode`、管理者権限や Bun は不要）:

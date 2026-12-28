@@ -4,8 +4,8 @@ import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/p
 import os from "node:os"
 import path from "node:path"
 import { crc32, deflateRawSync } from "node:zlib"
+import { jocodePtyHelper } from "@jocode/script/notices"
 import { NativeArch } from "../../../script/native-arch"
-import { VERSION as RIPGREP_VERSION } from "../../core/src/ripgrep/release"
 import { verifyArtifact } from "./verify-artifact"
 
 export type BuildTarget = {
@@ -73,7 +73,11 @@ export function resolveCatalogSpec(
 }
 
 /** Renders the concise README shipped alongside standalone Windows builds. */
-export function renderWindowsReadme(input: { readonly version: string; readonly channel: string }) {
+export function renderWindowsReadme(input: {
+  readonly version: string
+  readonly channel: string
+  readonly persistentTerminals: boolean
+}) {
   return [
     "JoCode Standalone Windows Distribution",
     "======================================",
@@ -105,27 +109,33 @@ export function renderWindowsReadme(input: { readonly version: string; readonly 
     "- Embedded inside `jocode.exe`: Bun runtime, production Web UI bundle,",
     "  compiled models.dev catalog snapshot, OpenTUI native renderer and tree-sitter",
     "  grammars, Photon image WASM worker, ripgrep 16.0.0 (`rg.exe`),",
-    "  the bundled JoCode PTY helper (`jocode-pty.exe`),",
+    ...(input.persistentTerminals ? ["  the bundled JoCode PTY helper (`jocode-pty.exe`),"] : []),
     "  `bun-pty` (`rust_pty.dll`), `@parcel/watcher`, and `@number0/iroh`.",
-    "- On first use of search or persistent PTY tools, embedded helper binaries are",
-    "  verified and extracted under the legacy-compatible",
-    "  `%USERPROFILE%\\.cache\\opencode\\bin` directory.",
+    input.persistentTerminals
+      ? "- On first use of search or persistent PTY tools, embedded helper binaries are"
+      : "- On first use of search, embedded helper binaries are",
+    "  verified and extracted under the `%USERPROFILE%\\.cache\\jocode\\bin`",
+    "  directory.",
     "",
     "Data, Config & Environment Overrides",
     "------------------------------------",
-    "- JoCode currently preserves OpenCode-compatible XDG storage locations for",
-    "  existing installations and migration compatibility. By default these are",
-    "  under `%USERPROFILE%`: `.config\\opencode`, `.local\\share\\opencode`,",
-    "  `.local\\state\\opencode`, and `.cache\\opencode`.",
+    "- By default JoCode keeps its files under `%USERPROFILE%` in",
+    "  `.config\\jocode`, `.local\\share\\jocode`, `.local\\state\\jocode`, and",
+    "  `.cache\\jocode`.",
+    "- Existing OpenCode installations: on first start, JoCode copies OpenCode's",
+    "  database into its own and leaves the original unchanged. Saved logins and",
+    "  API keys are not copied, so sign in again. From OpenCode's config files only",
+    "  preferences and restrictions apply, and no remote access settings carry over.",
     "- Override locations via `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,",
-    "  `XDG_STATE_HOME`, and `XDG_CACHE_HOME`. The legacy-compatible",
-    "  `OPENCODE_DB` variable can override the SQLite database location.",
+    "  `XDG_STATE_HOME`, and `XDG_CACHE_HOME`. The `JOCODE_DB` variable can",
+    "  override the SQLite database location.",
     "- Useful flags/env vars:",
     "  - `--standalone` runs a private per-session server instead of sharing the",
     "    background service port.",
-    "  - `OPENCODE_DISABLE_FILEWATCHER=1` disables native filesystem watching",
-    "    (the variable name is retained for compatibility).",
+    "  - `JOCODE_DISABLE_FILEWATCHER=1` disables native filesystem watching.",
     "  - `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` configure proxy routing.",
+    "- The older `OPENCODE_DISABLE_FILEWATCHER` name still works. `OPENCODE_DB`",
+    "  only says which OpenCode database to copy.",
     "",
     "Optional External Tools & Known Limitations",
     "-------------------------------------------",
@@ -145,104 +155,13 @@ export function renderWindowsReadme(input: { readonly version: string; readonly 
   ].join("\r\n")
 }
 
-async function readOptional(file: string) {
-  const target = Bun.file(file)
-  if (!(await target.exists())) return undefined
-  return (await target.text()).trim()
-}
-
-/** Builds third-party license and attribution notices for the Windows standalone package. */
-export async function renderThirdPartyNotices(repoRoot: string, arch: "x64" | "arm64" = "x64") {
-  const rgPlatform = arch === "arm64" ? "aarch64-pc-windows-msvc" : "x86_64-pc-windows-msvc"
-  const rgDir = path.join(
-    repoRoot,
-    "packages",
-    "cli",
-    ".cache",
-    "ripgrep",
-    `${RIPGREP_VERSION}-${rgPlatform}`,
-    `ripgrep-${RIPGREP_VERSION}-${rgPlatform}`,
-  )
-  const rootLicense = (await readFile(path.join(repoRoot, "LICENSE"), "utf8")).trim()
-  const sections: string[] = [
-    "JoCode Standalone Windows Distribution — Third-Party Notices",
-    "==============================================================",
-    "",
-    "JoCode builds on upstream OpenCode and bundles third-party open-source",
-    "components. Applicable licenses and notices are reproduced or summarized below.",
-    "",
-    "--- JoCode / OpenCode (MIT) ---",
-    rootLicense,
-  ]
-
-  const bundledTexts: ReadonlyArray<{ readonly title: string; readonly paths: readonly string[] }> = [
-    {
-      title: `ripgrep ${RIPGREP_VERSION} (Dual-licensed: MIT / The Unlicense)`,
-      paths: [
-        path.join(rgDir, "COPYING"),
-        path.join(rgDir, "LICENSE-MIT"),
-        path.join(rgDir, "UNLICENSE"),
-      ],
-    },
-    {
-      title: "@opentui/core (MIT)",
-      paths: [path.join(repoRoot, "packages", "cli", "node_modules", "@opentui", "core", "LICENSE")],
-    },
-    {
-      title: "web-tree-sitter (MIT)",
-      paths: [path.join(repoRoot, "packages", "cli", "node_modules", "web-tree-sitter", "LICENSE")],
-    },
-    {
-      title: "bun-pty (MIT)",
-      paths: [path.join(repoRoot, "packages", "core", "node_modules", "bun-pty", "LICENSE")],
-    },
-    {
-      title: "@parcel/watcher (MIT)",
-      paths: [path.join(repoRoot, "packages", "core", "node_modules", "@parcel", "watcher", "LICENSE")],
-    },
-    {
-      title: "@silvia-odwyer/photon-node (Apache-2.0)",
-      paths: [path.join(repoRoot, "packages", "core", "node_modules", "@silvia-odwyer", "photon-node", "LICENSE.md")],
-    },
-    {
-      title: "OpenMono Font Notice (SIL Open Font License 1.1, embedded in Web UI assets)",
-      paths: [path.join(repoRoot, "packages", "app", "public", "assets", "OpenMono-OFL.txt")],
-    },
-    {
-      title: "Nerd Fonts Notice (embedded in Web UI assets)",
-      paths: [path.join(repoRoot, "packages", "app", "src", "settings", "about", "notices", "nerd-fonts-notice.txt")],
-    },
-    {
-      title: "BetterOffice Notice (Apache-2.0, embedded in Web UI assets)",
-      paths: [path.join(repoRoot, "packages", "app", "src", "settings", "about", "notices", "betteroffice-notice.txt")],
-    },
-  ]
-
-  for (const item of bundledTexts) {
-    const parts = (await Promise.all(item.paths.map((file) => readOptional(file)))).filter(
-      (part): part is string => Boolean(part),
-    )
-    if (parts.length === 0) continue
-    sections.push("", `--- ${item.title} ---`, ...parts)
-  }
-
-  sections.push(
-    "",
-    "--- Additional Embedded Runtime Components ---",
-    "- Bun Runtime: Embedded single-executable runtime (MIT / bundled WebKit/JSC/BoringSSL/zlib/libuv notices per oven-sh/bun).",
-    "- @jocode/pty: MIT License.",
-    "- @number0/iroh (@number0/iroh-win32-*-msvc): Dual-licensed under MIT OR Apache-2.0.",
-    "- Web UI runtime libraries (SolidJS / Effect / Shiki / DOMPurify / etc.): MIT, Apache-2.0, and MPL-2.0 where applicable.",
-    "- Additional component notices are also accessible inside the Web UI Settings -> About -> Notices view.",
-    "",
-  )
-  return sections.join("\r\n")
-}
-
 /** Assembles the clean, self-contained Windows distribution folder such as `dist/windows-x64/`. */
 export async function stageWindowsArtifact(input: {
   readonly repoRoot: string
   readonly binaryPath: string
+  /** The third-party notices the build wrote for this executable. */
+  readonly noticesPath: string
+  readonly persistentTerminals: boolean
   readonly distDir: string
   readonly arch: "x64" | "arm64"
   readonly version: string
@@ -255,11 +174,15 @@ export async function stageWindowsArtifact(input: {
   await copyFile(path.join(input.repoRoot, "LICENSE"), path.join(input.distDir, "LICENSE"))
   await Bun.write(
     path.join(input.distDir, "THIRD_PARTY_NOTICES.txt"),
-    await renderThirdPartyNotices(input.repoRoot, input.arch),
+    (await Bun.file(input.noticesPath).text()).replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"),
   )
   await Bun.write(
     path.join(input.distDir, "README.txt"),
-    renderWindowsReadme({ version: input.version, channel: input.channel }),
+    renderWindowsReadme({
+      version: input.version,
+      channel: input.channel,
+      persistentTerminals: input.persistentTerminals,
+    }),
   )
   await validateWindowsArtifactDir(input.distDir, input.arch)
   return input.distDir
@@ -849,6 +772,10 @@ export async function validateWindowsReleaseArtifacts(input?: {
   }
   if (!noticesText.includes("JoCode / OpenCode (MIT)") || !noticesText.includes("Bun Runtime")) {
     throw new Error("THIRD_PARTY_NOTICES.txt is missing required attribution notices")
+  }
+  // The notices list the helper exactly when the executable embeds it. Without it, persistent terminals cannot start.
+  if (!noticesText.includes(jocodePtyHelper.name)) {
+    throw new Error("The build does not embed jocode-pty. Build it and set JOCODE_PTY_BIN before build:windows.")
   }
 
   const releaseEntries = (await readdir(releaseDir, { withFileTypes: true })).map((entry) => entry.name).toSorted()

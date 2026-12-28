@@ -5,6 +5,9 @@ import { Option, Schema } from "effect"
 
 const CLI_VERSION = "dev"
 
+/** The files electron-vite bundled, relative to the package, for the packaged app's third-party notices. */
+export const BUNDLED_MODULES = ".cache/bundled-modules.txt"
+
 const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.NonEmptyString }))
 
 export type Channel = "dev" | "beta" | "prod"

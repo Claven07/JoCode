@@ -35,8 +35,8 @@ impl Paths {
         Self::from_vars(|name| std::env::var_os(name))
     }
 
-    /// Empty XDG values are unset. `JOCODE_CONFIG_DIR` takes priority over its legacy alias and replaces only config;
-    /// locks and registration stay in state.
+    /// Empty XDG values are unset. `JOCODE_CONFIG_DIR` replaces config, and `OPENCODE_CONFIG_DIR` only says where
+    /// OpenCode keeps its own, so it replaces legacy config; locks and registration stay in state.
     /// Roots are joined and normalized as `path.join` does, because the lock of a file is keyed by its path text.
     pub fn from_vars(var: impl Fn(&str) -> Option<OsString>) -> io::Result<Self> {
         let set = |name: &str| var(name).filter(|value| !value.is_empty()).map(PathBuf::from);
@@ -52,16 +52,9 @@ impl Paths {
         let legacy_data = root("XDG_DATA_HOME", &[".local", "share"], LEGACY_APP);
         let legacy_cache = root("XDG_CACHE_HOME", &[".cache"], LEGACY_APP);
         let legacy_state = root("XDG_STATE_HOME", &[".local", "state"], LEGACY_APP);
-        let jocode_config = set("JOCODE_CONFIG_DIR");
-        let opencode_config = set("OPENCODE_CONFIG_DIR");
-        let default_config = root("XDG_CONFIG_HOME", &[".config"], APP);
-        let legacy_default_config = root("XDG_CONFIG_HOME", &[".config"], LEGACY_APP);
-        let config = jocode_config.clone().or_else(|| opencode_config.clone()).unwrap_or(default_config);
-        let legacy_config = if jocode_config.is_some() {
-            legacy_default_config
-        } else {
-            opencode_config.unwrap_or(legacy_default_config)
-        };
+        let config = set("JOCODE_CONFIG_DIR").unwrap_or_else(|| root("XDG_CONFIG_HOME", &[".config"], APP));
+        let legacy_config =
+            set("OPENCODE_CONFIG_DIR").unwrap_or_else(|| root("XDG_CONFIG_HOME", &[".config"], LEGACY_APP));
         let tmp = join(&tmpdir(Flavor::NATIVE, &var), APP);
         let legacy_tmp = join(&tmpdir(Flavor::NATIVE, &var), LEGACY_APP);
         Ok(Self {
@@ -213,7 +206,7 @@ mod tests {
         ]);
         assert_eq!(p.data, PathBuf::from("/d/jocode"));
         assert_eq!(p.cache, PathBuf::from("/c/jocode"));
-        assert_eq!(p.config, PathBuf::from("/custom"));
+        assert_eq!(p.config, PathBuf::from("/x/jocode"));
         // An empty XDG value is unset.
         assert_eq!(p.state, PathBuf::from("/h/.local/state/jocode"));
         assert_eq!(p.legacy_data, PathBuf::from("/d/opencode"));
@@ -250,8 +243,16 @@ mod tests {
 
     #[test]
     fn empty_config_dir_is_unset() {
-        let p = paths(&[("HOME", "/h"), ("XDG_CONFIG_HOME", "/x"), ("OPENCODE_CONFIG_DIR", "")]);
+        let p = paths(&[("HOME", "/h"), ("XDG_CONFIG_HOME", "/x"), ("JOCODE_CONFIG_DIR", "")]);
         assert_eq!(p.config, PathBuf::from("/x/jocode"));
+        assert_eq!(p.legacy_config, PathBuf::from("/x/opencode"));
+    }
+
+    #[test]
+    fn jocode_config_dir_replaces_only_jocode_config() {
+        let p = paths(&[("HOME", "/h"), ("XDG_CONFIG_HOME", "/x"), ("JOCODE_CONFIG_DIR", "/custom")]);
+        assert_eq!(p.config, PathBuf::from("/custom"));
+        assert_eq!(p.legacy_config, PathBuf::from("/x/opencode"));
     }
 
     #[test]

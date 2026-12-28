@@ -80,8 +80,8 @@ Compila el ejecutable independiente de la CLI para Windows x64 y el archivo ZIP 
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Instalación por usuario en Windows desde el directorio de compilación generado localmente en el repositorio, una vez terminada la compilación para Windows (`%LOCALAPPDATA%\Programs\JoCode`, sin permisos de administrador ni Bun):

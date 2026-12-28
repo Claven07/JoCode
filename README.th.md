@@ -80,8 +80,8 @@ bun --cwd packages/app build
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 การติดตั้งสำหรับผู้ใช้บน Windows จากไดเรกทอรีบิลด์ที่สร้างขึ้นภายในรีโพซิทอรีหลังจากบิลด์สำหรับ Windows เสร็จแล้ว (`%LOCALAPPDATA%\Programs\JoCode` ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบหรือ Bun):

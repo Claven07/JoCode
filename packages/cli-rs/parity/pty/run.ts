@@ -135,7 +135,7 @@ export async function runPty(side: Side, value: PtyCase) {
   const server = value.server ? await startFakeServer(value.server) : undefined
   // The fake server answers only its run's clients: the password goes in their environment, and a client left
   // over from another run cannot log a request that the comparison would see.
-  if (server) box.env.OPENCODE_PASSWORD = server.password
+  if (server) box.env.JOCODE_PASSWORD = server.password
   await value.setup?.(box.root, server?.url, server?.password)
   // Large enough for any `resize` step.
   const setup = await createTestRenderer({ width: 300, height: 120 })

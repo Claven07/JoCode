@@ -43,11 +43,13 @@ JoCode uses `@jocode/*` package names, `jocode` configuration, data, state and c
 - Workspace dependencies installed from the repository root (`bun install`).
 - Internet access on cold cache if `packages/cli/.cache/ripgrep/16.0.0-x86_64-pc-windows-msvc/` or `packages/cli/.cache/models-snapshot` has not been populated yet (or pass `--skip-ripgrep` / `--skip-web-ui` when appropriate).
 - Set `NODE_OPTIONS=--max-old-space-size=4096` before building so Vite bundling of the production Web UI (`packages/app`) does not run out of heap memory.
+- A release also needs the `jocode-pty` helper for persistent terminals. Build it in `packages/process-daemon` with `cargo build --locked --release` (Rust from `rust-toolchain.toml`, Zig 0.16.0 and the pinned Ghostty source; see that package's README), then set `JOCODE_PTY_BIN` to the `jocode-pty.exe` it produced. `bun run build:windows` without it still works, but `package:windows` and `validate:windows` reject the result.
 
 ### Build Commands (PowerShell)
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
+$env:JOCODE_PTY_BIN = (Resolve-Path packages/process-daemon/target/release/jocode-pty.exe).Path
 Set-Location packages/cli
 bun run build:windows
 ```
@@ -67,7 +69,7 @@ Additional supported options:
 packages/cli/dist/windows-x64/
   jocode.exe               # Standalone Windows x64 PE executable (269,148,160 bytes in v2.4.4 build)
   LICENSE                  # MIT License, copied from the repository root
-  THIRD_PARTY_NOTICES.txt  # Bundled component & font notices (generated during staging)
+  THIRD_PARTY_NOTICES.txt  # Licenses of everything the build bundled (packages/script/src/notices.ts)
   README.txt               # End-user quick start, asset/override paths, and limitations
 ```
 
@@ -81,7 +83,7 @@ Excluded by `verifyArtifact` and `validateWindowsArtifactDir`: `node_modules`, `
 - **Production Web UI archive** (`packages/cli/.cache/bun-app-archive.bin`, `2,904` entries, `0` `.map` files), served by `jocode.exe serve` at `/` and `/_assets/*`.
 - **Offline `models.dev` catalog snapshot** (`modelsSnapshotPlugin`), supporting `jocode.exe --standalone models` without network access.
 - **`@opentui/core-win32-x64`** (`opentui.dll` and tree-sitter `.wasm` modules) for terminal UI rendering.
-- **`bun-pty`** (`rust_pty.dll`) and **`@jocode/pty-win32-x64`** (`jocode-pty.exe`) for ConPTY/shell execution.
+- **`bun-pty`** (`rust_pty.dll`) for ConPTY shells, and the **`jocode-pty`** helper (`jocode-pty.exe`, from `JOCODE_PTY_BIN` or a `@jocode/pty-win32-x64` package) for persistent terminals.
 - **`ripgrep 16.0.0`** (`rg.exe`) for file and content search (`@jocode/FileSystem/Search` defaults to ripgrep on Windows).
 - **`@silvia-odwyer/photon-node`** (`photon_rs_bg.wasm` + worker) for image processing.
 - **`@parcel/watcher-win32-x64`** (`watcher.node`) and **`@number0/iroh-win32-x64-msvc`**.

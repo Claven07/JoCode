@@ -82,7 +82,7 @@ it.live("corrupt or unreadable service.json fails cleanly and is never overwritt
 test("CLI refuses to overwrite an invalid service.json on serve --service while status and stop still work", async () => {
   await using root = await tmpdir()
   const file = path.join(root.path, "config", ServiceConfig.filename())
-  const registration = path.join(root.path, "state", "opencode", ServiceConfig.filename())
+  const registration = path.join(root.path, "state", "jocode", ServiceConfig.filename())
   const raw = '{"hostname":"127.0.0.1","port":"4096","password":"keep-me","env":{"KEEP":"1"}}\n'
   await fs.mkdir(path.dirname(file), { recursive: true })
   await fs.mkdir(path.dirname(registration), { recursive: true })
@@ -124,4 +124,39 @@ test("CLI refuses to overwrite an invalid service.json on serve --service while 
   expect(await cli("service", "stop")).toEqual({ stdout: "", stderr: "", exitCode: 0 })
   expect(await Bun.file(registration).exists()).toBe(false)
   expect(await Bun.file(file).text()).toBe(raw)
+})
+
+// Before the rename, each channel kept its settings in the `opencode` config directory, under the filename it still
+// uses. The release file carries the release port, password and remote route, which another channel must not inherit.
+test.each([
+  ["local", "service-local.json"],
+  ["my-branch", "service-my-branch.json"],
+])("a %s build migrates its own earlier settings and never the release channel's", async (channel, own) => {
+  // Runs the CLI of this channel in a fresh home that holds only these pre-rename settings files.
+  const port = async (files: Record<string, { port: number }>) => {
+    await using root = await tmpdir()
+    const legacy = path.join(root.path, "xdg-config", "opencode")
+    await fs.mkdir(legacy, { recursive: true })
+    await Promise.all(
+      Object.entries(files).map(([name, info]) => fs.writeFile(path.join(legacy, name), JSON.stringify(info))),
+    )
+    const child = Bun.spawn(
+      [
+        process.execPath,
+        "--define",
+        `JOCODE_CHANNEL:${JSON.stringify(channel)}`,
+        path.join(import.meta.dir, "../src/index.ts"),
+        "service",
+        "get",
+        "port",
+      ],
+      { env: isolatedEnv(root.path, { JOCODE_CONFIG_DIR: undefined, OPENCODE_CONFIG_DIR: undefined }), stdout: "pipe" },
+    )
+    const [stdout, code] = await Promise.all([new Response(child.stdout).text(), child.exited])
+    expect(code).toBe(0)
+    return stdout.trim()
+  }
+
+  expect(await port({ "service.json": { port: 4096 }, [own]: { port: 4097 } })).toBe("4097")
+  expect(await port({ "service.json": { port: 4096 } })).toBe("")
 })

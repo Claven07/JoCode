@@ -5,6 +5,7 @@ use std::fmt;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use indexmap::IndexMap;
@@ -15,10 +16,20 @@ use crate::channel;
 use crate::paths::Paths;
 use crate::registration::write_new_private;
 
+/// Written into every config JoCode saves. A file without it can hold settings an earlier build copied from OpenCode,
+/// so only its preferences apply.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum CreatedBy {
+    #[serde(rename = "jocode")]
+    Jocode,
+}
+
 /// The service config (`ServiceConfig.Info`). Field order is the schema order.
 #[derive(Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Info {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_by: Option<CreatedBy>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disabled: Option<bool>,
     /// The secret subdomain of remote access, present while it is on.
@@ -43,6 +54,7 @@ pub struct Info {
 impl fmt::Debug for Info {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Info")
+            .field("created_by", &self.created_by)
             .field("disabled", &self.disabled)
             .field("remote", &self.remote.as_ref().map(|_| "<redacted>"))
             .field("remote_accepted", &self.remote_accepted)
@@ -95,6 +107,14 @@ fn decode_object(map: &Map<String, Value>) -> Result<Info, String> {
         Some(Value::String(value)) => Some(value.clone()),
         Some(_) => {
             issues.push(format!("Expected string | undefined\n  at [\"{key}\"]"));
+            None
+        }
+    };
+    let created_by = match map.get("createdBy") {
+        None => None,
+        Some(Value::String(value)) if value == "jocode" => Some(CreatedBy::Jocode),
+        Some(_) => {
+            issues.push("Expected \"jocode\" | undefined\n  at [\"createdBy\"]".into());
             None
         }
     };
@@ -201,7 +221,23 @@ fn decode_object(map: &Map<String, Value>) -> Result<Info, String> {
     if !issues.is_empty() {
         return Err(issues.join("\n"));
     }
-    Ok(Info { disabled, remote, remote_accepted, hostname, port, password, cors, env })
+    Ok(Info { created_by, disabled, remote, remote_accepted, hostname, port, password, cors, env })
+}
+
+// The settings that may come from a file JoCode did not write: none grants access, exposes the service or holds a
+// secret. `None` when the text is not an object or they are invalid.
+fn preferences(text: &str) -> Option<Info> {
+    let Ok(Value::Object(mut map)) = serde_json::from_str(text) else { return None };
+    map.retain(|key, _| key == "disabled" || key == "port");
+    decode_object(&map).ok()
+}
+
+// `JSON.stringify({ createdBy: "jocode", ...value }, null, 2) + "\n"`.
+fn serialize(map: &Map<String, Value>) -> String {
+    let mut marked = Map::new();
+    marked.insert("createdBy".into(), "jocode".into());
+    marked.extend(map.iter().filter(|(key, _)| *key != "createdBy").map(|(key, value)| (key.clone(), value.clone())));
+    serde_json::to_string_pretty(&marked).expect("config serializes") + "\n"
 }
 
 // Earlier builds stored remote access as a boolean; the field is required in that schema.
@@ -378,13 +414,15 @@ impl ServiceConfig {
     }
 
     /// Reads the config. A missing file is empty; a file with the legacy boolean `remote` is repaired in place,
-    /// so every reader sees the same route. Any other unreadable or invalid file fails without modifying it.
+    /// so every reader sees the same route. A file JoCode did not save keeps only its preferences, with the original
+    /// beside it. Any other unreadable or invalid file fails without modifying it.
     pub fn read(&self) -> Result<Info, Error> {
         for legacy in &self.legacy {
             if let Ok(text) = crate::read_text(legacy)
-                && Info::parse(&text).is_some()
+                && let Some(preferences) = preferences(&text)
+                && preferences != Info::default()
             {
-                let _ = write_new_private(&self.file, &text);
+                let _ = write_new_private(&self.file, &serialize(&preferences.to_map()));
             }
         }
         let text = match crate::read_text(&self.file) {
@@ -393,18 +431,47 @@ impl ServiceConfig {
             Err(error) => return Err(error.into()),
         };
         let issue = match Info::decode(&text) {
-            Ok(info) => return Ok(info),
+            Ok(info) if info.created_by.is_some() => return Ok(Info { created_by: None, ..info }),
+            Ok(_) => return self.discard_unverified(&text),
             Err(issue) => issue,
         };
         let Some((enabled, rest)) = parse_legacy(&text) else {
             return Err(Error::InvalidConfig { path: self.file.clone(), issue });
         };
-        let mut map = rest.to_map();
+        if rest.created_by.is_none() {
+            return self.discard_unverified(&text);
+        }
+        let mut map = Info { created_by: None, ..rest }.to_map();
         if enabled {
             map.insert("remote".into(), serde_json::json!({ "route": route() }));
         }
         self.write(&map)?;
         Ok(Info::parse(&Value::Object(map).to_string()).expect("repaired config is valid"))
+    }
+
+    // Continues with the file's preferences alone, so settings copied from OpenCode never turn on remote access, bind
+    // another address or supply a password. When anything is left out, the original is kept beside the config.
+    fn discard_unverified(&self, text: &str) -> Result<Info, Error> {
+        let preferences = preferences(text).unwrap_or_default();
+        let ignored: Vec<String> = serde_json::from_str::<Map<String, Value>>(text)
+            .map(|map| map.keys().filter(|key| *key != "disabled" && *key != "port").cloned().collect())
+            .unwrap_or_default();
+        if ignored.is_empty() {
+            self.write(&preferences.to_map())?;
+            return Ok(preferences);
+        }
+        let millis = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+        let backup = PathBuf::from(format!("{}.unverified-{millis}", self.file.display()));
+        write_new_private(&backup, text)?;
+        self.write(&preferences.to_map())?;
+        let notice = format!("ignored unverified service settings ({})", ignored.join(", "));
+        log::warn!("{notice}; the original is at {}", backup.display());
+        eprintln!(
+            "Warning: {notice}. The original is saved at {}. \
+             Set them again with \"jocode service set\" if you need them.",
+            backup.display()
+        );
+        Ok(preferences)
     }
 
     fn update(&self, edit: impl FnOnce(&mut Map<String, Value>)) -> Result<(), Error> {
@@ -423,9 +490,8 @@ impl ServiceConfig {
         options.write(true).create(true).truncate(true);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        let body = serde_json::to_string_pretty(map).expect("config serializes") + "\n";
         // Windows fails a rename onto a file another process has open; retry as TypeScript does.
-        jocode_util::busy::replace(&self.file, &temp, &options, body.as_bytes())
+        jocode_util::busy::replace(&self.file, &temp, &options, serialize(map).as_bytes())
     }
 
     /// The private credential, created once and kept across restarts; `Some` replaces it.
@@ -592,6 +658,7 @@ mod tests {
             r#"{"cors":[1]}"#,
             r#"{"env":{"A":1}}"#,
             r#"{"hostname":null}"#,
+            r#"{"createdBy":"opencode"}"#,
             "[]",
         ] {
             assert!(Info::parse(bad).is_none(), "{bad}");
@@ -609,38 +676,74 @@ mod tests {
     #[test]
     fn repairs_legacy_remote_and_migrates_legacy_names() {
         let dir = jocode_util::temp::tempdir().unwrap();
-        let config = config(dir.path(), "latest");
-        fs::create_dir_all(config.file.parent().unwrap()).unwrap();
-        fs::write(&config.file, r#"{"remote":true,"port":5}"#).unwrap();
-        let info = config.read().unwrap();
+        let latest = config(dir.path(), "latest");
+        fs::create_dir_all(latest.file.parent().unwrap()).unwrap();
+        fs::write(&latest.file, r#"{"createdBy":"jocode","remote":true,"port":5}"#).unwrap();
+        let info = latest.read().unwrap();
         let route = info.remote.unwrap().route;
         assert_eq!(
-            fs::read_to_string(&config.file).unwrap(),
-            format!("{{\n  \"port\": 5,\n  \"remote\": {{\n    \"route\": \"{route}\"\n  }}\n}}\n")
+            fs::read_to_string(&latest.file).unwrap(),
+            format!(
+                "{{\n  \"createdBy\": \"jocode\",\n  \"port\": 5,\n  \"remote\": {{\n    \"route\": \"{route}\"\n  }}\n}}\n"
+            )
         );
-        fs::write(&config.file, r#"{"remote":false,"port":5}"#).unwrap();
-        assert_eq!(config.read().unwrap(), Info { port: Some(5), ..Info::default() });
-        fs::write(&config.file, "not json").unwrap();
-        assert!(matches!(config.read(), Err(Error::InvalidConfig { .. })));
+        fs::write(&latest.file, r#"{"createdBy":"jocode","remote":false,"port":5}"#).unwrap();
+        assert_eq!(latest.read().unwrap(), Info { port: Some(5), ..Info::default() });
+        fs::write(&latest.file, "not json").unwrap();
+        assert!(matches!(latest.read(), Err(Error::InvalidConfig { .. })));
         // An editor's BOM and a Latin-1 byte read as TypeScript reads them.
-        fs::write(&config.file, b"\xef\xbb\xbf{\"port\":5,\"hostname\":\"caf\xe9\"}").unwrap();
+        fs::write(&latest.file, b"\xef\xbb\xbf{\"createdBy\":\"jocode\",\"port\":5,\"hostname\":\"caf\xe9\"}").unwrap();
         assert_eq!(
-            config.read().unwrap(),
+            latest.read().unwrap(),
             Info { port: Some(5), hostname: Some("caf\u{fffd}".into()), ..Info::default() }
         );
 
-        let dev = super::tests::config(dir.path(), "oc-x");
-        let legacy = dev.legacy[0].clone();
-        fs::write(&legacy, r#"{"port":7}"#).unwrap();
+        let dev = config(dir.path(), "oc-x");
+        fs::write(&dev.legacy[0], r#"{"port":7}"#).unwrap();
         assert_eq!(dev.read().unwrap().port, Some(7));
-        assert_eq!(fs::read_to_string(&dev.file).unwrap(), r#"{"port":7}"#);
+        assert_eq!(fs::read_to_string(&dev.file).unwrap(), "{\n  \"createdBy\": \"jocode\",\n  \"port\": 7\n}\n");
+    }
 
-        let old = config(dir.path(), "latest");
-        let old_path = old.legacy.last().unwrap();
-        fs::create_dir_all(old_path.parent().unwrap()).unwrap();
-        fs::write(old_path, r#"{"hostname":"127.0.0.1"}"#).unwrap();
-        assert_eq!(old.read().unwrap().hostname.as_deref(), Some("127.0.0.1"));
-        assert_eq!(fs::read_to_string(&old.file).unwrap(), r#"{"hostname":"127.0.0.1"}"#);
+    #[test]
+    fn settings_jocode_did_not_save_are_not_applied() {
+        let dir = jocode_util::temp::tempdir().unwrap();
+        let latest = config(dir.path(), "latest");
+        let upstream = concat!(
+            r#"{"port":7,"password":"opencode","hostname":"0.0.0.0","remote":{"route":"r"},"#,
+            r#""remoteAccepted":true,"env":{"A":"b"},"cors":["https://example.com"]}"#
+        );
+        let preferences = "{\n  \"createdBy\": \"jocode\",\n  \"port\": 7\n}\n";
+
+        // Found in OpenCode's directory: only the port comes along, and the file stays as it was.
+        let legacy = latest.legacy.last().unwrap();
+        fs::create_dir_all(legacy.parent().unwrap()).unwrap();
+        fs::create_dir_all(latest.file.parent().unwrap()).unwrap();
+        fs::write(legacy, upstream).unwrap();
+        assert_eq!(latest.read().unwrap(), Info { port: Some(7), ..Info::default() });
+        assert_eq!(fs::read_to_string(&latest.file).unwrap(), preferences);
+        assert_eq!(fs::read_to_string(legacy).unwrap(), upstream);
+
+        // Preferences alone are applied and marked, with nothing to keep a copy of.
+        let backups = || {
+            fs::read_dir(latest.file.parent().unwrap())
+                .unwrap()
+                .filter_map(Result::ok)
+                .filter(|entry| entry.file_name().to_string_lossy().starts_with("service.json.unverified-"))
+                .map(|entry| entry.path())
+                .collect::<Vec<_>>()
+        };
+        fs::write(&latest.file, r#"{"port":7}"#).unwrap();
+        assert_eq!(latest.read().unwrap(), Info { port: Some(7), ..Info::default() });
+        assert_eq!(fs::read_to_string(&latest.file).unwrap(), preferences);
+        assert!(backups().is_empty());
+
+        // Copied unfiltered by an earlier build: the original is kept beside the config.
+        fs::write(&latest.file, upstream).unwrap();
+        assert_eq!(latest.read().unwrap(), Info { port: Some(7), ..Info::default() });
+        assert_eq!(fs::read_to_string(&latest.file).unwrap(), preferences);
+        let kept = backups();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(fs::read_to_string(&kept[0]).unwrap(), upstream);
     }
 
     #[test]

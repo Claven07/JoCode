@@ -1,18 +1,29 @@
 import { $ } from "bun"
+import { mkdir, rm } from "node:fs/promises"
 import path from "node:path"
 import { promisify } from "node:util"
 import { brotliCompress, constants } from "node:zlib"
 import { AppArchive } from "../src/app-archive"
 import { collectFiles } from "./files"
 
-export async function buildAppArchive(channel: string, version: string, options?: { skipBuild?: boolean }) {
+/** Builds the web UI into one archive. `modules` receives the files the build used, for third-party notices. */
+export async function buildAppArchive(
+  channel: string,
+  version: string,
+  options?: { skipBuild?: boolean; modules?: string },
+) {
   if (options?.skipBuild) return AppArchive.encode([])
   const root = path.resolve(import.meta.dirname, "../../app")
+  if (options?.modules) {
+    await mkdir(path.dirname(options.modules), { recursive: true })
+    await rm(options.modules, { force: true })
+  }
   await $`bun run build`.cwd(root).env({
     ...process.env,
     JOCODE_CHANNEL: channel,
     VITE_JOCODE_SERVER_MODE: "origin",
     VITE_JOCODE_VERSION: version,
+    ...(options?.modules ? { JOCODE_BUNDLED_MODULES: options.modules } : {}),
   })
   return AppArchive.encode(
     await Promise.all(

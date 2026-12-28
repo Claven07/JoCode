@@ -69,12 +69,10 @@ impl Env {
     }
 
     pub fn from_vars(var: impl Fn(&str) -> Option<String>) -> Self {
-        // Effect's `Config.Redacted` takes an empty value as set, so an empty password is sent.
+        // Effect's `Config.Redacted` takes an empty value as set, so an empty password is sent. OpenCode's password
+        // variables are not read, so its password never reaches a server JoCode connects to.
         Self {
-            password: var("JOCODE_PASSWORD")
-                .or_else(|| var("JOCODE_SERVER_PASSWORD"))
-                .or_else(|| var("OPENCODE_PASSWORD"))
-                .or_else(|| var("OPENCODE_SERVER_PASSWORD")),
+            password: var("JOCODE_PASSWORD").or_else(|| var("JOCODE_SERVER_PASSWORD")),
             channel: var("JOCODE_CHANNEL")
                 .or_else(|| var("OPENCODE_CHANNEL"))
                 .filter(|channel| !channel.is_empty()),
@@ -425,7 +423,7 @@ mod tests {
 
     #[tokio::test]
     async fn server_flag_connects_with_the_password_and_warns_on_a_mismatch() {
-        let env = Env::from_vars(|name| (name == "OPENCODE_SERVER_PASSWORD").then(|| "pw".to_owned()));
+        let env = Env::from_vars(|name| (name == "JOCODE_SERVER_PASSWORD").then(|| "pw".to_owned()));
         let replacing = Options { replace: true, ..options(Some(URL)) };
         let (result, server) = run(Server::default().reply(INFO, Reply::json(200, HEALTH)), env, replacing).await;
         let connection = result.unwrap();
@@ -450,9 +448,13 @@ mod tests {
             || Server::default().reply(INFO, Reply::json(401, r#"{"_tag":"UnauthorizedError","message":"no"}"#));
         let (result, _) = run(unauthorized(), Env::default(), options(Some(URL))).await;
         assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set JOCODE_PASSWORD");
-        let env = Env::from_vars(|name| (name == "OPENCODE_PASSWORD").then(|| "pw".to_owned()));
+        let env = Env::from_vars(|name| (name == "JOCODE_PASSWORD").then(|| "pw".to_owned()));
         let (result, _) = run(unauthorized(), env, options(Some(URL))).await;
         assert_eq!(message(result), "Server at http://127.0.0.1:4096 rejected the password");
+        // OpenCode's variables are ignored, so no password is sent.
+        let env = Env::from_vars(|name| name.starts_with("OPENCODE_").then(|| "pw".to_owned()));
+        let (result, _) = run(unauthorized(), env, options(Some(URL))).await;
+        assert_eq!(message(result), "Server at http://127.0.0.1:4096 requires a password; set JOCODE_PASSWORD");
         let (result, _) = run(Server::default(), Env::default(), options(Some(URL))).await;
         assert_eq!(message(result), "Could not reach server at http://127.0.0.1:4096: connection refused");
         let (result, _) =

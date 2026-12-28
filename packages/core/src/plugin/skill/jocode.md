@@ -17,9 +17,15 @@ project. Follow links from that page for detail, or fetch
 - Prefer the `jocode` executable in commands and examples.
 - JoCode prefers `jocode.json(c)`, `.jocode/`, `~/.config/jocode/`,
   `~/.local/share/jocode/`, and `JOCODE_*` environment variables.
-- Existing OpenCode paths and `OPENCODE_*` variables are read as compatibility
-  inputs. When both JoCode and legacy config files exist at the same scope,
-  JoCode config takes precedence.
+- On first start JoCode copies OpenCode's database into its own, without saved
+  logins, and never changes the original.
+- OpenCode's config files contribute only preferences and restrictions (deny and
+  ask rules). Add its plugins, agents, commands, skills, MCP servers, providers
+  or granted permissions to a JoCode config to use them. OpenCode's passwords and
+  remote access settings are not used.
+- Other `OPENCODE_*` variables still work when the `JOCODE_*` one is unset,
+  except passwords, `OPENCODE_CONFIG*`, the model catalog and repository clone
+  overrides, and `OPENCODE_DB`, which only names the database to copy.
 - Keep external OpenCode provider names and existing persisted desktop identifiers where they are compatibility
   contracts. Existing `opencode://` deep links remain supported; new Code Mode examples use `jocode://`. Do not
   present compatibility identifiers as JoCode's product name.
@@ -37,10 +43,11 @@ say so instead of falling back to V1.
 Terminal and TUI preferences (`run`, `mini`, themes, input, sessions, tabs,
 diffs, alerts, keybindings, terminal plugins, debugging) live in
 `~/.config/jocode/cli.json` (or `$XDG_CONFIG_HOME/jocode/cli.json`). Existing
-`~/.config/opencode/cli.json` values are read during migration. There is no
-project-local CLI config. `JOCODE_CLI_CONFIG_CONTENT` merges inline JSON over
-it; the former `OPENCODE_CLI_CONFIG_CONTENT` variable is also accepted. Most
-settings are under `Ctrl+P` → **Open settings**.
+`~/.config/opencode/cli.json` values are read during migration, without their
+plugins. There is no project-local CLI config. `JOCODE_CLI_CONFIG_CONTENT`
+merges inline JSON over it; the former `OPENCODE_CLI_CONFIG_CONTENT` variable is
+also accepted, without its plugins. Most settings are under `Ctrl+P` →
+**Open settings**.
 
 - [CLI settings](https://opencode.ai/docs/cli/config): terminal-only settings;
   do not put these in `opencode.json(c)`.

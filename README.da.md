@@ -80,8 +80,8 @@ Byg den selvstændige Windows x64 CLI-eksekverbare fil og det portable ZIP-arkiv
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Brugerinstallation på Windows fra repoets lokalt genererede build-mappe, når Windows-builden er færdig (`%LOCALAPPDATA%\Programs\JoCode`, uden administratorrettigheder eller Bun):

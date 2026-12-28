@@ -30,7 +30,7 @@ Repository tag triggers (`push: tags:`) are intentionally omitted because `Clave
 
 ## CI Build, Packaging & Validation Pipeline
 
-Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell, `timeout-minutes: 45`, `NODE_OPTIONS=--max-old-space-size=4096`, `OPENCODE_DISABLE_AUTOUPDATE=1`, and `OPENCODE_DISABLE_MODELS_FETCH=1`. The workflow sets the legacy-named variables, which the code still accepts as fallbacks for `JOCODE_DISABLE_AUTOUPDATE` and `JOCODE_DISABLE_MODELS_FETCH`.
+Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell, `timeout-minutes: 60`, `NODE_OPTIONS=--max-old-space-size=4096`, `OPENCODE_DISABLE_AUTOUPDATE=1`, and `OPENCODE_DISABLE_MODELS_FETCH=1`. The workflow sets the legacy-named variables, which the code still accepts as fallbacks for `JOCODE_DISABLE_AUTOUPDATE` and `JOCODE_DISABLE_MODELS_FETCH`.
 
 1. **Checkout & Pinned Tooling**
    - `actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5` (`persist-credentials: false`).
@@ -38,22 +38,24 @@ Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell,
 2. **Release Environment Resolution**
    - Reads `inputs.version` and `inputs.channel` via environment variables (`INPUT_VERSION`, `INPUT_CHANNEL`) to avoid inline expression injection.
    - Validates strict SemVer and channel allowlist (`latest`, `beta`, `next`, `dev`), confirms `GITHUB_ACTIONS=true`, numeric `GITHUB_RUN_ID`, and `GITHUB_SHA === git rev-parse HEAD`, removes any pre-existing `packages/cli/dist`, `packages/cli/.cache/bun-app-archive.bin`, `packages/cli/.cache/ripgrep`, and `packages/app/dist`, records `RELEASE_BUILD_STARTED_UTC`, and writes `GITHUB_ENV` with UTF-8 no-BOM.
-3. **Fresh Standalone Executable Build** (`packages/cli`)
+3. **Persistent Terminal Helper** (`packages/process-daemon`)
+   - Sets up Zig 0.16.0, pins MSVC 14.51, prefetches the pinned Ghostty source and builds `jocode-pty.exe` with Rust 1.90.0, as `release-process-daemon.yml` does. The executable build embeds it through `JOCODE_PTY_BIN`.
+4. **Fresh Standalone Executable Build** (`packages/cli`)
    - Runs `bun run build:windows` ([build-windows.ts](../../packages/cli/script/build-windows.ts) -> [build.ts](../../packages/cli/script/build.ts)), asserts `jocode.exe` `LastWriteTimeUtc >= RELEASE_BUILD_STARTED_UTC`, and executes the freshly compiled `jocode.exe --version` in an isolated temp profile to verify the embedded version before packaging.
    - Stages strictly 4 files into `packages/cli/dist/windows-x64/`: `jocode.exe`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`, and `README.txt`.
-4. **Portable Packaging & Metadata Generation** (`packages/cli`)
+5. **Portable Packaging & Metadata Generation** (`packages/cli`)
    - Runs `bun run package:windows` ([package-windows.ts](../../packages/cli/script/package-windows.ts) -> [windows-dist.ts](../../packages/cli/script/windows-dist.ts)).
    - Emits deterministic Deflate ZIP, SHA-256 manifests, and `release-metadata.json` with explicit `buildContext` (`"github-actions"` in CI; forced `"local"` locally even if ambient `GITHUB_RUN_ID` is set).
-5. **Artifact Integrity Verification** (`packages/cli`)
+6. **Artifact Integrity Verification** (`packages/cli`)
    - Runs `bun run validate:windows` ([validate-windows-release.ts](../../packages/cli/script/validate-windows-release.ts)) plus independent PowerShell `Get-FileHash` / inventory checks:
      - Verifies JoCode identity (`product: "JoCode"`, `README.txt` heading, `--help` output `"JoCode command line interface"`, `--version` output `jocode v<version>`).
      - Verifies Windows `x64` PE header (`0x8664` via `NativeArch.verify`).
      - Verifies exact 4-file layout in both `dist/windows-x64/` and extracted ZIP contents via Windows `tar.exe`.
      - Rejects `.env` files, credentials, `.git`, `node_modules`, `.map`, `.pdb`, debug symbols, and temporary files.
-     - Confirms MIT `LICENSE` and `THIRD_PARTY_NOTICES.txt` presence and required notices.
+     - Confirms MIT `LICENSE` and `THIRD_PARTY_NOTICES.txt` presence and required notices, including that the executable embeds the `jocode-pty` helper.
      - Verifies SHA-256 equality across `JoCode-windows-x64-portable.zip`, `jocode.exe`, `SHA256SUMS`, `JoCode-windows-x64-portable.zip.sha256`, and `release-metadata.json`.
      - Executes the ZIP-extracted `jocode.exe --version` and `--help` inside a minimal isolated directory with no Bun in `PATH`.
-6. **Automated Tests & Typechecks** (`packages/cli`)
+7. **Automated Tests & Typechecks** (`packages/cli`)
    - Runs `bun test --timeout 60000` on:
      - [windows-standalone-dist.test.ts](../../packages/cli/test/windows-standalone-dist.test.ts)
      - [windows-update-uninstall.test.ts](../../packages/cli/test/windows-update-uninstall.test.ts)
@@ -61,9 +63,29 @@ Job `windows-x64` runs on `windows-2025` with PowerShell (`pwsh`) default shell,
      - [windows-release-ci.test.ts](../../packages/cli/test/windows-release-ci.test.ts)
    - Runs [service-smoke.ts](../../packages/cli/script/service-smoke.ts).
    - Runs `bun run typecheck:tsc` and `bun typecheck`.
-7. **Conditional Artifact Upload**
+8. **Conditional Artifact Upload**
    - On `failure()`: collects sanitized file-size/version diagnostics (never dumping secrets or full environment variables) into `jocode-windows-x64-diagnostics-<run_id>`.
    - On `success()`: uploads strictly the 4 validated release files under artifact name `jocode-windows-x64` (`if-no-files-found: error`, `retention-days: 30`).
+
+---
+
+## Required Helper
+
+A Windows build without `jocode-pty` is refused, not published without persistent terminals: `validate:windows` fails, and so do `bun run pack` (npm packages) and Desktop packaging for Windows. `release.yml`, inherited from upstream and guarded so that it does not run in this repository, cross-builds the Windows CLI on Linux without the helper. Before adapting it for JoCode, build the helper on Windows and pass it to that build.
+
+---
+
+## Build Duration and Timeout
+
+The job keeps `timeout-minutes: 60`. These durations were measured on a maintainer's Windows machine; hosted `windows-2025` durations are unknown until the workflow runs there.
+
+| Step | Local duration |
+| :--- | :--- |
+| Cold release build of `jocode-pty` (Rust 1.90.0, Zig 0.16.0) | 121 s |
+| `build:windows`, `package:windows` and `validate:windows`, with dependencies installed | 101 to 120 s |
+| `windows-standalone-dist`, `windows-installer-portable` and `windows-release-ci` tests | 32 s |
+
+Not measured: checkout, `bun install`, the Zig and MSVC setup, the Ghostty prefetch, `windows-update-uninstall`, the service smoke test and the type checks. Record the duration of the first hosted run and revisit the timeout if it comes close.
 
 ---
 
@@ -84,9 +106,10 @@ No PII, credentials, `.env` files, source maps, debug symbols, `node_modules`, o
 
 ## Local Build & Validation Commands
 
-Maintainers can reproduce the exact packaging and validation pipeline locally from `packages/cli`:
+Maintainers can reproduce the exact packaging and validation pipeline locally from `packages/cli`, after building the helper (step 3):
 
 ```powershell
+$env:JOCODE_PTY_BIN = (Resolve-Path packages/process-daemon/target/release/jocode-pty.exe).Path
 Set-Location packages/cli
 bun run build:windows
 bun run package:windows
@@ -139,6 +162,6 @@ When JoCode is ready to publish public releases in a separately approved phase:
 ## Current Limitations
 
 - **Unsigned Executables:** Builds are currently unsigned (no Authenticode certificate) and may trigger Microsoft Defender SmartScreen warnings until Authenticode signing is integrated. Users should verify `JoCode-windows-x64-portable.zip` with built-in PowerShell (`Get-FileHash .\JoCode-windows-x64-portable.zip -Algorithm SHA256`) against `SHA256SUMS` before execution; checksum verification checks file integrity against the published hash only and does not prove publisher identity or replace code signing.
-- **Windows `x64` Only:** Only `windows-x64` is built, packaged, and validated in this phase (`arm64` is excluded).
+- **Windows `x64` Only:** Only `windows-x64` is built, packaged, and validated. Linux, macOS and Windows `arm64` artifacts are not built or verified, so do not claim support for them.
 - **Manual Trigger Only:** No automatic release creation, tagging, package-manager publishing (WinGet/Chocolatey/MSI/MSIX), or live self-update feed exists yet.
 - **Hosted CI Not Yet Executed:** Workflow syntax, script reuse, and packaging/validation logic have been tested locally; actual execution on GitHub-hosted `windows-2025` runners cannot be verified until changes are pushed and dispatched on GitHub.

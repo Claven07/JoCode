@@ -80,8 +80,8 @@ bun --cwd packages/app build
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Встановлення для користувача на Windows із каталогу збірки, який створюється локально в репозиторії після завершення збірки для Windows (`%LOCALAPPDATA%\Programs\JoCode`, без прав адміністратора й без Bun):

@@ -19,6 +19,8 @@ export interface Sources {
   readonly system?: { readonly path: AbsolutePath; readonly present: boolean }
   readonly legacySystem?: { readonly path: AbsolutePath; readonly present: boolean }
   readonly legacyGlobal?: AbsolutePath
+  /** OpenCode's per-user files in the home directory: `~/opencode.json(c)` and those in `~/.opencode`. */
+  readonly legacyHome?: readonly AbsolutePath[]
   /** macOS MDM managed preferences plist (`ai.opencode.managed`), when one is deployed. */
   readonly preferences?: AbsolutePath
   readonly global?: AbsolutePath
@@ -106,6 +108,7 @@ export const discover = Effect.fn("ConfigDiscovery.discover")(function* (options
     { concurrency: "unbounded" },
   )
   const current = yield* fs.resolve(location.directory)
+  const home = yield* fs.resolve(global.home)
   const directories =
     globalRoots.slice(0, configDirectories.length).includes(current) || options?.project === false
       ? []
@@ -128,11 +131,11 @@ export const discover = Effect.fn("ConfigDiscovery.discover")(function* (options
           (name) => {
             const item = AbsolutePath.make(path.join(directory, name))
             if (entries && !entries.has(name.toLowerCase())) {
-              return Effect.succeed({ item, resolved: path.resolve(parent, name), missing: true })
+              return Effect.succeed({ item, parent, resolved: path.resolve(parent, name), missing: true })
             }
             return fs
               .resolve(path.join(parent, name))
-              .pipe(Effect.map((resolved) => ({ item, resolved, missing: false })))
+              .pipe(Effect.map((resolved) => ({ item, parent, resolved, missing: false })))
           },
           { concurrency: "unbounded" },
         )
@@ -156,6 +159,21 @@ export const discover = Effect.fn("ConfigDiscovery.discover")(function* (options
       : !globalRoots.some((root) => entry.resolved === root || entry.resolved.startsWith(root + path.sep)),
   )
   const visible = visibleEntries.map((entry) => entry.item)
+  // The walk passes through the home directory, where OpenCode's files are the user's OpenCode settings, not the
+  // project's.
+  const homeLegacy = (entry: (typeof visibleEntries)[number]) =>
+    entry.parent === home && [".opencode", ...legacyNames].includes(path.basename(entry.item))
+  const projectEntries = visibleEntries.filter((entry) => !homeLegacy(entry))
+  const userEntries = visibleEntries.filter((entry) => homeLegacy(entry) && !entry.missing)
+  // Lowest priority first, as `names` orders them.
+  const legacyHome = [
+    ...legacyNames.flatMap((name) =>
+      userEntries.filter((entry) => path.basename(entry.item) === name).map((entry) => entry.item),
+    ),
+    ...userEntries
+      .filter((entry) => path.basename(entry.item) === ".opencode")
+      .flatMap((entry) => names.map((name) => AbsolutePath.make(path.join(entry.item, name)))),
+  ]
 
   // A custom system directory replaces platform discovery, so it also skips host MDM preferences.
   const preferences =
@@ -174,14 +192,16 @@ export const discover = Effect.fn("ConfigDiscovery.discover")(function* (options
         : undefined,
     legacyGlobal:
       globalEnabled && legacyGlobalDirectory && legacyGlobalDirectory !== globalDirectory ? legacyGlobalDirectory : undefined,
+    legacyHome: globalEnabled ? legacyHome : [],
     preferences,
     global: globalEnabled ? globalDirectory : undefined,
     explicit: options?.file ? AbsolutePath.make(path.resolve(options.file)) : undefined,
-    direct: visible
+    direct: projectEntries
+      .map((entry) => entry.item)
       .filter((item) => ![".agents", ".claude", ".jocode", ".opencode"].includes(path.basename(item)))
       .toReversed(),
     project: yield* Effect.forEach(
-      visibleEntries
+      projectEntries
         .filter((entry) => [".jocode", ".opencode"].includes(path.basename(entry.item)))
         .toReversed(),
       (entry) =>

@@ -10,6 +10,16 @@ import { Script } from "@jocode/script"
 import { embed } from "@jocode/script/highlights"
 import pkg from "../package.json"
 import { collectNodeAssets, copyNodeAssets, hashNodeAssets, seaAssetMap } from "./node-assets"
+import { resolveRipgrep } from "./ripgrep"
+import {
+  componentNotice,
+  jocodePtyHelper,
+  modelsCatalog,
+  packageNotices,
+  renderNotices,
+  ripgrepNotice,
+  webUiNotices,
+} from "@jocode/script/notices"
 import { appArchiveAsset, mainConfig } from "../vite.node.config"
 import { nodeExecArgv, nodeTarget, type NodeTarget } from "../src/node/target"
 import { buildAppArchive } from "./app-assets"
@@ -50,10 +60,12 @@ const targets = requested
 
 process.chdir(dir)
 if (!skipInstall) run(process.execPath, ["install", "--os=*", "--cpu=*"])
+// The web UI's module list goes next to a prebuilt archive, so a build that reuses the archive has it too.
+const webModules = archivePath ? `${archivePath}.modules.txt` : path.join(dir, ".cache", "web-ui-modules.txt")
 if (appArchiveOnly) {
   if (!archivePath) throw new Error("--app-archive-only requires JOCODE_APP_ARCHIVE")
   await mkdir(path.dirname(archivePath), { recursive: true })
-  await writeFile(archivePath, await buildAppArchive(Script.channel, Script.version))
+  await writeFile(archivePath, await buildAppArchive(Script.channel, Script.version, { modules: webModules }))
   process.exit(0)
 }
 if (targets.length === 0) {
@@ -64,8 +76,18 @@ if (!bundleOnly && targets.some((target) => target.platform === "darwin" && targ
   throw new Error("Node 26.4 SEA does not support macOS x64")
 }
 const modelsSnapshot = compiledModelsSnapshotModule(await bundledModelsSnapshot())
-const appArchive = archivePath ? await Bun.file(archivePath).bytes() : await buildAppArchive(Script.channel, Script.version)
+const appArchive = archivePath
+  ? await Bun.file(archivePath).bytes()
+  : await buildAppArchive(Script.channel, Script.version, { modules: webModules })
 if (!bundleOnly) await rm(outdir, { recursive: true, force: true })
+const webNotices = bundleOnly ? [] : await webUiNotices(webModules)
+// The official license file of the Node release the executables are made from.
+const nodeLicense = path.join(dir, ".cache", "node", `LICENSE-v${NODE_VERSION}.txt`)
+if (!bundleOnly && !(await Bun.file(nodeLicense).exists())) {
+  const response = await fetch(`https://raw.githubusercontent.com/nodejs/node/v${NODE_VERSION}/LICENSE`)
+  if (!response.ok) throw new Error(`Failed to download the Node ${NODE_VERSION} license: ${response.status}`)
+  await Bun.write(nodeLicense, await response.text())
+}
 const builder =
   !bundleOnly || targets.some((target) => target.platform === process.platform && target.arch === process.arch)
     ? await resolveHostNode()
@@ -96,6 +118,7 @@ for (const target of targets) {
   const assets = await collectNodeAssets(target)
   await rm("dist-node", { recursive: true, force: true })
   const assetHash = await hashNodeAssets(assets)
+  const modules: string[] = []
   const input = {
     version: Script.version,
     channel: Script.channel,
@@ -103,6 +126,7 @@ for (const target of targets) {
     modelsSnapshot,
     assetHash,
     target,
+    onModules: (ids: readonly string[]) => modules.push(...ids),
   }
   await copyNodeAssets(assets)
   await writeFile(path.join("dist-node", "assets", appArchiveAsset), appArchive)
@@ -158,6 +182,23 @@ for (const target of targets) {
       2,
     )}\n`,
   )
+  const ripgrep = await resolveRipgrep({ os: target.platform, arch: target.arch })
+  await Bun.write(
+    path.join(outdir, name, "THIRD_PARTY_NOTICES.txt"),
+    await renderNotices(`jocode-node ${targetName(target)}`, [
+      ...(await packageNotices([...modules, ...assets.map((asset) => asset.source)])),
+      ...webNotices,
+      ...(await Promise.all(
+        [
+          { name: `Node.js ${NODE_VERSION}`, license: "MIT, with dependencies under their own licenses", files: [nodeLicense] },
+          modelsCatalog,
+          ...(assets.some((asset) => asset.key === target.jocodePtyAsset) ? [jocodePtyHelper] : []),
+          ...(ripgrep ? [ripgrepNotice(ripgrep.path, ripgrep.version)] : []),
+        ].map(componentNotice),
+      )),
+    ]),
+  )
+  await copyFile(path.join(dir, "../../LICENSE"), path.join(outdir, name, "LICENSE"))
   await verifyArtifact(path.join(outdir, name))
   if (host) await smoke(output)
 }

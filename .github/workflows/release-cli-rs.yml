@@ -1,8 +1,8 @@
 name: cli-rs release
 
-# Builds opencode-native (packages/cli-rs) and the TypeScript opencode server (packages/cli) from the same commit,
+# Builds jocode-native (packages/cli-rs) and the TypeScript JoCode server (packages/cli) from the same commit,
 # natively on each runner below, and keeps each archive as an artifact. A cli-rs-v<version> tag also publishes them as
-# a GitHub release. It never becomes Latest: the monorepo's Latest release drives OpenCode's own update paths.
+# a GitHub release. It never becomes Latest: the monorepo's Latest release drives JoCode's own update paths.
 on:
   push:
     tags:
@@ -56,7 +56,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-bun
-      # The version opencode-native and opencode --version print: the tag's, or 0.0.0-<commit> for any other run.
+      # The version jocode-native and jocode --version print: the tag's, or 0.0.0-<commit> for any other run.
       - name: Version
         run: |
           version=0.0.0-$GITHUB_SHA
@@ -84,11 +84,11 @@ jobs:
             echo "CXX_${triple,,}=$PWD/zig-c++"; echo "CXXSTDLIB_${triple,,}=c++"; } >> "$GITHUB_ENV"
       # rustup reads rust-toolchain.toml; `bun run cargo` first fetches OpenTUI's native library from its release.
       - run: rustup toolchain install
-      - run: bun run cargo build --locked --profile dist --bin opencode-native
+      - run: bun run cargo build --locked --profile dist --bin jocode-native
       - name: Check glibc 2.17 and no libstdc++
         if: matrix.zig
-        run: "! readelf -dV target/dist/opencode-native | grep -E 'GLIBC_2\\.(1[89]|[2-9][0-9])|libstdc\\+\\+'"
-      # The TypeScript opencode server at the same version, built for this runner's target only. Channel `latest`
+        run: "! readelf -dV target/dist/jocode-native | grep -E 'GLIBC_2\\.(1[89]|[2-9][0-9])|libstdc\\+\\+'"
+      # The TypeScript JoCode server at the same version, built for this runner's target only. Channel `latest`
       # matches the client's default so both share service.json.
       - name: Build TypeScript server
         working-directory: packages/cli
@@ -100,10 +100,10 @@ jobs:
         run: BUN_COMPILE_RELEASE="bun-v$(bun --version | tr -d '\r')" bun run build --skip-install
       - name: Package
         run: |
-          name=opencode-native-$OPENCODE_VERSION-${{ matrix.target }}
+          name=jocode-native-$OPENCODE_VERSION-${{ matrix.target }}
           mkdir -p "dist/$name"
-          cp "target/dist/opencode-native${{ matrix.exe }}" "../cli/dist/cli-${{ matrix.ts }}/bin/opencode${{ matrix.exe }}" "dist/$name/"
-          if [[ $RUNNER_OS == macOS ]]; then codesign --force --sign - "dist/$name/opencode"; fi
+          cp "target/dist/jocode-native${{ matrix.exe }}" "../cli/dist/cli-${{ matrix.ts }}/bin/jocode${{ matrix.exe }}" "dist/$name/"
+          if [[ $RUNNER_OS == macOS ]]; then codesign --force --sign - "dist/$name/jocode"; fi
           # Our licence, and OpenTUI's licences (FFmpeg's among them) from its native release zip.
           cp ../../LICENSE "dist/$name/"
           cp -r .opentui/*/host/licenses "dist/$name/"
@@ -111,7 +111,7 @@ jobs:
           ls -l "dist/$name" "dist/$name.tar.gz"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: opencode-native-${{ matrix.target }}
+          name: jocode-native-${{ matrix.target }}
           path: packages/cli-rs/dist/*.tar.gz
           if-no-files-found: error
           compression-level: 0
@@ -125,7 +125,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: opencode-native-*
+          pattern: jocode-native-*
           merge-multiple: true
       - name: Publish
         env:
@@ -133,6 +133,6 @@ jobs:
         run: |
           sha256sum ./*.tar.gz > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
-            --title "opencode-native ${GITHUB_REF_NAME#cli-rs-v}" \
+            --title "jocode-native ${GITHUB_REF_NAME#cli-rs-v}" \
             --notes "The Rust client (packages/cli-rs) and its bundled TypeScript server at $GITHUB_SHA." \
             ./*.tar.gz SHA256SUMS

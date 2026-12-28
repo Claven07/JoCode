@@ -4,6 +4,7 @@ import { Hash } from "@jocode/util/hash"
 import { Service } from "@jocode/client/effect/service"
 import { Effect, FileSystem, Option, Result, Schedule, Schema } from "effect"
 import { randomBytes } from "crypto"
+import { EOL } from "os"
 import path from "path"
 import { selfCommand } from "../util/process"
 import { RemoteTunnel } from "./remote-tunnel"
@@ -13,6 +14,9 @@ import { RemoteTunnel } from "./remote-tunnel"
 // registration file (by channel), which version, and how to spawn JoCode.
 
 export const Info = Schema.Struct({
+  // JoCode writes this into every config it saves. A file without it can hold settings an earlier build copied from
+  // OpenCode, so only its preferences apply.
+  createdBy: Schema.optional(Schema.Literal("jocode")),
   disabled: Schema.optional(Schema.Boolean),
   // Present when remote access is on. The route is generated, never user-set: the secret subdomain the service is
   // served on.
@@ -45,6 +49,12 @@ const decodeInfo = Schema.decodeUnknownResult(Schema.fromJsonString(Info))
 const decodeLegacy = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Struct({ ...Info.fields, remote: Schema.Boolean })),
 )
+// The settings that may come from a file JoCode did not write: none of them grants access, exposes the service or
+// holds a secret.
+const decodePreferences = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ disabled: Info.fields.disabled, port: Info.fields.port })),
+)
+const decodeKeys = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown)))
 const decodeRegistration = Schema.decodeUnknownEffect(Schema.fromJsonString(Service.Info))
 
 export function filename(channel = JOCODE_CHANNEL) {
@@ -104,9 +114,14 @@ export const migrateConfig = Effect.fnUntraced(function* (legacy: string, file: 
   const fs = yield* FileSystem.FileSystem
   const text = yield* fs.readFileString(legacy).pipe(Effect.option)
   if (Option.isNone(text)) return
-  if (Result.isFailure(decodeInfo(text.value))) return
-  yield* fs.writeFileString(file, text.value, { flag: "wx", mode: 0o600 }).pipe(Effect.ignore)
+  const preferences = decodePreferences(text.value)
+  if (Option.isNone(preferences) || Object.keys(preferences.value).length === 0) return
+  yield* fs.writeFileString(file, serialize(preferences.value), { flag: "wx", mode: 0o600 }).pipe(Effect.ignore)
 })
+
+function serialize(value: Info) {
+  return JSON.stringify({ createdBy: "jocode", ...value }, null, 2) + "\n"
+}
 
 function configKey(key: string): Key {
   const found = keys.find((candidate) => candidate === key)
@@ -123,16 +138,18 @@ const paths = Effect.gen(function* () {
   return {
     fs,
     file,
+    // First found wins. After JoCode's own directory come this channel's files from before the rename, current name
+    // first. Another channel's file is never taken, because it carries that channel's port, password and remote route.
     legacyConfigFiles: [
       ...(legacy ? [path.join(global.config, legacy)] : []),
+      ...(global.legacyConfig ? [path.join(global.legacyConfig, name)] : []),
       ...(global.legacyConfig && legacy ? [path.join(global.legacyConfig, legacy)] : []),
-      ...(global.legacyConfig ? [path.join(global.legacyConfig, "service.json")] : []),
     ].filter((candidate) => candidate !== path.join(global.config, name)),
+    // Only JoCode's own earlier filenames. A registration in the former `opencode` state directory can be a running
+    // upstream OpenCode service of the same version, which JoCode must not adopt or stop.
     legacyRegistrationFiles: [
       ...(legacy ? [path.join(global.state, legacy)] : []),
       ...(name !== "service.json" && JOCODE_CHANNEL !== "local" ? [path.join(global.state, "service.json")] : []),
-      ...(global.legacyState && legacy ? [path.join(global.legacyState, legacy)] : []),
-      ...(global.legacyState ? [path.join(global.legacyState, "service.json")] : []),
     ],
     configFile: path.join(global.config, name),
   }
@@ -173,16 +190,44 @@ export const read = Effect.fn("cli.service-config.read")(function* () {
   )
   if (text === undefined) return {} satisfies Info
   const info = decodeInfo(text, { errors: "all" })
-  if (Result.isSuccess(info)) return info.success
+  if (Result.isSuccess(info)) {
+    const { createdBy, ...settings } = info.success
+    return createdBy === "jocode" ? (settings satisfies Info) : yield* discardUnverified(text)
+  }
   const legacy = decodeLegacy(text)
   if (Option.isNone(legacy)) {
     return yield* new InvalidError({ path: configFile, issue: info.failure.message })
   }
+  const { createdBy, remote: enabled, ...rest } = legacy.value
+  if (createdBy !== "jocode") return yield* discardUnverified(text)
   // Repair the file in place so every reader sees the same route.
-  const { remote: enabled, ...rest } = legacy.value
   const repaired: Info = enabled ? { ...rest, remote: { route: route() } } : rest
   yield* write(repaired)
   return repaired
+})
+
+// Continues with the file's preferences alone, so settings copied from OpenCode never turn on remote access, bind
+// another address or supply a password. When anything is left out, the original is kept beside the config.
+const discardUnverified = Effect.fnUntraced(function* (text: string) {
+  const { fs, configFile } = yield* paths
+  const preferences: Info = Option.getOrElse(decodePreferences(text), () => ({}))
+  const ignored = Object.keys(Option.getOrElse(decodeKeys(text), () => ({}))).filter(
+    (key) => key !== "disabled" && key !== "port",
+  )
+  if (ignored.length === 0) {
+    yield* write(preferences)
+    return preferences
+  }
+  const backup = `${configFile}.unverified-${Date.now()}`
+  yield* fs.writeFileString(backup, text, { flag: "wx", mode: 0o600 })
+  yield* write(preferences)
+  const notice = `ignored unverified service settings (${ignored.join(", ")})`
+  yield* Effect.logWarning(notice, { backup })
+  process.stderr.write(
+    `Warning: ${notice}. The original is saved at ${backup}. ` +
+      `Set them again with "jocode service set" if you need them.${EOL}`,
+  )
+  return preferences
 })
 
 // 64 random bits as 16 hex characters, a valid DNS label.
@@ -194,7 +239,7 @@ const write = Effect.fn("cli.service-config.write")(function* (value: Info) {
   const { fs, configFile } = yield* paths
   const temp = configFile + "." + process.pid + ".tmp"
   yield* fs.makeDirectory(path.dirname(configFile), { recursive: true })
-  yield* fs.writeFileString(temp, JSON.stringify(value, null, 2) + "\n", { mode: 0o600 })
+  yield* fs.writeFileString(temp, serialize(value), { mode: 0o600 })
   yield* fs.rename(temp, configFile).pipe(Effect.retry({ times: 20, schedule: Schedule.spaced("10 millis") }))
 })
 

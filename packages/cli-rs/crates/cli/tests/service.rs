@@ -46,7 +46,7 @@ impl Sandbox {
             return None;
         }
         let sandbox = Self { root: jocode_util::temp::tempdir().unwrap() };
-        for dir in ["home", "state/opencode", "config/opencode", "data", "cache", "work"] {
+        for dir in ["home", "state/jocode", "config/jocode", "data", "cache", "work"] {
             std::fs::create_dir_all(sandbox.path(dir)).unwrap();
         }
         std::fs::write(sandbox.path("service.ts"), SERVICE).unwrap();
@@ -61,7 +61,7 @@ case "$*" in
     for name in token private-key.pem certificate.pem; do printf x > "{data}/opentunnel/default/$name"; done
     : > '{data}/opentunnel/default/chain.pem'
     config='{config}'
-    if [ -f "$config" ]; then body=$(sed 's/}}$//' "$config" | tr -d '\n'); else body='{{'; fi
+    if [ -f "$config" ]; then body=$(sed 's/}}$//' "$config" | tr -d '\n'); else body='{{"createdBy":"jocode"'; fi
     case "$body" in "{{") sep="" ;; *) sep="," ;; esac
     printf '%s%s"remote":{{"route":"r0ute"}}}}\n' "$body" "$sep" > "$config"
     ;;
@@ -70,9 +70,9 @@ esac
 "#,
             log = sandbox.path("log").display(),
             service = sandbox.path("service.ts").display(),
-            registration = sandbox.path("state/opencode/service-local.json").display(),
+            registration = sandbox.path("state/jocode/service-local.json").display(),
             data = sandbox.path("data").display(),
-            config = sandbox.path("config/opencode/service-local.json").display(),
+            config = sandbox.path("config/jocode/service-local.json").display(),
         );
         write_script(&sandbox.path("opencode-ts"), &script);
         Some(sandbox)
@@ -93,7 +93,6 @@ esac
             .env("XDG_CONFIG_HOME", self.path("config"))
             .env("XDG_DATA_HOME", self.path("data"))
             .env("XDG_CACHE_HOME", self.path("cache"))
-            .env("OPENCODE_CONFIG_DIR", self.path("config/opencode"))
             .env("OPENCODE_CHANNEL", "local")
             .env("OPENCODE_CLI_NAME", "opencode")
             .env("OPENCODE_TS_BIN", self.path("opencode-ts"))
@@ -109,13 +108,13 @@ esac
     }
 
     fn registration(&self) -> Option<serde_json::Value> {
-        let text = std::fs::read_to_string(self.path("state/opencode/service-local.json")).ok()?;
+        let text = std::fs::read_to_string(self.path("state/jocode/service-local.json")).ok()?;
         serde_json::from_str(&text).ok()
     }
 
     fn config(&self) -> serde_json::Value {
         let text =
-            std::fs::read_to_string(self.path("config/opencode/service-local.json")).unwrap_or_else(|_| "{}".into());
+            std::fs::read_to_string(self.path("config/jocode/service-local.json")).unwrap_or_else(|_| "{}".into());
         serde_json::from_str(&text).unwrap()
     }
 
@@ -228,9 +227,9 @@ fn invalid_service_config_is_not_overwritten_while_status_and_stop_still_work() 
     let start = sandbox.run(&["service", "start"], &[]);
     assert!(start.status.success(), "{}", text(&start.stderr));
     let url = text(&start.stdout);
-    let registration_before = std::fs::read_to_string(sandbox.path("state/opencode/service-local.json")).unwrap();
+    let registration_before = std::fs::read_to_string(sandbox.path("state/jocode/service-local.json")).unwrap();
 
-    let file = sandbox.path("config/opencode/service-local.json");
+    let file = sandbox.path("config/jocode/service-local.json");
     let raw = "{\"hostname\":\"127.0.0.1\",\"port\":\"4096\",\"password\":\"keep-me\",\"env\":{\"KEEP\":\"1\"}}\n";
     std::fs::write(&file, raw).unwrap();
 
@@ -253,7 +252,7 @@ fn invalid_service_config_is_not_overwritten_while_status_and_stop_still_work() 
         assert!(stderr.contains(r#"["port"]"#), "{args:?}: {stderr}");
         assert_eq!(std::fs::read_to_string(&file).unwrap(), raw, "{args:?}");
         assert_eq!(
-            std::fs::read_to_string(sandbox.path("state/opencode/service-local.json")).unwrap(),
+            std::fs::read_to_string(sandbox.path("state/jocode/service-local.json")).unwrap(),
             registration_before,
             "{args:?}"
         );
@@ -281,7 +280,7 @@ fn set_stops_the_service_without_ending_terminals() {
     assert!(set.status.success(), "{}", text(&set.stderr));
     assert!(sandbox.registration().is_none());
     assert_eq!(sandbox.requests(pid(&first)), ["SIGTERM"]);
-    assert_eq!(sandbox.config(), serde_json::json!({ "disabled": false, "port": 5000 }));
+    assert_eq!(sandbox.config(), serde_json::json!({ "createdBy": "jocode", "disabled": false, "port": 5000 }));
 }
 
 #[test]
@@ -315,7 +314,10 @@ fn pair_remote_enables_remote_access_and_waits_for_the_tunnel() {
         sandbox.log().lines().filter(|line| !line.starts_with(|c: char| c.is_ascii_digit())).collect::<Vec<_>>(),
         ["service set remote true", "serve --service"]
     );
-    assert_eq!(sandbox.config(), serde_json::json!({ "remoteAccepted": true, "remote": { "route": "r0ute" } }));
+    assert_eq!(
+        sandbox.config(),
+        serde_json::json!({ "createdBy": "jocode", "remoteAccepted": true, "remote": { "route": "r0ute" } })
+    );
     // Accepted once: a second pair does not ask, and remote access is already on.
     let again = sandbox.run(&["pair", "--remote"], &[("FAKE_URLS", "https://r0ute.t1.tunnel.test")]);
     assert!(again.status.success(), "{}", text(&again.stderr));
@@ -369,7 +371,6 @@ fn interop_with_a_typescript_service() {
         ("XDG_CONFIG_HOME", "config"),
         ("XDG_DATA_HOME", "data"),
         ("XDG_CACHE_HOME", "cache"),
-        ("OPENCODE_CONFIG_DIR", "config/opencode"),
     ]
     .map(|(name, dir)| format!("{name}='{}'", sandbox.path(dir).display()))
     .join(" ");
@@ -382,7 +383,7 @@ fn interop_with_a_typescript_service() {
         ),
     );
     let port = free_port();
-    std::fs::write(sandbox.path("config/opencode/service-local.json"), format!("{{\"port\":{port}}}\n")).unwrap();
+    std::fs::write(sandbox.path("config/jocode/service-local.json"), format!("{{\"port\":{port}}}\n")).unwrap();
     let ts = |args: &[&str]| {
         let output = Command::new(&wrapper).args(args).output().unwrap();
         assert!(output.status.success(), "ts {args:?}: {}", text(&output.stderr));

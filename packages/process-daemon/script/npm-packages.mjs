@@ -37,6 +37,7 @@ for (const target of targets) {
     await mkdir(path.join(directory, "bin"), { recursive: true })
     await copyFile(executable, path.join(directory, "bin", binary))
     await copyFile(path.join(root, "LICENSE"), path.join(directory, "LICENSE"))
+    await copyFile(path.join(root, "THIRD_PARTY_NOTICES.txt"), path.join(directory, "THIRD_PARTY_NOTICES.txt"))
     await writeFile(
       path.join(directory, "package.json"),
       JSON.stringify(
@@ -50,7 +51,7 @@ for (const target of targets) {
           cpu: [target.arch],
           ...(target.libc ? { libc: [target.libc] } : {}),
           exports: { "./package.json": "./package.json", [`./bin/${binary}`]: `./bin/${binary}` },
-          files: ["bin"],
+          files: ["bin", "THIRD_PARTY_NOTICES.txt"],
           publishConfig: { access: "public" },
         },
         null,

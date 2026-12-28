@@ -3,6 +3,7 @@ export * as ServerProcess from "./process"
 import { NodeHttpServer } from "@effect/platform-node"
 import { BrowserTunnelGateway } from "@jocode/core/experimental/browser-tunnel"
 import { Bus } from "@jocode/core/bus"
+import { Database } from "@jocode/core/database/database"
 import { SessionRestart } from "@jocode/core/session/execution/restart"
 import { Automation } from "@jocode/core/automation"
 import { SessionSearchBuild } from "@jocode/core/session/search-build"
@@ -51,6 +52,9 @@ const errorResponseLogger = HttpMiddleware.make((app) =>
     ),
   ),
 )
+
+/** Copies another app's database into place once; call it before `start`, so a failure stops the process. */
+export const importDatabase = Database.importLegacy
 
 export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
   options: ServerOptions,

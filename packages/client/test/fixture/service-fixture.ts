@@ -57,6 +57,26 @@ export async function serviceFixture() {
       processes.push(subprocess)
       return subprocess
     },
+    // A registration left behind by a crash or reboot: its pid now belongs to an unrelated process, and its URL
+    // reaches either nothing or another server.
+    async stale(url: "nothing" | "another server") {
+      const bystander = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1_000)"])
+      processes.push(bystander)
+      const closed = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() })
+      let target = closed.url.toString()
+      await closed.stop(true)
+      if (url === "another server") {
+        const other = join(directory, "other.json")
+        processes.push(Bun.spawn([process.execPath, join(import.meta.dir, "service.ts"), other, "graceful"]))
+        for (let attempt = 0; attempt < 600 && !(await Bun.file(other).exists()); attempt++) await Bun.sleep(5)
+        target = (await Bun.file(other).json()).url
+      }
+      await Bun.write(
+        registration,
+        JSON.stringify({ id: "stale", version: "test", url: target, pid: bystander.pid, password: "private" }),
+      )
+      return bystander
+    },
     // The service's parent execs `sleep`, which never reaps it, so SIGKILL leaves a zombie that
     // still answers `kill(pid, 0)`. Terminating the returned parent lets init reap the service.
     spawnUnreaped(mode: string, ...args: string[]) {

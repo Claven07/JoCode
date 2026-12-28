@@ -777,7 +777,7 @@ async fn a_restart_hands_persistent_terminals_to_the_next_service() {
 
 const STANDALONE: &str = r#"
 const server = Bun.serve({ port: 0, fetch: () => new Response("ok") })
-await Bun.write(process.argv[1], process.env.OPENCODE_PASSWORD ?? "")
+await Bun.write(process.argv[1], process.env.JOCODE_PASSWORD ?? "")
 console.log(JSON.stringify({ url: server.url.toString() }))
 for await (const _ of process.stdin.stream()) {}
 process.exit(0)

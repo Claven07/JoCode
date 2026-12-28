@@ -101,7 +101,9 @@ export const run = Effect.fn("cli.config.migrate")(function* (input: {
 
   const legacyValue =
     (yield* readJson(path.join(input.config, "tui.json"))) ??
-    (input.legacyConfig ? yield* readJson(path.join(input.legacyConfig, "tui.json")) : undefined)
+    (input.legacyConfig
+      ? withoutPlugins(yield* readJson(path.join(input.legacyConfig, "tui.json")))
+      : undefined)
   const legacy = Option.getOrUndefined(decodeV1(legacyValue))
   const kv =
     (yield* readJson(path.join(input.state, "kv.json"))) ??
@@ -261,6 +263,13 @@ export function migrateV1(legacy: TuiConfigV1.Info | undefined, kv: Record<strin
     ...(legacy?.mouse === undefined ? {} : { mouse: legacy.mouse }),
     ...(legacy?.cursor === undefined ? {} : { cursor: legacy.cursor }),
   }
+}
+
+/** OpenCode's TUI plugins are code, so they stay with OpenCode; its other settings are preferences. */
+export function withoutPlugins(config: Record<string, unknown> | undefined) {
+  if (config === undefined) return undefined
+  const { plugin: _plugin, plugin_enabled: _enabled, plugins: _plugins, ...preferences } = config
+  return preferences
 }
 
 const readJson = Effect.fnUntraced(function* (target: string) {

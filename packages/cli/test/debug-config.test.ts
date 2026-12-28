@@ -4,6 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { JOCODE_VERSION } from "../src/version"
 import { redactConfig } from "../src/commands/handlers/debug/redact"
+import { isolatedEnv } from "./fixture/environment"
 
 describe("debug config command", () => {
   test("is included in troubleshooting help", async () => {
@@ -21,7 +22,7 @@ describe("debug config command", () => {
   test("prints config entries from the invoking directory without reordering permissions", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-debug-config-"))
     const project = path.join(import.meta.dir, "..")
-    const registration = path.join(root, "state", "opencode", "service-local.json")
+    const registration = path.join(root, "state", "jocode", "service-local.json")
     const entries = [
       {
         type: "document",
@@ -70,7 +71,8 @@ describe("debug config command", () => {
         registration,
         JSON.stringify({ version: JOCODE_VERSION, url: server.url.toString(), pid: process.pid, password: "secret" }),
       )
-      const result = await cli(["debug", "config"], project, { XDG_STATE_HOME: path.join(root, "state") })
+      // Isolated, so a lookup that misses the registration cannot start a server on the developer's own data.
+      const result = await cli(["debug", "config"], project, isolatedEnv(root))
 
       expect({ exitCode: result.exitCode, stderr: result.stderr }).toEqual({ exitCode: 0, stderr: "" })
       expect(JSON.parse(result.stdout)).toEqual(redactConfig(entries))
@@ -116,7 +118,7 @@ test("redacts URL credentials and credential environment variables without mutat
   expect(input.mcp.remote.url).toBe("https://user:pass@example.com/mcp")
 })
 
-async function cli(args: string[], cwd = path.join(import.meta.dir, ".."), env?: Record<string, string>) {
+async function cli(args: string[], cwd = path.join(import.meta.dir, ".."), env?: Record<string, string | undefined>) {
   const child = Bun.spawn([process.execPath, "run", path.join(import.meta.dir, "../src/index.ts"), ...args], {
     cwd,
     env: { ...process.env, ...env },

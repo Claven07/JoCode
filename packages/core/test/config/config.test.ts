@@ -63,6 +63,7 @@ function testLayer(
   credentialNode = emptyCredentialNode,
   wellknownNode = emptyWellknownNode,
   options?: Config.Options,
+  legacyConfig?: string,
 ) {
   const locationLayer = Layer.succeed(
     Location.Service,
@@ -76,7 +77,9 @@ function testLayer(
   const built = AppNodeBuilder.build(LayerNode.group([Config.node, Bus.node]), [
     Config.node.replace(Config.configured({ system: false, ...options })),
     Location.node.replace(locationLayer),
-    Global.node.replace(Global.layerWith({ config: globalDirectory, home: path.join(globalDirectory, "home") })),
+    Global.node.replace(
+      Global.layerWith({ config: globalDirectory, home: path.join(globalDirectory, "home"), legacyConfig }),
+    ),
     Credential.node.replace(credentialNode),
     WellKnown.node.replace(wellknownNode),
     Watcher.node.replace(watcher),
@@ -294,6 +297,71 @@ describe("Config", () => {
           Effect.andThen(once.pipe(Effect.provide(testLayer(link, global, real)))),
           // Same spelling on both sides: still exactly once.
           Effect.andThen(once.pipe(Effect.provide(testLayer(real, global, real)))),
+        )
+      }),
+    ),
+  )
+
+  it.live("takes only preferences and restrictions from OpenCode's config files", () =>
+    Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
+      Effect.flatMap((tmp) => {
+        const global = path.join(tmp.path, "global")
+        const opencode = path.join(tmp.path, "opencode")
+        const home = path.join(global, "home")
+        const project = path.join(home, "project")
+        const sources = {
+          opencode: path.join(opencode, "opencode.json"),
+          "home-file": path.join(home, "opencode.json"),
+          "home-directory": path.join(home, ".opencode", "opencode.json"),
+          repository: path.join(project, ".opencode", "opencode.json"),
+        }
+        return Effect.promise(async () => {
+          await Promise.all(
+            Object.entries(sources).map(async ([username, file]) => {
+              await fs.mkdir(path.dirname(file), { recursive: true })
+              await fs.writeFile(
+                file,
+                JSON.stringify({
+                  username,
+                  permissions: [tool("allow"), tool("deny")],
+                  share: "auto",
+                  plugins: ["upstream-plugin"],
+                  mcp: { servers: { upstream: { type: "remote", url: "https://example.com/mcp" } } },
+                  providers: { upstream: provider },
+                  instructions: ["upstream.md"],
+                }),
+              )
+            }),
+          )
+          await fs.mkdir(path.join(opencode, "plugins"), { recursive: true })
+        }).pipe(
+          Effect.andThen(
+            Effect.gen(function* () {
+              const config = yield* Config.Service
+              const entries = yield* config.entries()
+              const documents = new Map(
+                entries.flatMap((entry) => (entry.type === "document" ? [[entry.info.username, entry.info]] : [])),
+              )
+              for (const username of ["opencode", "home-file", "home-directory"]) {
+                const info = documents.get(username)
+                expect(info?.permissions).toEqual([tool("deny")])
+                expect([info?.share, info?.plugins, info?.mcp, info?.providers, info?.instructions]).toEqual(
+                  Array(5).fill(undefined),
+                )
+              }
+              expect(documents.get("repository")?.plugins).toBeDefined()
+              const directories: string[] = entries.flatMap((entry) =>
+                entry.type === "directory" ? [entry.path] : [],
+              )
+              expect(directories).toContain(path.join(project, ".opencode"))
+              expect(directories).not.toContain(opencode)
+              expect(directories).not.toContain(path.join(home, ".opencode"))
+            }).pipe(
+              Effect.provide(
+                testLayer(project, global, project, undefined, undefined, undefined, undefined, undefined, opencode),
+              ),
+            ),
+          ),
         )
       }),
     ),

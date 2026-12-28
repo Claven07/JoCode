@@ -157,7 +157,7 @@ Effect.gen(function* () {
       replacements: [
         Global.node.replace(
           Global.layerWith({
-            config: Global.env("CONFIG_DIR") ?? Global.Path.config,
+            config: Global.Path.config,
             legacyConfig: Global.Path.legacyConfig,
           }),
         ),

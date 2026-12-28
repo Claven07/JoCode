@@ -4,7 +4,7 @@ import { contenderPool, spawnServiceContender } from "../service-contender.js"
 import { defaultEnsureTiming, ensureTiming, type EnsureTiming } from "../service-timing.js"
 import { matchesVersion } from "../service-version.js"
 import { PtyHandoff } from "../pty-handoff.js"
-import { decide, fallback, headers, probeResult, same } from "../service-probe.js"
+import { decide, fallback, headers, isServing, probeResult, same } from "../service-probe.js"
 
 export * from "../service.js"
 export { fallback, headers }
@@ -102,13 +102,18 @@ export async function ensure(options: EnsureOptions = {}): Promise<Endpoint> {
 /** Stop the registered local service. */
 export async function stop(options: StopOptions = {}) {
   const info = await read(options.file)
+  // After a crash or reboot the registered pid can belong to an unrelated process, so signal it only while the
+  // registration still answers as the service. Otherwise just remove the registration; a JoCode service that is
+  // somehow still running shuts itself down once it is gone.
+  const serving = info !== undefined && (await isServing(info)) ? info : undefined
   // Terminal handoff is best-effort; it must never keep the old service running.
   await (
-    options.pty === "handoff" && info !== undefined
-      ? PtyHandoff.prepare(options.file ?? fallback(), info, defaultEnsureTiming.requestTimeout)
+    options.pty === "handoff" && serving !== undefined
+      ? PtyHandoff.prepare(options.file ?? fallback(), serving, defaultEnsureTiming.requestTimeout)
       : PtyHandoff.clear(options.file ?? fallback())
   ).catch((cause: unknown) => console.warn("Failed to prepare persistent terminals for replacement", cause))
-  if (info !== undefined) await terminate(info, options, ensureTiming(options))
+  if (serving !== undefined) return await terminate(serving, options, ensureTiming(options))
+  if (info !== undefined) await unregister(info, options.file)
 }
 
 async function read(file?: string) {
@@ -160,9 +165,14 @@ async function terminate(info: Info, options: { readonly file?: string }, timing
     signal(info.pid, "SIGKILL")
     if (!(await waitUntilStopped(info.pid, timing))) throw new Error(`Server process ${info.pid} is still running`)
   }
-  const latest = await read(options.file)
+  await unregister(info, options.file)
+}
+
+// Removes the registration only while it still names this service instance.
+async function unregister(info: Info, file?: string) {
+  const latest = await read(file)
   if (latest === undefined || !same(latest, info)) return
-  await rm(options.file ?? fallback(), { force: true })
+  await rm(file ?? fallback(), { force: true })
 }
 
 function delay(milliseconds: number) {

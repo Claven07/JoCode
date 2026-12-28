@@ -80,8 +80,8 @@ Compilez l'exécutable CLI autonome Windows x64 et l'archive ZIP portable (voir 
 
 ```powershell
 $env:NODE_OPTIONS = "--max-old-space-size=4096"
-bun --cwd packages/cli run build:windows
-bun --cwd packages/cli run package:windows
+bun run --cwd packages/cli build:windows
+bun run --cwd packages/cli package:windows
 ```
 
 Installation utilisateur sous Windows à partir du répertoire de build généré localement dans le dépôt, une fois le build Windows terminé (`%LOCALAPPDATA%\Programs\JoCode`, sans droits d'administrateur ni Bun) :

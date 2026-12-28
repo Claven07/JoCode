@@ -1,6 +1,7 @@
 import { readdir, stat } from "node:fs/promises"
 import path from "node:path"
 import { localSource } from "@jocode/plugin/source"
+import { Global } from "@jocode/util/global"
 import { isMissingPath, localProjectDirectory, projectConfigDirectories } from "../util/config-directories"
 
 export { localSource }
@@ -8,7 +9,12 @@ export { localSource }
 export async function localPluginDirectories(cwd: string, configDirectory: string) {
   const projectDirectory = await localProjectDirectory(cwd)
   const projectConfig = path.join(projectDirectory, ".opencode")
-  const directories = [configDirectory, ...projectConfigDirectories(projectDirectory, cwd)]
+  // The home directory's `.opencode` holds the user's OpenCode settings, so its plugins stay with OpenCode.
+  const openCodeHome = path.join(Global.Path.home, ".opencode")
+  const directories = [
+    configDirectory,
+    ...projectConfigDirectories(projectDirectory, cwd).filter((item) => path.relative(item, openCodeHome) !== ""),
+  ]
   const exists = await Promise.all(
     directories.map(async (directory) => {
       if (directory === configDirectory || directory === projectConfig) return true

@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 import { $ } from "bun"
-import { exists } from "node:fs/promises"
+import { assertPtyHelper } from "@jocode/script/notices"
+import { copyFile, exists, mkdir, rm } from "node:fs/promises"
 import path from "node:path"
-import { copyBuiltCliToResources, getCurrentCli, resolveChannel } from "./utils"
+import { BUNDLED_MODULES, copyBuiltCliToResources, getCurrentCli, resolveChannel } from "./utils"
 import { verifyBundles } from "./verify-bundles"
 
 // Prepares resources/ (icons, metainfo, the bundled CLI) for JOCODE_CHANNEL and builds the app into out/.
@@ -25,11 +26,22 @@ const built = await exists(path.join(cli, targetPkg))
 
 if (!built)
   throw new Error(
-    `Missing locally built CLI artifact at ${path.join(cli, targetPkg)}. Build the JoCode CLI locally first; downloading upstream @jocode/cli packages is disabled.`,
+    `Missing locally built CLI artifact at ${path.join(cli, targetPkg)}. Build the JoCode CLI locally first; downloading upstream @opencode/cli packages is disabled.`,
   )
+
+if (getCurrentCli().os === "win32")
+  assertPtyHelper(path.join(cli, targetPkg), await Bun.file(path.join(cli, targetPkg, "THIRD_PARTY_NOTICES.txt")).text())
 
 await copyBuiltCliToResources(cli)
 
-await $`bunx electron-vite build`
+// The bundled CLI's own third-party notices ship next to it.
+await copyFile(path.join(cli, targetPkg, "THIRD_PARTY_NOTICES.txt"), "resources/jocode-cli.notices.txt")
+
+// electron-vite lists what it bundles, for the packaged app's notices.
+await mkdir(path.dirname(BUNDLED_MODULES), { recursive: true })
+
+await rm(BUNDLED_MODULES, { force: true })
+
+await $`bunx electron-vite build`.env({ ...process.env, JOCODE_BUNDLED_MODULES: path.join(dir, BUNDLED_MODULES) })
 
 await verifyBundles(path.join(dir, "out"))
