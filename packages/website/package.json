@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@jocode/website",
+  "version": "2.4.4",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Claven07/JoCode.git",
+    "directory": "packages/website"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.ssr && bun script/prerender.ts",
+    "preview": "bun script/serve.ts",
+    "capture": "bun script/capture.ts",
+    "brand": "bun script/brand.ts",
+    "typecheck": "bun check --no-script -b",
+    "typecheck:tsc": "tsc -b"
+  },
+  "dependencies": {
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "tailwindcss": "4.3.3",
+    "vite": "8.2.4",
+    "vite-plugin-solid": "2.11.14"
+  }
+}

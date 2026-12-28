@@ -919,6 +919,23 @@
         "jsqr": "1.4.0",
       },
     },
+    "packages/website": {
+      "name": "@jocode/website",
+      "version": "2.4.4",
+      "dependencies": {
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@playwright/test": "catalog:",
+        "@tailwindcss/vite": "4.3.3",
+        "@types/bun": "catalog:",
+        "@types/node": "catalog:",
+        "@typescript/native": "catalog:",
+        "tailwindcss": "4.3.3",
+        "vite": "8.2.4",
+        "vite-plugin-solid": "2.11.14",
+      },
+    },
     "services/data": {
       "name": "@jocode/data",
       "devDependencies": {
@@ -1798,6 +1815,8 @@
     "@jocode/update": ["@jocode/update@workspace:services/update"],
 
     "@jocode/util": ["@jocode/util@workspace:packages/util"],
+
+    "@jocode/website": ["@jocode/website@workspace:packages/website"],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
